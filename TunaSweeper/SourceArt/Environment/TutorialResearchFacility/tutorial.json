@@ -1,6 +1,7 @@
 {
   "hall_floor": "CorridorSlab2",
   "floor_hardware": true,
+  "extraction_hall": true,
   "service_bay": true,
   "mechanical_services": true,
   "overlook_near": [-1,-2],

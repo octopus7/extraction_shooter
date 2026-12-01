@@ -146,6 +146,17 @@ bool UTunaSweeperScenarioSubsystem::LoadScenarioData(bool bForceReload)
 	return bScenarioDataLoaded;
 }
 
+FName UTunaSweeperScenarioSubsystem::GetBaseMoleIntroductionFlag() const
+{
+	if (!EnsureScenarioDataLoaded()) return NAME_None;
+	for (const auto& Scenario : ScenarioDefinitions)
+	{
+		if (Scenario.bOneShot && Scenario.LevelName == TEXT("BunkerMap") && Scenario.TriggerNames.Contains(TEXT("interaction.mole")))
+			return Scenario.CompletionFlag;
+	}
+	return NAME_None;
+}
+
 bool UTunaSweeperScenarioSubsystem::TryResolveScenario(
 	FName TriggerName,
 	FName LevelName,

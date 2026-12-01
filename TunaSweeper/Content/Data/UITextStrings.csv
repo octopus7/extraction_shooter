@@ -954,3 +954,11 @@ ui.helper_kills.title,도전과제 누적 처치 수,Achievement kill count,実�
 ui.helper_kills.label,계정 누적 적 처치 수,Total enemies defeated on this account,アカウントの累計撃破数,账号累计击杀敌人数,帳號累計擊殺敵人數,Всего врагов побеждено на аккаунте
 ui.helper_kills.unavailable,누적 처치 수를 조회하지 못했습니다. 선택한 게임과 빌드 버전을 확인하세요.,Cannot read the kill count. Check the selected game and build version.,撃破数を取得できません。ゲームとビルドを確認してください。,无法读取击杀数。请检查游戏及版本。,無法讀取擊殺數。請檢查遊戲及版本。,Не удалось прочитать счётчик. Проверьте игру и версию сборки.
 ui.helper_kills.retry,저장을 확인하지 못했습니다. 현재 값을 다시 조회합니다.,Save could not be confirmed. Reloading the current value.,保存を確認できませんでした。現在値を再取得します。,无法确认保存。正在重新读取当前值。,無法確認儲存。正在重新讀取目前值。,Не удалось подтвердить сохранение. Считываем текущее значение.
+ui.tutorial.entry_prompt,튜토리얼을 진행할까?,Should I do the tutorial?,チュートリアルをやってみようかな？,要不要试试教程？,要不要試試教學？,Пройти обучение?
+ui.tutorial.yes,예,Yes,はい,是,是,Да
+ui.tutorial.no,아니요,No,いいえ,否,否,Нет
+ui.tutorial.kiosk_interaction,튜토리얼 키오스크,Tutorial Kiosk,チュートリアル端末,教程终端,教學終端,Терминал обучения
+ui.tutorial.speaker_mole,두더지,Mole,モグラ,鼹鼠,鼴鼠,Крот
+ui.tutorial.mole_kiosk_reminder,나중에 설명이 더 필요하면 여기로 다시 와.,"If you need more help later, come back here.",あとで説明が必要になったら、またここに来て。,以后要是还想看看说明，就再来这里。,以後要是還想看看說明，就再來這裡。,"Если потом понадобятся подсказки, возвращайся сюда."
+ui.tutorial.mole_entry,"그럼, 들어가자.","All right, let’s go in.",じゃあ、入ろう。,那就进去吧。,那就進去吧。,Ну что ж. Пойдём внутрь.
+ui.tutorial.mole_exit,기지에서 나가려면 이쪽이야.,This way out of the base.,基地の外に出るなら、こっちだよ。,要离开基地的话，走这边。,要離開基地的話，走這邊。,Выход с базы — в эту сторону.

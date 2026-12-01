@@ -1,4 +1,5 @@
 #include "Interaction/TunaSweeperExtractionPointActor.h"
+#include "Interaction/TutorialEntryKiosk.h"
 
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Components/SceneComponent.h"
@@ -258,10 +259,21 @@ bool ATunaSweeperExtractionPointActor::ExtractPawn(APawn* InstigatorPawn)
 		return false;
 	}
 
+	const bool bTutorialReturn = ATutorialEntryKiosk::IsTutorialWorld(this) && TargetLevelName == TEXT("BunkerMap");
 	// Establish protection before persistence, rewards or any input-locking presentation.
 	if (!BeginExtractionProtection(InstigatorPawn)) return false;
+	if (bTutorialReturn)
+	{
+		auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+		if (!Game || !Game->SaveForGameplayExit(false))
+		{
+			ReleaseExtractionProtection();
+			CurrentHoldSeconds = 0.0f;
+			return false;
+		}
+	}
 	bExtractionTriggered = true;
-	if (GetGameInstance())
+	if (GetGameInstance() && !bTutorialReturn)
 	{
 		if (auto* Achievements = GetGameInstance()->GetSubsystem<UTunaSweeperAchievementSubsystem>())
 			Achievements->CaptureCompletedExtraction(InstigatorPawn, TargetLevelName);
@@ -275,19 +287,19 @@ bool ATunaSweeperExtractionPointActor::ExtractPawn(APawn* InstigatorPawn)
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
 		UTunaSweeperGameInstance* TunaGameInstance = Cast<UTunaSweeperGameInstance>(GameInstance);
-		if (TunaGameInstance)
+		if (!bTutorialReturn && TunaGameInstance)
 		{
 			TunaGameInstance->HandleLevelTravelPersistence(SourceLevelName, TargetLevelName);
 		}
 
-		if (UTunaSweeperQuestSubsystem* QuestSubsystem = GameInstance->GetSubsystem<UTunaSweeperQuestSubsystem>())
+		if (UTunaSweeperQuestSubsystem* QuestSubsystem = GameInstance->GetSubsystem<UTunaSweeperQuestSubsystem>(); QuestSubsystem && !bTutorialReturn)
 		{
 			QuestSubsystem->NotifyLevelTravelRequested(SourceLevelName, TargetLevelName);
 			QuestSubsystem->BeginExtractionReturn(SourceLevelName, TargetLevelName);
 		}
 
 		const FText ResolvedTransitionMessage = ResolveTransitionMessage();
-		if (TunaGameInstance && TunaGameInstance->HasPendingRaidExperienceAnimationState())
+		if (!bTutorialReturn && TunaGameInstance && TunaGameInstance->HasPendingRaidExperienceAnimationState())
 		{
 			if (UTunaSweeperRaidExperienceReturnSubsystem* ExperienceReturnSubsystem =
 				GameInstance->GetSubsystem<UTunaSweeperRaidExperienceReturnSubsystem>())

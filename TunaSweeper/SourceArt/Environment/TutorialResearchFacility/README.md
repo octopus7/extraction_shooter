@@ -1,8 +1,10 @@
 # 튜토리얼 지하 연구시설
 
-Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·재질·텍스처는 `/Game/Environment/TutorialResearchFacility`에 있다. 서쪽 상부 대기실에서 계단을 내려가면 S자 복도가 직원 준비실, 생물 연구실, 서버·전력실, 관제실, 자재실, 의무실을 잇는다. 동쪽 계단을 오르면 반대편 대기실에 도착한다.
+Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·재질·텍스처는 `/Game/Environment/TutorialResearchFacility`에 있다. 서쪽 상부 대기실에서 계단을 내려가면 S자 복도가 직원 준비실, 생물 연구실, 서버·전력실, 관제실, 자재실, 의무실을 잇는다. 동쪽 계단을 오르면 대기실 너머의 흙바닥 탈출 홀로 이어진다.
 
 시설 스크린샷은 각 줄의 왼쪽부터 전경·진입 계단·관제실, 서버 및 전력실·생물 작업대·의무실, 유리 연구구역·철망 창고·침수 설비층 순서다. [시설 주요 장면 720p 그리드](Previews/FacilityGrid720p.png) · [각 컷이 720p인 전체 그리드](Previews/FacilityGridFull.png)
+
+기지의 두더지가 처음 출구를 알려준 뒤 출구 통로를 지나면 캐릭터 옆에 선택창이 열린다. ‘예’를 고르면 두더지가 키오스크를 가리킨 뒤 튜토리얼로 안내한다. ‘아니요’를 고른 슬롯에서는 키오스크의 푸른 후광이 밝아지며, 나중에 단말에 직접 상호작용해 들어갈 수 있다. 튜토리얼에 들어간 뒤에는 후광이 은은해진다. 선택창은 `/Game/UI/Astra/WBP_TutorialChoice_GPT62Astra`의 디자이너에서 편집한다. [튜토리얼 진입과 귀환 720p 그리드](../TutorialEntry/Previews/TutorialGatewayGrid720p.png)
 
 [전체 Blender 장면](TutorialResearchFacility.blend)은 각 설비와 소품의 편집 원본을 상대경로로 연결한다. 각 폴더의 `Models`에는 개별 FBX, `Textures`에는 메시별 전용 이미지, `manifest.json`에는 피벗·치수·재질·UV·충돌 사양이 있다. 고유 메시마다 재질 하나를 쓰며, 같은 모듈을 반복 배치할 때만 그 에셋을 재사용한다.
 
@@ -35,6 +37,8 @@ S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함�
 
 서로 맞닿은 방에는 공유벽을 한 번만 배치한다. 계단실 측벽은 상부 바닥과 같은 높이인 2.4 m에서 끝난다. 출입문은 열린 상태이며 위에서 이동 경로를 볼 수 있게 천장을 열어 두었다. [조립 전경](Previews/FacilityOverview.png) · [계단 출입구](Previews/StairAccess.png)
 
+탈출 홀은 마지막 대기실과 같은 높이에 있는 16 × 12 m 굴착 공간이다. 가장자리를 암반 단면과 흙막이로 감싸고 중앙은 걸어서 가로지를 수 있게 비워 두었다. 가장자리가 부드러운 5,400 K 스포트라이트가 녹색 연막을 비춘다. 월드 아웃라이너의 `TutorialResearchFacility/ExtractionHall/Tutorial_ExtractionPoint`에서 탈출 범위와 대기 시간을 편집할 수 있다. [게임 화면](Previews/ExtractionHall.png) · [굴착 지형과 흙막이 Blender 원본](Excavation/Excavation.blend)
+
 ## 코드로 다시 조립하기
 
 [배치 입력](tutorial.json)은 중심선, 방의 경계, 문틀 위치, 집기 배치를 미터 단위로 기술한다. 평면 좌표 순서는 북쪽인 +X, 동쪽인 +Y다. 방의 집기 좌표는 각 방의 최소 X·Y 모서리를 기준으로 한다. `door_offset`은 복도에서 방을 볼 때 4 m 문틀이 시작되는 벽 접점까지의 거리다.
@@ -61,4 +65,4 @@ $trfProject = (Resolve-Path 'TunaSweeper/TunaSweeper.uproject').Path
 & "$trfEngine/Binaries/Win64/UnrealEditor-Cmd.exe" $trfProject -run=pythonscript "-script=$trfScript" '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities' -unattended -nullrhi -nop4 -ddc=InstalledNoZenLocalFallback
 ```
 
-[Unreal 조립기](../../../../Tools/TutorialResearchFacility/assemble_unreal.py)는 프로젝트의 기존 메시를 사용해 새 맵에 조명과 플레이어 시작점까지 배치한다. 기본 튜토리얼은 서쪽 계단에서 동쪽 계단까지 실제 프로젝트 캐릭터로 걸어 검증했다. [에셋·삼각형·충돌 명세](validation.json) · [보행·렌더링·시드 검증 결과](assembly_validation.json)
+[Unreal 조립기](../../../../Tools/TutorialResearchFacility/assemble_unreal.py)는 프로젝트 메시를 사용해 새 맵에 조명, 플레이어 시작점, 탈출 지점을 배치한다. 기본 튜토리얼 보행 검증은 서쪽 대기실에서 출발해 마지막 계단과 흙바닥 홀을 지나 연막 중심에서 끝난다. [에셋·삼각형·충돌 명세](validation.json) · [보행·렌더링·시드 검증 결과](assembly_validation.json)

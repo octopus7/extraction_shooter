@@ -201,6 +201,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Dialogue")
 	bool StartDialogueSequence(const TArray<FTunaSweeperDialogueLine>& DialogueLines, FName CompletionFlag);
+	bool StartDialogueWithCallback(const TArray<FTunaSweeperDialogueLine>& Lines, FSimpleDelegate OnFinished);
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Scenario")
 	bool StartScenarioForTrigger(FName TriggerName, bool bForceReplay = false);
@@ -397,6 +398,7 @@ private:
 	FTimerHandle ScenarioTriggerTimerHandle;
 	FTimerHandle DialogueCameraReturnTimerHandle;
 	FName ActiveDialogueCompletionFlag;
+	FSimpleDelegate DialogueReturned;
 	FTunaSweeperScenarioPresentation PendingScenarioPresentation;
 	UPROPERTY(Transient)
 	TObjectPtr<ACameraActor> HousingCameraActor;

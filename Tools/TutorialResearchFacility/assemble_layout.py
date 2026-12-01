@@ -14,7 +14,8 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environment/TutorialResearchFacility"
 FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "FloodKit",
             "UpperWall", "Ventilation", "FloorServices", "LabFloor", "CorridorFloor", "FloorHardware",
-            "ServerPower", "ClinicalWork", "OfficeClutter", "ControlDisplays", "OperatorConsole", "CommandJib")
+            "ServerPower", "ClinicalWork", "OfficeClutter", "ControlDisplays", "OperatorConsole", "CommandJib",
+            "Excavation")
 FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
 NONBLOCKING = {"FloodWater2", "FloorCableRun", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -269,22 +270,27 @@ class Facility:
                 self.doorways.append(dict(room=name, centre=centre, into=n, width_m=2, height_m=2.4))
             j += length
 
-    def stair(self, low, outward, group):
+    def stair(self, low, outward, group, opens_into_hall=False):
         yaw = orientation(outward)
         trans = lambda along, across=0: local_xy(low, yaw, along, across)
         threshold = tuple(map(int, trans(6)))
         floor_points = [trans(6, -2), trans(10, 2)]
         x, y = zip(*floor_points)
         bounds = tuple(map(int, (min(x), min(y), max(x), max(y))))
-        self.shell({c: group for c in cells(bounds)}, [(threshold, (-outward[0], -outward[1]))], 2.4, group)
+        portals = [(threshold, (-outward[0], -outward[1]))]
+        if opens_into_hall:
+            portals.append((trans(10), outward))
+        self.shell({c: group for c in cells(bounds)}, portals, 2.4, group)
         self.mesh("SteelStairs", low, 0, yaw, group)
         self.mesh("StairDoorFrame", threshold, 2.4, yaw, group)
         self.mesh("StairDoorLeaf", trans(6, -0.90), 2.40, yaw - 90, group)
         # Two retaining panels meet the underside of the raised foyer floor.
         for across in (2, 0):
             self.mesh("Wall2", trans(6, across), 2.4 - 0.13 - 3.0, yaw - 90, group)
-        back_yaw = yaw - 90
-        self.fixture(trans(9.985), 4.77, back_yaw, group, True)
+        if opens_into_hall:
+            self.fixture(trans(8, 1.985), 4.77, yaw, group, True)
+        else:
+            self.fixture(trans(9.985), 4.77, yaw - 90, group, True)
         self.light(trans(3.5), 3.6, group, False, 950, 4)
         return dict(group=group, low=low, outward=outward, threshold=threshold, foyer=trans(8),
                     rise_m=2.4, run_m=4, landing_m=2)
@@ -516,6 +522,34 @@ def floor_hardware(kit, hall, spine, bay, tiled_rooms):
         hatch(spine[i], direction(spine[i], spine[i + 1]))
 
 
+def extraction_hall(kit, stair, occupied):
+    yaw = orientation(stair["outward"])
+    center = local_xy(stair["low"], yaw, 16, 0)
+    ground = stair["rise_m"]
+
+    def place(x, y):
+        return local_xy(center, yaw, x, y)
+
+    corners = [place(x, y) for x in (-6, 6) for y in (-8, 8)]
+    xs, ys = zip(*corners)
+    footprint = cells(tuple(map(int, (min(xs), min(ys), max(xs), max(ys)))))
+    if footprint.intersection(occupied):
+        raise ValueError("The exit excavation overlaps another part of the research facility")
+    kit.mesh("ExcavationHall", center, ground, yaw, "ExtractionHall")
+    # The timbers retain the cuts around the edges, leaving the entire center clear.
+    for x, y, angle in ((2.5, -7.12, 180), (-1.3, -7.03, 180), (5.16, 3.35, -90),
+                        (5.14, -.55, -90), (-2.15, 7.08, 0)):
+        kit.mesh("ShoringBay", place(x, y), ground, yaw + angle, "ExtractionHall")
+    kit.lights.append(dict(xyz=[*place(-1.8, -2.2), ground + 8.5], target=[*center, ground],
+                           group="ExtractionHall", pool="daylight", warm=False, kelvin=5400,
+                           lumens=11500, radius_m=18, inner_deg=10, outer_deg=43, source_radius_m=.82))
+    for x, y in ((2.2, -4.4), (-2.25, 4.3)):
+        kit.light(place(x, y), ground+3.65, "ExtractionHall", power=1400, radius=10)
+        kit.lights[-1]["rgb"] = [.67, .82, 1.0]
+    return dict(center_m=[*center, ground], entrance_m=[*place(-6, 0), ground], corners_m=corners,
+                blueprint="/Game/Interaction/BP_ExtractionPoint", target_level="BunkerMap")
+
+
 def compile_layout(spec):
     spine = [tuple(p) for p in spec["spine"]]
     if len(spine) < 2 or any(any(type(v) is not int or v % 2 for v in p) for p in spine):
@@ -570,8 +604,11 @@ def compile_layout(spec):
         tiled_rooms = {name for name, key in floor_modules.items() if key == "LabTileFloor2"}
         floor_hardware(kit, hall, spine, bay, tiled_rooms)
     kit.hall_lamps(spine)
-    stairs = [kit.stair(p, n, group) for (p, n), group in zip(mouths, ("Entry", "Exit"))]
-    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay,
+    has_hall = bool(spec.get("extraction_hall"))
+    stairs = [kit.stair(p, n, group, has_hall and group == "Exit")
+              for (p, n), group in zip(mouths, ("Entry", "Exit"))]
+    extraction = extraction_hall(kit, stairs[-1], tiles) if has_hall else None
+    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay, extraction=extraction,
                 rooms=spec["rooms"], doorways=kit.doorways, shells=kit.shells, meshes=kit.meshes,
                 lights=kit.lights, spawn_m=[*stairs[0]["foyer"], 3.34], spawn_yaw=orientation(direction(spine[0], spine[1])))
 

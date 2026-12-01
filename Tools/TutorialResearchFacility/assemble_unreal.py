@@ -94,26 +94,30 @@ def spawn(actor_type, label, group, point, yaw=0, pitch=0):
     return actor
 
 
+def practical_light(index, row):
+    label = f"Practical_{index:02}_{row['group']}"
+    actor = spawn(u.SpotLight if "target" in row else u.PointLight, label, "Lighting", row["xyz"])
+    light = actor.light_component
+    light.set_mobility(u.ComponentMobility.MOVABLE)
+    if "target" in row:
+        actor.set_actor_rotation(u.MathLibrary.find_look_at_rotation(cm(row["xyz"]), cm(row["target"])), False)
+        light.set_editor_property("inner_cone_angle", row.get("inner_deg", 27.0))
+        light.set_editor_property("outer_cone_angle", row.get("outer_deg", 52.0))
+    light.set_editor_property("intensity_units", u.LightUnits.LUMENS)
+    light.set_intensity(row["lumens"])
+    light.set_editor_property("attenuation_radius", row["radius_m"] * 100)
+    light.set_editor_property("source_radius", row.get("source_radius_m", .10) * 100)
+    light.set_editor_property("cast_shadows", row.get("pool") in ("overlook", "daylight"))
+    if "rgb" in row:
+        light.set_light_color(u.LinearColor(*row["rgb"], 1))
+    light.set_editor_property("use_temperature", "rgb" not in row)
+    light.set_editor_property("temperature", row.get("kelvin", 3900.0 if row["warm"] else 5100.0))
+    return actor
+
+
 def light_map(layout, center):
     for index, row in enumerate(layout["lights"]):
-        label = f"Practical_{index:02}_{row['group']}"
-        actor = spawn(u.SpotLight if "target" in row else u.PointLight, label, "Lighting", row["xyz"])
-        light = actor.light_component
-        light.set_mobility(u.ComponentMobility.MOVABLE)
-        if "target" in row:
-            actor.set_actor_rotation(u.MathLibrary.find_look_at_rotation(cm(row["xyz"]), cm(row["target"])), False)
-            light.set_editor_property("inner_cone_angle", 27.0)
-            light.set_editor_property("outer_cone_angle", 52.0)
-        light.set_editor_property("intensity_units", u.LightUnits.LUMENS)
-        light.set_intensity(row["lumens"])
-        light.set_editor_property("attenuation_radius", row["radius_m"] * 100)
-        light.set_editor_property("source_radius", 10.0)
-        # Hall spots face the floor. Reserve the local shadow map for the railing silhouette.
-        light.set_editor_property("cast_shadows", row.get("pool") == "overlook")
-        if "rgb" in row:
-            light.set_light_color(u.LinearColor(*row["rgb"], 1))
-        light.set_editor_property("use_temperature", "rgb" not in row)
-        light.set_editor_property("temperature", row.get("kelvin", 3900.0 if row["warm"] else 5100.0))
+        practical_light(index, row)
     for label, pitch, yaw, intensity, rgb, shadows in (
         ("Overhead_Bounce", -61, -43, 1.65, (.86, .91, 1), True),
         ("Soft_Fill", -47, 135, .82, (1, .91, .78), False),
@@ -157,6 +161,10 @@ def overview(layout, center):
     # Keep the shipped overview framing for its layout, and include larger or translated variants.
     half_w = max(abs(y-cy)+1 for _, y, _ in floors)
     half_h = max(abs(x-cx)+1 for x, _, _ in floors)
+    if layout["extraction"]:
+        corners = layout["extraction"]["corners_m"]
+        half_w = max(half_w, max(abs(y-cy) for _, y in corners))
+        half_h = max(half_h, max(abs(x-cx) for x, _ in corners))
     width_m = max(68, 2.12 * half_w, 2.12 * half_h * component.get_editor_property("aspect_ratio"))
     component.set_editor_property("ortho_width", width_m * 100)
 
@@ -178,6 +186,29 @@ def overlook_barrier(bay):
     comp.set_collision_response_to_channel(u.CollisionChannel.ECC_PAWN, u.CollisionResponseType.ECR_BLOCK)
 
 
+def extraction_point(extraction):
+    point_class = u.EditorAssetLibrary.load_blueprint_class(extraction["blueprint"])
+    if not point_class:
+        raise FileNotFoundError(extraction["blueprint"])
+    point = spawn(point_class, "Tutorial_ExtractionPoint", "ExtractionHall", extraction["center_m"])
+    point.set_editor_property("target_level_name", extraction["target_level"])
+    # Use the actor's animated sprites with an unlit smoke material for this underground room.
+    smoke = u.load_asset("/Game/Environment/TutorialResearchFacility/Materials/M_TRF_ExtractionSmoke")
+    if not smoke:
+        raise FileNotFoundError("M_TRF_ExtractionSmoke")
+    point.set_editor_property("extraction_particle_system", None)
+    point.set_editor_property("smoke_signal_sprite_material", smoke)
+    point.set_editor_property("enable_fallback_particle_effect", False)
+    point.set_editor_property("enable_smoke_signal_effect", True)
+    point.set_editor_property("smoke_signal_base_height", 15.0)
+    point.set_editor_property("smoke_signal_column_height", 280.0)
+    point.set_editor_property("smoke_signal_top_diameter", 205.0)
+    point.set_editor_property("smoke_signal_wind_speed_cm_per_second", 26.0)
+    point.set_editor_property("smoke_signal_base_color", u.LinearColor(.035, 1.0, .15, 1.0))
+    point.set_editor_property("smoke_signal_top_color", u.LinearColor(.11, .53, .16, 1.0))
+    return point
+
+
 def populate(world, layout, meshes):
     settings = world.get_world_settings()
     settings.set_editor_property("kill_z", -1200)
@@ -197,6 +228,9 @@ def populate(world, layout, meshes):
             actor.set_actor_enable_collision(False)
     if layout["flood_bay"]:
         overlook_barrier(layout["flood_bay"])
+    extraction = layout["extraction"]
+    if extraction:
+        extraction_point(extraction)
     spawn(u.PlayerStart, "Tutorial_Entry_PlayerStart", "Entry", layout["spawn_m"], layout["spawn_yaw"])
     xs, ys = zip(*layout["spine"])
     center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)

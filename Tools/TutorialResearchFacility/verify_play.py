@@ -68,6 +68,8 @@ class WalkTest:
         turns = [f"HallTurn{i:02d}" for i in range(1, len(self.layout["spine"]) - 1)]
         self.names = (["EntryFoyer", "EntryThreshold", "EntryLanding", "EntryRampFoot"] + turns +
                       ["ExitRampFoot", "ExitLanding", "ExitThreshold", "ExitFoyer"])
+        if self.layout["extraction"]:
+            self.names.extend(("ExtractionHallEntrance", "ExtractionPoint"))
         assert len(self.names) == len(self.points)
         # Cross the threshold onto each authored finish and return to the hall.
         finishes = {room["name"]: room for room in self.layout["rooms"] if room.get("floor_module")}
@@ -270,7 +272,7 @@ class WalkTest:
                         self.start_walk(world, pawn, game)
             elif self.stage == "walking":
                 if not self.levels.is_in_play_in_editor():
-                    raise RuntimeError("PIE ended before arrival at the exit foyer")
+                    raise RuntimeError("PIE ended before the final route checkpoint")
                 self.walk()
         except Exception:
             self.finish(traceback.format_exc())

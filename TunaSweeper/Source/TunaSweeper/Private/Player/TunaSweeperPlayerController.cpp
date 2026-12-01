@@ -1,4 +1,5 @@
 #include "Player/TunaSweeperPlayerController.h"
+#include "Interaction/TutorialEntryKiosk.h"
 #include "UI/Astra/IconEditorGPT6Astra.h"
 #include "UI/Astra/EncyclopediaGPT6Astra.h"
 
@@ -432,6 +433,7 @@ void ATunaSweeperPlayerController::SetDeveloperAlwaysSlowPresentationPreference(
 void ATunaSweeperPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	ATutorialEntryKiosk::RecordTutorialArrival(this);
 	if (IsLocalController() && GetGameInstance())
 	{
 		if (auto* Achievements = GetGameInstance()->GetSubsystem<UTunaSweeperAchievementSubsystem>())
@@ -1026,13 +1028,34 @@ bool ATunaSweeperPlayerController::StartDialogueSequence(
 	const float CharactersPerSecond = TunaGameInstance
 		? TunaGameInstance->GetDialogueCharactersPerSecond()
 		: 5.0f;
-	DialogueWidget->StartDialogue(DialogueLines, CharactersPerSecond);
+	TArray<FTunaSweeperDialogueLine> PresentedLines = DialogueLines;
+	const auto* Scenarios = TunaGameInstance ? TunaGameInstance->GetSubsystem<UTunaSweeperScenarioSubsystem>() : nullptr;
+	if (!CompletionFlag.IsNone() && IsBunkerMap() && Scenarios && CompletionFlag == Scenarios->GetBaseMoleIntroductionFlag())
+	{
+		for (TActorIterator<ATutorialEntryKiosk> It(GetWorld()); It; ++It)
+		{
+			auto& ExitLine = PresentedLines.AddDefaulted_GetRef();
+			ExitLine.SpeakerName = TunaGameInstance->ResolveLocalizedText(TEXT("ui.tutorial.speaker_mole"), FText::GetEmpty());
+			ExitLine.DialogueText = TunaGameInstance->ResolveLocalizedText(TEXT("ui.tutorial.mole_exit"), FText::GetEmpty());
+			ExitLine.bUseCameraFocus = true;
+			ExitLine.CameraFocusLocation = It->GetExitFocusLocation();
+			break;
+		}
+	}
+	DialogueWidget->StartDialogue(PresentedLines, CharactersPerSecond);
 
 	FInputModeUIOnly InputMode;
 	InputMode.SetWidgetToFocus(DialogueWidget->TakeWidget());
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(InputMode);
 	DialogueWidget->SetKeyboardFocus();
+	return true;
+}
+
+bool ATunaSweeperPlayerController::StartDialogueWithCallback(const TArray<FTunaSweeperDialogueLine>& Lines, FSimpleDelegate OnFinished)
+{
+	if (!StartDialogueSequence(Lines, NAME_None)) return false;
+	DialogueReturned = MoveTemp(OnFinished);
 	return true;
 }
 
@@ -1183,6 +1206,9 @@ void ATunaSweeperPlayerController::FinishDialogueCameraReturn()
 	bDialogueCameraHasFocus = false;
 	bDialogueSequenceActive = false;
 	ApplyDefaultGameInputMode();
+	FSimpleDelegate Finished = MoveTemp(DialogueReturned);
+	DialogueReturned.Unbind();
+	Finished.ExecuteIfBound();
 }
 
 void ATunaSweeperPlayerController::CancelPawnGameplayActions() const

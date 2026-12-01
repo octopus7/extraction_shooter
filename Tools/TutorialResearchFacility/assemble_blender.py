@@ -114,15 +114,25 @@ def build(args):
         color = (1, .74, .48) if p["warm"] else (.82, .91, 1)
         if "target" in p:
             color = {"hall": (.86,.92,1), "turn": (1,.76,.55), "reader": (1,.68,.42),
-                     "overlook": (.72,.86,1)}[p["pool"]]
+                     "overlook": (.72,.86,1), "daylight": (1, .95, .85)}[p["pool"]]
             lamp = light(scene, f'{p["group"]}_Pool_{i:02}', "SPOT", p["xyz"], color, p["lumens"] * .09)
             lamp.rotation_euler = (Vector(p["target"]) - lamp.location).to_track_quat("-Z", "Y").to_euler()
-            lamp.data.spot_size, lamp.data.spot_blend = math.radians(104), .6
-            lamp.data.shadow_soft_size = .10
+            lamp.data.spot_size = math.radians(2 * p.get("outer_deg", 52))
+            lamp.data.spot_blend = 1 - p["inner_deg"] / p["outer_deg"] if "inner_deg" in p else .6
+            lamp.data.shadow_soft_size = p.get("source_radius_m", .1)
             lamp.data.use_custom_distance, lamp.data.cutoff_distance = True, p["radius_m"]
         else:
             lamp = light(scene, f'{p["group"]}_Light_{i:02}', "POINT", p["xyz"], p.get("rgb", color), p["lumens"] * .043)
             lamp.data.shadow_soft_size = .35
+    if layout["extraction"]:
+        extraction = layout["extraction"]
+        point = bpy.data.objects.new("Tutorial_ExtractionPoint", None)
+        bpy.data.collections["ExtractionHall"].objects.link(point)
+        point.empty_display_type = "CIRCLE"
+        point.empty_display_size = 2.0
+        point.location = extraction["center_m"]
+        point["Unreal Blueprint"] = extraction["blueprint"]
+        point["Destination"] = extraction["target_level"]
     sun = light(scene, "Overhead diffuse light", "SUN", (0, 0, 12), (1, .90, .78), 1.45)
     sun.rotation_euler = tuple(math.radians(a) for a in (25, -32, -34))
     sun.data.angle = math.radians(16)

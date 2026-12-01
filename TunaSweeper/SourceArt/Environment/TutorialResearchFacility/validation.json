@@ -31,7 +31,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 130
+      "instances": 129
     },
     "Wall1": {
       "group": "Architecture",
@@ -933,14 +933,44 @@
         "BASE_COLOR"
       ],
       "instances": 1
+    },
+    "ExcavationHall": {
+      "group": "Excavation",
+      "triangles": 2946,
+      "source_uv_channels": 1,
+      "render_uv_channels": 2,
+      "simple_collision": 6,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
+    },
+    "ShoringBay": {
+      "group": "Excavation",
+      "triangles": 252,
+      "source_uv_channels": 1,
+      "render_uv_channels": 2,
+      "simple_collision": 1,
+      "texture_wh": [
+        512,
+        512
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 5
     }
   },
-  "unique_meshes": 61,
-  "unique_materials": 61,
-  "unique_basecolor_textures": 61,
-  "static_mesh_instances": 579,
-  "unique_triangles": 100404,
-  "placed_triangles": 254758,
+  "unique_meshes": 63,
+  "unique_materials": 63,
+  "unique_basecolor_textures": 63,
+  "static_mesh_instances": 584,
+  "unique_triangles": 103602,
+  "placed_triangles": 258872,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,

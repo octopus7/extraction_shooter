@@ -156,9 +156,29 @@ def verify_level():
             target = u.Vector(*(v*100 for v in p["target"]))
             aim = (target - lamp.get_actor_location()).normal()
             assert aim.dot(lamp.get_actor_forward_vector()) > .999, p
+            if p.get("pool") == "daylight":
+                comp = lamp.light_component
+                close([comp.get_editor_property(key) for key in
+                       ("inner_cone_angle", "outer_cone_angle", "source_radius", "temperature")],
+                      [p["inner_deg"], p["outer_deg"], p["source_radius_m"]*100, p["kelvin"]], .01, "Daylight")
+                assert comp.get_editor_property("cast_shadows") and comp.get_editor_property("use_temperature")
         if "rgb" in p:
             tint = lamp.light_component.get_light_color()
             close([tint.r, tint.g, tint.b], p["rgb"], .012, p["group"])
+    extraction = layout["extraction"]
+    if extraction:
+        actor_class = u.EditorAssetLibrary.load_blueprint_class(extraction["blueprint"])
+        points = u.GameplayStatics.get_all_actors_of_class(world, actor_class)
+        assert len(points) == 1 and points[0].get_actor_label() == "Tutorial_ExtractionPoint", points
+        point = points[0]
+        close(xyz(point.get_actor_location()), [100*v for v in extraction["center_m"]], .1, "Extraction center")
+        assert str(point.get_editor_property("target_level_name")) == extraction["target_level"]
+        assert point.get_editor_property("extraction_hold_seconds") > 0 and point.get_editor_property("extraction_radius") > 0
+        for channel in ("smoke_signal_base_color", "smoke_signal_top_color"):
+            color = point.get_editor_property(channel)
+            assert color.g > color.r * 2 and color.g > color.b * 2
+        assert point.get_editor_property("enable_smoke_signal_effect") and not point.get_editor_property("extraction_particle_system")
+        assert point.get_editor_property("smoke_signal_sprite_material").get_name() == "M_TRF_ExtractionSmoke"
     return layout, counts
 
 
@@ -168,7 +188,10 @@ def route_points(layout):
         dx, dy = stair["outward"]
         distances = (8, 6, 4, 0) if reverse else (0, 4, 6, 8)
         return [(x + dx*t, y + dy*t, 2.4 * max(0, min(t / 4, 1))) for t in distances]
-    return flight(layout["stairs"][0], True) + [(*p, 0) for p in layout["spine"][1:-1]] + flight(layout["stairs"][-1], False)
+    points = flight(layout["stairs"][0], True) + [(*p, 0) for p in layout["spine"][1:-1]] + flight(layout["stairs"][-1], False)
+    if layout["extraction"]:
+        points.extend((layout["extraction"]["entrance_m"], layout["extraction"]["center_m"]))
+    return points
 
 
 def control_sightlines(world, layout, pawn):
@@ -240,6 +263,11 @@ def collision_route(world, layout, pawn):
         doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
     result = dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
                   rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    if layout["extraction"]:
+        x, y, z = layout["extraction"]["center_m"]
+        # Sample a 6 x 8 m usable area around the smoke column, including the full extraction ring.
+        result["extraction_hall_floor_samples"] = sum(check([(x-3, y+dy, z), (x+3, y+dy, z)])[0]
+                                                       for dy in range(-4, 5))
     result["control_visible_screens_per_seat"] = control_sightlines(world, layout, pawn)
     floor_contacts = 0
     for p in layout["meshes"]:

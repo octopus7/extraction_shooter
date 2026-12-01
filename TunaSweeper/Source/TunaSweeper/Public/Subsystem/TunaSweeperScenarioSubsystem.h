@@ -64,6 +64,7 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	bool LoadScenarioData(bool bForceReload = false);
+	FName GetBaseMoleIntroductionFlag() const;
 	bool TryResolveScenario(
 		FName TriggerName,
 		FName LevelName,

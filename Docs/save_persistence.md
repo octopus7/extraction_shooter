@@ -1,5 +1,11 @@
 # Save/Load Persistence Contract
 
+## Research facility tutorial
+
+The first Mole conversation uses the active scenario pack's existing completion flag. When that conversation is complete, the base exit passage offers the tutorial once per gameplay slot. Choosing No records `tutorial.facility.skipped` in `CompletedScenarioFlags`. Reaching the tutorial map records `tutorial.facility.visited`. Either flag suppresses future passage prompts. A visit takes precedence over a previous skip for the kiosk glow. The kiosk remains usable in both states. Older slots without these flags receive the offer when eligible.
+
+Entry and extraction save the current gameplay inventory and quick slots. The tutorial return bypasses raid extraction achievement, quest and XP processing. Cameras, widget selection, glow animation and extraction hold time are transient. No save version change is required.
+
 ## Progress telemetry
 
 Gameplay slot saves retain `ProgressTelemetryRunId` and `ProgressTelemetryQuestMilestones`. Older saves read with empty defaults and receive a run ID on the first save with reporting enabled. Slot selection or deletion clears the previous slot's runtime telemetry state. A successful slot write records newly observed quest milestones for one best-effort dispatch. Failed slot writes keep the observations pending for a later successful write in the same slot. Loading a slot does not replay reported quest milestones.
