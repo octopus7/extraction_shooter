@@ -14,7 +14,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environment/TutorialResearchFacility"
 FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "FloodKit",
             "UpperWall", "Ventilation", "FloorServices", "LabFloor", "CorridorFloor", "FloorHardware",
-            "ServerPower", "ClinicalWork", "OfficeClutter")
+            "ServerPower", "ClinicalWork", "OfficeClutter", "ControlDisplays", "OperatorConsole", "CommandJib")
 FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
 NONBLOCKING = {"FloodWater2", "FloorCableRun", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -297,6 +297,12 @@ class Facility:
             row = self.mesh(key, (x0 + x, y0 + y), z, yaw, name)
             if key == "LabDesk":
                 desk = row
+            elif key == "MonitorWall":
+                # The display bank casts a soft pool along its plinth and the front aisle.
+                for lateral in (-1.6, 1.6):
+                    pos = local_xy(row["location_m"][:2], yaw, lateral, -.72)
+                    self.light(pos, z + 1.55, name, power=430, radius=3.5)
+                    self.lights[-1]["rgb"] = [.40, .78, .94]
         for key, dx, dy, z, angle in room.get("desktop", []):
             if desk is None:
                 raise ValueError(f"{name} has desk props without a desk")

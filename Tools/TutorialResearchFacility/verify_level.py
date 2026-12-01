@@ -12,7 +12,7 @@ import traceback
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import FAMILIES, NONBLOCKING, SOURCE, compile_layout
+from assemble_layout import FAMILIES, NONBLOCKING, SOURCE, compile_layout, local_xy
 
 DEST = "/Game/Environment/TutorialResearchFacility"
 MAP = "/Game/Maps/TutorialResearchFacilityMap"
@@ -171,6 +171,36 @@ def route_points(layout):
     return flight(layout["stairs"][0], True) + [(*p, 0) for p in layout["spine"][1:-1]] + flight(layout["stairs"][-1], False)
 
 
+def control_sightlines(world, layout, pawn):
+    screens = next((p for p in layout["meshes"] if p["key"] == "MonitorWall"), None)
+    if not screens:
+        return {}
+    display = next(a for a in read(SOURCE / "ControlDisplays/manifest.json")["assets"] if a["key"] == "MonitorWall")
+    jib = next(a for a in read(SOURCE / "CommandJib/manifest.json")["assets"] if a["key"] == "CommanderJibSeat")
+
+    def world_point(placement, offset):
+        x, y, z = placement["location_m"]
+        px, py = local_xy((x, y), placement["yaw"], *offset[:2])
+        return u.Vector(px * 100, py * 100, (z + offset[2]) * 100)
+
+    targets = [world_point(screens, point) for point in display["screen_centers_m"]]
+    assert len(targets) == display["grid_rows"] * display["grid_columns"] == 12
+    views = {}
+    for p in layout["meshes"]:
+        if p["group"] != screens["group"] or p["key"] not in ("WorkChair", "CommanderJibSeat"):
+            continue
+        eye = world_point(p, jib["seat_eye_m"] if p["key"] == "CommanderJibSeat" else (0, 0, 1.18))
+        for i, target in enumerate(targets):
+            end = target + (target - eye).normal() * 8
+            hit = u.SystemLibrary.line_trace_single(world, eye, end, u.TraceTypeQuery.TRACE_TYPE_QUERY1,
+                                                     True, [pawn], u.DrawDebugTrace.NONE, True)
+            actors = [] if not hit else [v.get_actor_label() for v in hit.to_tuple() if isinstance(v, u.Actor)]
+            assert screens["label"] in actors, ("Blocked monitor", p["label"], i + 1, actors)
+        views[p["label"]] = len(targets)
+    assert len(views) == 7
+    return views
+
+
 def collision_route(world, layout, pawn):
     """Check support, height and clearance at player-size intervals in a live physics world."""
     capsule = pawn.capsule_component
@@ -210,6 +240,7 @@ def collision_route(world, layout, pawn):
         doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
     result = dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
                   rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    result["control_visible_screens_per_seat"] = control_sightlines(world, layout, pawn)
     floor_contacts = 0
     for p in layout["meshes"]:
         if p["key"] not in ("FloorHatch", "LinearDrain2"):

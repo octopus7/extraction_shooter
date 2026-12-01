@@ -1,0 +1,296 @@
+{
+  "units": "metres",
+  "axis_contract": "Source +X north, +Y east, +Z up. Identity FBX exports pre-mirror Y and reverse winding, -Y forward / +Z up. The scene uses metres; FBX model nodes apply the centimetre conversion.",
+  "paint": "Dedicated original built-in ImageGen atlas; sRGB paint in RGB, phosphor emission mask in alpha. The material is opaque.",
+  "paint_prompts": {
+    "OperatorDesk": "Use case: stylized-concept. Asset: an original square RGB game texture sheet for the surface of an underground scientific control room console, clean professional late-industrial instrumentation. Flat orthographic UV base-colour paint, edge-to-edge, perfectly divided into four equal quadrants meeting at the center. TOP LEFT: a full-bleed seamless even patch of desaturated pale sage grey hard-wearing powder-coated control-desk enamel, very restrained small wear, no object edges, screws or seams, no illumination gradients. TOP RIGHT: a full-bleed seamless uniform matte blue charcoal graphite equipment polymer swatch, subtly worn fine grain, consistent mid-dark exposure, no hardware or lighting. LOWER LEFT: on an unlit near-black teal background a vertically stacked array of TWO separate low, wide rectangular monochrome scientific CRT trace strips. Each strip runs across almost the entire quadrant, looks like a real vintage instrument display with crisp thin desaturated pale mint phosphor vector line traces on fine evenly spaced graticule, first a continuous rolling pulse waveform, second a group of segmented level meters with one tiny amber tick. Thin, legible graphic traces at game scale, low-glare flat, NO screen housing. LOWER RIGHT: a single large vintage physical data-entry instrument keyboard drawn as a pure front / above elevation, wide about 2.6:1 centered edge to edge horizontally. Realistic orderly compact five rows of staggered pale warm grey alphanumeric keycaps, long off-center space bar, graphite field, several muted ochre function keys. Mostly unlettered with a few geometric fingertip markings, no readable wording. Fine industrial prop surface quality, deep restrained colors. The upper half must be entirely plain material swatches. Everything perfectly flat, no perspective, no cast shadows, no rendered desk, no titles, brands, logo, background margins or outer frame. One square opaque texture atlas."
+  },
+  "assets": [
+    {
+      "key": "OperatorDesk",
+      "name": "SM_TRF_OperatorDesk",
+      "mesh": "Models/SM_TRF_OperatorDesk.fbx",
+      "model": "Models/SM_TRF_OperatorDesk.fbx",
+      "texture": "Textures/T_TRF_OperatorDesk_BC.png",
+      "material": "M_TRF_OperatorDesk",
+      "materials": [
+        "M_TRF_OperatorDesk"
+      ],
+      "material_slots": 1,
+      "roughness": 0.56,
+      "metallic": 0.17,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0.95,
+      "triangles": 4786,
+      "vertices": 2761,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 8810,
+      "triangle_uv_count": 14358,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -2.4,
+        -0.53,
+        0.0,
+        2.4,
+        0.53,
+        0.995
+      ],
+      "dimensions_m": [
+        4.8,
+        1.06,
+        0.995
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 8,
+      "ucx_count": 8,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_00",
+          "bounds_m": [
+            -2.391,
+            -0.519,
+            0.69,
+            2.391,
+            0.519,
+            0.77
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_01",
+          "bounds_m": [
+            -2.328,
+            0.0,
+            0.769,
+            2.328,
+            0.24,
+            0.879
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_02",
+          "bounds_m": [
+            -2.316,
+            0.24,
+            0.769,
+            2.316,
+            0.493,
+            0.988
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_03",
+          "bounds_m": [
+            -2.265,
+            0.225,
+            0.456,
+            2.265,
+            0.464,
+            0.687
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_04",
+          "bounds_m": [
+            -2.345,
+            -0.427,
+            0,
+            -2.145,
+            0.414,
+            0.686
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_05",
+          "bounds_m": [
+            -0.885,
+            -0.427,
+            0,
+            -0.685,
+            0.414,
+            0.686
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_06",
+          "bounds_m": [
+            0.685,
+            -0.427,
+            0,
+            0.885,
+            0.414,
+            0.686
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OperatorDesk_07",
+          "bounds_m": [
+            2.145,
+            -0.427,
+            0,
+            2.345,
+            0.414,
+            0.686
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -2.391,
+            -0.519,
+            0.69
+          ],
+          [
+            2.391,
+            0.519,
+            0.77
+          ]
+        ],
+        [
+          [
+            -2.328,
+            0.0,
+            0.769
+          ],
+          [
+            2.328,
+            0.24,
+            0.879
+          ]
+        ],
+        [
+          [
+            -2.316,
+            0.24,
+            0.769
+          ],
+          [
+            2.316,
+            0.493,
+            0.988
+          ]
+        ],
+        [
+          [
+            -2.265,
+            0.225,
+            0.456
+          ],
+          [
+            2.265,
+            0.464,
+            0.687
+          ]
+        ],
+        [
+          [
+            -2.345,
+            -0.427,
+            0
+          ],
+          [
+            -2.145,
+            0.414,
+            0.686
+          ]
+        ],
+        [
+          [
+            -0.885,
+            -0.427,
+            0
+          ],
+          [
+            -0.685,
+            0.414,
+            0.686
+          ]
+        ],
+        [
+          [
+            0.685,
+            -0.427,
+            0
+          ],
+          [
+            0.885,
+            0.414,
+            0.686
+          ]
+        ],
+        [
+          [
+            2.145,
+            -0.427,
+            0
+          ],
+          [
+            2.345,
+            0.414,
+            0.686
+          ]
+        ]
+      ],
+      "pivot": "Floor centre. The keyboard and wrist-pad side faces local -Y.",
+      "mount": "floor",
+      "front_axis": "-Y",
+      "operator_view_axis": "+Y",
+      "seat_pivots_m": [
+        [
+          -1.57,
+          -0.72,
+          0
+        ],
+        [
+          0,
+          -0.72,
+          0
+        ],
+        [
+          1.57,
+          -0.72,
+          0
+        ]
+      ],
+      "worktop_height_m": 0.77,
+      "keyset_face_height_at_centre_m": 0.791,
+      "work_chair_yaw_relative_to_desk_degrees": 180,
+      "emissive_mask": "The base-colour alpha carries only the pulse traces, graticules and level-meter phosphor.",
+      "features": "A continuous sage-enamel worktop on four cantilever frames. Three independent five-row keysets, wrist rests, ochre trackballs, flush trace displays, jog controls, faders, an intercom receiver and a suspended rear wiring trough."
+    }
+  ],
+  "validation": {
+    "method": "Blender 4.5.12 fresh source and independent FBX import. Both UV sets have non-zero triangle area, render components and all eight convex hulls are closed, and all paint UV corners and positions match after FBX handedness conversion. The embedded source texture matches the external sRGB PNG.",
+    "assets": {
+      "OperatorDesk": {
+        "triangles": 4786,
+        "vertices": 2761,
+        "hulls": 8,
+        "source_uv_triangle_area_min": {
+          "UVMap": 1.4131931038718903e-06,
+          "LightmapUV": 4.9405226576482164e-08
+        },
+        "fbx_uv_triangle_area_min": {
+          "UVMap": 1.4131931038718903e-06,
+          "LightmapUV": 4.9405226576482164e-08
+        },
+        "max_fbx_position_error_m": 0.0,
+        "fbx_unit_scale_factor": 1,
+        "fbx_model_node_scale": [100, 100, 100],
+        "fbx_sha256": "267c7481b52c0f9aa4c4a26b11ab485128aa6964c2dad8b638b30c0451c9d71c",
+        "texture_sha256": "b4a0f5b04c15b78c3d62686f015debce0b5e5e5bd6838f35bc64fb0df16ce0db"
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "units": "metres",
+  "axis_contract": "Source +X north, +Y east, +Z up. The separate FBX export mirrors Y and reverses winding for UE. The FBX uses centimetres.",
+  "paint": "Original ImageGen contact sheet of twelve underground facility CCTV and diagnostic pictures, individually edge-padded on a unique 2048 × 1024 sRGB atlas alongside powder-coated steel, stamped ventilation, and indicator samples. Alpha is an opaque material emission mask.",
+  "assets": [
+    {
+      "key": "MonitorWall",
+      "name": "SM_TRF_MonitorWall",
+      "mesh": "Models/SM_TRF_MonitorWall.fbx",
+      "model": "Models/SM_TRF_MonitorWall.fbx",
+      "texture": "Textures/T_TRF_MonitorWall_BC.png",
+      "material": "M_TRF_MonitorWall",
+      "materials": [
+        "M_TRF_MonitorWall"
+      ],
+      "material_slots": 1,
+      "roughness": 0.52,
+      "metallic": 0.17,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 1.05,
+      "triangles": 5596,
+      "vertices": 3000,
+      "faces": 2502,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 10600,
+      "triangle_uv_count": 16788,
+      "texture_size": [
+        2048,
+        1024
+      ],
+      "bounds_m": [
+        -3.3,
+        -0.445,
+        0.0,
+        3.3,
+        0.445,
+        3.121
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 2,
+      "ucx_count": 2,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_MonitorWall_00",
+          "bounds_m": [
+            -3.3,
+            -0.445,
+            0.0,
+            3.3,
+            0.445,
+            0.534
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_MonitorWall_01",
+          "bounds_m": [
+            -3.291,
+            -0.423,
+            0.534,
+            3.291,
+            0.428,
+            3.121
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -3.3,
+            -0.445,
+            0.0
+          ],
+          [
+            3.3,
+            0.445,
+            0.534
+          ]
+        ],
+        [
+          [
+            -3.291,
+            -0.423,
+            0.534
+          ],
+          [
+            3.291,
+            0.428,
+            3.121
+          ]
+        ]
+      ],
+      "pivot": "Floor centre. The monitor glass and service latches face local -Y.",
+      "front_axis": "-Y",
+      "screen_front_normal": [
+        -0.0,
+        -0.96363,
+        0.267238
+      ],
+      "screen_tilt_degrees": 15.5,
+      "grid_columns": 4,
+      "grid_rows": 3,
+      "screen_order": "Left to right across each row, top row first, viewed from local -Y.",
+      "screen_centers_m": [
+        [
+          -2.46,
+          0.162511,
+          2.69386
+        ],
+        [
+          -0.82,
+          0.162511,
+          2.69386
+        ],
+        [
+          0.82,
+          0.162511,
+          2.69386
+        ],
+        [
+          2.46,
+          0.162511,
+          2.69386
+        ],
+        [
+          -2.46,
+          -0.070788,
+          1.85261
+        ],
+        [
+          -0.82,
+          -0.070788,
+          1.85261
+        ],
+        [
+          0.82,
+          -0.070788,
+          1.85261
+        ],
+        [
+          2.46,
+          -0.070788,
+          1.85261
+        ],
+        [
+          -2.46,
+          -0.304087,
+          1.011361
+        ],
+        [
+          -0.82,
+          -0.304087,
+          1.011361
+        ],
+        [
+          0.82,
+          -0.304087,
+          1.011361
+        ],
+        [
+          2.46,
+          -0.304087,
+          1.011361
+        ]
+      ],
+      "screen_feeds": [
+        "Access corridor camera",
+        "Facility floorplan",
+        "Pump station camera",
+        "Oscillograph",
+        "Coolant levels",
+        "Ventilation gallery camera",
+        "Thermal pipe camera",
+        "Loading bay camera",
+        "Server aisle camera",
+        "Impeller section",
+        "Electrical load history",
+        "Access stair camera"
+      ],
+      "emissive_mask": "Base colour alpha isolates the twelve screens and their locator lenses. Hardware is opaque and non-emissive.",
+      "features": "Twelve individually rounded and inset displays on three carriers, inset rear electronics and cooling cassettes, four rear posts, folded vented service podium and perforated upper cable raceway."
+    }
+  ],
+  "validation": {
+    "method": "Fresh Blender 4.5.12 source open, separate FBX import, and raw FBX unit and geometry inspection.",
+    "binary_fbx_version": 7400,
+    "fbx_dimensions_cm": [
+      660.0,
+      89.0,
+      312.1
+    ],
+    "fbx_sha256": "9c35d6ec06be65157d3331b0e686dd26421d4ee0affe3bc83153a8e6628e59f6",
+    "texture_sha256": "960d580fb315e8e48aa58d4065c9544c6cf2c00b0cd80c69af2fcbc649ac011f",
+    "paint_atlas_matches_packed_image": true,
+    "screen_caps_checked": 12,
+    "screen_texture_regions": 12,
+    "screen_thumbnail_min_rgb_distance_255": 27.88,
+    "source_and_fbx_closed_mesh_components": 101,
+    "simple_convex_hulls": 2,
+    "source_min_uv_triangle_area": {
+      "UVMap": 3.864332029479556e-06,
+      "LightmapUV": 1.8227037656970424e-08
+    },
+    "fbx_min_uv_triangle_area": {
+      "UVMap": 3.864332029479556e-06,
+      "LightmapUV": 1.8227037656970424e-08
+    },
+    "max_fbx_position_error_m": 2.980232238769531e-07
+  }
+}

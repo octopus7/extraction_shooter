@@ -202,6 +202,9 @@ def build(args):
         ("ClinicOffice", (-4.15,16.45,4.55), (-4.25,20.35,.65), 22),
         ("BioWorkstation", (13.35,-9.13,2.20), (11.71,-7.02,.97), 27),
         ("LabThreshold", (5.45,-7.20,3.95), (8.75,-8.38,.14), 22),
+        ("ControlRoom", (-8.05,5.20,7.15), (-14.12,-2.10,.97), 23),
+        ("CommandJib", (-18.80,-2.35,3.00), (-13.90,2.02,1.50), 28),
+        ("CommanderView", (-13.90,1.24,2.79), (-14,-7.10,1.89), 26),
     ]:
         scene.camera = camera(scene, title, eye, target, lens=lens)
         scene.render.resolution_x, scene.render.resolution_y = 1300, 780

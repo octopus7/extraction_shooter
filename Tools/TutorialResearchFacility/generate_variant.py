@@ -37,6 +37,8 @@ def place_room(template, original_normal, normal, bounds):
     room["bounds"] = bounds
     room["props"] = [[key, *pose(*transform)] for key, *transform in template["props"]]
     room["fixtures"] = [pose(*fixture) for fixture in template["fixtures"]]
+    if "walk_checks" in room:
+        room["walk_checks"] = [[label, *rotate_point(x, y)] for label, x, y in template["walk_checks"]]
     # Desktop items already use the desk's local coordinates. The partition's
     # tangent rotates with its inward normal, preserving the authored door offset.
     return room

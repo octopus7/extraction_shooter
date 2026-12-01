@@ -31,7 +31,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 118
+      "instances": 130
     },
     "Wall1": {
       "group": "Architecture",
@@ -61,7 +61,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 33
+      "instances": 34
     },
     "CornerOut": {
       "group": "Architecture",
@@ -76,7 +76,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 17
+      "instances": 18
     },
     "Window2": {
       "group": "Architecture",
@@ -106,7 +106,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 5
+      "instances": 6
     },
     "SecurityDoor": {
       "group": "Architecture",
@@ -121,7 +121,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 5
+      "instances": 6
     },
     "CardReader": {
       "group": "Architecture",
@@ -136,7 +136,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 5
+      "instances": 6
     },
     "WallLamp": {
       "group": "Architecture",
@@ -151,7 +151,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 32
+      "instances": 37
     },
     "LabDesk": {
       "group": "Furnishings",
@@ -181,7 +181,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 3
+      "instances": 9
     },
     "LabSink": {
       "group": "Furnishings",
@@ -256,7 +256,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 2
+      "instances": 3
     },
     "DocumentTray": {
       "group": "Furnishings",
@@ -742,7 +742,7 @@
         "NORMAL",
         "ROUGHNESS"
       ],
-      "instances": 72
+      "instances": 108
     },
     "FloorHatch": {
       "group": "FloorHardware",
@@ -791,7 +791,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 2
+      "instances": 8
     },
     "PowerSwitchboard": {
       "group": "ServerPower",
@@ -872,7 +872,7 @@
       "texture_maps": [
         "BASE_COLOR"
       ],
-      "instances": 4
+      "instances": 5
     },
     "ShiftFolder": {
       "group": "OfficeClutter",
@@ -888,14 +888,59 @@
         "BASE_COLOR"
       ],
       "instances": 3
+    },
+    "MonitorWall": {
+      "group": "ControlDisplays",
+      "triangles": 5596,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 2,
+      "texture_wh": [
+        2048,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
+    },
+    "OperatorDesk": {
+      "group": "OperatorConsole",
+      "triangles": 4786,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 8,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
+    },
+    "CommanderJibSeat": {
+      "group": "CommandJib",
+      "triangles": 8550,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 19,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
     }
   },
-  "unique_meshes": 58,
-  "unique_materials": 58,
-  "unique_basecolor_textures": 58,
-  "static_mesh_instances": 503,
-  "unique_triangles": 81472,
-  "placed_triangles": 193776,
+  "unique_meshes": 61,
+  "unique_materials": 61,
+  "unique_basecolor_textures": 61,
+  "static_mesh_instances": 579,
+  "unique_triangles": 100404,
+  "placed_triangles": 254758,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,

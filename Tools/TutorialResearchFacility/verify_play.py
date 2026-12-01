@@ -70,7 +70,7 @@ class WalkTest:
                       ["ExitRampFoot", "ExitLanding", "ExitThreshold", "ExitFoyer"])
         assert len(self.names) == len(self.points)
         # Cross the threshold onto each authored finish and return to the hall.
-        finishes = {room["name"] for room in self.layout["rooms"] if room.get("floor_module")}
+        finishes = {room["name"]: room for room in self.layout["rooms"] if room.get("floor_module")}
         for door in self.layout["doorways"]:
             if door["room"] not in finishes:
                 continue
@@ -80,9 +80,17 @@ class WalkTest:
             interior = ((x + 1.7*nx)*100, (y + 1.7*ny)*100, 0)
             for i, (a, b) in enumerate(zip(self.points, self.points[1:])):
                 if abs(math.dist(a, hall) + math.dist(hall, b) - math.dist(a, b)) < .01:
-                    self.points[i+1:i+1] = [hall, interior, hall]
                     name = door["room"]
-                    self.names[i+1:i+1] = [name+"Approach", name+"Floor", name+"Return"]
+                    room = finishes[name]
+                    x0, y0 = room["bounds"][:2]
+                    inside = [(name+"Floor", interior)]
+                    for label, px, py in room.get("walk_checks", []):
+                        inside.append((name+label, ((x0+px)*100, (y0+py)*100, 0)))
+                    path = [(name+"Approach", hall), *inside]
+                    path.extend((label+"Return", point) for label, point in reversed(inside[:-1]))
+                    path.append((name+"Return", hall))
+                    self.points[i+1:i+1] = [point for _, point in path]
+                    self.names[i+1:i+1] = [label for label, _ in path]
                     break
             else:
                 raise AssertionError(f"Missing walk route to {door['room']}")
