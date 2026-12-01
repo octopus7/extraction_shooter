@@ -194,11 +194,15 @@ struct FForestScatterMask::FGuideImage
 		return AddressTexel(Y, Pixels.SizeY, AddressY) * Pixels.SizeX + AddressTexel(X, Pixels.SizeX, AddressX);
 	}
 
-	bool IsGrass(double U, double V) const
+	bool IsGrass(double U, double V, float* OutGuideDensity) const
 	{
 		const double X = U * Pixels.SizeX;
 		const double Y = V * Pixels.SizeY;
 		const int32 Nearest = TexelIndex(FMath::FloorToInt(X), FMath::FloorToInt(Y));
+		if (OutGuideDensity)
+		{
+			*OutGuideDensity = FMath::Clamp((Pixels.AsBGRA8()[Nearest].A - 128) / 127.f, 0.f, 1.f);
+		}
 		const EGrayMark Mark = GrayMarks[Nearest];
 		if (Mark == EGrayMark::GrassMarker || Mark == EGrayMark::ExcludedGray)
 		{
@@ -300,7 +304,7 @@ bool FForestScatterMask::Build(UWorld* World, const TArray<TObjectPtr<ADecalActo
 #endif
 }
 
-bool FForestScatterMask::IsGreen(const FVector& WorldPosition) const
+bool FForestScatterMask::IsGreen(const FVector& WorldPosition, float* OutGuideDensity) const
 {
 #if WITH_EDITOR
 	if (!WorldPosition.ContainsNaN())
@@ -313,7 +317,7 @@ bool FForestScatterMask::IsGreen(const FVector& WorldPosition) const
 				continue;
 			}
 			// UE 5.7 DeferredDecal.usf maps normalized local Z to U and local Y to V.
-			return Projection.Image && Projection.Image->IsGrass(Local.Z * 0.5 + 0.5, Local.Y * 0.5 + 0.5);
+			return Projection.Image && Projection.Image->IsGrass(Local.Z * 0.5 + 0.5, Local.Y * 0.5 + 0.5, OutGuideDensity);
 		}
 	}
 #endif

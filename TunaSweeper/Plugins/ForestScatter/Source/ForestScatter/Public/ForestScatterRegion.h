@@ -61,6 +61,10 @@ public:
 	/** Minimum combined weight of the selected paint layers at a planting point. */
 	UPROPERTY(EditInstanceOnly, Category = "Forest Scatter|Vegetation", meta = (ClampMin = "0", ClampMax = "1"))
 	float MinimumVegetationPaintWeight = 0.30f;
+
+	/** Above the minimum, fade planting density up to this paint weight. The upper half of the planting guide alpha modulates density. */
+	UPROPERTY(EditInstanceOnly, Category = "Forest Scatter|Vegetation", meta = (ClampMin = "0", ClampMax = "1"))
+	float FullDensityPaintWeight = 0.f;
 #endif
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Forest Scatter|Stones")

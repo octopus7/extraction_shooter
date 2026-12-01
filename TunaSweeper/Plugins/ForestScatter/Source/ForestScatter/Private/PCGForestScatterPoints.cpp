@@ -89,6 +89,7 @@ namespace
 #if WITH_EDITOR
 		TArray<FForestPaintLayer> VegetationPaint;
 		float MinimumVegetationPaintWeight = 0;
+		float FullDensityPaintWeight = 0;
 #endif
 	};
 
@@ -121,6 +122,11 @@ namespace
 			return;
 		}
 		const FVector Ground = LandscapeHit->ImpactPoint;
+		float GuideDensity = 1.f;
+		if (!Context.Mask.IsGreen(Ground, &GuideDensity))
+		{
+			return;
+		}
 #if WITH_EDITOR
 		if (Layer.bUseVegetationPaint && !Context.VegetationPaint.IsEmpty())
 		{
@@ -135,13 +141,21 @@ namespace
 			{
 				Weight += Paint.Sample(*Terrain, Ground);
 			}
-			if (Weight < Context.MinimumVegetationPaintWeight)
+			if (Context.FullDensityPaintWeight > Context.MinimumVegetationPaintWeight)
+			{
+				const float Density = GuideDensity * FMath::SmoothStep(Context.MinimumVegetationPaintWeight, Context.FullDensityPaintWeight, Weight);
+				if (FRandomStream(Sample.Seed).FRand() >= Density)
+				{
+					return;
+				}
+			}
+			else if (Weight < Context.MinimumVegetationPaintWeight)
 			{
 				return;
 			}
 		}
 #endif
-		if (Context.Mask.IsGreen(Ground) && !Context.Buildings.TouchesGround(Ground, Context.BuildingTolerance))
+		if (!Context.Buildings.TouchesGround(Ground, Context.BuildingTolerance))
 		{
 			Context.Placements.Add({Ground, Sample.Yaw, Sample.Scale, Sample.Seed});
 		}
@@ -222,7 +236,8 @@ namespace
 			const auto SeedSlots = Region->GetGroundCoverLayers();
 #if WITH_EDITOR
 			Context->MinimumVegetationPaintWeight = Region->MinimumVegetationPaintWeight;
-			if (Context->MinimumVegetationPaintWeight > 0)
+			Context->FullDensityPaintWeight = Region->FullDensityPaintWeight;
+			if (Context->MinimumVegetationPaintWeight > 0 || Context->FullDensityPaintWeight > 0)
 			{
 				TSet<ULandscapeLayerInfoObject*> SelectedLayers;
 				for (ULandscapeLayerInfoObject* Info : Region->VegetationPaintLayers)

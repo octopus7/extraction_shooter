@@ -13,7 +13,7 @@ public:
 	bool Build(UWorld* World, const TArray<TObjectPtr<ADecalActor>>& ExplicitDecals);
 
 	/** Sample at the landscape surface, including its height inside the decal projection. */
-	bool IsGreen(const FVector& WorldPosition) const;
+	bool IsGreen(const FVector& WorldPosition, float* OutGuideDensity = nullptr) const;
 
 private:
 #if WITH_EDITOR
