@@ -12,7 +12,7 @@ import traceback
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import FAMILIES, NONBLOCKING, SOURCE, compile_layout, local_xy
+from assemble_layout import CABLE_MODULES, FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout, local_xy
 
 DEST = "/Game/Environment/TutorialResearchFacility"
 MAP = "/Game/Maps/TutorialResearchFacilityMap"
@@ -104,6 +104,8 @@ def verify_assets():
             collisions = editor.get_simple_collision_count(mesh) + editor.get_convex_collision_count(mesh)
             assert source_uvs >= 1 and uvs >= 2, (key, source_uvs, uvs)
             assert collisions == spec["collision_count"], (key, collisions, spec["collision_count"])
+            if key in CABLE_MODULES:
+                assert collisions == 0, (key, "Unexpected cable collision geometry", collisions)
             b = mesh.get_bounds()
             lohi = [100 * x for x in spec["bounds_m"]]
             close(xyz(b.origin - b.box_extent) + xyz(b.origin + b.box_extent), lohi, .16, key)
@@ -125,6 +127,7 @@ def verify_level():
     jibs = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.WallJibSeat)}
     assert set(jibs) == {r["jib_actor"] for r in layout["meshes"] if "jib_actor" in r}
     assert set(labels) == {r["label"] for r in layout["meshes"] if "jib_actor" not in r}
+    assert CABLE_MODULES <= NONBLOCKING, CABLE_MODULES - NONBLOCKING
     counts = Counter()
     for p in layout["meshes"]:
         if "jib_actor" in p:
@@ -133,7 +136,7 @@ def verify_level():
         else:
             component = labels[p["label"]].static_mesh_component
         if p["key"] in NONBLOCKING:
-            assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION
+            assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION, p["label"]
         if "lamp_rgb" in p:
             data = component.get_editor_property("custom_primitive_data").get_editor_property("data")
             close(list(data)[:3], [v-1 for v in p["lamp_rgb"]], .001, p["label"])
@@ -198,6 +201,58 @@ def route_points(layout):
     if layout["extraction"]:
         points.extend((layout["extraction"]["entrance_m"], layout["extraction"]["center_m"]))
     return points
+
+
+def cable_surface_samples(mesh):
+    """Keep an actual upper-surface vertex per 12 cm square in mesh-local space."""
+    desc = mesh.get_static_mesh_description(0)
+    assert desc, mesh.get_name()
+    cells = {}
+    for index in range(desc.get_vertex_count()):
+        vertex = u.VertexID(index)
+        if desc.is_vertex_valid(vertex):
+            p = desc.get_vertex_position(vertex)
+            cell = (math.floor(p.x / 12), math.floor(p.y / 12))
+            if cell not in cells or cells[cell].z < p.z:
+                cells[cell] = p
+    assert cells, mesh.get_name()
+    center = mesh.get_bounds().origin
+    return sorted(cells.values(), key=lambda p: math.hypot(p.x - center.x, p.y - center.y))
+
+
+def cable_capsule_passage(world, pawn, samples, floor_z):
+    """Find a supported, two-sided passage through a real vertex of this placement (cm)."""
+    capsule = pawn.capsule_component
+    radius = capsule.get_scaled_capsule_radius()
+    half = capsule.get_scaled_capsule_half_height()
+    opts = ("Pawn", False, [pawn], u.DrawDebugTrace.NONE, True)
+    floors = {"SM_TRF_" + key for key in FLOOR_MODULES}
+
+    def supported(x, y):
+        contact = u.SystemLibrary.sphere_trace_single_by_profile(
+            world, u.Vector(x, y, floor_z + 20), u.Vector(x, y, floor_z - 8), 2., *opts)
+        hit = contact.to_tuple() if contact else ()
+        return hit and hit[0] and abs(hit[5].z - floor_z) < 1.5 and any(
+            isinstance(a, u.StaticMeshActor) and a.static_mesh_component.static_mesh and
+            a.static_mesh_component.static_mesh.get_name() in floors for a in hit)
+
+    span = radius + 15
+    diagonal = span / math.sqrt(2)
+    for x, y, z in samples:
+        if not supported(x, y):
+            continue
+        for dx, dy in ((span, 0), (0, span), (diagonal, diagonal), (diagonal, -diagonal)):
+            before, after = (x-dx, y-dy), (x+dx, y+dy)
+            if not (supported(*before) and supported(*after)):
+                continue
+            # CharacterMovement keeps a grounded capsule roughly 2 cm above its floor.
+            center_z = floor_z + half + 2
+            block = u.SystemLibrary.capsule_trace_single_by_profile(
+                world, u.Vector(*before, center_z), u.Vector(*after, center_z), radius, half, *opts)
+            if not (block and block.to_tuple()[0]):
+                return dict(surface_cm=[round(v, 2) for v in (x, y, z)],
+                            from_xy_cm=[round(v, 2) for v in before], to_xy_cm=[round(v, 2) for v in after])
+    return None
 
 
 def control_sightlines(world, layout, pawn):
@@ -331,6 +386,7 @@ def run():
         for key in assets:
             assets[key]["instances"] = counts[key]
         report.update(meshes=assets, unique_meshes=len(assets), unique_materials=len(assets),
+                      cable_instances_without_collision={k: counts[k] for k in sorted(CABLE_MODULES) if counts[k]},
                       unique_basecolor_textures=len(assets), static_mesh_instances=sum(counts.values()),
                       unique_triangles=sum(item["triangles"] for item in assets.values()),
                       placed_triangles=sum(item["triangles"] * item["instances"] for item in assets.values()),

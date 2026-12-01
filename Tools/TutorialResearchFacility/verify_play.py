@@ -14,8 +14,8 @@ import unreal as u
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from assemble_layout import SOURCE, compile_layout
-from verify_level import MAP, collision_route, read, route_points
+from assemble_layout import CABLE_MODULES, SOURCE, compile_layout
+from verify_level import MAP, cable_capsule_passage, cable_surface_samples, collision_route, read, route_points
 
 REPORT = HERE.parents[1] / "TunaSweeper/Saved/TRFWork/play.json"
 
@@ -26,6 +26,20 @@ def position(vector):
 
 def rounded(point):
     return [round(value, 2) for value in point]
+
+
+def nearest_wire(samples, start, end):
+    """Closest mesh sample to the continuous horizontal foot path between two PIE ticks."""
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length_sq = dx*dx + dy*dy
+
+    def near(point):
+        t = ((point[0]-start[0])*dx + (point[1]-start[1])*dy) / length_sq if length_sq else 0.
+        t = max(0., min(1., t))
+        feet = (start[0] + t*dx, start[1] + t*dy, start[2] + t*(end[2]-start[2]))
+        return math.dist(point[:2], feet[:2]), point, feet
+
+    return min(near(point) for point in samples)
 
 
 def crosses_box(start,end,bounds):
@@ -130,13 +144,39 @@ class WalkTest:
         self.pawn = pawn
         self.camera_manager = u.GameplayStatics.get_player_camera_manager(world,0)
         self.vent_bounds = []
-        self.cable_positions = {r["label"]:r["location_m"][:2] for r in self.layout["meshes"] if r["key"]=="FloorCableRun"}
-        self.crossed_cables = set()
+        cables = {r["label"]: r for r in self.layout["meshes"] if r["key"] in CABLE_MODULES}
+        local_samples = {}
+        passages = {}
+        self.centerline_cables = {}
+        self.crossed_cables = {}
         self.sight_samples = 0
         for actor in u.GameplayStatics.get_all_actors_of_class(world,u.StaticMeshActor):
-            if actor.get_actor_label().startswith("Exhaust_"):
+            label = actor.get_actor_label()
+            if label.startswith("Exhaust_"):
                 origin,extent = actor.get_actor_bounds(False)
                 self.vent_bounds.append((position(origin-extent),position(origin+extent)))
+            if label in cables:
+                component = actor.static_mesh_component
+                key = cables[label]["key"]
+                mesh = component.static_mesh
+                assert mesh and mesh.get_name() == "SM_TRF_" + key, label
+                assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION, label
+                if key not in local_samples:
+                    local_samples[key] = cable_surface_samples(mesh)
+                transform = component.get_world_transform()
+                samples = [position(u.MathLibrary.transform_location(transform, p)) for p in local_samples[key]]
+                floor_z = component.get_world_location().z
+                passages[label] = cable_capsule_passage(world, pawn, samples, floor_z)
+                xy = cables[label]["location_m"][:2]
+                spine = self.layout["spine"]
+                if any(abs(math.dist(a, xy) + math.dist(xy, b) - math.dist(a, b)) < 1e-6
+                       for a, b in zip(spine, spine[1:])):
+                    self.centerline_cables[label] = (samples, floor_z)
+        self.report.update(cable_instances_without_collision=sorted(passages), cable_capsule_passages=passages)
+        assert set(passages) == set(cables), ("Missing cable placements in PIE", set(cables) - set(passages))
+        exposed_types = {cables[label]["key"] for label, passage in passages.items() if passage}
+        assert exposed_types == set(local_samples), ("No exposed player-sized cable passage", set(local_samples)-exposed_types)
+        self.wire_tolerance = min(20., pawn.capsule_component.get_scaled_capsule_radius() / 2)
         self.half = pawn.capsule_component.get_scaled_capsule_half_height()
         center = position(pawn.get_actor_location())
         spawn = tuple(100 * c for c in self.layout["spawn_m"])
@@ -191,15 +231,21 @@ class WalkTest:
         self.horizontal += math.dist(self.previous[:2], feet[:2])
         self.longest_step = max(self.longest_step, step)
         self.lowest, self.highest = min(self.lowest, feet[2]), max(self.highest, feet[2])
+        previous = self.previous
         self.last_game, self.previous = game, feet
         camera = position(self.camera_manager.get_camera_location())
         if math.dist(camera,center)>100:
             assert not any(crosses_box(camera,center,box) for box in self.vent_bounds), ("Exhaust wall blocks player",center,camera)
             self.sight_samples += 1
-        for label,xy in self.cable_positions.items():
-            if math.dist(feet[:2], [100*v for v in xy]) < 25:
-                assert self.pawn.character_movement.is_moving_on_ground() and abs(feet[2])<10, ("Cable obstructs walk",label,feet)
-                self.crossed_cables.add(label)
+        for label, (samples, floor_z) in self.centerline_cables.items():
+            distance, surface, crossing = nearest_wire(samples, previous, feet)
+            if distance <= self.wire_tolerance and abs(crossing[2] - floor_z) < self.half:
+                assert self.pawn.character_movement.is_moving_on_ground() and abs(crossing[2] - floor_z) < 10, (
+                    "Cable obstructs walk", label, crossing)
+                best = self.crossed_cables.get(label)
+                if best is None or distance < best["xy_distance_cm"]:
+                    self.crossed_cables[label] = dict(xy_distance_cm=round(distance, 2), surface_cm=rounded(surface),
+                                                       feet_cm=rounded(crossing))
         self.report.update(last_feet_cm=rounded(feet), min_foot_z_cm=round(self.lowest, 2),
                            max_foot_z_cm=round(self.highest, 2), largest_frame_displacement_cm=round(self.longest_step, 2),
                            actual_route_length_m=round(self.length / 100, 3),
@@ -239,10 +285,11 @@ class WalkTest:
                 self.report.update(exit_foot_z_cm=round(feet[2], 2), walk_seconds=round(game-self.begin_game, 3))
                 if self.report["entry_foot_z_cm"] - self.lowest < 210 or feet[2] - self.lowest < 210:
                     raise AssertionError("The character did not descend and climb the full staircase level")
-                self.report["walk_passed"] = True
-                assert self.crossed_cables==set(self.cable_positions), self.crossed_cables
+                assert self.crossed_cables.keys() == self.centerline_cables.keys(), (
+                    "Missed centerline cable surfaces", self.centerline_cables.keys() - self.crossed_cables.keys())
                 assert self.sight_samples > 0, "No active player camera sampled"
-                self.report.update(cable_runs_walked=sorted(self.crossed_cables), clear_camera_samples=self.sight_samples,
+                self.report.update(walk_passed=True, cable_runs_walked=sorted(self.crossed_cables),
+                                   grounded_cable_crossings=self.crossed_cables, clear_camera_samples=self.sight_samples,
                                    exhaust_actors_checked=len(self.vent_bounds))
                 self.finish(self.report.get("collision_route_error"))
             return

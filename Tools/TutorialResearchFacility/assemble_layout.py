@@ -17,7 +17,8 @@ FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "Fl
             "ServerPower", "ClinicalWork", "OfficeClutter", "ControlDisplays", "OperatorConsole", "CommandJib",
             "Excavation")
 FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
-NONBLOCKING = {"FloodWater2", "FloorCableRun", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
+CABLE_MODULES = {"FloorCableRun", "FloorCableSlack", "FloorCableElbow"}
+NONBLOCKING = CABLE_MODULES | {"FloodWater2", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
 WALL_THICKNESS_M = 0.2
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
@@ -477,7 +478,7 @@ def rear_wall_services(kit):
             break
 
 
-def floor_services(kit, spine):
+def floor_services(kit, spine, drain_centres=()):
     cover = [r["location_m"][:2] for r in kit.meshes if r["group"]=="HallCover"]
     pipes, cables = [], []
     for i,(a,b) in enumerate(zip(spine,spine[1:])):
@@ -485,8 +486,15 @@ def floor_services(kit, spine):
         if i % 2 == 0 and len(cables)<3:
             xy=add(a,t,2.5)
             if all(math.dist(xy,p)>1.9 for p in cover):
-                kit.mesh("FloorCableRun",xy,0,orientation(turn(t)), "FloorService")
-                cables.append(xy)
+                # Install from alternate sides; the leads approach the crossing at a shallow angle.
+                for distance in range(2, int(math.dist(a,b)) - 1, 2):
+                    crossing = add(a,t,distance + .5)
+                    if any(math.dist(crossing,p)<2.7 for p in drain_centres) or any(math.dist(crossing,p)<=1.9 for p in cover):
+                        continue
+                    angle = 7 if len(cables) % 2 == 0 else 170
+                    kit.mesh("FloorCableRun",crossing,0,orientation(turn(t)) + angle, "FloorService")
+                    cables.append(crossing)
+                    break
         if len(pipes)>=2 or i%2!=1:
             continue
         mid=add(a,t,math.dist(a,b)/2)
@@ -516,12 +524,9 @@ def floor_services(kit, spine):
             kit.mesh("GasPipeBarrier", pos, 0, yaw, "FloorService")
 
 
-def floor_hardware(kit, hall, spine, bay, tiled_rooms):
-    if bay:
-        # Keep each drain wholly on the walkway side, clear of the railing feet.
-        for offset in (-2, 0, 2):
-            xy = add(add(bay["center"], bay["tangent"], offset), bay["normal"], -.34)
-            kit.mesh("LinearDrain2", xy, 0, orientation(bay["tangent"]), "Overlook")
+def floor_hardware(kit, hall, spine, bay, drain_centres, tiled_rooms):
+    for xy in drain_centres:
+        kit.mesh("LinearDrain2", xy, 0, orientation(bay["tangent"]), "Overlook")
 
     excluded = [(p["location_m"][:2], 2.35) for p in kit.meshes
                 if p["group"] in ("HallCover", "FloorService") or p["key"] == "LinearDrain2"]
@@ -542,6 +547,24 @@ def floor_hardware(kit, hall, spine, bay, tiled_rooms):
             hatch(add(door["centre"], door["into"], -1.2), turn(door["into"]))
     for i in range(1, len(spine) - 1, 4):
         hatch(spine[i], direction(spine[i], spine[i + 1]))
+
+
+def wall_side_cable(kit, hall):
+    occupied = [row["location_m"][:2] for row in kit.meshes
+                if row["group"] in ("FloorService", "HallCover") or row["key"] in ("FloorHatch", "LinearDrain2")]
+    occupied.extend(door["centre"] for door in kit.doorways)
+    candidates = []
+    for wall, yaw in kit.wall_positions:
+        pos = local_xy(wall, yaw, 0, -.84)
+        corners = [local_xy(pos, yaw, x, y) for x in (-1.5, 1.5) for y in (-.67, .67)]
+        if not all((2*math.floor(x/2), 2*math.floor(y/2)) in hall for x, y in corners):
+            continue
+        clearance = min((math.dist(pos, other) for other in occupied), default=math.inf)
+        if clearance >= 3.05:
+            candidates.append((clearance, pos, yaw))
+    if candidates:
+        _, pos, yaw = max(candidates)
+        kit.mesh("FloorCableSlack", pos, 0, yaw, "FloorService")
 
 
 def extraction_hall(kit, stair, occupied):
@@ -619,14 +642,19 @@ def compile_layout(spec):
         kit.partition(room, zones, room_names)
         kit.dress(room)
     bay = furnish_flood(kit, site) if site else None
+    # The same reserved spans govern the three grates and the nearby cable crossings.
+    drains = [add(add(bay["center"], bay["tangent"], d), bay["normal"], -.34)
+              for d in (-2, 0, 2)] if bay and spec.get("floor_hardware") else []
     if spec.get("corridor_cover"):
         corridor_cover(kit, spine)
     if spec.get("mechanical_services"):
         rear_wall_services(kit)
-        floor_services(kit, spine)
+        floor_services(kit, spine, drains)
     if spec.get("floor_hardware"):
         tiled_rooms = {name for name, key in floor_modules.items() if key == "LabTileFloor2"}
-        floor_hardware(kit, hall, spine, bay, tiled_rooms)
+        floor_hardware(kit, hall, spine, bay, drains, tiled_rooms)
+    if spec.get("mechanical_services"):
+        wall_side_cable(kit, hall)
     kit.hall_lamps(spine)
     has_hall = bool(spec.get("extraction_hall"))
     stairs = [kit.stair(p, n, group, has_hall and group == "Exit")

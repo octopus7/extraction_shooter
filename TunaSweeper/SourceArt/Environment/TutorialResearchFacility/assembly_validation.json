@@ -1,7 +1,7 @@
 {
   "passed": true,
   "map": "/Game/Maps/TutorialResearchFacilityMap",
-  "map_sha256": "f9884031ace9b336edb2c80ed2b18b2552d4fa773551e813d9d6a896b6c8e693",
+  "map_sha256": "dc4a787a0e62ac708ad4d257620bdafdfb2b5cbe58de65743bf398b7fa80ec5f",
   "mesh_and_uv_report": "validation.json",
   "blender_reopen": {
     "libraries": [
@@ -25,22 +25,22 @@
       "//UpperWall\\UpperWall.blend",
       "//Ventilation\\Ventilation.blend"
     ],
-    "passed": true,
-    "scene_mesh_instances": 586,
-    "unique_meshes": 65,
-    "unique_materials": 65,
+    "scene_mesh_instances": 590,
+    "unique_meshes": 67,
+    "unique_materials": 67,
+    "resolved_images": 83,
     "blender": "4.5.12 LTS",
-    "resolved_images": 81
+    "passed": true
   },
   "painted_uvs": {
-    "meshes_audited": 65,
+    "meshes_audited": 67,
     "nondegenerate_uv0_on_every_triangle": true,
-    "unique_texture_hashes": 81
+    "unique_texture_hashes": 83
   },
   "gpu_materials": {
     "passed": true,
-    "compiled_materials": 65,
-    "compiled_textures": 81,
+    "compiled_materials": 67,
+    "compiled_textures": 83,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
     "previews": [
       "Previews/UnrealOverview.png",
@@ -231,10 +231,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2620.36,
+          -2620.23,
           242.15
         ],
-        "seconds": 0.885
+        "seconds": 0.916
       },
       {
         "checkpoint": "EntryLanding",
@@ -245,10 +245,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2421.87,
+          -2421.05,
           242.15
         ],
-        "seconds": 1.738
+        "seconds": 1.797
       },
       {
         "checkpoint": "EntryRampFoot",
@@ -259,10 +259,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2019.9,
-          19.74
+          -2018.03,
+          18.6
         ],
-        "seconds": 3.321
+        "seconds": 3.381
       },
       {
         "checkpoint": "HallTurn01",
@@ -273,10 +273,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -1419.61,
+          -1421.97,
           2.15
         ],
-        "seconds": 5.541
+        "seconds": 5.574
       },
       {
         "checkpoint": "HallTurn02",
@@ -286,11 +286,11 @@
           0
         ],
         "feet_cm": [
-          580.25,
-          -1400.39,
+          578.71,
+          -1400.47,
           2.15
         ],
-        "seconds": 9.026
+        "seconds": 9.05
       },
       {
         "checkpoint": "LabApproach",
@@ -300,11 +300,11 @@
           0
         ],
         "feet_cm": [
-          599.34,
-          -820.05,
+          599.32,
+          -819.21,
           2.15
         ],
-        "seconds": 11.184
+        "seconds": 11.221
       },
       {
         "checkpoint": "LabFloor",
@@ -314,11 +314,11 @@
           0
         ],
         "feet_cm": [
-          950.12,
-          -801.08,
+          950.89,
+          -800.99,
           2.15
         ],
-        "seconds": 12.569
+        "seconds": 12.618
       },
       {
         "checkpoint": "LabReturn",
@@ -328,11 +328,11 @@
           0
         ],
         "feet_cm": [
-          621.08,
+          621.49,
           -800.06,
           2.15
         ],
-        "seconds": 13.875
+        "seconds": 13.919
       },
       {
         "checkpoint": "HallTurn03",
@@ -342,11 +342,11 @@
           0
         ],
         "feet_cm": [
-          600.52,
-          -19.55,
+          600.58,
+          -21.64,
           2.15
         ],
-        "seconds": 16.678
+        "seconds": 16.717
       },
       {
         "checkpoint": "SystemsApproach",
@@ -356,11 +356,11 @@
           0
         ],
         "feet_cm": [
-          221.58,
-          -1.05,
+          219.2,
+          -1.04,
           2.15
         ],
-        "seconds": 18.161
+        "seconds": 18.231
       },
       {
         "checkpoint": "SystemsFloor",
@@ -370,11 +370,11 @@
           0
         ],
         "feet_cm": [
-          201.16,
-          349.68,
+          200.99,
+          350.78,
           2.15
         ],
-        "seconds": 19.562
+        "seconds": 19.627
       },
       {
         "checkpoint": "SystemsReturn",
@@ -384,11 +384,11 @@
           0
         ],
         "feet_cm": [
-          200.07,
-          20.75,
+          200.06,
+          21.33,
           2.15
         ],
-        "seconds": 20.888
+        "seconds": 20.929
       },
       {
         "checkpoint": "OverlookJump",
@@ -398,11 +398,11 @@
           0
         ],
         "feet_cm": [
-          -81.48,
-          -83.17,
+          -82.5,
+          -83.51,
           2.15
         ],
-        "seconds": 22.107
+        "seconds": 22.16
       },
       {
         "checkpoint": "HallTurn04",
@@ -412,11 +412,11 @@
           0
         ],
         "feet_cm": [
-          -579.44,
-          -7.52,
+          -581.32,
+          -6.75,
           2.15
         ],
-        "seconds": 25.576
+        "seconds": 25.694
       },
       {
         "checkpoint": "ControlApproach",
@@ -426,11 +426,11 @@
           0
         ],
         "feet_cm": [
-          -597.83,
-          178.15,
+          -598.31,
+          181.31,
           2.15
         ],
-        "seconds": 26.408
+        "seconds": 26.548
       },
       {
         "checkpoint": "ControlFloor",
@@ -440,11 +440,11 @@
           0
         ],
         "feet_cm": [
-          -950.82,
-          198.87,
+          -950.09,
+          199.0,
           2.15
         ],
-        "seconds": 27.829
+        "seconds": 27.932
       },
       {
         "checkpoint": "ControlPastDoor",
@@ -454,11 +454,11 @@
           0
         ],
         "feet_cm": [
-          -1059.33,
-          199.82,
+          -1060.59,
+          199.85,
           2.15
         ],
-        "seconds": 28.392
+        "seconds": 28.527
       },
       {
         "checkpoint": "ControlSideAisle",
@@ -468,11 +468,11 @@
           0
         ],
         "feet_cm": [
-          -1045.4,
-          -519.22,
+          -1045.45,
+          -518.54,
           2.15
         ],
-        "seconds": 30.983
+        "seconds": 31.124
       },
       {
         "checkpoint": "ControlDisplayWall",
@@ -482,11 +482,11 @@
           0
         ],
         "feet_cm": [
-          -1382.79,
-          -538.99,
+          -1378.59,
+          -538.7,
           2.15
         ],
-        "seconds": 32.356
+        "seconds": 32.437
       },
       {
         "checkpoint": "ControlRackAisle",
@@ -496,11 +496,11 @@
           0
         ],
         "feet_cm": [
-          -1768.5,
-          -539.96,
+          -1765.61,
+          -539.94,
           2.15
         ],
-        "seconds": 33.868
+        "seconds": 33.952
       },
       {
         "checkpoint": "ControlRackBank",
@@ -510,11 +510,11 @@
           0
         ],
         "feet_cm": [
-          -1784.27,
-          -152.88,
+          -1784.1,
+          -153.89,
           2.15
         ],
-        "seconds": 35.391
+        "seconds": 35.48
       },
       {
         "checkpoint": "ControlRackAisleReturn",
@@ -524,11 +524,11 @@
           0
         ],
         "feet_cm": [
-          -1784.96,
-          -520.17,
+          -1784.95,
+          -520.19,
           2.15
         ],
-        "seconds": 36.846
+        "seconds": 36.918
       },
       {
         "checkpoint": "ControlDisplayWallReturn",
@@ -538,11 +538,11 @@
           0
         ],
         "feet_cm": [
-          -1421.28,
-          -538.9,
+          -1417.25,
+          -539.11,
           2.15
         ],
-        "seconds": 38.326
+        "seconds": 38.381
       },
       {
         "checkpoint": "ControlSideAisleReturn",
@@ -552,11 +552,11 @@
           0
         ],
         "feet_cm": [
-          -1064.64,
-          -539.94,
+          -1064.58,
+          -539.95,
           2.15
         ],
-        "seconds": 39.729
+        "seconds": 39.778
       },
       {
         "checkpoint": "ControlPastDoorReturn",
@@ -566,11 +566,11 @@
           0
         ],
         "feet_cm": [
-          -1079.58,
-          179.86,
+          -1079.57,
+          179.19,
           2.15
         ],
-        "seconds": 42.342
+        "seconds": 42.392
       },
       {
         "checkpoint": "ControlFloorReturn",
@@ -580,11 +580,11 @@
           0
         ],
         "feet_cm": [
-          -988.76,
-          196.55,
+          -990.28,
+          196.15,
           2.15
         ],
-        "seconds": 42.862
+        "seconds": 42.903
       },
       {
         "checkpoint": "ControlReturn",
@@ -594,11 +594,11 @@
           0
         ],
         "feet_cm": [
-          -620.95,
-          199.81,
+          -618.61,
+          199.82,
           2.15
         ],
-        "seconds": 44.295
+        "seconds": 44.369
       },
       {
         "checkpoint": "HallTurn05",
@@ -609,10 +609,10 @@
         ],
         "feet_cm": [
           -600.31,
-          1382.49,
+          1380.31,
           2.15
         ],
-        "seconds": 48.471
+        "seconds": 48.522
       },
       {
         "checkpoint": "ClinicApproach",
@@ -622,11 +622,11 @@
           0
         ],
         "feet_cm": [
-          -421.9,
-          1398.09,
+          -421.56,
+          1397.88,
           2.15
         ],
-        "seconds": 49.279
+        "seconds": 49.324
       },
       {
         "checkpoint": "ClinicFloor",
@@ -636,11 +636,11 @@
           0
         ],
         "feet_cm": [
-          -401.19,
-          1749.74,
+          -401.27,
+          1748.08,
           2.15
         ],
-        "seconds": 50.665
+        "seconds": 50.697
       },
       {
         "checkpoint": "ClinicReturn",
@@ -650,11 +650,11 @@
           0
         ],
         "feet_cm": [
-          -400.07,
-          1421.33,
+          -400.08,
+          1421.85,
           2.15
         ],
-        "seconds": 51.98
+        "seconds": 51.987
       },
       {
         "checkpoint": "HallTurn06",
@@ -664,11 +664,11 @@
           0
         ],
         "feet_cm": [
-          380.99,
-          1400.51,
+          380.79,
+          1400.52,
           2.15
         ],
-        "seconds": 54.825
+        "seconds": 54.814
       },
       {
         "checkpoint": "ExitRampFoot",
@@ -678,11 +678,11 @@
           0.0
         ],
         "feet_cm": [
-          399.32,
-          1978.5,
+          399.37,
+          1980.33,
           2.15
         ],
-        "seconds": 56.967
+        "seconds": 56.964
       },
       {
         "checkpoint": "ExitLanding",
@@ -693,10 +693,10 @@
         ],
         "feet_cm": [
           399.97,
-          2378.58,
-          234.95
+          2379.4,
+          235.44
         ],
-        "seconds": 58.526
+        "seconds": 58.506
       },
       {
         "checkpoint": "ExitThreshold",
@@ -707,10 +707,10 @@
         ],
         "feet_cm": [
           400.0,
-          2578.04,
+          2579.22,
           242.15
         ],
-        "seconds": 59.565
+        "seconds": 59.553
       },
       {
         "checkpoint": "ExitFoyer",
@@ -721,10 +721,10 @@
         ],
         "feet_cm": [
           400.0,
-          2779.12,
+          2780.72,
           242.15
         ],
-        "seconds": 60.447
+        "seconds": 60.445
       },
       {
         "checkpoint": "ExtractionHallEntrance",
@@ -735,10 +735,10 @@
         ],
         "feet_cm": [
           400.0,
-          2998.61,
+          2998.11,
           242.15
         ],
-        "seconds": 61.367
+        "seconds": 61.372
       },
       {
         "checkpoint": "ExtractionPoint",
@@ -749,13 +749,13 @@
         ],
         "feet_cm": [
           400.0,
-          3609.41,
+          3607.94,
           242.15
         ],
-        "seconds": 63.713
+        "seconds": 63.69
       }
     ],
-    "actual_route_length_m": 163.452,
+    "actual_route_length_m": 163.429,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
     "planned_route_length_m": 167.259,
     "planned_checkpoints": [
@@ -800,6 +800,106 @@
       "ExtractionPoint"
     ],
     "stage": "complete",
+    "cable_instances_without_collision": [
+      "Control_FloorCableSlack_001",
+      "FloorService_FloorCableRun_001",
+      "FloorService_FloorCableRun_002",
+      "FloorService_FloorCableSlack_001",
+      "Lab_FloorCableElbow_001",
+      "Systems_FloorCableElbow_001"
+    ],
+    "cable_capsule_passages": {
+      "FloorService_FloorCableRun_001": {
+        "surface_cm": [
+          596.38,
+          -1146.96,
+          2.57
+        ],
+        "from_xy_cm": [
+          547.38,
+          -1146.96
+        ],
+        "to_xy_cm": [
+          645.38,
+          -1146.96
+        ]
+      },
+      "FloorService_FloorCableRun_002": {
+        "surface_cm": [
+          -597.42,
+          246.03,
+          2.57
+        ],
+        "from_xy_cm": [
+          -646.42,
+          246.03
+        ],
+        "to_xy_cm": [
+          -548.42,
+          246.03
+        ]
+      },
+      "Lab_FloorCableElbow_001": {
+        "surface_cm": [
+          1118.47,
+          -607.39,
+          2.62
+        ],
+        "from_xy_cm": [
+          1069.47,
+          -607.39
+        ],
+        "to_xy_cm": [
+          1167.47,
+          -607.39
+        ]
+      },
+      "Systems_FloorCableElbow_001": {
+        "surface_cm": [
+          90.21,
+          572.83,
+          2.62
+        ],
+        "from_xy_cm": [
+          41.21,
+          572.83
+        ],
+        "to_xy_cm": [
+          139.21,
+          572.83
+        ]
+      },
+      "Control_FloorCableSlack_001": {
+        "surface_cm": [
+          -1841.42,
+          -273.49,
+          2.29
+        ],
+        "from_xy_cm": [
+          -1841.42,
+          -322.49
+        ],
+        "to_xy_cm": [
+          -1841.42,
+          -224.49
+        ]
+      },
+      "FloorService_FloorCableSlack_001": {
+        "surface_cm": [
+          716.42,
+          11.49,
+          2.29
+        ],
+        "from_xy_cm": [
+          667.42,
+          11.49
+        ],
+        "to_xy_cm": [
+          765.42,
+          11.49
+        ]
+      }
+    },
     "pawn": "/Game/Characters/Player/BP_TunaSweeperPlayerCharacter.BP_TunaSweeperPlayerCharacter_C",
     "player_start_cm": [
       -400.0,
@@ -842,27 +942,55 @@
     "next_checkpoint": null,
     "last_feet_cm": [
       400.0,
-      3609.41,
+      3607.94,
       242.15
     ],
     "min_foot_z_cm": 2.15,
     "max_foot_z_cm": 242.15,
-    "largest_frame_displacement_cm": 35.95,
-    "actual_horizontal_length_m": 161.004,
+    "largest_frame_displacement_cm": 73.55,
+    "actual_horizontal_length_m": 160.962,
     "overlook_jump": {
       "landed_on_walkway": true,
-      "max_foot_z_cm": 92.05,
-      "closest_to_edge_cm": 41.11
+      "max_foot_z_cm": 92.15,
+      "closest_to_edge_cm": 41.25
     },
     "exit_foot_z_cm": 242.15,
-    "walk_seconds": 63.713,
+    "walk_seconds": 63.69,
     "cable_runs_walked": [
       "FloorService_FloorCableRun_001",
       "FloorService_FloorCableRun_002"
     ],
-    "clear_camera_samples": 1491,
+    "grounded_cable_crossings": {
+      "FloorService_FloorCableRun_001": {
+        "xy_distance_cm": 0.14,
+        "surface_cm": [
+          587.26,
+          -1163.38,
+          1.2
+        ],
+        "feet_cm": [
+          587.11,
+          -1163.37,
+          2.15
+        ]
+      },
+      "FloorService_FloorCableRun_002": {
+        "xy_distance_cm": 0.07,
+        "surface_cm": [
+          -617.8,
+          256.41,
+          3.46
+        ],
+        "feet_cm": [
+          -617.73,
+          256.41,
+          2.15
+        ]
+      }
+    },
+    "clear_camera_samples": 1550,
     "exhaust_actors_checked": 12,
-    "elapsed_seconds": 65.98
+    "elapsed_seconds": 67.45
   },
   "variant_generation": {
     "seeds": [
@@ -874,8 +1002,9 @@
     "control_room_area_m2": 144,
     "control_seats_per_seed": 7,
     "saved_seed": 1729,
-    "mesh_instances_after_reopen": 956,
-    "seeded_layouts_with_extraction_hall": 96
+    "mesh_instances_after_reopen": 960,
+    "seeded_layouts_with_extraction_hall": 96,
+    "walkable_cables_after_reopen": 7
   },
   "extraction_hall": {
     "clear_floor_m": [
@@ -893,7 +1022,7 @@
       3620,
       240
     ],
-    "map_mesh_instances": 586,
+    "map_mesh_instances": 590,
     "new_meshes": [
       "SM_TRF_ExcavationHall",
       "SM_TRF_ShoringBay"
@@ -988,5 +1117,15 @@
       2911.2,
       3151.7
     ]
+  },
+  "floor_cables": {
+    "instances": {
+      "FloorCableSlack": 2,
+      "FloorCableRun": 2,
+      "FloorCableElbow": 2
+    },
+    "solid_intersections": 0,
+    "gallery": "Previews/FloorCablesGrid720p.png",
+    "full_size_gallery": "Previews/FloorCablesGridFull.png"
   }
 }

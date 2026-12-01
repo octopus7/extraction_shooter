@@ -1,11 +1,13 @@
 {
   "unit": "metres",
   "source": "FloorServices.blend. The editable meshes have named part-selection vertex groups. Source gallery offsets are independent of the FBX floor-level pivot.",
-  "export": "Source +X north / +Y east / +Z up. Each FBX uses an identity origin, mirrors local Y, reverses winding and exports -Y forward / +Z up. Gas pipework has separately named convex UCX. The cable FBX only contains its visible mesh.",
-  "paint": "Independent original built-in ImageGen albedo atlas for each mesh. The gas marker uses a flame pictogram. Both PNGs are square 1024 px opaque sRGB colour maps.",
+  "export": "Source +X north / +Y east / +Z up. FBX meshes use centimetres, identity origins, mirrored Y and corrected winding with -Y forward / +Z up. Each cable FBX contains its visible mesh alone. The gas pipework has separately named convex UCX.",
+  "paint": "Each mesh uses its own built-in ImageGen opaque sRGB albedo. The gas identification marker uses a flame pictogram.",
   "paint_prompts": {
     "FloorCableRun": "A single square technical 3D game texture atlas containing SIX seamless-looking material samples, exactly 3 equally wide columns by 2 equally high rows with coordinates aligning to thirds and half. Perfectly orthographic full-bleed PBR diffuse paint swatches for a walkable cable bundle across the floors of a maintained underground 1980s research facility. No objects or silhouettes; each surface fills its own cell. Top LEFT: dark charcoal blue-black ribbed flexible rubber cable jacket, extremely subtle longitudinal fine raised lines horizontally across the tile. Top MIDDLE: muted amber ochre rubber insulated cable sheath, warm ochre-yellow, subtle fine horizontal lines with occasional wear, predominantly smooth. Top RIGHT: faded grey-teal flexible rubber cable sheath, subtle longitudinal brushing, semi-matte. Bottom LEFT: near-black broad vulcanized cable protector rubber with shallow wider diagonal crosshatch grip embossed, no shiny speckles. Bottom MIDDLE: aged warm satin silver crimp sleeve zinc alloy, fine straight machine marks with controlled variation and no hardware, quiet light gray. Bottom RIGHT: muted safety yellow ochre and graphite diagonal hazard stripe material, equally wide alternating 45-degree painted bands, slightly worn. All quadrants contiguous with clean boundaries, no borders, camera straight on, diffuse neutral illumination. No text, words, digits, logos, signs, equipment, labels, shadows or vignette. Realistic material textures, art directed to read clearly at small game scale. Fully opaque, square high resolution.",
-    "GasPipeBarrier": "A precise square 3D GAME BASE-COLOR MATERIAL ATLAS with THREE EQUAL COLUMNS and TWO EQUAL ROWS of six contiguous perfectly rectangular swatches. Seamless material scans, perfectly front-on orthographic, even diffuse light no strong baked shadows. For original hand-built facilities gas pipework in a maintained underground research building. TOP LEFT (left third upper half): continuous worn ochre-yellow / golden mustard industrial enamel paint on gas pipe, faint rubs and subtle rare tiny chips, full bleed without any pipe shape. TOP MIDDLE: uninterrupted dark desaturated petroleum teal / blue-green cast iron valve enamel, subtle softly mottled cast grain. TOP RIGHT: brushed medium zinc-gray industrial steel, light rubs and hairline grain, no holes or shape. BOTTOM LEFT (left third lower half): restrained brick red iron oxide enamel, slightly worn vermilion industrial handwheel paint that fills the whole surface. BOTTOM MIDDLE: graphite black dark rubber / near-black protective steel coating, subtle quiet grain. BOTTOM RIGHT: a completely flat gas identification marker graphic for a yellow pipe. Uniform golden-yellow safety-enamel background filling the entire bottom-right cell; a single bold very simple BLACK FLAME silhouette with a little golden-yellow cutout in its base, perfectly centered in this bottom-right rectangle, about half its width. Below and around the symbol is clear yellow. No text, letters, digits, arrow, border, drop shadow, labels, actual pipes, valves, imagery of the facility, or samples with perspective. Precise boundaries at one-third, two-thirds and one-half, no gutters. Readable low-noise technical art. Each material is independently opaque. 1:1 square."
+    "GasPipeBarrier": "A precise square 3D GAME BASE-COLOR MATERIAL ATLAS with THREE EQUAL COLUMNS and TWO EQUAL ROWS of six contiguous perfectly rectangular swatches. Seamless material scans, perfectly front-on orthographic, even diffuse light no strong baked shadows. For original hand-built facilities gas pipework in a maintained underground research building. TOP LEFT (left third upper half): continuous worn ochre-yellow / golden mustard industrial enamel paint on gas pipe, faint rubs and subtle rare tiny chips, full bleed without any pipe shape. TOP MIDDLE: uninterrupted dark desaturated petroleum teal / blue-green cast iron valve enamel, subtle softly mottled cast grain. TOP RIGHT: brushed medium zinc-gray industrial steel, light rubs and hairline grain, no holes or shape. BOTTOM LEFT (left third lower half): restrained brick red iron oxide enamel, slightly worn vermilion industrial handwheel paint that fills the whole surface. BOTTOM MIDDLE: graphite black dark rubber / near-black protective steel coating, subtle quiet grain. BOTTOM RIGHT: a completely flat gas identification marker graphic for a yellow pipe. Uniform golden-yellow safety-enamel background filling the entire bottom-right cell; a single bold very simple BLACK FLAME silhouette with a little golden-yellow cutout in its base, perfectly centered in this bottom-right rectangle, about half its width. Below and around the symbol is clear yellow. No text, letters, digits, arrow, border, drop shadow, labels, actual pipes, valves, imagery of the facility, or samples with perspective. Precise boundaries at one-third, two-thirds and one-half, no gutters. Readable low-noise technical art. Each material is independently opaque. 1:1 square.",
+    "FloorCableSlack": "Create an original SQUARE 1024x1024 technical material albedo atlas for an industrial laboratory slack power lead, a physically separated 2 x 2 grid of exactly four seamless front-on texture swatches, each fills exactly one full quadrant. Strict hard boundaries at the horizontal and vertical midlines, edge to edge without margins. TOP LEFT nearly black warm graphite rubber, restrained fine worn stipple and sparse dull grey rubs very even over the panel. TOP RIGHT muted burnt-terracotta brick red rubber hose insulation with subdued horizontal extrusion fine grain, dusty warm industrial red. BOTTOM LEFT bone / faded ivory matte vinyl identification tape, softly creased and smudged in places but an essentially uniform large uninterrupted plain color. BOTTOM RIGHT charcoal gunmetal black injection-molded connector polymer, restrained broad shallow ribbing horizontally. Orthographic parallel illumination, no objects, text, figures, symbols, wires, lettering, bevels, drop shadows or borders; these are only planar material PBR basecolor samples, neutral diffuse lighting, not normals. Painterly restrained realistic game materials for 1980s underground maintenance equipment, contrasts controlled. Four panels exactly covering the square. Opaque image.",
+    "FloorCableElbow": "Create a SQUARE 1024x1024 UV base-color texture atlas made of four precisely equal rectangular material swatches, a 2 x 2 grid with crisp boundaries on both midlines, full bleed. Straight-on flat PBR albedo scans, no shadows, no borders. For an original industrial research facility wall-edge electrical floor loom. TOP LEFT blue-black indigo rubber power-cable insulation, subtle close horizontal extrusion lines in matte dark navy. TOP RIGHT faded desaturated sage-green service cable sheath with faint smooth striations and a very few rubbed silvery-green highlights, mostly even. BOTTOM LEFT weathered mustard ochre woven cotton identification tape, muted golden brass color, a fine quiet crosswoven surface. BOTTOM RIGHT dull dark zinc and aged gunmetal finish for small collars: cool slate gray, light horizontal machine brushing, no deep shadows or identifiable objects. The items should be flat color field samples only, no illustrations of cables, perspective, screws, text, lettering or printed labels. Independent subtly imperfect utilitarian surfaces, no speckly glitter. All four quadrants uninterrupted and aligned exactly to half-width and half-height. Opaque."
   },
   "assets": [
     {
@@ -27,7 +29,7 @@
       "blend_mode": "opaque",
       "opacity_source": "opaque",
       "emissive_strength": 0,
-      "pivot": "Centre of the footprint on its supporting floor. Local X follows the 3.20 m run.",
+      "pivot": "Footprint centre at floor level, +X follows the entry lead.",
       "pivot_m": [
         0,
         0,
@@ -37,27 +39,27 @@
       "mount": "floor",
       "unit": "m",
       "bounds_m": [
-        -1.6,
-        -0.29663,
+        -1.7,
+        -0.262415,
         0.0,
-        1.6,
-        0.29663,
-        0.04
+        1.7,
+        0.262415,
+        0.049104
       ],
       "dimensions_m": [
-        3.2,
-        0.59326,
-        0.04
+        3.4,
+        0.52483,
+        0.049104
       ],
-      "triangles": 1168,
-      "vertices": 676,
+      "triangles": 1476,
+      "vertices": 758,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 1.048475224e-05,
-      "triangle_uv_count": 3504,
-      "uv_loops": 2312,
+      "minimum_triangle_uv_area": 1.38820928e-06,
+      "triangle_uv_count": 4428,
+      "uv_loops": 2902,
       "texture_size": [
         1024,
         1024
@@ -67,9 +69,217 @@
       "collision_boxes": [],
       "collision": [],
       "collision_profile": "NoCollision",
-      "player_traversal": "Fully walkable. The maximum height of the saddle and cable fittings is 40 mm. Suppress automatic collision and navigation obstruction when importing or placing.",
+      "player_traversal": "Flexible lines and fittings lie on the floor. No mesh collision, navigation data or automatic hulls.",
       "auto_generate_collision": false,
-      "can_affect_navigation": false
+      "can_affect_navigation": false,
+      "minimum_lightmap_triangle_uv_area": 3.83895849e-06,
+      "route": "Three staggered independent ends. A charcoal feeder and an ochre pilot share a narrow lashing near the west end. The shorter blue-green service lead peels to local -Y.",
+      "termini_m": {
+        "Feeder": [
+          [
+            -1.6995,
+            -0.0512
+          ],
+          [
+            1.6973,
+            0.1858
+          ]
+        ],
+        "Pilot": [
+          [
+            -1.5396,
+            0.0438
+          ],
+          [
+            1.5575,
+            0.2388
+          ]
+        ],
+        "Service tail": [
+          [
+            -1.6096,
+            -0.1682
+          ],
+          [
+            1.0779,
+            -0.2462
+          ]
+        ]
+      }
+    },
+    {
+      "key": "FloorCableSlack",
+      "name": "SM_TRF_FloorCableSlack",
+      "model": "Models/SM_TRF_FloorCableSlack.fbx",
+      "mesh": "Models/SM_TRF_FloorCableSlack.fbx",
+      "texture": "Textures/T_TRF_FloorCableSlack_BC.png",
+      "material": "M_TRF_FloorCableSlack",
+      "materials": [
+        "M_TRF_FloorCableSlack"
+      ],
+      "material_slots": 1,
+      "roughness": 0.75,
+      "metallic": 0.018,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "emissive_strength": 0,
+      "pivot": "Footprint centre at floor level, +X follows the entry lead.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -1.401198,
+        -0.407757,
+        0.0,
+        1.401198,
+        0.407757,
+        0.04962
+      ],
+      "dimensions_m": [
+        2.802396,
+        0.815514,
+        0.04962
+      ],
+      "triangles": 1704,
+      "vertices": 868,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "minimum_triangle_uv_area": 2.08293091e-06,
+      "triangle_uv_count": 5112,
+      "uv_loops": 3382,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "3d3170d18f1c7a6b1b12ca19a13ad79b45d385e20852028c94c1d4873db75415",
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "player_traversal": "Flexible lines and fittings lie on the floor. No mesh collision, navigation data or automatic hulls.",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "minimum_lightmap_triangle_uv_area": 3.88095987e-06,
+      "route": "One dark feeder pools into a single asymmetric bight on local -Y. A shorter brick-red tracer stays clear of it. Two faded ivory witness bands mark a single repair.",
+      "termini_m": {
+        "Feeder with pooled slack": [
+          [
+            -1.4012,
+            0.2582
+          ],
+          [
+            1.3988,
+            0.2602
+          ]
+        ],
+        "Brick tracer": [
+          [
+            -1.2512,
+            0.3462
+          ],
+          [
+            1.2588,
+            0.3942
+          ]
+        ]
+      }
+    },
+    {
+      "key": "FloorCableElbow",
+      "name": "SM_TRF_FloorCableElbow",
+      "model": "Models/SM_TRF_FloorCableElbow.fbx",
+      "mesh": "Models/SM_TRF_FloorCableElbow.fbx",
+      "texture": "Textures/T_TRF_FloorCableElbow_BC.png",
+      "material": "M_TRF_FloorCableElbow",
+      "materials": [
+        "M_TRF_FloorCableElbow"
+      ],
+      "material_slots": 1,
+      "roughness": 0.7,
+      "metallic": 0.03,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "emissive_strength": 0,
+      "pivot": "Footprint centre at floor level, +X follows the entry lead.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -1.19667,
+        -0.692528,
+        0.0,
+        1.19667,
+        0.692528,
+        0.043669
+      ],
+      "dimensions_m": [
+        2.39334,
+        1.385056,
+        0.043669
+      ],
+      "triangles": 1308,
+      "vertices": 670,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "minimum_triangle_uv_area": 3.11399822e-06,
+      "triangle_uv_count": 3924,
+      "uv_loops": 2590,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "4f6ffce8930db690d5903c04b9d4489fb4d76d19b98073b89c92d2551713468a",
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "player_traversal": "Flexible lines and fittings lie on the floor. No mesh collision, navigation data or automatic hulls.",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "minimum_lightmap_triangle_uv_area": 4.00431372e-06,
+      "route": "Two cables follow a broad wall return from +X into +Y. The sage auxiliary follows the inside corner, terminating before the indigo feeder. One ochre marker sits on the inlet leg.",
+      "termini_m": {
+        "Outer feeder": [
+          [
+            -1.196,
+            -0.6711
+          ],
+          [
+            1.179,
+            0.6919
+          ]
+        ],
+        "Inner auxiliary": [
+          [
+            -1.1,
+            -0.5891
+          ],
+          [
+            1.024,
+            0.5729
+          ]
+        ]
+      }
     },
     {
       "key": "GasPipeBarrier",

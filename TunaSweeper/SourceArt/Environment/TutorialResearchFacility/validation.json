@@ -665,9 +665,39 @@
     },
     "FloorCableRun": {
       "group": "FloorServices",
-      "triangles": 1168,
+      "triangles": 1476,
       "source_uv_channels": 2,
-      "render_uv_channels": 3,
+      "render_uv_channels": 2,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
+    },
+    "FloorCableSlack": {
+      "group": "FloorServices",
+      "triangles": 1704,
+      "source_uv_channels": 2,
+      "render_uv_channels": 2,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
+    },
+    "FloorCableElbow": {
+      "group": "FloorServices",
+      "triangles": 1308,
+      "source_uv_channels": 2,
+      "render_uv_channels": 2,
       "simple_collision": 0,
       "texture_wh": [
         1024,
@@ -995,12 +1025,17 @@
       "instances": 5
     }
   },
-  "unique_meshes": 65,
-  "unique_materials": 65,
-  "unique_basecolor_textures": 65,
-  "static_mesh_instances": 586,
-  "unique_triangles": 105874,
-  "placed_triangles": 261144,
+  "unique_meshes": 67,
+  "unique_materials": 67,
+  "cable_instances_without_collision": {
+    "FloorCableElbow": 2,
+    "FloorCableRun": 2,
+    "FloorCableSlack": 2
+  },
+  "unique_basecolor_textures": 67,
+  "static_mesh_instances": 590,
+  "unique_triangles": 109194,
+  "placed_triangles": 267784,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,
