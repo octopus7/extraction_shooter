@@ -5,7 +5,7 @@ path = '/Game/Characters/BabyBoar/'
 bp = u.load_asset(path + 'BP_BabyBoar')
 mesh = u.load_asset(path + 'SM_BabyBoar')
 material = u.load_asset(path + 'M_BabyBoar')
-texture = u.load_asset(path + 'T_BabyBoarPalette')
+texture = u.load_asset(path + 'T_BabyBoar_BaseColor')
 assert all((bp, mesh, material, texture))
 defaults = u.get_default_object(bp.generated_class())
 assert defaults.get_editor_property('body_mesh').static_mesh == mesh
@@ -22,4 +22,4 @@ bounds = mesh.get_bounds()
 dimensions = [bounds.box_extent.x * 2, bounds.box_extent.y * 2, bounds.box_extent.z * 2]
 assert max(abs(a-b) for a,b in zip(dimensions, [64,24,46])) < .1
 assert abs(bounds.origin.z - bounds.box_extent.z) < .1
-u.log('QUEST_NPC_ASSETS_PASS: BP, palette UV, one material, bounds and defaults verified')
+u.log('QUEST_NPC_ASSETS_PASS: BP, painted base color, one UV channel, one material, bounds and defaults verified')

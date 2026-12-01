@@ -22,4 +22,4 @@
 
 ## 메시
 
-원본은 `TunaSweeper/SourceArt/Characters/BabyBoar`에 있다. 최대 32³ 격자 안의 2cm 복셀 메시이며 팔레트 텍스처 UV와 단일 머터리얼을 사용한다. UE 애셋은 `BP_BabyBoar`, `SM_BabyBoar`, `M_BabyBoar`, `T_BabyBoarPalette`이다.
+원본은 `TunaSweeper/SourceArt/Characters/BabyBoar`에 있다. 정적 메시 크기는 64 × 24 × 46cm이며 발밑 중앙이 원점이다. 정면·측면·등 뷰를 바탕으로 그린 털과 눈 주변 색을 하나의 UV 아틀라스에 투영한다. 숲과 기지의 `BP_BabyBoar`는 `SM_BabyBoar`, `M_BabyBoar`, `T_BabyBoar_BaseColor`를 공유한다.

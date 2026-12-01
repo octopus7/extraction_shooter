@@ -1,43 +1,83 @@
 {
-  "name": "SM_BabyBoarDummy",
-  "voxel_cell_cm": 2,
-  "voxel_lattice_max": [
-    32,
-    16,
-    24
-  ],
-  "occupied_voxels": 3368,
+  "name": "SM_BabyBoar",
+  "kind": "authored low-poly static character",
   "dimensions_cm": [
     64.0,
     24.0,
     46.0
   ],
-  "vertices": 2188,
-  "surface_quads": 2192,
-  "triangles": 4384,
+  "bounds_cm": [
+    [
+      -32.0,
+      -12.0,
+      0.0
+    ],
+    [
+      32.0,
+      12.0,
+      46.0
+    ]
+  ],
+  "vertices": 1242,
+  "triangles": 2206,
   "material_slots": 1,
   "uv_channels": 1,
-  "internal_faces": 0,
-  "palette_size_px": [
-    64,
-    8
+  "material": "M_BabyBoar",
+  "base_color": "T_BabyBoar_BaseColor.png",
+  "base_color_size_px": [
+    1024,
+    1024
   ],
-  "palette_opaque": true,
+  "base_color_color_space": "sRGB",
+  "base_color_opaque": true,
   "forward_blender": "+X",
   "up_blender": "+Z",
   "fbx_export_axis_forward": "-Y",
   "fbx_export_axis_up": "Z",
   "fbx_unit": "centimeter metadata from meter scene",
   "origin": "ground centered horizontally",
+  "paint_source": "BabyBoar_PaintSource.png",
+  "paint_source_size_px": [
+    1536,
+    1024
+  ],
+  "blend_projection_cameras": [
+    "Paint | Profile",
+    "Paint | Front",
+    "Paint | Dorsal"
+  ],
+  "paint_projection": "ImageGen painting of orthographic mesh renders. Profile colour mirrors across the flanks and blends with frontal and dorsal projections on one padded UV atlas.",
+  "paint_source_rectangles_xyxy": {
+    "profile": [
+      0,
+      0,
+      924,
+      656
+    ],
+    "front": [
+      924,
+      0,
+      1536,
+      656
+    ],
+    "dorsal": [
+      0,
+      656,
+      1536,
+      1024
+    ]
+  },
   "files": [
-    "SM_BabyBoarDummy.fbx",
-    "T_BabyBoarPalette.png",
     "BabyBoar.blend",
+    "SM_BabyBoar.fbx",
+    "T_BabyBoar_BaseColor.png",
+    "BabyBoar_PaintSource.png",
     "BabyBoar_Preview.png"
   ],
-  "uv_mapping": "nonzero area quads inset inside palette swatches",
-  "uv_triangle_min_area": 0.015625,
+  "degenerate_geometry_triangles": 0,
   "degenerate_uv_triangles": 0,
-  "blender_tangent_validation": "all loop tangents finite and unit length",
-  "fbx_roundtrip_uv_triangle_min_area": 0.015625
+  "uv_triangle_min_area": 3.50173e-07,
+  "fbx_roundtrip_uv_triangle_min_area": 3.50173e-07,
+  "fbx_roundtrip_tangents": "finite, unit-length tangent on every triangle corner",
+  "blend_packs_base_color": true
 }
