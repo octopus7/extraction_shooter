@@ -100,5 +100,16 @@
     "loot_loaded_ammo_flat_deduction": 2,
     "experience_value": 65,
     "max_health": 60.0
+  },
+  {
+    "profile_id": "enemy.vr_tutorial_rabbit",
+    "enemy_class": "/Script/TunaSweeper.VRTutorialRabbitEnemy",
+    "enemy_id": "enemy.vr_tutorial_rabbit",
+    "combat_profile_id": "enemy.melee_lumberjack",
+    "faction_id": 10,
+    "drop_container_definition_id": 7002,
+    "drop_contents_id": 8053,
+    "experience_value": 0,
+    "max_health": 30
   }
 ]

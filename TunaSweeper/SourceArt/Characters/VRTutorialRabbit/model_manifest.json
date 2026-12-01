@@ -1,0 +1,289 @@
+{
+  "axis": "Unreal centimetres, +X forward, +Y right, +Z up. Assemble at the listed pivot positions.",
+  "materials": {
+    "Shell": {
+      "base_tint_linear": [
+        0.014,
+        0.019,
+        0.028
+      ],
+      "metallic": 0.7,
+      "roughness": 0.31,
+      "optic_emission": 0
+    },
+    "Graphite": {
+      "base_tint_linear": [
+        0.045,
+        0.057,
+        0.071
+      ],
+      "metallic": 0.58,
+      "roughness": 0.4,
+      "optic_emission": 0
+    },
+    "Alloy": {
+      "base_tint_linear": [
+        0.16,
+        0.19,
+        0.205
+      ],
+      "metallic": 0.82,
+      "roughness": 0.26,
+      "optic_emission": 0
+    },
+    "Gasket": {
+      "base_tint_linear": [
+        0.01,
+        0.013,
+        0.016
+      ],
+      "metallic": 0.1,
+      "roughness": 0.59,
+      "optic_emission": 0
+    },
+    "Optic": {
+      "base_tint_linear": [
+        1.0,
+        0.245,
+        0.035
+      ],
+      "metallic": 0.24,
+      "roughness": 0.22,
+      "optic_emission": 3.3
+    }
+  },
+  "cut_material": {
+    "name": "M_VRRabbit_Cut",
+    "heat": 0,
+    "full_heat": 1,
+    "uv_center": [
+      0.5,
+      0.5
+    ]
+  },
+  "assets": [
+    {
+      "name": "SM_VRRabbit_BodyFront",
+      "pivot_ue_cm": [
+        0.0,
+        0.0,
+        65.0
+      ],
+      "sockets_ue_part_local_cm": {
+        "Spine": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Neck": [
+          36.0,
+          0.0,
+          11.0
+        ],
+        "HipFL": [
+          28.0,
+          -24.0,
+          0.0
+        ],
+        "HipFR": [
+          28.0,
+          24.0,
+          0.0
+        ]
+      },
+      "bounds_local_ue_cm": [
+        -0.6065,
+        -24.0224,
+        -15.4516,
+        40.9557,
+        24.0224,
+        18.32
+      ],
+      "convex_hulls": 1,
+      "triangles": 1412,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Gasket",
+        "CutSpine",
+        "CutNeck",
+        "CutHipFL",
+        "CutHipFR"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_BodyRear",
+      "pivot_ue_cm": [
+        0.0,
+        0.0,
+        65.0
+      ],
+      "sockets_ue_part_local_cm": {
+        "Spine": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "HipRL": [
+          -30.0,
+          -24.0,
+          -1.0
+        ],
+        "HipRR": [
+          -30.0,
+          24.0,
+          -1.0
+        ]
+      },
+      "bounds_local_ue_cm": [
+        -59.7859,
+        -24.0224,
+        -15.375,
+        0.3959,
+        24.0224,
+        21.9068
+      ],
+      "convex_hulls": 1,
+      "triangles": 1542,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Gasket",
+        "CutSpine",
+        "CutHipRL",
+        "CutHipRR"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_Head",
+      "pivot_ue_cm": [
+        36.0,
+        0.0,
+        76.0
+      ],
+      "sockets_ue_part_local_cm": {},
+      "bounds_local_ue_cm": [
+        -4.9557,
+        -21.45,
+        -6.2335,
+        36.4,
+        21.45,
+        66.9899
+      ],
+      "convex_hulls": 3,
+      "triangles": 1694,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Alloy",
+        "Gasket",
+        "Optic",
+        "CutNeck"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_LegFrontL",
+      "pivot_ue_cm": [
+        28.0,
+        -24.0,
+        65.0
+      ],
+      "sockets_ue_part_local_cm": {},
+      "bounds_local_ue_cm": [
+        -18.25,
+        -14.19,
+        -65.0,
+        21.0,
+        0.0198,
+        8.667
+      ],
+      "convex_hulls": 3,
+      "triangles": 2526,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Alloy",
+        "Gasket",
+        "CutHipFL"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_LegFrontR",
+      "pivot_ue_cm": [
+        28.0,
+        24.0,
+        65.0
+      ],
+      "sockets_ue_part_local_cm": {},
+      "bounds_local_ue_cm": [
+        -18.25,
+        -0.0198,
+        -65.0,
+        21.0,
+        14.19,
+        8.667
+      ],
+      "convex_hulls": 3,
+      "triangles": 2526,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Alloy",
+        "Gasket",
+        "CutHipFR"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_LegRearL",
+      "pivot_ue_cm": [
+        -30.0,
+        -24.0,
+        64.0
+      ],
+      "sockets_ue_part_local_cm": {},
+      "bounds_local_ue_cm": [
+        -22.4,
+        -15.29,
+        -64.0,
+        22.4,
+        0.0198,
+        9.951
+      ],
+      "convex_hulls": 4,
+      "triangles": 2526,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Alloy",
+        "Gasket",
+        "CutHipRL"
+      ]
+    },
+    {
+      "name": "SM_VRRabbit_LegRearR",
+      "pivot_ue_cm": [
+        -30.0,
+        24.0,
+        64.0
+      ],
+      "sockets_ue_part_local_cm": {},
+      "bounds_local_ue_cm": [
+        -22.4,
+        -0.0198,
+        -64.0,
+        22.4,
+        15.29,
+        9.951
+      ],
+      "convex_hulls": 4,
+      "triangles": 2526,
+      "materials": [
+        "Shell",
+        "Graphite",
+        "Alloy",
+        "Gasket",
+        "CutHipRR"
+      ]
+    }
+  ]
+}

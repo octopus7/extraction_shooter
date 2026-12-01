@@ -236,6 +236,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects|Death")
 	TSoftObjectPtr<UNiagaraSystem> DeathNiagaraEffect;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Effects|Death")
+	bool bSpawnDeathStrawberryBurst = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects|Death",
 		meta = (ClampMin = "0.01", UIMin = "0.01"))
 	float DeathNiagaraScale = 1.0f;

@@ -1,0 +1,240 @@
+#include "AI/VRTutorialRabbitEnemy.h"
+
+#include "AI/VRTutorialRabbitWreck.h"
+#include "Component/TunaSweeperFactionComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "Subsystem/TunaSweeperEnemySpawnSubsystem.h"
+
+namespace VRTutorialRabbit
+{
+	enum EPart : int32 { BodyFront, BodyRear, Head, LegFrontL, LegFrontR, LegRearL, LegRearR, PartCount };
+
+	struct FPart
+	{
+		const TCHAR* Name;
+		EPart Parent;
+		const TCHAR* CutSlot;
+		FVector PivotFromFloor;
+		float GaitSign;
+	};
+
+	// Each mesh is local to its own joint. Parents precede their children for physics assembly.
+	const FPart Parts[PartCount] = {
+		{ TEXT("BodyFront"), BodyFront, nullptr,          FVector(  0,   0, 65),  0 },
+		{ TEXT("BodyRear"),  BodyFront, TEXT("CutSpine"), FVector(  0,   0, 65),  0 },
+		{ TEXT("Head"),      BodyFront, TEXT("CutNeck"),  FVector( 36,   0, 76),  0 },
+		{ TEXT("LegFrontL"), BodyFront, TEXT("CutHipFL"), FVector( 28, -24, 65),  1 },
+		{ TEXT("LegFrontR"), BodyFront, TEXT("CutHipFR"), FVector( 28,  24, 65), -1 },
+		{ TEXT("LegRearL"),  BodyRear,  TEXT("CutHipRL"), FVector(-30, -24, 64), -1 },
+		{ TEXT("LegRearR"),  BodyRear,  TEXT("CutHipRR"), FVector(-30,  24, 64),  1 },
+	};
+
+	const FName HeatParameter(TEXT("Heat"));
+	const FName DefaultCombatProfile(TEXT("enemy.melee_lumberjack"));
+	constexpr float CapsuleHalfHeight = 72.f;
+}
+
+AVRTutorialRabbitEnemy::AVRTutorialRabbitEnemy()
+{
+	using namespace VRTutorialRabbit;
+	GetCapsuleComponent()->InitCapsuleSize(54.f, CapsuleHalfHeight);
+	VisualMesh->SetVisibility(false);
+	VisualMesh->SetHiddenInGame(true);
+	ForwardMarkerMesh->SetVisibility(false);
+	ForwardMarkerMesh->SetHiddenInGame(true);
+
+	for (const FPart& Spec : Parts)
+	{
+		auto* Part = CreateDefaultSubobject<UStaticMeshComponent>(Spec.Name);
+		Part->SetupAttachment(GetRootComponent());
+		Part->SetRelativeLocation(Spec.PivotFromFloor - FVector(0, 0, CapsuleHalfHeight));
+		Part->SetCanEverAffectNavigation(false);
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->SetGenerateOverlapEvents(false);
+		RobotParts.Add(Part);
+	}
+
+	FTunaSweeperEnemyCombatProfile Profile;
+	Profile.AttackMode = ETunaSweeperEnemyAttackMode::Melee;
+	Profile.Role = ETunaSweeperEnemyCombatRole::Melee;
+	Profile.MovementSpeed = 260.f;
+	ConfigureCombatProfile(Profile, TunaSweeperFactionIds::Enemy, NAME_None, INDEX_NONE);
+	EnemyId = TEXT("enemy.vr_tutorial_rabbit");
+	ExperienceValue = 0;
+	DropContainerDefinitionId = 7002;
+	DropContentsId = 8053;
+	bSpawnDeathStrawberryBurst = false;
+	SeverSparks = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(
+		TEXT("/Game/Characters/VRTutorialRabbit/FX/NS_VRRabbit_SeverSparks.NS_VRRabbit_SeverSparks")));
+}
+
+void AVRTutorialRabbitEnemy::LoadRobotMeshes()
+{
+	using namespace VRTutorialRabbit;
+	for (int32 Index = 0; Index < PartCount; ++Index)
+	{
+		if (RobotParts[Index]->GetStaticMesh()) continue;
+		const TCHAR* Name = Parts[Index].Name;
+		const FString Path = FString::Printf(TEXT("/Game/Characters/VRTutorialRabbit/Meshes/SM_VRRabbit_%s.SM_VRRabbit_%s"), Name, Name);
+		RobotParts[Index]->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *Path));
+	}
+}
+
+void AVRTutorialRabbitEnemy::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	LoadRobotMeshes();
+}
+
+void AVRTutorialRabbitEnemy::BeginPlay()
+{
+	LoadRobotMeshes();
+	// Directly placed enemies use the same data-driven defaults as the raid spawn profile.
+	if (GetCombatProfileId().IsNone() && GetGameInstance())
+	{
+		auto* Spawns = GetGameInstance()->GetSubsystem<UTunaSweeperEnemySpawnSubsystem>();
+		FTunaSweeperEnemyCombatProfile Profile;
+		if (Spawns && Spawns->TryGetEnemyCombatProfile(VRTutorialRabbit::DefaultCombatProfile, Profile))
+		{
+			ConfigureCombatProfile(Profile, FactionComponent->GetFactionId(), FactionComponent->GetSquadId(), FactionComponent->GetSquadSlot());
+		}
+	}
+	Super::BeginPlay();
+	AlertIndicatorMesh->SetRelativeLocation(FVector(0, 0, 96));
+	EnemyStatusBubbleWidgetComponent->SetRelativeLocation(FVector(0, 0, 116));
+}
+
+void AVRTutorialRabbitEnemy::Tick(float DeltaSeconds)
+{
+	using namespace VRTutorialRabbit;
+	Super::Tick(DeltaSeconds);
+	if (IsDead() || GetNetMode() == NM_DedicatedServer) return;
+	const float Speed = GetVelocity().Size2D();
+	if (Speed < 1.f && GaitWeight == 0.f) return;
+
+	// One stride per 92 cm. Diagonal legs share their phase and settle back to rest at a stop.
+	GaitPhase = FMath::Fmod(GaitPhase + Speed * DeltaSeconds * UE_TWO_PI / 92.f, UE_TWO_PI);
+	GaitWeight = FMath::FInterpConstantTo(GaitWeight, FMath::Clamp(Speed / 140.f, 0.f, 1.f), DeltaSeconds, 7.f);
+	const float Swing = 20.f * GaitWeight * FMath::Sin(GaitPhase);
+	for (int32 Index = LegFrontL; Index < PartCount; ++Index)
+	{
+		RobotParts[Index]->SetRelativeRotation(FRotator(Swing * Parts[Index].GaitSign, 0, 0));
+	}
+}
+
+void AVRTutorialRabbitEnemy::OnDeathPresentationStarted()
+{
+	Super::OnDeathPresentationStarted();
+	if (GetNetMode() == NM_DedicatedServer) return;
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Params.ObjectFlags |= RF_Transient;
+	if (auto* Wreck = GetWorld()->SpawnActor<AVRTutorialRabbitWreck>(AVRTutorialRabbitWreck::StaticClass(), GetActorTransform(), Params))
+	{
+		const bool bSplitTorso = TorsoSplitChance >= 1.f || FMath::FRand() < TorsoSplitChance;
+		Wreck->BreakApart(RobotParts, bSplitTorso, SeverSparks.LoadSynchronous());
+	}
+}
+
+AVRTutorialRabbitWreck::AVRTutorialRabbitWreck()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("WreckOrigin"));
+	PrimaryActorTick.bCanEverTick = true;
+	InitialLifeSpan = 5.f;
+}
+
+void AVRTutorialRabbitWreck::BreakApart(TConstArrayView<TObjectPtr<UStaticMeshComponent>> Sources, bool bSplitTorso, UNiagaraSystem* Sparks)
+{
+	using namespace VRTutorialRabbit;
+	UStaticMeshComponent* Pieces[PartCount] = {};
+	int32 GroupRoots[PartCount] = {};
+	for (int32 Index = 0; Index < PartCount; ++Index)
+	{
+		const FPart& Spec = Parts[Index];
+		const bool bSeverJoint = bSplitTorso ? Index == BodyRear || Index == Head : Index >= LegFrontL;
+		GroupRoots[Index] = Index == BodyFront || bSeverJoint ? Index : GroupRoots[Spec.Parent];
+
+		UStaticMeshComponent* Source = Sources[Index];
+		auto* Piece = NewObject<UStaticMeshComponent>(this, Spec.Name, RF_Transient);
+		Pieces[Index] = Piece;
+		Piece->SetMobility(EComponentMobility::Movable);
+		Piece->SetCanEverAffectNavigation(false);
+		Piece->SetGenerateOverlapEvents(false);
+		Piece->SetCollisionObjectType(ECC_PhysicsBody);
+		Piece->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Piece->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+		Piece->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+		Piece->SetStaticMesh(Source->GetStaticMesh());
+		for (int32 Slot = 0; Slot < Source->GetNumOverrideMaterials(); ++Slot)
+		{
+			Piece->SetMaterial(Slot, Source->GetMaterial(Slot));
+		}
+		Piece->SetWorldTransform(Source->GetComponentTransform());
+		AddInstanceComponent(Piece);
+		Piece->RegisterComponent();
+
+		if (GroupRoots[Index] == Index)
+		{
+			Piece->SetSimulatePhysics(true);
+		}
+		else
+		{
+			const FAttachmentTransformRules WeldAtPose(EAttachmentRule::KeepWorld, true);
+			Piece->AttachToComponent(Pieces[GroupRoots[Index]], WeldAtPose);
+		}
+		if (bSeverJoint)
+		{
+			HeatCut(*Pieces[Spec.Parent], Spec.CutSlot);
+			HeatCut(*Piece, Spec.CutSlot);
+			if (Sparks)
+			{
+				UNiagaraFunctionLibrary::SpawnSystemAttached(Sparks, Piece, NAME_None, FVector::ZeroVector,
+					FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true, true, ENCPoolMethod::AutoRelease);
+			}
+		}
+	}
+
+	for (int32 Index = 0; Index < PartCount; ++Index)
+	{
+		if (GroupRoots[Index] != Index) continue;
+		FVector Outward = Parts[Index].PivotFromFloor.GetSafeNormal2D();
+		if (Index == BodyFront) Outward = bSplitTorso ? FVector::ForwardVector : FVector::ZeroVector;
+		if (Index == BodyRear) Outward = -FVector::ForwardVector;
+		const bool bTorso = Index == BodyFront || Index == BodyRear;
+		const float HorizontalSpeed = bTorso ? FMath::FRandRange(65.f, 150.f) : FMath::FRandRange(240.f, 425.f);
+		FVector Velocity = GetActorQuat().RotateVector(Outward.RotateAngleAxis(FMath::FRandRange(-15.f, 15.f), FVector::UpVector)) * HorizontalSpeed;
+		Velocity.Z += bTorso ? FMath::FRandRange(110.f, 185.f) : FMath::FRandRange(230.f, 345.f);
+		Pieces[Index]->SetPhysicsLinearVelocity(Velocity);
+		Pieces[Index]->SetPhysicsAngularVelocityInDegrees(FMath::VRand() * (bTorso ? 115.f : FMath::FRandRange(240.f, 520.f)));
+	}
+}
+
+void AVRTutorialRabbitWreck::HeatCut(UStaticMeshComponent& Part, FName Slot)
+{
+	const int32 Index = Part.GetMaterialIndex(Slot);
+	if (Index == INDEX_NONE) return;
+	if (!HotCut)
+	{
+		HotCut = UMaterialInstanceDynamic::Create(Part.GetMaterial(Index), this);
+		if (!HotCut) return;
+		HotCut->SetScalarParameterValue(VRTutorialRabbit::HeatParameter, 1.f);
+	}
+	Part.SetMaterial(Index, HotCut);
+}
+
+void AVRTutorialRabbitWreck::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	AgeSeconds += DeltaSeconds;
+	const float Heat = 1.f - FMath::SmoothStep(0.3f, 2.8f, AgeSeconds);
+	if (HotCut) HotCut->SetScalarParameterValue(VRTutorialRabbit::HeatParameter, Heat);
+	if (Heat <= 0.f) SetActorTickEnabled(false);
+}

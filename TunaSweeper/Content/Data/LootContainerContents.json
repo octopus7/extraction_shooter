@@ -367,5 +367,10 @@
     "id": 8052,
     "memo_ko": "마을 상자 공통 추가 전리품: 토끼 젤리",
     "items": [ { "item_id": 3008, "quantity": 1, "drop_chance_tier": "snack" } ]
+  },
+  {
+    "id": 8053,
+    "memo_ko": "튜토리얼 토끼 로봇 전리품: 1등급 전술 재킷",
+    "items": [ { "item_id": 5010, "quantity": 1 } ]
   }
 ]

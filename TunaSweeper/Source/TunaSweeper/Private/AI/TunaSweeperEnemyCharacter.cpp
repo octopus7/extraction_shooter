@@ -1431,7 +1431,7 @@ void ATunaSweeperEnemyCharacter::FinalizeDeath()
 	const UWaveDefenseParticipantComponent* WaveParticipant = FindComponentByClass<UWaveDefenseParticipantComponent>();
 	if (!WaveParticipant || WaveParticipant->ShouldGrantDefaultKillRewards())
 	{
-		SpawnDeathStrawberryBurst();
+		if (bSpawnDeathStrawberryBurst) SpawnDeathStrawberryBurst();
 		SpawnDeathLootContainer(PendingDeathDamageCauser.Get());
 	}
 	PendingDeathDamageCauser.Reset();
