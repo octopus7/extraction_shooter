@@ -13,6 +13,7 @@ import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assemble_layout import CABLE_MODULES, FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout, local_xy
+from assemble_unreal import PANEL_SPARKS, SPARK_SOCKET
 
 DEST = "/Game/Environment/TutorialResearchFacility"
 MAP = "/Game/Maps/TutorialResearchFacilityMap"
@@ -50,6 +51,10 @@ def verify_assets():
             key = spec["key"]
             mesh = u.load_asset(f"{DEST}/Meshes/SM_TRF_{key}")
             assert isinstance(mesh, u.StaticMesh), key
+            if "spark_socket_m" in spec:
+                socket = mesh.find_socket(spec["spark_socket_name"])
+                assert socket, key
+                close(xyz(socket.get_editor_property("relative_location")), [v * 100 for v in spec["spark_socket_m"]], .05, key)
             slots = list(mesh.get_editor_property("static_materials"))
             assert len(slots) == 1, key
             material = slots[0].get_editor_property("material_interface")
@@ -147,6 +152,18 @@ def verify_level():
         assert abs((angle.yaw - p["yaw"] + 180) % 360 - 180) < .02, p["label"]
         assert abs(angle.pitch - p.get("pitch", 0)) < .02, p["label"]
         counts[p["key"]] += 1
+    panels = {r["label"] for r in layout["meshes"] if r["key"] == "OpenPowerPanel"}
+    system = u.load_asset(PANEL_SPARKS)
+    assert isinstance(system, u.ParticleSystem)
+    sparks = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.Emitter)
+              if a.particle_system_component.template == system}
+    assert set(sparks) == {name + "_Sparks" for name in panels}
+    for name in panels:
+        panel, emitter = labels[name], sparks[name + "_Sparks"]
+        assert emitter.get_attach_parent_actor() == panel and str(emitter.get_attach_parent_socket_name()) == SPARK_SOCKET
+        assert emitter.particle_system_component.get_editor_property("auto_activate")
+        terminal = panel.static_mesh_component.get_socket_location(SPARK_SOCKET)
+        close(xyz(emitter.get_actor_location()), xyz(terminal), .05, name)
     assert counts["SteelStairs"] == counts["StairDoorFrame"] == counts["StairDoorLeaf"] == 2
     assert counts["DoorBay4"] == counts["SecurityDoor"] == len(layout["rooms"])
     starts = u.GameplayStatics.get_all_actors_of_class(world, u.PlayerStart)

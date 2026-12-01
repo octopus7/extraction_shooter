@@ -1,0 +1,179 @@
+{
+  "units": "metres",
+  "axis_contract": "Source and UE placement share +X across the wall, -Y into the room and +Z up. The FBX uses centimetre geometry with an identity transform and pre-converts the Y basis for Unreal.",
+  "paint": "Dedicated opaque 1024-square ImageGen atlas. Metal finish and roughness are carried by geometric surface IDs encoded as mesh vertex colors.",
+  "paint_prompts": {
+    "OpenPowerPanel": "Generate a perfectly square opaque game texture, a 3 by 3 material-sample albedo atlas for an open wall electrical cabinet in an aging underground research facility. Nine square material swatches in a precise edge-to-edge 3 by 3 grid with hard boundaries at exact thirds. Top row left: industrial deep muted blue-green petrol enamel, fine authentic small worn paint scratches and a few restrained rubbed-through paint patches, mostly clean flat color; top middle: a lighter desaturated gray-sage steel enamel, subtle maintenance wear; top right: satin galvanized silver steel, subtle linear brush marks and quiet zinc patina. Middle row left: very dark brown charcoal phenolic / molded black polymer, muted fine surface grain; middle middle: warm bone ivory glazed industrial ceramic, broad gentle patina, predominantly pale ivory; middle right: warm burnished reddish copper alloy, slightly oxidised linear scratches, rich muted copper-orange. Bottom row left: brick vermilion red rubber cable jacket, very subtle fine extrusion texture; bottom middle: golden mustard yellow industrial safety paint, quiet faint scuffs; bottom right: dusty turquoise blue rubber cable insulation, subtle fine grain. Neutral even diffuse illumination, no vignette, no light highlights, no cast shadows. Authored PBR base color, vintage maintained instrument panel, broad sober color fields and believable material surfaces. Draw only the flat nine contiguous square material swatches filling the image. No object silhouettes, perspective, labels, letters, dials, logos, nuts, bolts, icons, gaps or outlines."
+  },
+  "assets": [
+    {
+      "key": "OpenPowerPanel",
+      "name": "SM_TRF_OpenPowerPanel",
+      "model": "Models/SM_TRF_OpenPowerPanel.fbx",
+      "mesh": "Models/SM_TRF_OpenPowerPanel.fbx",
+      "texture": "Textures/T_TRF_OpenPowerPanel_BC.png",
+      "material": "M_TRF_OpenPowerPanel",
+      "materials": [
+        "M_TRF_OpenPowerPanel"
+      ],
+      "material_slots": 1,
+      "roughness": 0.54,
+      "metallic": 0.17,
+      "surface_response": "Red and green vertex color channels carry metallic and roughness per surface.",
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "pivot": "Back wall plane, centre of the main cabinet at its lower edge.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "front_axis": "-Y",
+      "mount": "wall",
+      "unit": "m",
+      "bounds_m": [
+        -0.763221,
+        -0.561308,
+        -0.922627,
+        0.3025,
+        0.0,
+        0.9545
+      ],
+      "dimensions_m": [
+        1.065721,
+        0.561308,
+        1.877127
+      ],
+      "recommended_mount_height_m": 1.15,
+      "wire_clearance_m_at_recommended_height": 0.22737,
+      "spark_socket_name": "SparkTerminal",
+      "spark_socket_m": [
+        0.183,
+        -0.235,
+        0.366
+      ],
+      "spark_socket_rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "spark_socket_scale": [
+        1,
+        1,
+        1
+      ],
+      "wire_runs": [
+        {
+          "part": "Vermilion feeder",
+          "insulation": "red",
+          "outlet_m": [
+            -0.195,
+            -0.135,
+            0
+          ],
+          "end_m": [
+            -0.22100000083446503,
+            -0.15299999713897705,
+            -0.8510000109672546
+          ]
+        },
+        {
+          "part": "Graphite return",
+          "insulation": "black",
+          "outlet_m": [
+            -0.074,
+            -0.135,
+            0
+          ],
+          "end_m": [
+            -0.10199999809265137,
+            -0.17100000381469727,
+            -0.6840000152587891
+          ]
+        },
+        {
+          "part": "Ochre auxiliary",
+          "insulation": "ochre",
+          "outlet_m": [
+            0.05,
+            -0.135,
+            0
+          ],
+          "end_m": [
+            0.12600000202655792,
+            -0.1599999964237213,
+            -0.5350000262260437
+          ]
+        },
+        {
+          "part": "Blue-green service line",
+          "insulation": "blue",
+          "outlet_m": [
+            0.175,
+            -0.135,
+            0
+          ],
+          "end_m": [
+            0.25,
+            -0.17299999296665192,
+            -0.9200000166893005
+          ]
+        }
+      ],
+      "door_open_degrees": 142,
+      "triangles": 3906,
+      "vertices": 2225,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 11718,
+      "triangle_uv_count": 11718,
+      "uv_min_triangle_area": {
+        "UVMap": 1.191770479636034e-06,
+        "LightmapUV": 5.361641797207994e-07
+      },
+      "minimum_triangle_uv_area": 1.191770479636034e-06,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "cc8947774afcb93b696b3053da95d8e24369119a7120d4f73146babb0b3f5fe6",
+      "fbx_sha256": "f7ba1227647ccaa59f1d097dedcd3b26da143dc429336a0493841b9db2005954",
+      "collision_count": 2,
+      "ucx_count": 2,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_OpenPowerPanel_00",
+          "part": "Cabinet collision",
+          "bounds_m": [
+            -0.3,
+            -0.187,
+            0.002,
+            0.3,
+            -0.001,
+            0.948
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_OpenPowerPanel_01",
+          "part": "Open door collision",
+          "bounds_m": [
+            -0.768676,
+            -0.568449,
+            0.021,
+            -0.283556,
+            -0.173467,
+            0.935
+          ]
+        }
+      ],
+      "collision_profile": "BlockAll",
+      "auto_generate_collision": false,
+      "features": "Open folded enclosure, barrel hinges, lightning plate, formed pocket, main switch, five throw levers, ribbed porcelain terminal bank and four separately modeled hanging leads. The two hulls follow the case and its angled door. The leads have no collision."
+    }
+  ]
+}

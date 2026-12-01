@@ -22,6 +22,8 @@ Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·�
 
 S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함을 벽 쪽에 놓았다. 자재실 안쪽은 철망과 출입문으로 나누고 연구실의 복도 측과 실험대 옆에는 장비를 양쪽에서 볼 수 있는 유리벽을 조립했다. [철망 보관구역](FenceKit/FenceKit.blend) · [유리벽과 연구 장비](GlassLab/GlassLab.blend)
 
+서버·전력실의 책상 옆 벽에는 문이 열린 배전반이 있다. 네 가닥의 전선이 서로 다른 길이로 늘어지고, 노출된 단자에서 짧은 불꽃이 불규칙하게 튄다. 스파크 액터는 메시의 `SparkTerminal` 소켓에 붙어 시드 배치나 에디터에서 배전반을 옮길 때도 단자를 따라간다. [게임 화면 720p 그리드](Previews/OpenPanelGrid720p.png) · [스파크 재생 영상](Previews/OpenPanelSparks.mp4)
+
 중앙 복도 난간에서 3 m 아래의 하부 설비층을 내려다볼 수 있다. 바닥 위 0.48 m까지 물이 차 있고, 대형 천막 화물의 고박끈과 밸브 배관, 펌프가 수면 위로 드러난다. 2 m 난간 세 개가 복도와 맞닿은 가장자리를 막는다. 난간 위에는 캐릭터만 막는 충돌 영역이 이어진다. [하부 설비 원본](FloodKit/FloodKit.blend)
 
 [천을 씌우고 고박한 대형 화물](Previews/FreightPallet.png) · [침수된 하부층](Previews/FloodOverlook.png) · [유리벽 연구구역](Previews/GlassLab.png) · [철망 보관구역](Previews/FenceStores.png)

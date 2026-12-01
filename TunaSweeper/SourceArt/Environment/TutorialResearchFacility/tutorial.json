@@ -87,6 +87,7 @@
         ["ServerRack",1.18,4.70,0,90],
         ["PowerSwitchboard",3.46,5.56,0,0],
         ["PowerSwitchboard",5.04,5.56,0,0],
+        ["OpenPowerPanel",8,1.50,1.15,270],
         ["FloorCableElbow",2.62,4.22,0,19],
         ["LabDesk",7.41,3.1,0,-90],
         ["WorkChair",6.32,3.25,0,85],

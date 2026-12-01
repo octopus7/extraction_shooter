@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assemble_layout import FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout
 
 MESH_FOLDER = "/Game/Environment/TutorialResearchFacility/Meshes"
+PANEL_SPARKS = "/Game/Environment/TutorialResearchFacility/FX/P_TRF_OpenPanelSparks"
+SPARK_SOCKET = "SparkTerminal"
 
 
 def read_json(path):
@@ -92,6 +94,18 @@ def spawn(actor_type, label, group, point, yaw=0, pitch=0):
     actor.set_actor_label(label)
     actor.set_folder_path("TutorialResearchFacility/" + group)
     return actor
+
+
+def attach_panel_sparks(panel, row):
+    mesh = panel.static_mesh_component
+    system = u.load_asset(PANEL_SPARKS)
+    if not isinstance(system, u.ParticleSystem) or not mesh.does_socket_exist(SPARK_SOCKET):
+        raise RuntimeError(f"Missing spark system or terminal socket for {row['label']}")
+    emitter = spawn(u.Emitter, row["label"] + "_Sparks", row["group"], row["location_m"])
+    snap = u.AttachmentRule.SNAP_TO_TARGET
+    emitter.attach_to_actor(panel, SPARK_SOCKET, snap, snap, snap, False)
+    emitter.particle_system_component.set_template(system)
+    return emitter
 
 
 def practical_light(index, row):
@@ -223,6 +237,8 @@ def populate(world, layout, meshes):
         component.set_static_mesh(meshes[row["key"]])
         component.set_mobility(u.ComponentMobility.STATIC)
         component.set_editor_property("generate_overlap_events", False)
+        if row["key"] == "OpenPowerPanel":
+            attach_panel_sparks(actor, row)
         if "lamp_rgb" in row:
             # Zero-initialised custom data keeps ordinary fixtures white.
             component.set_default_custom_primitive_data_vector3(0, u.Vector(*(v-1 for v in row["lamp_rgb"])))

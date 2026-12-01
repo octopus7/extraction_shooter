@@ -1023,19 +1023,34 @@
         "BASE_COLOR"
       ],
       "instances": 5
+    },
+    "OpenPowerPanel": {
+      "group": "OpenPanel",
+      "triangles": 3906,
+      "source_uv_channels": 2,
+      "render_uv_channels": 2,
+      "simple_collision": 2,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
     }
   },
-  "unique_meshes": 67,
-  "unique_materials": 67,
+  "unique_meshes": 68,
+  "unique_materials": 68,
   "cable_instances_without_collision": {
     "FloorCableElbow": 2,
     "FloorCableRun": 2,
     "FloorCableSlack": 2
   },
-  "unique_basecolor_textures": 67,
-  "static_mesh_instances": 590,
-  "unique_triangles": 109194,
-  "placed_triangles": 267784,
+  "unique_basecolor_textures": 68,
+  "static_mesh_instances": 591,
+  "unique_triangles": 113100,
+  "placed_triangles": 271690,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,

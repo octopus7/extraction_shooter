@@ -15,7 +15,7 @@ SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environmen
 FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "FloodKit",
             "UpperWall", "Ventilation", "FloorServices", "LabFloor", "CorridorFloor", "FloorHardware",
             "ServerPower", "ClinicalWork", "OfficeClutter", "ControlDisplays", "OperatorConsole", "CommandJib",
-            "Excavation")
+            "Excavation", "OpenPanel")
 FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
 CABLE_MODULES = {"FloorCableRun", "FloorCableSlack", "FloorCableElbow"}
 NONBLOCKING = CABLE_MODULES | {"FloodWater2", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
@@ -297,7 +297,7 @@ class Facility:
         return dict(group=group, low=low, outward=outward, threshold=threshold, foyer=trans(8),
                     rise_m=2.4, run_m=4, landing_m=2)
 
-    def dress(self, room):
+    def dress(self, room, zones, room_names):
         name = room["name"]
         x0, y0, x1, y1 = room["bounds"]
         desk = None
@@ -306,7 +306,13 @@ class Facility:
                 # Older saved layout specs locate the freestanding chair 1.30 m inside the rear wall.
                 x, y = local_xy((x, y), yaw, 0, -1.30)
                 key, yaw = "CommanderJibWallMount", yaw + 90
-            row = self.mesh(key, (x0 + x, y0 + y), z, yaw, name)
+            xy = (x0 + x, y0 + y)
+            if key == "OpenPowerPanel":
+                # Partition thickness falls into this room when the adjacent room owns the wall.
+                neighbour = zones.get(tuple(map(math.floor, local_xy(xy, yaw, 0, .5))))
+                inset = WALL_THICKNESS_M if neighbour in room_names and neighbour < name else 0
+                xy = local_xy(xy, yaw, 0, -inset - .001)
+            row = self.mesh(key, xy, z, yaw, name)
             if key == "CommanderJibWallMount":
                 self.wall_jib(row)
             elif key == "LabDesk":
@@ -640,7 +646,7 @@ def compile_layout(spec):
     room_names = {room["name"] for room in spec["rooms"]}
     for room in spec["rooms"]:
         kit.partition(room, zones, room_names)
-        kit.dress(room)
+        kit.dress(room, zones, room_names)
     bay = furnish_flood(kit, site) if site else None
     # The same reserved spans govern the three grates and the nearby cable crossings.
     drains = [add(add(bay["center"], bay["tangent"], d), bay["normal"], -.34)
