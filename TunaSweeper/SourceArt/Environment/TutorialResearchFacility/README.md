@@ -4,7 +4,7 @@ Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·�
 
 시설 스크린샷은 각 줄의 왼쪽부터 전경·진입 계단·관제실, 서버 및 전력실·생물 작업대·의무실, 유리 연구구역·철망 창고·침수 설비층 순서다. [시설 주요 장면 720p 그리드](Previews/FacilityGrid720p.png) · [각 컷이 720p인 전체 그리드](Previews/FacilityGridFull.png)
 
-기지의 두더지가 처음 출구를 알려준 뒤 출구 통로를 지나면 캐릭터 옆에 선택창이 열린다. ‘예’를 고르면 두더지가 키오스크를 가리킨 뒤 튜토리얼로 안내한다. ‘아니요’를 고른 슬롯에서는 키오스크의 푸른 후광이 밝아지며, 나중에 단말에 직접 상호작용해 들어갈 수 있다. 튜토리얼에 들어간 뒤에는 후광이 은은해진다. 선택창은 `/Game/UI/Astra/WBP_TutorialChoice_GPT62Astra`의 디자이너에서 편집한다. [튜토리얼 진입과 귀환 720p 그리드](../TutorialEntry/Previews/TutorialGatewayGrid720p.png)
+튜토리얼 키오스크는 기지 지하실 해치 옆, 꽃무늬 벽 쪽 구석에 있다. 기지의 두더지가 처음 출구를 알려준 뒤 출구 통로를 지나면 캐릭터 옆에 선택창이 열린다. ‘예’를 고르면 두더지가 키오스크를 가리킨 뒤 튜토리얼로 안내한다. ‘아니요’를 고른 슬롯에서는 키오스크의 푸른 후광이 밝아지며, 나중에 단말에 직접 상호작용해 들어갈 수 있다. 튜토리얼에 들어간 뒤에는 후광이 은은해진다. 선택창은 `/Game/UI/Astra/WBP_TutorialChoice_GPT62Astra`의 디자이너에서 편집한다. [튜토리얼 진입과 귀환 720p 그리드](../TutorialEntry/Previews/TutorialGatewayGrid720p.png)
 
 [전체 Blender 장면](TutorialResearchFacility.blend)은 각 설비와 소품의 편집 원본을 상대경로로 연결한다. 각 폴더의 `Models`에는 개별 FBX, `Textures`에는 메시별 전용 이미지, `manifest.json`에는 피벗·치수·재질·UV·충돌 사양이 있다. 고유 메시마다 재질 하나를 쓰며, 같은 모듈을 반복 배치할 때만 그 에셋을 재사용한다.
 

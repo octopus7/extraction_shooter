@@ -1060,7 +1060,7 @@
   },
   "tutorial_entry": {
     "base_map": "/Game/Maps/BunkerMap",
-    "base_map_sha256": "a22fce2149d3ff936bd18546e31aef94cdac94c15982dd7249bce2fc1039d302",
+    "base_map_sha256": "e61bd72506d003f25a32bdc408eb2e173335bc3a2b2f271ce829b7a5c3ee0d23",
     "kiosk": "/Game/Interaction/TutorialEntry/BP_TutorialEntryKiosk",
     "widget": "/Game/UI/Astra/WBP_TutorialChoice_GPT62Astra",
     "gallery": "../TutorialEntry/Previews/TutorialGatewayGrid720p.png",
@@ -1085,7 +1085,31 @@
       "visited_flag_survived_restart": true
     },
     "skipped_aura_strength": 1.0,
-    "visited_aura_strength": 0.26
+    "visited_aura_strength": 0.26,
+    "kiosk_near_basement": {
+      "position_cm": [
+        -277.0,
+        760.0,
+        8.743
+      ],
+      "yaw_deg": -100.0,
+      "passage_position_cm": [
+        -504.0,
+        -181.0,
+        98.0
+      ],
+      "passage_yaw_deg": 75.0,
+      "passage_extent_cm": [
+        110.0,
+        55.0,
+        96.0
+      ],
+      "near_kiosk_triggers_passage": false,
+      "original_passage_detects_player": true,
+      "kiosk_destination": "TutorialResearchFacilityMap",
+      "hatch_destination": "L_Basement",
+      "screenshots_use_restored_base_lighting": true
+    }
   },
   "surface_junctions": {
     "lab_inward": [
