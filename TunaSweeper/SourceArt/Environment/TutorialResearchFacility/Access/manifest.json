@@ -1,0 +1,476 @@
+{
+  "axis_contract": "Authoring coordinates are UE X north, Y east, Z up in meters. FBX meshes mirror source Y and reverse face winding; direction-sensitive printed UV faces are locally reflected to preserve legibility.",
+  "dimensions_unit": "metres",
+  "assets": [
+    {
+      "key": "HeavySafe",
+      "name": "SM_TRF_HeavySafe",
+      "triangles": 872,
+      "vertices": 490,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_HeavySafe"
+      ],
+      "texture": "Textures/T_TRF_HeavySafe_BC.png",
+      "model": "Models/SM_TRF_HeavySafe.fbx",
+      "roughness": 0.52,
+      "metallic": 0.4,
+      "bounds_m": [
+        -0.52,
+        -0.50895,
+        0.0,
+        0.52,
+        0.385,
+        1.146
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "center of base footprint at floor",
+      "uv_channels": 1,
+      "uv_coordinates": 488,
+      "minimum_triangle_uv_area": 6.20028e-05,
+      "components": 17,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_HeavySafe_00",
+          "part": "Safe housing",
+          "bounds_m": [
+            -0.52,
+            -0.402,
+            0.0,
+            0.52,
+            0.385,
+            1.146
+          ]
+        }
+      ]
+    },
+    {
+      "key": "PowerPanel",
+      "name": "SM_TRF_PowerPanel",
+      "triangles": 832,
+      "vertices": 484,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_PowerPanel"
+      ],
+      "texture": "Textures/T_TRF_PowerPanel_BC.png",
+      "model": "Models/SM_TRF_PowerPanel.fbx",
+      "roughness": 0.55,
+      "metallic": 0.2,
+      "bounds_m": [
+        -0.3,
+        -0.2262,
+        -0.57,
+        0.3,
+        0.0,
+        0.57
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "wall mounting center, back surface at Y=0",
+      "uv_channels": 1,
+      "uv_coordinates": 200,
+      "minimum_triangle_uv_area": 0.0005845559,
+      "components": 15,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_PowerPanel_00",
+          "part": "Wall mounted electrical cabinet",
+          "bounds_m": [
+            -0.3,
+            -0.186,
+            -0.385,
+            0.3,
+            0.0,
+            0.385
+          ]
+        }
+      ],
+      "emissive_strength": 0.85,
+      "emissive_mask": "base-color texture alpha"
+    },
+    {
+      "key": "MaterialsBox",
+      "name": "SM_TRF_MaterialsBox",
+      "triangles": 844,
+      "vertices": 504,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_MaterialsBox"
+      ],
+      "texture": "Textures/T_TRF_MaterialsBox_BC.png",
+      "model": "Models/SM_TRF_MaterialsBox.fbx",
+      "roughness": 0.58,
+      "metallic": 0.22,
+      "bounds_m": [
+        -0.734,
+        -0.45,
+        0.0,
+        0.734,
+        0.411,
+        0.648
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "center of foot pattern at floor",
+      "uv_channels": 1,
+      "uv_coordinates": 152,
+      "minimum_triangle_uv_area": 0.0002782229,
+      "components": 17,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_MaterialsBox_00",
+          "part": "Materials case",
+          "bounds_m": [
+            -0.687,
+            -0.407,
+            0.0,
+            0.687,
+            0.407,
+            0.648
+          ]
+        }
+      ],
+      "emissive_strength": 1.8,
+      "emissive_mask": "base-color texture alpha"
+    },
+    {
+      "key": "SteelStairs",
+      "name": "SM_TRF_SteelStairs",
+      "triangles": 2484,
+      "vertices": 1494,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_SteelStairs"
+      ],
+      "texture": "Textures/T_TRF_SteelStairs_BC.png",
+      "model": "Models/SM_TRF_SteelStairs.fbx",
+      "roughness": 0.58,
+      "metallic": 0.44,
+      "bounds_m": [
+        0.0,
+        -1.19985,
+        0.0,
+        6.0,
+        1.19739,
+        3.48426
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "center of lower approach at floor",
+      "uv_channels": 1,
+      "uv_coordinates": 279,
+      "minimum_triangle_uv_area": 0.0001639098,
+      "components": 37,
+      "collision_count": 10,
+      "ucx_count": 10,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_SteelStairs_00",
+          "part": "Continuous walkable ramp",
+          "bounds_m": [
+            0.0,
+            -1.127,
+            0.0,
+            4.0,
+            1.127,
+            2.4
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_01",
+          "part": "Flat upper landing",
+          "bounds_m": [
+            4.0,
+            -1.127,
+            2.215,
+            6.0,
+            1.127,
+            2.4
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_02",
+          "part": "Sloping side guard",
+          "bounds_m": [
+            0.045,
+            -1.2,
+            0.027,
+            4.0,
+            -1.115,
+            3.484
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_03",
+          "part": "Level landing side guard",
+          "bounds_m": [
+            4.0,
+            -1.2,
+            2.4,
+            5.977,
+            -1.115,
+            3.484
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_04",
+          "part": "Landing load-bearing post",
+          "bounds_m": [
+            4.071,
+            -1.149,
+            0.0,
+            4.161,
+            -1.057,
+            2.215
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_05",
+          "part": "Landing load-bearing post",
+          "bounds_m": [
+            5.839,
+            -1.149,
+            0.0,
+            5.929,
+            -1.057,
+            2.215
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_06",
+          "part": "Sloping side guard",
+          "bounds_m": [
+            0.045,
+            1.115,
+            0.027,
+            4.0,
+            1.2,
+            3.484
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_07",
+          "part": "Level landing side guard",
+          "bounds_m": [
+            4.0,
+            1.115,
+            2.4,
+            5.977,
+            1.2,
+            3.484
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_08",
+          "part": "Landing load-bearing post",
+          "bounds_m": [
+            4.071,
+            1.057,
+            0.0,
+            4.161,
+            1.149,
+            2.215
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_SteelStairs_09",
+          "part": "Landing load-bearing post",
+          "bounds_m": [
+            5.839,
+            1.057,
+            0.0,
+            5.929,
+            1.149,
+            2.215
+          ]
+        }
+      ]
+    },
+    {
+      "key": "StairDoorFrame",
+      "name": "SM_TRF_StairDoorFrame",
+      "triangles": 564,
+      "vertices": 344,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_StairDoorFrame"
+      ],
+      "texture": "Textures/T_TRF_StairDoorFrame_BC.png",
+      "model": "Models/SM_TRF_StairDoorFrame.fbx",
+      "roughness": 0.54,
+      "metallic": 0.35,
+      "bounds_m": [
+        -0.147,
+        -1.147,
+        0.0,
+        0.147,
+        1.147,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "center of open threshold at floor",
+      "uv_channels": 1,
+      "uv_coordinates": 78,
+      "minimum_triangle_uv_area": 9.41802e-05,
+      "components": 12,
+      "collision_count": 4,
+      "ucx_count": 4,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_StairDoorFrame_00",
+          "part": "Open portal jamb",
+          "bounds_m": [
+            -0.127,
+            -1.147,
+            0.0,
+            0.127,
+            -0.92,
+            2.32
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_StairDoorFrame_01",
+          "part": "Open portal jamb",
+          "bounds_m": [
+            -0.127,
+            0.92,
+            0.0,
+            0.127,
+            1.147,
+            2.32
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_StairDoorFrame_02",
+          "part": "Overhead portal lintel",
+          "bounds_m": [
+            -0.127,
+            -1.147,
+            2.32,
+            0.127,
+            1.147,
+            2.56
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_StairDoorFrame_03",
+          "part": "Fixed transom above the door",
+          "bounds_m": [
+            -0.105,
+            -1.0,
+            2.56,
+            0.105,
+            1.0,
+            3.0
+          ]
+        }
+      ]
+    },
+    {
+      "key": "StairDoorLeaf",
+      "name": "SM_TRF_StairDoorLeaf",
+      "triangles": 1696,
+      "vertices": 938,
+      "material_slots": 1,
+      "materials": [
+        "M_TRF_StairDoorLeaf"
+      ],
+      "texture": "Textures/T_TRF_StairDoorLeaf_BC.png",
+      "model": "Models/SM_TRF_StairDoorLeaf.fbx",
+      "roughness": 0.52,
+      "metallic": 0.27,
+      "bounds_m": [
+        -0.137,
+        0.0,
+        0.018,
+        0.13,
+        1.8,
+        2.293
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "hinge axis at floor, width extends toward +Y",
+      "uv_channels": 1,
+      "uv_coordinates": 500,
+      "minimum_triangle_uv_area": 4.5995e-06,
+      "components": 14,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_StairDoorLeaf_00",
+          "part": "Hinged leaf",
+          "bounds_m": [
+            -0.044,
+            0.012,
+            0.018,
+            0.044,
+            1.8,
+            2.293
+          ]
+        }
+      ]
+    }
+  ],
+  "stair_assembly": {
+    "flight_run_m": 4.0,
+    "rise_m": 2.4,
+    "treads": 15,
+    "tread_rise_m": 0.16,
+    "tread_run_m": 0.26666666666666666,
+    "landing_x_m": [
+      4,
+      6
+    ],
+    "ramp_slope_degrees": 30.9638,
+    "rail_clear_width_m": 2.23,
+    "frame_from_stair_m": [
+      6,
+      0,
+      2.4
+    ],
+    "frame_yaw_deg": 0,
+    "opening_width_m": 1.84,
+    "opening_height_m": 2.32,
+    "transom_width_m": 2,
+    "transom_height_range_m": [
+      2.56,
+      3.0
+    ],
+    "hinge_from_frame_m": [
+      0,
+      -0.9,
+      0
+    ],
+    "closed_leaf_yaw_deg": 0,
+    "opens_toward_positive_x_yaw_deg": -90,
+    "opens_toward_negative_x_yaw_deg": 90
+  }
+}

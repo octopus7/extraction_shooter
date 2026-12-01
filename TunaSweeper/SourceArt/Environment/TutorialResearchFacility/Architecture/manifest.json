@@ -1,0 +1,784 @@
+{
+  "units": "Blender source metres. Unreal coordinates match X, Y, Z numerically after multiplying by 100.",
+  "export": "Per-asset identity transform, mirrored Y plus reversed winding, -Y forward / +Z up. UCX named per render object.",
+  "source": "Architecture.blend; gallery object translations keep mesh origins at each documented placement datum.",
+  "paint": "Four original built-in ImageGen plates: cast-concrete/teal/graphite wall, material scans, contactless reader/diffuser hardware, and four sealed floor tiles plus a form-tie macro detail. Each asset owns an individual painted PNG and material.",
+  "paint_prompts": {
+    "structure": "Asset type: one high-resolution albedo paint plate to wrap modular architectural walls in a semi-realistic video game. Use the attached kit as a color and surface reference only. Generate a SINGLE extremely wide and perfectly fronto-parallel planar scan of an uninterrupted structural concrete wall surface. Full bleed rectangular material texture, aspect ratio 3:1, fill every pixel, no object silhouette, no environment, no horizon, no framing, no directional illumination or vignetting, exact perpendicular orthographic. Upper 66%: continuous warm mineral-gray board-formed poured concrete, gradual irregular tonal clouds, delicate aggregate and sparse pinholes, broad nearly-level horizontal impressions of timber forms, slight historic wear, attractive quiet mark-making. Lower 28%: the identical underlying concrete covered in desaturated muted gray-teal institutional paint, straight horizontal top edge and small natural chips, leave fairly calm. Bottom 6%: institutional dark gunmetal gray plinth paint or slab, a restrained upper hairline of rubbing. All three regions reach the left and right edges at the SAME heights and are horizontally consistent in perceived color; sunlight and cast shadows absent. This is the surface for six neighboring concrete panels in an inhabited civil basement laboratory. Keep believable even midtones. Exclude entire source scene, perspective, visible corners, gaps, drilled fixing holes, frame panels, lamps, doors, doorsills, signs, text and fake 3D relief. Do not make a lineup or a contact sheet. Use available detail at 3072px wide or higher.",
+    "hard": "Asset type: A single carefully organized square high-resolution artists' BASE-COLOR MATERIAL ATLAS for a sober underground research facility game. Orthographic flat diffuse reflectance photographs, purely even exposures, legible material variation, no directional lighting. Four equal quadrants filling image 2 by 2 with perfectly straight borders precisely through the image center, no padding, no borders or text. TOP LEFT quadrant (upper-left exactly one quarter): perfectly top-down uninterrupted warm medium gray honed concrete tile flooring, light trowel arcs and one or two very subtle scuffs, broad quiet mottled natural variation, no joints, no grout, no perspective. TOP RIGHT quadrant: head-on continuous dark graphite enamel painted sheet steel, soft satin texture, subtle central usage wear, almost black grey, sparse fine scratches. No handles or fixtures. LOWER LEFT quadrant: pale warm gray brushed stainless steel fine horizontal hairline texture, a slightly darker worn darker band crossing one portion, practical industrial equipment, no objects. LOWER RIGHT quadrant: muted aged ochre/gold anodized extruded metal with broad brushed variation and a small amount of plausible wear, slightly mustard warm brass color. Make every square feel like a real photographed material sample. Photometrically flat, neutral D65, no sample outlines, no borders, no text, no markings, no pictograms, no objects, no dramatic shadows, no photographs of the sample edges. Only contiguous macro/mid-scale material scan in each quadrant. Square 2048 x 2048 requested.",
+    "equipment": "Asset type: landscape TEXTURE PAINT PLATE for two original small industrial hardware devices in a realistic game. Not a product photograph: the entire picture is planar, orthographic and shadowless. Use three adjoining equal-WIDTH vertical rectangles, one-third width each from left to right, no border. LEFT THIRD panel: a clear face-on diffuse texture of just the front GRAPHIC of a contactless laboratory door card reader. A uniform dark charcoal finely pebbled ABS surface going to all four edges. Near left-third panel center, a large simple OFF-WHITE OUTLINE identity card pictogram, a slightly tilted credit-card outline beside three near-field radio arcs. One circular MINT-GREEN luminous acceptance light centered above this symbol, at about 25% from top. No numbers, lettering, words, extra displays, outer bevels, frame, case outlines, screws or perspective; ONLY the flat printed symbol and one light on dark charcoal. CENTER THIRD panel: uninterrupted texture of pale ivory ribbed frosted polycarbonate fluorescent-lamp diffuser; very shallow horizontal parallel ribs, warm luminous but restrained creamy hue, opaque, no objects, no frames, no sharp bright hotspots; entire center third edge to edge. RIGHT THIRD panel: uninterrupted, slightly worn black anthracite powder-coated cast aluminum, delicate softly mottled enamel with sparse very fine rubbed silver wear, no screws/shape/scene; fill rectangle. The slabs meet exactly at image x=1/3, x=2/3 with crisp straight vertical boundaries. Tactile, realistic, authored for UV mapping, three clean planar panels, no drop shadows, full-bleed. Use a 3:2 landscape canvas and sufficient resolution.",
+    "sawcuts_and_ties": "A single balanced two-panel texture PAINT PLATE for an original realistic underground research laboratory game. Landscape canvas 2:1; divide image exactly in two square swatches side by side, full-bleed, touching, no gutters, no borders, no text or objects. LEFT SQUARE: direct orthographic top-down ALBEDO scan of four square warm grey sealed cement floor tiles creating a strict 2 x 2 grid. One vertical and one horizontal thin hairline charcoal sawcut run straight through the exact centre of this left square. Narrow, understated sawcuts approximately 2 or 3 pixels wide per 500 pixels, not thick black gutters. Each quarter's edge is square with exceptionally subtle abrasion; no outer perimeter/gutter since this must tile next to other floor panels. Broad restrained natural trowel swirls, subtle mineral aggregate and realistic gray-brown tone on each of the four panels, no cracks or erosion, no directionally baked shadow, exactly perpendicular orthographic scan. RIGHT SQUARE: macro frontal photographic detail of a SINGLE round recessed form-tie socket perfectly centered in warm taupe grey board-formed cast concrete; its entire circle about 35% the width of this panel. A shallow conical compression depression and one darker small circular dot in its center, a slightly rubbed rim with a few small irregularities. The circle sits inside the material and is surrounded by plenty of untouched nearly flat grey concrete. Restrained real construction concrete, medium warm gray similar to the left floor. Absolutely no hardware protruding, graphic outlines, arrows, vignettes, watermarks, captions, dramatic shadows or exterior setting. The intended use of the left is an actual repeatable floor base-color map and the right is a physical detail source to bake onto walls."
+  },
+  "assets": [
+    {
+      "key": "Floor2",
+      "name": "SM_TRF_Floor2",
+      "mesh": "Models/SM_TRF_Floor2.fbx",
+      "texture": "Textures/T_TRF_Floor2_BC.png",
+      "material": "M_TRF_Floor2",
+      "material_slots": 1,
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 20,
+      "vertices": 12,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 40,
+      "triangle_uv_count": 60,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -1.0,
+        -1.0,
+        -0.13,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -1,
+            -1,
+            -0.13
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      ],
+      "pivot": "Centre of the 2 m square at its walking surface.",
+      "slab_depth_m": 0.13
+    },
+    {
+      "key": "Wall2",
+      "name": "SM_TRF_Wall2",
+      "mesh": "Models/SM_TRF_Wall2.fbx",
+      "texture": "Textures/T_TRF_Wall2_BC.png",
+      "material": "M_TRF_Wall2",
+      "material_slots": 1,
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 92,
+      "vertices": 48,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 184,
+      "triangle_uv_count": 276,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.2,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0.2,
+            3
+          ]
+        ]
+      ],
+      "pivot": "Start of the 1 m grid edge, interior face at Y=0, base at Z=0.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "Wall1",
+      "name": "SM_TRF_Wall1",
+      "mesh": "Models/SM_TRF_Wall1.fbx",
+      "texture": "Textures/T_TRF_Wall1_BC.png",
+      "material": "M_TRF_Wall1",
+      "material_slots": 1,
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 92,
+      "vertices": 48,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 184,
+      "triangle_uv_count": 276,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.2,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0.2,
+            3
+          ]
+        ]
+      ],
+      "pivot": "Start of the 1 m grid edge, interior face at Y=0, base at Z=0.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "CornerIn",
+      "name": "SM_TRF_CornerIn",
+      "mesh": "Models/SM_TRF_CornerIn.fbx",
+      "texture": "Textures/T_TRF_CornerIn_BC.png",
+      "material": "M_TRF_CornerIn",
+      "material_slots": 1,
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 68,
+      "vertices": 36,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 132,
+      "triangle_uv_count": 204,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.2,
+        -0.2,
+        0.0,
+        1.0,
+        1.0,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.2,
+            -0.2,
+            0
+          ],
+          [
+            1,
+            0,
+            3
+          ]
+        ],
+        [
+          [
+            -0.2,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ]
+      ],
+      "pivot": "Intersection of the two interior reference lines at floor level.",
+      "sockets_m": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "plan_polygon_m": [
+        [
+          -0.2,
+          -0.2
+        ],
+        [
+          1,
+          -0.2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -0.2,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "CornerOut",
+      "name": "SM_TRF_CornerOut",
+      "mesh": "Models/SM_TRF_CornerOut.fbx",
+      "texture": "Textures/T_TRF_CornerOut_BC.png",
+      "material": "M_TRF_CornerOut",
+      "material_slots": 1,
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 68,
+      "vertices": 36,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 132,
+      "triangle_uv_count": 204,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0.2,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            0.2,
+            0
+          ],
+          [
+            0.2,
+            1,
+            3
+          ]
+        ]
+      ],
+      "pivot": "Intersection of the two interior reference lines at floor level.",
+      "sockets_m": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "plan_polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.2
+        ],
+        [
+          0.2,
+          0.2
+        ],
+        [
+          0.2,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "Window2",
+      "name": "SM_TRF_Window2",
+      "mesh": "Models/SM_TRF_Window2.fbx",
+      "texture": "Textures/T_TRF_Window2_BC.png",
+      "material": "M_TRF_Window2",
+      "material_slots": 1,
+      "roughness": 0.72,
+      "metallic": 0.04,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 320,
+      "vertices": 160,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 640,
+      "triangle_uv_count": 960,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.2,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 4,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.203,
+            0.2,
+            3
+          ]
+        ],
+        [
+          [
+            1.797,
+            0,
+            0
+          ],
+          [
+            2,
+            0.2,
+            3
+          ]
+        ],
+        [
+          [
+            0.203,
+            0,
+            0
+          ],
+          [
+            1.797,
+            0.2,
+            1.008
+          ]
+        ],
+        [
+          [
+            0.203,
+            0,
+            2.392
+          ],
+          [
+            1.797,
+            0.2,
+            3
+          ]
+        ]
+      ],
+      "clear_opening_xz_m": [
+        0.203,
+        1.008,
+        1.797,
+        2.392
+      ],
+      "pivot": "Start of the 1 m grid edge, interior face at Y=0, base at Z=0.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "DoorBay4",
+      "name": "SM_TRF_DoorBay4",
+      "mesh": "Models/SM_TRF_DoorBay4.fbx",
+      "texture": "Textures/T_TRF_DoorBay4_BC.png",
+      "material": "M_TRF_DoorBay4",
+      "material_slots": 1,
+      "roughness": 0.79,
+      "metallic": 0.025,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 484,
+      "vertices": 244,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 940,
+      "triangle_uv_count": 1452,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        4.0,
+        0.2,
+        3.0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1.0,
+            0.2,
+            3
+          ]
+        ],
+        [
+          [
+            3.0,
+            0,
+            0
+          ],
+          [
+            4,
+            0.2,
+            3
+          ]
+        ],
+        [
+          [
+            1.0,
+            0,
+            2.4
+          ],
+          [
+            3.0,
+            0.2,
+            3
+          ]
+        ]
+      ],
+      "clear_opening_xz_m": [
+        1.0,
+        0,
+        3.0,
+        2.4
+      ],
+      "pivot": "Start of the 1 m grid edge, interior face at Y=0, base at Z=0.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "SecurityDoor",
+      "name": "SM_TRF_SecurityDoor",
+      "mesh": "Models/SM_TRF_SecurityDoor.fbx",
+      "texture": "Textures/T_TRF_SecurityDoor_BC.png",
+      "material": "M_TRF_SecurityDoor",
+      "material_slots": 1,
+      "roughness": 0.52,
+      "metallic": 0.19,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 1276,
+      "vertices": 660,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 2424,
+      "triangle_uv_count": 3828,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.002,
+        -0.063,
+        0.018,
+        1.96,
+        0.0558,
+        2.37
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            0.002,
+            -0.037,
+            0.018
+          ],
+          [
+            1.96,
+            0.037,
+            2.37
+          ]
+        ]
+      ],
+      "pivot": "Hinge axis at local X=Y=0, floor datum Z=0. Leaf extends along +X.",
+      "sight_slit_clear_xz_m": [
+        1.475,
+        1.1,
+        1.641,
+        2.115
+      ]
+    },
+    {
+      "key": "CardReader",
+      "name": "SM_TRF_CardReader",
+      "mesh": "Models/SM_TRF_CardReader.fbx",
+      "texture": "Textures/T_TRF_CardReader_BC.png",
+      "material": "M_TRF_CardReader",
+      "material_slots": 1,
+      "roughness": 0.52,
+      "metallic": 0.08,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 2.0,
+      "triangles": 312,
+      "vertices": 160,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 560,
+      "triangle_uv_count": 936,
+      "texture_size": [
+        512,
+        512
+      ],
+      "bounds_m": [
+        -0.0745,
+        -0.0448,
+        -0.113,
+        0.0745,
+        0.0,
+        0.113
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.0745,
+            -0.0448,
+            -0.113
+          ],
+          [
+            0.0745,
+            0,
+            0.113
+          ]
+        ]
+      ],
+      "pivot": "Centre of the rear mounting plane (Y=0), read face points -Y.",
+      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque."
+    },
+    {
+      "key": "WallLamp",
+      "name": "SM_TRF_WallLamp",
+      "mesh": "Models/SM_TRF_WallLamp.fbx",
+      "texture": "Textures/T_TRF_WallLamp_BC.png",
+      "material": "M_TRF_WallLamp",
+      "material_slots": 1,
+      "roughness": 0.47,
+      "metallic": 0.13,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 3.4,
+      "triangles": 600,
+      "vertices": 312,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1094,
+      "triangle_uv_count": 1800,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.65,
+        -0.137,
+        -0.093,
+        0.65,
+        0.0,
+        0.093
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.65,
+            -0.136,
+            -0.093
+          ],
+          [
+            0.65,
+            0,
+            0.093
+          ]
+        ]
+      ],
+      "pivot": "Centre of the rear mounting plane (Y=0), lens faces -Y and its curved top.",
+      "width_m": 1.3,
+      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque."
+    }
+  ]
+}

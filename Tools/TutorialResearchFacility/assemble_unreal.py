@@ -1,0 +1,181 @@
+"""Build a new tutorial-facility map with the existing static-mesh kit.
+
+Use UE 5.7 UnrealEditor-Cmd with -run=pythonscript -script=<this file>.
+TRF_MAP is the new /Game/Maps/<name> package. TRF_SPEC is the JSON layout
+specification and defaults to the authored tutorial.json. Inputs may be shared
+by multiple runs. Each output map must have a new package name.
+"""
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+import unreal as u
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assemble_layout import SOURCE, compile_layout
+
+MESH_FOLDER = "/Game/Environment/TutorialResearchFacility/Meshes"
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def map_filename(package):
+    prefix = "/Game/Maps/"
+    name = package.removeprefix(prefix)
+    # A map's package and contained UWorld share the same Unreal object name.
+    invalid = set("\\\":*?<>|' ,/.&!~\n\r\t@#(){}[]=;^%$`")
+    if not package.startswith(prefix) or not name or any(c in invalid for c in name):
+        raise ValueError("TRF_MAP must be a new package directly under /Game/Maps, without an extension")
+    content = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()))
+    return content / "Maps" / (name + ".umap")
+
+
+def ensure_new(package, filename):
+    if filename.exists() or filename.with_suffix(".uasset").exists() or u.EditorAssetLibrary.does_asset_exist(package):
+        raise FileExistsError(f"An Unreal package already exists at {package}")
+
+
+@contextmanager
+def reserve_output(filename):
+    # Concurrent commandlets targeting the same package must not replace one another.
+    identity = os.path.normcase(str(filename.resolve())).encode("utf8")
+    name = "trf-map-" + hashlib.sha256(identity).hexdigest() + ".lock"
+    lock = Path(tempfile.gettempdir()) / name
+    if os.name == "nt":
+        # Windows removes this reservation even when the process exits unexpectedly.
+        handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_TEMPORARY)
+        try:
+            yield
+        finally:
+            os.close(handle)
+    else:
+        import fcntl
+        with lock.open("a+b") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+
+
+def load_meshes(layout):
+    available = set()
+    for group in ("Architecture", "Furnishings", "Access"):
+        manifest = read_json(SOURCE / group / "manifest.json")
+        available.update(spec["key"] for spec in manifest["assets"])
+    keys = {row["key"] for row in layout["meshes"]}
+    if keys - available:
+        raise ValueError(f"Unknown tutorial mesh keys: {sorted(keys-available)}")
+    meshes = {}
+    for key in sorted(keys):
+        path = f"{MESH_FOLDER}/SM_TRF_{key}"
+        mesh = u.load_asset(path)
+        if not isinstance(mesh, u.StaticMesh):
+            raise FileNotFoundError(path)
+        meshes[key] = mesh
+    return meshes
+
+
+def cm(point):
+    return u.Vector(*(v * 100 for v in point))
+
+
+def spawn(actor_type, label, group, point, yaw=0, pitch=0):
+    rotation = u.Rotator(pitch=pitch, yaw=yaw, roll=0)
+    actor = u.EditorLevelLibrary.spawn_actor_from_class(actor_type, cm(point), rotation)
+    if not actor:
+        raise RuntimeError(f"Failed to spawn {label}")
+    actor.set_actor_label(label)
+    actor.set_folder_path("TutorialResearchFacility/" + group)
+    return actor
+
+
+def light_map(layout, center):
+    for index, row in enumerate(layout["lights"]):
+        label = f"Practical_{index:02}_{row['group']}"
+        light = spawn(u.PointLight, label, "Lighting", row["xyz"]).light_component
+        light.set_mobility(u.ComponentMobility.MOVABLE)
+        light.set_editor_property("intensity_units", u.LightUnits.LUMENS)
+        light.set_intensity(row["lumens"])
+        light.set_editor_property("attenuation_radius", row["radius_m"] * 100)
+        light.set_editor_property("source_radius", 10.0)
+        light.set_editor_property("cast_shadows", False)
+        light.set_editor_property("use_temperature", True)
+        light.set_editor_property("temperature", 3900.0 if row["warm"] else 5100.0)
+    for label, pitch, yaw, intensity, rgb, shadows in (
+        ("Overhead_Bounce", -61, -43, 2.7, (.86, .91, 1), True),
+        ("Soft_Fill", -47, 135, .85, (1, .91, .78), False),
+    ):
+        actor = spawn(u.DirectionalLight, label, "Lighting", (*center, 15), yaw, pitch)
+        light = actor.light_component
+        light.set_mobility(u.ComponentMobility.MOVABLE)
+        light.set_light_color(u.LinearColor(*rgb, 1))
+        light.set_intensity(intensity)
+        light.set_editor_property("light_source_angle", 8.0)
+        light.set_editor_property("cast_shadows", shadows)
+        light.set_forward_shading_priority(1 if shadows else 0)
+    volume = spawn(u.PostProcessVolume, "Facility_Exposure", "Lighting", (*center, 0))
+    volume.set_editor_property("unbound", True)
+    settings = volume.get_editor_property("settings")
+    for name, value in {
+        "override_auto_exposure_method": True, "auto_exposure_method": u.AutoExposureMethod.AEM_MANUAL,
+        "override_auto_exposure_bias": True, "auto_exposure_bias": -1.10,
+        "override_auto_exposure_apply_physical_camera_exposure": True, "auto_exposure_apply_physical_camera_exposure": False,
+    }.items():
+        settings.set_editor_property(name, value)
+    volume.set_editor_property("settings", settings)
+
+
+def overview(layout, center):
+    cx, cy = center
+    camera = spawn(u.CameraActor, "Tutorial_Overview", "Overview", (cx - 15, cy, 50))
+    rotation = u.MathLibrary.find_look_at_rotation(camera.get_actor_location(), cm((cx, cy, .8)))
+    camera.set_actor_rotation(rotation, False)
+    component = camera.camera_component
+    component.set_editor_property("projection_mode", u.CameraProjectionMode.ORTHOGRAPHIC)
+    floors = [r["location_m"] for r in layout["meshes"] if r["key"] == "Floor2"]
+    # Keep the shipped overview framing for its layout, and include larger or translated variants.
+    half_w = max(abs(y-cy)+1 for _, y, _ in floors)
+    half_h = max(abs(x-cx)+1 for x, _, _ in floors)
+    width_m = max(68, 2.12 * half_w, 2.12 * half_h * component.get_editor_property("aspect_ratio"))
+    component.set_editor_property("ortho_width", width_m * 100)
+
+
+def assemble(spec, package):
+    filename = map_filename(package)
+    with reserve_output(filename):
+        ensure_new(package, filename)
+        layout = compile_layout(read_json(spec))
+        meshes = load_meshes(layout)
+        world = u.EditorLoadingAndSavingUtils.new_blank_map(False)
+        if not world:
+            raise RuntimeError("Unable to create a blank editor world")
+        settings = world.get_world_settings()
+        settings.set_editor_property("kill_z", -1200)
+        settings.set_editor_property("force_no_precomputed_lighting", True)
+        for row in layout["meshes"]:
+            actor = spawn(u.StaticMeshActor, row["label"], row["group"], row["location_m"], row["yaw"])
+            component = actor.static_mesh_component
+            component.set_static_mesh(meshes[row["key"]])
+            component.set_mobility(u.ComponentMobility.STATIC)
+            component.set_editor_property("generate_overlap_events", False)
+        spawn(u.PlayerStart, "Tutorial_Entry_PlayerStart", "Entry", layout["spawn_m"], layout["spawn_yaw"])
+        xs, ys = zip(*layout["spine"])
+        center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        light_map(layout, center)
+        overview(layout, center)
+        ensure_new(package, filename)
+        if not u.EditorLoadingAndSavingUtils.save_map(world, package) or not filename.is_file():
+            raise RuntimeError(f"Failed to save {package}")
+    u.log(f"TRF_ASSEMBLED {package} | {len(layout['meshes'])} mesh placements, {len(meshes)} mesh assets")
+
+
+if __name__ == "__main__":
+    if not re.search(r'(?:^|[\s"])-run="?pythonscript(?:[\s"]|$)', u.SystemLibrary.get_command_line(), re.I):
+        raise RuntimeError("Run this map builder in a separate UnrealEditor-Cmd -run=pythonscript process")
+    source = Path(os.environ.get("TRF_SPEC") or SOURCE / "tutorial.json")
+    assemble(source, os.environ.get("TRF_MAP", ""))

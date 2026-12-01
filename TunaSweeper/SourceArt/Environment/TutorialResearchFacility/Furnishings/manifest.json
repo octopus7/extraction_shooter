@@ -1,0 +1,959 @@
+{
+  "unit": "meters",
+  "export_axes": "Blender author X = UE X, author Y = UE Y, Z up; FBX copy mirrors local Y and reverses winding.",
+  "texture_source": "Per-asset ImageGen painted base color, UV-mapped to editable surfaces. The water is represented by a painted fill line on opaque blue plastic.",
+  "assets": [
+    {
+      "key": "LabDesk",
+      "name": "SM_TRF_LabDesk",
+      "triangles": 800,
+      "material": "M_TRF_LabDesk",
+      "materials": [
+        "M_TRF_LabDesk"
+      ],
+      "roughness": 0.42,
+      "metallic": 0.38,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -1.01,
+        -0.41763,
+        0.0,
+        1.01,
+        0.41763,
+        1.2745
+      ],
+      "dimensions_m": [
+        2.02,
+        0.83525,
+        1.2745
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_LabDesk.fbx",
+      "texture": "Textures/T_TRF_LabDesk_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 4,
+      "collision_boxes": [
+        [
+          [
+            -0.975,
+            -0.392373,
+            0.0
+          ],
+          [
+            -0.545,
+            0.377627,
+            0.738
+          ]
+        ],
+        [
+          [
+            0.619,
+            -0.392373,
+            0.0
+          ],
+          [
+            0.979,
+            0.377627,
+            0.738
+          ]
+        ],
+        [
+          [
+            -1.01,
+            -0.402373,
+            0.734
+          ],
+          [
+            1.01,
+            0.417627,
+            0.78
+          ]
+        ],
+        [
+          [
+            -0.314,
+            0.193627,
+            0.929
+          ],
+          [
+            0.254,
+            0.240627,
+            1.276
+          ]
+        ]
+      ],
+      "placement": {
+        "worktop_z_m": 0.78,
+        "clear_tabletop_offsets_m": {
+          "DocumentTray": [
+            -0.72,
+            0.04,
+            0.78
+          ],
+          "DeskPlant": [
+            0.74,
+            0.17,
+            0.78
+          ],
+          "EnamelMug": [
+            0.62,
+            -0.22,
+            0.78
+          ]
+        },
+        "chair_front_offset_m": [
+          0,
+          -0.71,
+          0
+        ],
+        "chair_facing_yaw_deg": 180
+      }
+    },
+    {
+      "key": "WorkChair",
+      "name": "SM_TRF_WorkChair",
+      "triangles": 914,
+      "material": "M_TRF_WorkChair",
+      "materials": [
+        "M_TRF_WorkChair"
+      ],
+      "roughness": 0.69,
+      "metallic": 0.1,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.29789,
+        -0.29645,
+        0.0,
+        0.29789,
+        0.29645,
+        0.938
+      ],
+      "dimensions_m": [
+        0.59578,
+        0.59291,
+        0.938
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_WorkChair.fbx",
+      "texture": "Textures/T_TRF_WorkChair_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            -0.23389,
+            -0.249586,
+            0.4
+          ],
+          [
+            0.21611,
+            0.170414,
+            0.47
+          ]
+        ],
+        [
+          [
+            -0.22489,
+            0.127414,
+            0.5
+          ],
+          [
+            0.20711,
+            0.270414,
+            0.933
+          ]
+        ],
+        [
+          [
+            -0.07889,
+            -0.079586,
+            0.035
+          ],
+          [
+            0.06111,
+            0.060414,
+            0.4
+          ]
+        ]
+      ],
+      "placement": {
+        "seat_z_m": 0.472,
+        "facing": "-Y seated occupant looks forward"
+      }
+    },
+    {
+      "key": "LabSink",
+      "name": "SM_TRF_LabSink",
+      "triangles": 1186,
+      "material": "M_TRF_LabSink",
+      "materials": [
+        "M_TRF_LabSink"
+      ],
+      "roughness": 0.38,
+      "metallic": 0.4,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.7,
+        -0.36063,
+        0.0,
+        0.7,
+        0.36063,
+        1.26789
+      ],
+      "dimensions_m": [
+        1.4,
+        0.72126,
+        1.26789
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_LabSink.fbx",
+      "texture": "Textures/T_TRF_LabSink_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.684,
+            -0.331372,
+            0.0
+          ],
+          [
+            0.684,
+            0.345628,
+            0.859
+          ]
+        ],
+        [
+          [
+            -0.7,
+            -0.339372,
+            0.856
+          ],
+          [
+            0.7,
+            0.360628,
+            0.895
+          ]
+        ]
+      ],
+      "placement": {
+        "worktop_z_m": 0.895,
+        "basin_local_xy_m": [
+          -0.157,
+          -0.02237
+        ],
+        "backsplash_side": "+Y"
+      }
+    },
+    {
+      "key": "Analyzer",
+      "name": "SM_TRF_Analyzer",
+      "triangles": 456,
+      "material": "M_TRF_Analyzer",
+      "materials": [
+        "M_TRF_Analyzer"
+      ],
+      "roughness": 0.46,
+      "metallic": 0.17,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.4725,
+        -0.35438,
+        0.0,
+        0.4725,
+        0.35438,
+        1.12938
+      ],
+      "dimensions_m": [
+        0.945,
+        0.70876,
+        1.12938
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_Analyzer.fbx",
+      "texture": "Textures/T_TRF_Analyzer_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.47,
+            -0.327122,
+            0.0
+          ],
+          [
+            0.47,
+            0.352878,
+            0.835
+          ]
+        ],
+        [
+          [
+            -0.47,
+            -0.022122,
+            0.83
+          ],
+          [
+            0.47,
+            0.352878,
+            1.119
+          ]
+        ]
+      ],
+      "placement": {
+        "integral_floor_pedestal": true,
+        "operator_side": "-Y"
+      }
+    },
+    {
+      "key": "FloorPlant",
+      "name": "SM_TRF_FloorPlant",
+      "triangles": 756,
+      "material": "M_TRF_FloorPlant",
+      "materials": [
+        "M_TRF_FloorPlant"
+      ],
+      "roughness": 0.71,
+      "metallic": 0.02,
+      "masked": false,
+      "two_sided": true,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.36391,
+        -0.29436,
+        0.0,
+        0.36391,
+        0.29436,
+        0.91352
+      ],
+      "dimensions_m": [
+        0.72783,
+        0.58871,
+        0.91352
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_FloorPlant.fbx",
+      "texture": "Textures/T_TRF_FloorPlant_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.150132,
+            -0.132114,
+            0.0
+          ],
+          [
+            0.135868,
+            0.153886,
+            0.27
+          ]
+        ]
+      ],
+      "placement": {
+        "support": "floor",
+        "silhouette": "broad-leaf cast-iron plant"
+      }
+    },
+    {
+      "key": "DeskPlant",
+      "name": "SM_TRF_DeskPlant",
+      "triangles": 778,
+      "material": "M_TRF_DeskPlant",
+      "materials": [
+        "M_TRF_DeskPlant"
+      ],
+      "roughness": 0.52,
+      "metallic": 0.02,
+      "masked": false,
+      "two_sided": true,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.16058,
+        -0.14974,
+        0.0,
+        0.16058,
+        0.14974,
+        0.29353
+      ],
+      "dimensions_m": [
+        0.32116,
+        0.29948,
+        0.29353
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "tabletop",
+      "front": "-Y",
+      "model": "Models/SM_TRF_DeskPlant.fbx",
+      "texture": "Textures/T_TRF_DeskPlant_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.117218,
+            -0.068177,
+            0.0
+          ],
+          [
+            0.042782,
+            0.091823,
+            0.155
+          ]
+        ]
+      ],
+      "placement": {
+        "support": "tabletop",
+        "desk_z_m": 0.78
+      }
+    },
+    {
+      "key": "FileCabinet",
+      "name": "SM_TRF_FileCabinet",
+      "triangles": 688,
+      "material": "M_TRF_FileCabinet",
+      "materials": [
+        "M_TRF_FileCabinet"
+      ],
+      "roughness": 0.55,
+      "metallic": 0.24,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.2525,
+        -0.36541,
+        0.0,
+        0.2525,
+        0.36541,
+        0.943
+      ],
+      "dimensions_m": [
+        0.505,
+        0.73082,
+        0.943
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_FileCabinet.fbx",
+      "texture": "Textures/T_TRF_FileCabinet_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.25,
+            -0.192089,
+            0.0
+          ],
+          [
+            0.25,
+            0.362911,
+            0.942
+          ]
+        ],
+        [
+          [
+            -0.234,
+            -0.344089,
+            0.628
+          ],
+          [
+            0.234,
+            -0.192089,
+            0.902
+          ]
+        ]
+      ],
+      "placement": {
+        "open_drawer_faces": "-Y",
+        "counter_height_m": 0.943
+      }
+    },
+    {
+      "key": "DocumentTray",
+      "name": "SM_TRF_DocumentTray",
+      "triangles": 354,
+      "material": "M_TRF_DocumentTray",
+      "materials": [
+        "M_TRF_DocumentTray"
+      ],
+      "roughness": 0.65,
+      "metallic": 0.24,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.145,
+        -0.18375,
+        0.0,
+        0.145,
+        0.18375,
+        0.191
+      ],
+      "dimensions_m": [
+        0.29,
+        0.3675,
+        0.191
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "tabletop",
+      "front": "-Y",
+      "model": "Models/SM_TRF_DocumentTray.fbx",
+      "texture": "Textures/T_TRF_DocumentTray_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.144,
+            -0.18075,
+            0.0
+          ],
+          [
+            0.144,
+            0.18325,
+            0.19
+          ]
+        ]
+      ],
+      "placement": {
+        "support": "tabletop",
+        "document_removal_side": "-Y"
+      }
+    },
+    {
+      "key": "StaffLocker",
+      "name": "SM_TRF_StaffLocker",
+      "triangles": 1288,
+      "material": "M_TRF_StaffLocker",
+      "materials": [
+        "M_TRF_StaffLocker"
+      ],
+      "roughness": 0.61,
+      "metallic": 0.2,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.5274,
+        -0.45351,
+        0.0,
+        0.5274,
+        0.45351,
+        1.8625
+      ],
+      "dimensions_m": [
+        1.0548,
+        0.90701,
+        1.8625
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_StaffLocker.fbx",
+      "texture": "Textures/T_TRF_StaffLocker_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            -0.526898,
+            -0.049994,
+            0.0
+          ],
+          [
+            0.395102,
+            0.453006,
+            1.862
+          ]
+        ],
+        [
+          [
+            0.363102,
+            -0.257494,
+            0.086
+          ],
+          [
+            0.452102,
+            -0.028994,
+            1.834
+          ]
+        ],
+        [
+          [
+            0.418102,
+            -0.461994,
+            0.086
+          ],
+          [
+            0.507102,
+            -0.233494,
+            1.834
+          ]
+        ]
+      ],
+      "placement": {
+        "open_door_angle_deg": 105,
+        "bay_centre_x_m": 0.1631,
+        "open_door_side": "+X and -Y"
+      }
+    },
+    {
+      "key": "WaterCooler",
+      "name": "SM_TRF_WaterCooler",
+      "triangles": 1008,
+      "material": "M_TRF_WaterCooler",
+      "materials": [
+        "M_TRF_WaterCooler"
+      ],
+      "roughness": 0.32,
+      "metallic": 0.05,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.18,
+        -0.1725,
+        0.0,
+        0.18,
+        0.1725,
+        1.469
+      ],
+      "dimensions_m": [
+        0.36,
+        0.345,
+        1.469
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_WaterCooler.fbx",
+      "texture": "Textures/T_TRF_WaterCooler_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.177,
+            -0.17,
+            0.0
+          ],
+          [
+            0.177,
+            0.17,
+            0.968
+          ]
+        ],
+        [
+          [
+            -0.129,
+            -0.129,
+            0.968
+          ],
+          [
+            0.129,
+            0.129,
+            1.459
+          ]
+        ]
+      ],
+      "placement": {
+        "faucets_face": "-Y",
+        "bottle": "inverted integral refill bottle"
+      }
+    },
+    {
+      "key": "WaterJug",
+      "name": "SM_TRF_WaterJug",
+      "triangles": 566,
+      "material": "M_TRF_WaterJug",
+      "materials": [
+        "M_TRF_WaterJug"
+      ],
+      "roughness": 0.24,
+      "metallic": 0.08,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.14,
+        -0.13649,
+        0.0,
+        0.14,
+        0.13649,
+        0.511
+      ],
+      "dimensions_m": [
+        0.28,
+        0.27298,
+        0.511
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "floor",
+      "front": "-Y",
+      "model": "Models/SM_TRF_WaterJug.fbx",
+      "texture": "Textures/T_TRF_WaterJug_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.133,
+            -0.133,
+            0.003
+          ],
+          [
+            0.133,
+            0.133,
+            0.394
+          ]
+        ],
+        [
+          [
+            -0.055,
+            -0.055,
+            0.394
+          ],
+          [
+            0.055,
+            0.055,
+            0.51
+          ]
+        ]
+      ],
+      "placement": {
+        "support": "floor or shelf",
+        "orientation": "upright capped spare"
+      }
+    },
+    {
+      "key": "EnamelMug",
+      "name": "SM_TRF_EnamelMug",
+      "triangles": 446,
+      "material": "M_TRF_EnamelMug",
+      "materials": [
+        "M_TRF_EnamelMug"
+      ],
+      "roughness": 0.44,
+      "metallic": 0.07,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "unit": "m",
+      "bounds_m": [
+        -0.07609,
+        -0.066,
+        0.0,
+        0.07609,
+        0.066,
+        0.106
+      ],
+      "dimensions_m": [
+        0.15218,
+        0.132,
+        0.106
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "mount": "tabletop",
+      "front": "-Y",
+      "model": "Models/SM_TRF_EnamelMug.fbx",
+      "texture": "Textures/T_TRF_EnamelMug_BC.png",
+      "texture_size": [
+        512,
+        512
+      ],
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.074089,
+            -0.064,
+            0.0
+          ],
+          [
+            0.066911,
+            0.064,
+            0.106
+          ]
+        ]
+      ],
+      "placement": {
+        "support": "tabletop",
+        "coaster_radius_m": 0.066
+      }
+    }
+  ],
+  "triangles": 9240
+}

@@ -1,0 +1,204 @@
+"""Read-only UE 5.7 verification of the saved game assets and assembled tutorial map."""
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import struct
+import sys
+import traceback
+
+import unreal as u
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assemble_layout import SOURCE, compile_layout
+
+DEST = "/Game/Environment/TutorialResearchFacility"
+MAP = "/Game/Maps/TutorialResearchFacilityMap"
+REPORT = SOURCE / "validation.json"
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def xyz(v):
+    return [v.x, v.y, v.z]
+
+
+def close(actual, expected, tolerance, label):
+    if len(actual) != len(expected) or max(abs(a - b) for a, b in zip(actual, expected)) > tolerance:
+        raise AssertionError(f"{label}: {actual} vs {expected}")
+
+
+def copy_lod(mesh, lod_type):
+    lod = u.GeometryScriptMeshReadLOD(lod_type=lod_type, lod_index=0)
+    result = u.GeometryScript_AssetUtils.copy_mesh_from_static_mesh(
+        mesh, u.DynamicMesh(), u.GeometryScriptCopyMeshFromAssetOptions(), lod, None)
+    return next(o for o in result if isinstance(o, u.DynamicMesh)) if isinstance(result, tuple) else result
+
+
+def verify_assets():
+    editor = u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.get_default_object(u.StaticMeshEditorSubsystem)
+    mel = u.MaterialEditingLibrary
+    seen_materials, seen_textures, seen_files = set(), set(), set()
+    results = {}
+    for group in ("Architecture", "Furnishings", "Access"):
+        group_path = SOURCE / group
+        for spec in read(group_path / "manifest.json")["assets"]:
+            key = spec["key"]
+            mesh = u.load_asset(f"{DEST}/Meshes/SM_TRF_{key}")
+            assert isinstance(mesh, u.StaticMesh), key
+            slots = list(mesh.get_editor_property("static_materials"))
+            assert len(slots) == 1, key
+            material = slots[0].get_editor_property("material_interface")
+            expected = f"{DEST}/Materials/M_TRF_{key}"
+            assert material.get_path_name().split(".")[0] == expected and expected not in seen_materials, key
+            seen_materials.add(expected)
+            # NullRHI has no compiled shader resource. Check the serialized
+            # expression graph, including masked and emissive branches.
+            nodes = set()
+            pending = [mel.get_material_property_input_node(material, getattr(u.MaterialProperty, "MP_" + name))
+                       for name in ("BASE_COLOR", "METALLIC", "ROUGHNESS", "OPACITY_MASK", "EMISSIVE_COLOR")]
+            while pending:
+                node = pending.pop()
+                if node and node not in nodes:
+                    nodes.add(node)
+                    pending.extend(mel.get_inputs_for_material_expression(material, node))
+            textures = [n.get_editor_property("texture") for n in nodes if isinstance(n, u.MaterialExpressionTextureSample)]
+            assert len(textures) == 1, (key, textures)
+            tex = textures[0]
+            tname = f"T_TRF_{key}_BC"
+            tpath = tex.get_path_name().split(".")[0]
+            assert tpath == f"{DEST}/Textures/{tname}" and tpath not in seen_textures, key
+            assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_BASE_COLOR).get_editor_property("texture") == tex
+            assert tex.get_editor_property("srgb")
+            assert material.get_editor_property("two_sided") == bool(spec.get("two_sided", False)), key
+            if spec.get("emissive_strength", 0):
+                assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_EMISSIVE_COLOR)
+            seen_textures.add(tpath)
+            pixels = (group_path / "Textures" / (tname + ".png")).read_bytes()
+            digest = hashlib.sha256(pixels).hexdigest()
+            assert digest not in seen_files, key
+            seen_files.add(digest)
+            source_wh = list(struct.unpack(">II", pixels[16:24]))
+            # UE 5.7 wraps FVector3f here as a generic reflected struct.
+            built = tex.blueprint_get_built_texture_size().export_text()
+            sizes = [float(re.search(axis + r"=([-+0-9.eE]+)", built).group(1)) for axis in ("X", "Y")]
+            close(sizes, source_wh, 0, key)
+            tris = copy_lod(mesh, u.GeometryScriptLODType.SOURCE_MODEL).get_triangle_count()
+            assert tris == spec["triangles"], (key, tris, spec["triangles"])
+            source_uvs = editor.get_num_uv_channels(mesh, 0)
+            render_lod = copy_lod(mesh, u.GeometryScriptLODType.RENDER_DATA)
+            uvs = u.GeometryScript_MeshQueries.get_num_uv_sets(render_lod)
+            collisions = editor.get_simple_collision_count(mesh) + editor.get_convex_collision_count(mesh)
+            assert source_uvs >= 1 and uvs >= 2, (key, source_uvs, uvs)
+            assert collisions == spec["collision_count"], (key, collisions, spec["collision_count"])
+            b = mesh.get_bounds()
+            lohi = [100 * x for x in spec["bounds_m"]]
+            close(xyz(b.origin - b.box_extent) + xyz(b.origin + b.box_extent), lohi, .16, key)
+            results[key] = dict(group=group, triangles=tris, source_uv_channels=source_uvs,
+                                render_uv_channels=uvs, simple_collision=collisions,
+                                texture_wh=source_wh)
+    return results
+
+
+def verify_level():
+    world = u.EditorLoadingAndSavingUtils.load_map(MAP)
+    assert isinstance(world, u.World), MAP
+    layout = compile_layout(read(SOURCE / "tutorial.json"))
+    labels = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.StaticMeshActor)}
+    assert len(labels) == len(layout["meshes"]), (len(labels), len(layout["meshes"]))
+    counts = Counter()
+    for p in layout["meshes"]:
+        a = labels[p["label"]]
+        component = a.static_mesh_component
+        assert component.static_mesh.get_name() == "SM_TRF_" + p["key"], p["label"]
+        close(xyz(a.get_actor_location()), [100 * n for n in p["location_m"]], .06, p["label"])
+        close(xyz(a.get_actor_scale3d()), [1, 1, 1], 1e-5, p["label"])
+        angle = a.get_actor_rotation()
+        assert abs((angle.yaw - p["yaw"] + 180) % 360 - 180) < .02, p["label"]
+        counts[p["key"]] += 1
+    assert counts["SteelStairs"] == counts["StairDoorFrame"] == counts["StairDoorLeaf"] == 2
+    assert counts["DoorBay4"] == counts["SecurityDoor"] == len(layout["rooms"])
+    starts = u.GameplayStatics.get_all_actors_of_class(world, u.PlayerStart)
+    assert len(starts) == 1
+    close(xyz(starts[0].get_actor_location()), [100 * c for c in layout["spawn_m"]], .05, "PlayerStart")
+    return layout, counts
+
+
+def route_points(layout):
+    def flight(stair, reverse):
+        x, y = stair["low"]
+        dx, dy = stair["outward"]
+        distances = (8, 6, 4, 0) if reverse else (0, 4, 6, 8)
+        return [(x + dx*t, y + dy*t, 2.4 * max(0, min(t / 4, 1))) for t in distances]
+    return flight(layout["stairs"][0], True) + [(*p, 0) for p in layout["spine"][1:-1]] + flight(layout["stairs"][-1], False)
+
+
+def collision_route(world, layout, pawn):
+    """Check support, height and clearance at player-size intervals in a live physics world."""
+    capsule = pawn.capsule_component
+    radius = capsule.get_scaled_capsule_radius()
+    half = capsule.get_scaled_capsule_half_height()
+    opts = ("Pawn", False, [pawn], u.DrawDebugTrace.NONE, True)
+
+    def check(points):
+        samples = 0
+        maximum = 0
+        for a, b in zip(points, points[1:]):
+            span = math.dist(a[:2], b[:2])
+            n = max(1, math.ceil(span / .32))
+            for i in range(n+1):
+                x, y, z = [100*(a[k] + (b[k] - a[k])*i/n) for k in range(3)]
+                # A point ray can pass exactly between four abutting Chaos
+                # hulls. Use a small contact patch, then sweep the actual pawn.
+                hit = u.SystemLibrary.sphere_trace_single_by_profile(
+                    world, u.Vector(x,y,z+45), u.Vector(x,y,z-46), 2.0, *opts)
+                assert hit and hit.to_tuple()[0], ("Missing floor", x, y, z)
+                impact = hit.to_tuple()[5]
+                err = abs(impact.z - z)
+                assert err < 19, ("Unexpected floor or step height", x, y, z, impact.z)
+                maximum = max(maximum, err)
+                center = u.Vector(x,y,impact.z + half + 11)
+                block = u.SystemLibrary.capsule_trace_single_by_profile(
+                    world, center, center+u.Vector(0,0,.1), radius, half, *opts)
+                assert not (block and block.to_tuple()[0]), ("Obstructed route", x, y, z, block.to_tuple())
+                samples += 1
+        return samples, round(maximum, 2)
+
+    samples, z_error = check(route_points(layout))
+    doors = {}
+    for door in layout["doorways"]:
+        x, y = door["centre"]
+        dx, dy = door["into"]
+        doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
+    return dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
+                rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+
+
+def run():
+    report = {"passed": False, "engine": u.SystemLibrary.get_engine_version(), "map": MAP}
+    try:
+        assets = verify_assets()
+        layout, counts = verify_level()
+        assert set(assets) == set(counts), "Not every reusable mesh is shown in the map"
+        for key in assets:
+            assets[key]["instances"] = counts[key]
+        report.update(meshes=assets, unique_meshes=len(assets), unique_materials=len(assets),
+                      unique_basecolor_textures=len(assets), static_mesh_instances=sum(counts.values()),
+                      unique_triangles=sum(item["triangles"] for item in assets.values()),
+                      placed_triangles=sum(item["triangles"] * item["instances"] for item in assets.values()),
+                      corridor_length_m=sum(math.dist(a, b) for a,b in zip(layout["spine"],layout["spine"][1:])),
+                      stair_rise_m=[s["rise_m"] for s in layout["stairs"]], passed=True)
+    except Exception:
+        report["error"] = traceback.format_exc()
+        u.log_error(report["error"])
+        raise
+    finally:
+        REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    run()

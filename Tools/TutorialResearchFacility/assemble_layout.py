@@ -1,0 +1,358 @@
+"""Compile a grid-aligned modular research facility to editable mesh placements.
+
+Coordinates are metres in Unreal world axes (+X north, +Y east), with a floor
+datum at Z=0. Doors and corners reserve their own spans before straight walls
+are selected. The editor and Blender consume the same transforms.
+"""
+import argparse
+from collections import Counter
+import json
+import math
+from pathlib import Path
+
+
+SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environment/TutorialResearchFacility"
+CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
+QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
+
+
+def add(p, v, n=1):
+    return p[0] + v[0] * n, p[1] + v[1] * n
+
+
+def turn(v):
+    return -v[1], v[0]
+
+
+def direction(a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    if bool(dx) == bool(dy):
+        raise ValueError(f"Expected a nonzero cardinal span, got {a} to {b}")
+    return (int(math.copysign(1, dx)), 0) if dx else (0, int(math.copysign(1, dy)))
+
+
+def orientation(v):
+    return CARDINALS.index(v) * 90
+
+
+def edge(a, b):
+    return tuple(sorted((a, b)))
+
+
+def local_xy(xy, yaw, along, across):
+    a = math.radians(yaw)
+    return (round(xy[0] + along * math.cos(a) - across * math.sin(a), 5),
+            round(xy[1] + along * math.sin(a) + across * math.cos(a), 5))
+
+
+def cells(bounds):
+    x0, y0, x1, y1 = bounds
+    if x1 <= x0 or y1 <= y0 or any(type(v) is not int or v % 2 for v in bounds):
+        raise ValueError(f"Bounds must enclose complete 2 m floor tiles: {bounds}")
+    return {(x, y) for x in range(x0, x1, 2) for y in range(y0, y1, 2)}
+
+
+def unit_zones(tiles):
+    return {(x + dx, y + dy): zone for (x, y), zone in tiles.items()
+            for dx in (0, 1) for dy in (0, 1)}
+
+
+def perimeter(zones):
+    outline = {}
+    for x, y in zones:
+        for n, a, b in (
+            ((1, 0), (x + 1, y), (x + 1, y + 1)), ((-1, 0), (x, y), (x, y + 1)),
+            ((0, 1), (x, y + 1), (x + 1, y + 1)), ((0, -1), (x, y), (x + 1, y)),
+        ):
+            if add((x, y), n) not in zones:
+                outline[edge(a, b)] = n
+    return outline
+
+
+def straight_walls(edge_specs):
+    """Cover collinear one-metre edges that share an outward normal and base height."""
+    remaining = dict(edge_specs)
+    for first in sorted(edge_specs):
+        if first not in remaining:
+            continue
+        normal, base = spec = remaining[first]
+        tangent = (normal[1], -normal[0])
+        start = min(first, key=lambda p: p[0] * tangent[0] + p[1] * tangent[1])
+        while remaining.get(edge(add(start, tangent, -1), start)) == spec:
+            start = add(start, tangent, -1)
+        while remaining.get(edge(start, add(start, tangent))) == spec:
+            end = add(start, tangent)
+            second = edge(end, add(end, tangent))
+            length = 2 if remaining.get(second) == spec else 1
+            del remaining[edge(start, end)]
+            if length == 2:
+                del remaining[second]
+            yield start, tangent, length, base
+            start = add(start, tangent, length)
+
+
+class Facility:
+    def __init__(self):
+        self.meshes = []
+        self.lights = []
+        self.doorways = []
+        self.shells = []
+        self.count = Counter()
+        self.wall_positions = []
+
+    def mesh(self, key, xy, z, yaw, group):
+        self.count[group, key] += 1
+        row = dict(label=f"{group}_{key}_{self.count[group, key]:03d}", key=key,
+                   location_m=[*xy, z], yaw=yaw % 360, group=group)
+        self.meshes.append(row)
+        return row
+
+    def light(self, xy, z, group, warm=False, power=1150, radius=5.5):
+        self.lights.append(dict(xyz=[*xy, z], group=group, warm=warm, lumens=power, radius_m=radius))
+
+    def fixture(self, xy, z, yaw, group, warm=False):
+        self.mesh("WallLamp", xy, z, yaw, group)
+        self.light(local_xy(xy, yaw, 0, -0.68), z - 0.16, group, warm)
+
+    def shell(self, tiles, exits, height=0, group="Shell"):
+        zones = unit_zones(tiles)
+        for (x, y), zone in sorted(tiles.items()):
+            if not zone.endswith("Foundation"):
+                self.mesh("Floor2", (x + 1, y + 1), height, 0, zone)
+        outside = perimeter(zones)
+        left = set(outside)
+        def wall_base(edge_key):
+            a, b = edge_key
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            inside = tuple(map(math.floor, add(mid, outside[edge_key], -0.4)))
+            return height - 0.6 if zones[inside].endswith(("Stairwell", "Foundation")) else height
+
+        def reserve(a, b):
+            k = edge(a, b)
+            if k not in left:
+                raise ValueError(f"Conflicting wall sockets in {group}: {k}")
+            left.remove(k)
+
+        # One occupied quadrant = concave interior faces. Three = a projecting
+        # corner around a missing quadrant. Each endpoint is one metre away.
+        corners = {}
+        for x, y in sorted({v for e in outside for v in e}):
+            quads = [((x - int(sx < 0), y - int(sy < 0)) in zones) for sx, sy in QUADRANTS]
+            total = sum(quads)
+            if total == 2 and quads[0] == quads[2]:
+                raise ValueError(f"Diagonal-only junction at {(x, y)}")
+            if total not in (1, 3):
+                continue
+            i = quads.index(total == 1)
+            corners[x, y] = (total, i)
+
+        # A mixed-height re-entrant corner cannot use a single L-shaped mesh.
+        # Butt its orthogonal straight walls together. The 20 cm end offset is
+        # recovered at the outer face of the next convex elbow on the same run.
+        straight_corners = set()
+        for p, (total, i) in corners.items():
+            rays = (CARDINALS[i], turn(CARDINALS[i]))
+            bases = [wall_base(edge(p, add(p, r))) for r in rays]
+            if total != 3 or bases[0] == bases[1]:
+                continue
+            for base, ray in sorted(zip(bases, rays), key=lambda pair: pair[0]):
+                q = add(p, ray)
+                length = 1
+                while q not in corners:
+                    following = add(q, ray)
+                    k = edge(q, following)
+                    if k not in left or wall_base(k) != base:
+                        break
+                    q = following
+                    length += 1
+                if q not in corners or corners[q][0] != 1 or q in straight_corners:
+                    continue
+                n = outside[edge(p, add(p, ray))]
+                t = (n[1], -n[0])
+                start = add(p if t == ray else q, ray, 0.2)
+                for j in range(length):
+                    reserve(add(p, ray, j), add(p, ray, j + 1))
+                for j in range(0, length, 2):
+                    size = min(2, length - j)
+                    self.mesh(f"Wall{size}", add(start, t, j), base, orientation(t), group)
+                straight_corners.update((p, q))
+                break
+
+        for (x, y), (total, i) in corners.items():
+            if (x, y) in straight_corners:
+                continue
+            v = CARDINALS[i]
+            for ray in (v, turn(v)):
+                reserve((x, y), add((x, y), ray))
+            base = wall_base(edge((x, y), add((x, y), v)))
+            self.mesh("CornerIn" if total == 1 else "CornerOut", (x, y), base, i * 90, group)
+        for mid, normal in exits:
+            t = turn(normal)
+            for j in (-1, 0):
+                a, b = add(mid, t, j), add(mid, t, j + 1)
+                if outside.get(edge(a, b)) != normal:
+                    raise ValueError(f"Portal is not on a perimeter facing {normal}: {mid}")
+                reserve(a, b)
+
+        for p, t, length, base in straight_walls({k: (outside[k], wall_base(k)) for k in left}):
+            yaw = orientation(t)
+            self.mesh(f"Wall{length}", p, base, yaw, group)
+            centre = add(p, t, length / 2)
+            front = local_xy(centre, yaw, 0, -0.5)
+            if length == 2 and zones.get(tuple(map(math.floor, front))) == "Hall":
+                self.wall_positions.append((centre, yaw))
+        self.shells.append(dict(group=group, floor_tiles=len(tiles), perimeter_m=len(outside),
+                                open_widths_m=[2] * len(exits)))
+
+    def partition(self, room, zones, room_names=()):
+        name = room["name"]
+        room_outline = perimeter({p: g for p, g in zones.items() if g == name})
+        seam = {}
+        shared = {}
+        for k, room_out in room_outline.items():
+            a, b = k
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            neighbour = zones.get(tuple(map(math.floor, add(mid, room_out, 0.5))))
+            if neighbour == "Hall":
+                seam[k] = (-room_out[0], -room_out[1])
+            elif neighbour in room_names and name < neighbour:
+                # The first room owns the shared partition even when the input room order changes.
+                shared.setdefault(neighbour, {})[k] = (room_out, 0)
+        for neighbour in sorted(shared):
+            for p, tangent, length, base in straight_walls(shared[neighbour]):
+                self.mesh(f"Wall{length}", p, base, orientation(tangent), name)
+        if not seam or len(set(seam.values())) != 1:
+            raise ValueError(f"{name} must meet the hallway on one straight side")
+        n = next(iter(seam.values()))
+        t = (n[1], -n[0])
+        yaw = orientation(t)
+        start = min((v for k in seam for v in k), key=lambda p: p[0] * t[0] + p[1] * t[1])
+        offset = room["door_offset"]
+        if not isinstance(offset, int) or not 0 <= offset <= len(seam) - 4:
+            raise ValueError(f"No space for 4 m door bay in {name}")
+        j = 0
+        while j < len(seam):
+            p = add(start, t, j)
+            if j == offset:
+                length, key = 4, "DoorBay4"
+            else:
+                available = offset - j if j < offset else len(seam) - j
+                length = min(2, available)
+                key = "Window2" if length == 2 and room["windows"] else f"Wall{length}"
+            for d in range(length):
+                if edge(add(p, t, d), add(p, t, d + 1)) not in seam:
+                    raise ValueError(f"Discontinuous shared wall in {name}")
+            self.mesh(key, p, 0, yaw, name)
+            if key == "DoorBay4":
+                centre = add(p, t, 2)
+                self.mesh("SecurityDoor", local_xy(p, yaw, 1.02, 0.09), 0.015, yaw + 90, name)
+                self.mesh("CardReader", local_xy(p, yaw, 3.48, -0.01), 1.19, yaw, name)
+                self.fixture(local_xy(centre, yaw, 0, -0.012), 2.7, yaw, name)
+                self.doorways.append(dict(room=name, centre=centre, into=n, width_m=2, height_m=2.4))
+            j += length
+
+    def stair(self, low, outward, group):
+        yaw = orientation(outward)
+        trans = lambda along, across=0: local_xy(low, yaw, along, across)
+        threshold = tuple(map(int, trans(6)))
+        floor_points = [trans(6, -2), trans(10, 2)]
+        x, y = zip(*floor_points)
+        bounds = tuple(map(int, (min(x), min(y), max(x), max(y))))
+        self.shell({c: group for c in cells(bounds)}, [(threshold, (-outward[0], -outward[1]))], 2.4, group)
+        self.mesh("SteelStairs", low, 0, yaw, group)
+        self.mesh("StairDoorFrame", threshold, 2.4, yaw, group)
+        self.mesh("StairDoorLeaf", trans(6, -0.90), 2.40, yaw - 90, group)
+        # Two retaining panels meet the underside of the raised foyer floor.
+        for across in (2, 0):
+            self.mesh("Wall2", trans(6, across), 2.4 - 0.13 - 3.0, yaw - 90, group)
+        back_yaw = yaw - 90
+        self.fixture(trans(9.985), 4.77, back_yaw, group, True)
+        self.light(trans(3.5), 3.6, group, False, 950, 4)
+        return dict(group=group, low=low, outward=outward, threshold=threshold, foyer=trans(8),
+                    rise_m=2.4, run_m=4, landing_m=2)
+
+    def dress(self, room):
+        name = room["name"]
+        x0, y0, x1, y1 = room["bounds"]
+        desk = None
+        for key, x, y, z, yaw in room["props"]:
+            row = self.mesh(key, (x0 + x, y0 + y), z, yaw, name)
+            if key == "LabDesk":
+                desk = row
+        for key, dx, dy, z, angle in room.get("desktop", []):
+            if desk is None:
+                raise ValueError(f"{name} has desk props without a desk")
+            self.mesh(key, local_xy(desk["location_m"][:2], desk["yaw"], dx, dy),
+                      z + desk["location_m"][2], desk["yaw"] + angle, name)
+        for x, y, z, yaw in room["fixtures"]:
+            self.fixture((x0 + x, y0 + y), z, yaw, name, warm=True)
+        self.light(((x0 + x1) / 2, (y0 + y1) / 2), 2.8, name, True, 1900, 6)
+
+    def hall_lamps(self, spine):
+        used = set()
+        for a, b in zip(spine, spine[1:]):
+            t = direction(a, b)
+            length = int(math.dist(a, b))
+            for i in range(2, length, 5):
+                target = add(a, t, i)
+                choices = [(math.dist(xy, target), xy, yaw) for xy, yaw in self.wall_positions
+                           if xy not in used and all(math.dist(xy, old) > 3.9 for old in used)]
+                if not choices:
+                    continue
+                dist, xy, yaw = min(choices)
+                if dist < 4.8:
+                    self.fixture(local_xy(xy, yaw, 0, -0.012), 2.55, yaw, "Hall")
+                    used.add(xy)
+
+
+def compile_layout(spec):
+    spine = [tuple(p) for p in spec["spine"]]
+    if len(spine) < 2 or any(any(type(v) is not int or v % 2 for v in p) for p in spine):
+        raise ValueError("The route requires at least two points on the 2 m grid")
+    hall = set()
+    for a, b in zip(spine, spine[1:]):
+        t = direction(a, b)
+        w = turn(t)
+        corners = [add(p, w, k) for p in (a, b) for k in (-2, 2)]
+        xs, ys = zip(*corners)
+        hall.update(cells((min(xs), min(ys), max(xs), max(ys))))
+    for x, y in spine[1:-1]:
+        hall.update(cells((x - 2, y - 2, x + 2, y + 2)))
+    tiles = dict.fromkeys(hall, "Hall")
+    for room in spec["rooms"]:
+        patch = cells(room["bounds"])
+        if patch.intersection(tiles):
+            raise ValueError(f"Overlapping floor in {room['name']}")
+        tiles.update(dict.fromkeys(patch, room["name"]))
+    outward = [direction(spine[1], spine[0]), direction(spine[-2], spine[-1])]
+    mouths = list(zip((spine[0], spine[-1]), outward))
+    for (p, n), group in zip(mouths, ("Entry", "Exit")):
+        for low, high, label in ((0, 6, group + "Stairwell"), (6, 10, group + "Foundation")):
+            corners = [add(add(p, n, d), turn(n), c) for d in (low, high) for c in (-2, 2)]
+            xs, ys = zip(*corners)
+            patch = cells((min(xs), min(ys), max(xs), max(ys)))
+            if patch.intersection(tiles):
+                raise ValueError(f"Stairwell overlaps an occupied tile at {p}")
+            tiles.update(dict.fromkeys(patch, label))
+    kit = Facility()
+    kit.shell(tiles, [])
+    zones = unit_zones(tiles)
+    room_names = {room["name"] for room in spec["rooms"]}
+    for room in spec["rooms"]:
+        kit.partition(room, zones, room_names)
+        kit.dress(room)
+    kit.hall_lamps(spine)
+    stairs = [kit.stair(p, n, group) for (p, n), group in zip(mouths, ("Entry", "Exit"))]
+    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs,
+                rooms=spec["rooms"], doorways=kit.doorways, shells=kit.shells, meshes=kit.meshes,
+                lights=kit.lights, spawn_m=[*stairs[0]["foyer"], 3.34], spawn_yaw=orientation(direction(spine[0], spine[1])))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", type=Path, nargs="?", default=SOURCE / "tutorial.json")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    result = compile_layout(json.loads(args.spec.read_text(encoding="utf-8")))
+    args.output.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
+    print(f"{len(result['meshes'])} placements, {len(result['doorways'])} room doors, {len(result['stairs'])} stairs")

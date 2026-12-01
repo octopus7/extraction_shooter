@@ -1,0 +1,324 @@
+{
+  "passed": true,
+  "map": "/Game/Maps/TutorialResearchFacilityMap",
+  "map_sha256": "121f23a3ea1bab80db7d8bbaa10cbd09c1d16ee8f4e99a138c97f8be28db49ab",
+  "mesh_and_uv_report": "validation.json",
+  "blender_reopen": {
+    "passed": true,
+    "libraries": [
+      "//Access/Access.blend",
+      "//Architecture/Architecture.blend",
+      "//Furnishings/Furnishings.blend"
+    ],
+    "scene_mesh_instances": 321,
+    "unique_meshes": 28,
+    "unique_materials": 28,
+    "resolved_images": 28,
+    "blender": "4.5.12 LTS"
+  },
+  "painted_uvs": {
+    "meshes_audited": 28,
+    "nondegenerate_uv0_on_every_triangle": true,
+    "unique_texture_hashes": 28
+  },
+  "gpu_materials": {
+    "passed": true,
+    "compiled_material_texture_pairs": 28,
+    "engine": "5.7.4-51494982+++UE5+Release-5.7",
+    "previews": [
+      "Previews/UnrealOverview.png",
+      "Previews/UnrealStores.png"
+    ]
+  },
+  "gameplay": {
+    "passed": true,
+    "walk_passed": true,
+    "error": null,
+    "map": "/Game/Maps/TutorialResearchFacilityMap",
+    "movement": "APawn::AddMovementInput",
+    "reached": [
+      {
+        "checkpoint": "EntryFoyer",
+        "target_cm": [
+          -400,
+          -2800,
+          240.0
+        ],
+        "feet_cm": [
+          -400.0,
+          -2800.0,
+          242.15
+        ],
+        "seconds": 0.0
+      },
+      {
+        "checkpoint": "EntryThreshold",
+        "target_cm": [
+          -400,
+          -2600,
+          240.0
+        ],
+        "feet_cm": [
+          -400.0,
+          -2621.01,
+          242.15
+        ],
+        "seconds": 0.815
+      },
+      {
+        "checkpoint": "EntryLanding",
+        "target_cm": [
+          -400,
+          -2400,
+          240.0
+        ],
+        "feet_cm": [
+          -400.0,
+          -2421.57,
+          242.15
+        ],
+        "seconds": 1.668
+      },
+      {
+        "checkpoint": "EntryRampFoot",
+        "target_cm": [
+          -400,
+          -2000,
+          0.0
+        ],
+        "feet_cm": [
+          -400.0,
+          -2021.81,
+          20.84
+        ],
+        "seconds": 3.186
+      },
+      {
+        "checkpoint": "HallTurn01",
+        "target_cm": [
+          -400,
+          -1400,
+          0
+        ],
+        "feet_cm": [
+          -400.0,
+          -1421.62,
+          2.15
+        ],
+        "seconds": 5.373
+      },
+      {
+        "checkpoint": "HallTurn02",
+        "target_cm": [
+          600,
+          -1400,
+          0
+        ],
+        "feet_cm": [
+          579.13,
+          -1400.37,
+          2.15
+        ],
+        "seconds": 8.845
+      },
+      {
+        "checkpoint": "HallTurn03",
+        "target_cm": [
+          600,
+          0,
+          0
+        ],
+        "feet_cm": [
+          599.78,
+          -21.06,
+          2.15
+        ],
+        "seconds": 13.639
+      },
+      {
+        "checkpoint": "HallTurn04",
+        "target_cm": [
+          -600,
+          0,
+          0
+        ],
+        "feet_cm": [
+          -578.48,
+          -0.31,
+          2.15
+        ],
+        "seconds": 17.77
+      },
+      {
+        "checkpoint": "HallTurn05",
+        "target_cm": [
+          -600,
+          1400,
+          0
+        ],
+        "feet_cm": [
+          -599.77,
+          1379.19,
+          2.15
+        ],
+        "seconds": 22.567
+      },
+      {
+        "checkpoint": "HallTurn06",
+        "target_cm": [
+          400,
+          1400,
+          0
+        ],
+        "feet_cm": [
+          378.65,
+          1399.69,
+          2.15
+        ],
+        "seconds": 26.023
+      },
+      {
+        "checkpoint": "ExitRampFoot",
+        "target_cm": [
+          400,
+          2000,
+          0.0
+        ],
+        "feet_cm": [
+          399.39,
+          1978.98,
+          2.15
+        ],
+        "seconds": 28.162
+      },
+      {
+        "checkpoint": "ExitLanding",
+        "target_cm": [
+          400,
+          2400,
+          240.0
+        ],
+        "feet_cm": [
+          399.97,
+          2378.11,
+          234.67
+        ],
+        "seconds": 29.677
+      },
+      {
+        "checkpoint": "ExitThreshold",
+        "target_cm": [
+          400,
+          2600,
+          240.0
+        ],
+        "feet_cm": [
+          400.0,
+          2579.09,
+          241.96
+        ],
+        "seconds": 30.54
+      },
+      {
+        "checkpoint": "ExitFoyer",
+        "target_cm": [
+          400,
+          2800,
+          240.0
+        ],
+        "feet_cm": [
+          400.0,
+          2788.04,
+          241.96
+        ],
+        "seconds": 31.489
+      }
+    ],
+    "actual_route_length_m": 88.016,
+    "engine": "5.7.4-51494982+++UE5+Release-5.7",
+    "planned_route_length_m": 89.33,
+    "planned_checkpoints": [
+      "EntryFoyer",
+      "EntryThreshold",
+      "EntryLanding",
+      "EntryRampFoot",
+      "HallTurn01",
+      "HallTurn02",
+      "HallTurn03",
+      "HallTurn04",
+      "HallTurn05",
+      "HallTurn06",
+      "ExitRampFoot",
+      "ExitLanding",
+      "ExitThreshold",
+      "ExitFoyer"
+    ],
+    "stage": "complete",
+    "pawn": "/Game/Characters/Player/BP_TunaSweeperPlayerCharacter.BP_TunaSweeperPlayerCharacter_C",
+    "player_start_cm": [
+      -400.0,
+      -2800.0,
+      334.0
+    ],
+    "spawn_capsule_center_cm": [
+      -400.0,
+      -2800.0,
+      313.04
+    ],
+    "entry_foot_z_cm": 242.15,
+    "collision_route": {
+      "route_support_and_capsule_samples": 295,
+      "max_floor_profile_error_cm": 0.62,
+      "rooms_checked": {
+        "Staff": 11,
+        "Lab": 11,
+        "Stores": 11
+      },
+      "capsule_radius_cm": 34.0,
+      "capsule_half_height_cm": 70.8885726928711
+    },
+    "next_checkpoint": null,
+    "last_feet_cm": [
+      400.0,
+      2788.04,
+      241.96
+    ],
+    "min_foot_z_cm": 2.15,
+    "max_foot_z_cm": 242.15,
+    "largest_frame_displacement_cm": 7.77,
+    "actual_horizontal_length_m": 86.698,
+    "exit_foot_z_cm": 241.96,
+    "walk_seconds": 31.489,
+    "elapsed_seconds": 32.55
+  },
+  "variant_generation": {
+    "seeds": [
+      -48,
+      47
+    ],
+    "distinct_layouts_modulo_rotation": 96,
+    "corridor_length_range_m": [
+      70.0,
+      120.0
+    ],
+    "corridor_segment_counts": [
+      5,
+      7
+    ],
+    "original_template_sha256": "14d51adf0cf434f7255fa7e067a72e744866346a5eebf18c9e2509dc88eca222",
+    "saved_and_reopened_in_unreal": {
+      "passed": true,
+      "seed": 1729,
+      "room_count": 3,
+      "stairs": 2,
+      "landmarks": [
+        "Staff",
+        "Lab",
+        "Stores"
+      ],
+      "actors_after_reopen": 391,
+      "route_length_m": 104.0,
+      "repeated_save_protects_existing_map": true
+    }
+  }
+}
