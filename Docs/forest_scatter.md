@@ -30,6 +30,8 @@
 
 ## 녹지와 건물
 
+- 길에서 벗어난 녹지에는 급경사 둔덕이 있다. 둔덕 위에 심은 나무는 `Environment/Forest/Trees/Upland`의 방위별 폴더에서 편집한다. 북서쪽 보스 로봇 등판로와 고지는 계속 걸어 오를 수 있어야 한다.
+- 마을행 터널의 좌우 바위는 `Environment/Forest/Passages/TunnelShoulders`, 그 뒤의 나무는 `Environment/Forest/Trees/Tunnel`에 있다. 중앙의 낙석을 치운 뒤에는 길에서 입구까지 걸어 들어갈 수 있어야 한다.
 - 랜드스케이프의 북서쪽 고지는 배치도 10시 방향의 넓은 회색 절벽을 따른다. 강바닥은 파란 수계를 따라 북동쪽 암반 출구까지 이어지고, 노란 길이 강을 가로지르는 두 곳은 얕은 여울이다. 에디터의 Landscape 모드에서 높이를 편집할 수 있다. 원본 505×505 높이맵은 `TunaSweeper/SourceArt/Environment/ForestScatter/RaidForest_Relief.r16`에 있다.
 - **Landscape → Paint**에서 `TS_Forest_Landscape`의 **Dirt**를 칠하면 강·호수·작은 연못의 흙 물가를 고칠 수 있다. 물가에서 멀어지면서 흙을 풀과 섞고, 드러난 비탈과 큰 바위 기슭에는 **Rock**, 나무 아래에는 **GrassDark**를 사용했다. 길 위 장식용 웅덩이 아래의 흙도 같은 **Dirt** 레이어다.
 - 중앙 지형의 `M_ForestLandscapeGround`는 **Dirt** 비중이 60%를 넘는 부분부터 **Loam Tint**를 섞어 물가와 젖은 길에 짙은 흙색을 낸다.
