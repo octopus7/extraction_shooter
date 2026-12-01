@@ -919,12 +919,42 @@
       ],
       "instances": 2
     },
+    "CommanderJibWallMount": {
+      "group": "CommandJib",
+      "triangles": 4148,
+      "source_uv_channels": 2,
+      "render_uv_channels": 2,
+      "simple_collision": 5,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
+    },
+    "CommanderJibArm": {
+      "group": "CommandJib",
+      "triangles": 3184,
+      "source_uv_channels": 2,
+      "render_uv_channels": 2,
+      "simple_collision": 3,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 1
+    },
     "CommanderJibSeat": {
       "group": "CommandJib",
-      "triangles": 8550,
+      "triangles": 3490,
       "source_uv_channels": 2,
-      "render_uv_channels": 3,
-      "simple_collision": 19,
+      "render_uv_channels": 2,
+      "simple_collision": 7,
       "texture_wh": [
         1024,
         1024
@@ -965,12 +995,12 @@
       "instances": 5
     }
   },
-  "unique_meshes": 63,
-  "unique_materials": 63,
-  "unique_basecolor_textures": 63,
-  "static_mesh_instances": 584,
-  "unique_triangles": 103602,
-  "placed_triangles": 258872,
+  "unique_meshes": 65,
+  "unique_materials": 65,
+  "unique_basecolor_textures": 65,
+  "static_mesh_instances": 586,
+  "unique_triangles": 105874,
+  "placed_triangles": 261144,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,

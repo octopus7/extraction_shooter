@@ -1,11 +1,258 @@
 {
   "units": "metres",
-  "axis_contract": "Source +X north, +Y east, +Z up. Per-mesh identity FBX export mirrors Y and reverses winding. FBX -Y forward / +Z up. Unreal applies the second handedness conversion. One metre in the seating datums is 100 Unreal centimetres.",
-  "paint": "One dedicated original ImageGen sRGB surface atlas. Nine independent UV regions cover the steel, seat fabric, trims, cable and unlettered oscilloscope.",
+  "axis_contract": "Source +X faces into the room, +Y across the chair, +Z up. The FBX stores centimetre vertices on identity nodes. The exporter mirrors Y and reverses the winding for Unreal's handedness conversion.",
+  "rig": {
+    "pivot_m": [
+      0.4,
+      0,
+      1.085
+    ],
+    "arm_length_m": 1.7,
+    "half_travel_m": 0.785,
+    "seat_surface_m": [
+      0.32,
+      0,
+      0.18
+    ],
+    "eye_from_surface_m": [
+      -0.07,
+      0,
+      0.76
+    ],
+    "wall_mesh": "CommanderJibWallMount",
+    "arm_mesh": "CommanderJibArm",
+    "chair_mesh": "CommanderJibSeat",
+    "forward_axis": "+X",
+    "hinge_axis": "Y",
+    "blender_control": "The Lift custom property on SM_TRF_CommanderJibWallMount moves from boarding at 0 to the observation position at 1. A world-space rotation constraint keeps the chair parallel to the mount."
+  },
+  "paint": "A dedicated opaque 3-by-3 sRGB surface atlas for each mesh. Root and boom use new ImageGen atlases. The chair retains its original upholstery and control-surface atlas.",
   "paint_prompts": {
+    "CommanderJibWallMount": "Generate a single square 1024 x 1024 sRGB base color game texture atlas, exactly 3 columns by 3 rows of equal-size fully filled orthographic square swatches with sharp boundaries at exact thirds. Seamless contact from cell to cell, no gutters, frames, margins, shadows, lighting gradients, lettering, rivets, symbols, modeled objects or scene. Intended for a vintage laboratory control room wall-mounted service machine. Top row: left muted deep petrol teal painted cast steel with light mottling, middle desaturated seafoam gray cast enamel, right subdued golden safety ochre machinery enamel. Middle row: left charcoal graphite powder-coated steel, middle solid brushed silver steel with fine, subtle horizontal brush strokes, right very dark brown-black industrial rubber. Bottom row: left muted turquoise-green instrument glass (near-solid jade), middle warm ivory pale gray enamel paint, right dark graphite horizontal cooling-fin texture. Natural restrained narrow scuffs and tiny subtle freckles over broad quiet surfaces, fine game-ready material texture with subdued contrast. Render only the flat material swatch atlas.",
+    "CommanderJibArm": "Create a square 1024 x 1024 opaque game PBR base-color atlas for a structural mechanical lift arm in a vintage underground research control room. Draw an EXACT 3 by 3 grid, nine evenly sized square swatches with no gutters, gap, border, margins, seams, markings, text, fasteners, object drawings, perspective, highlights or cast shadows. Top row: a muted mineral teal-blue machine enamel with subtle brushed wear, dark blue-green hammer-finish steel finish, and rich ochre golden-yellow hazard enamel. Middle row: graphite slate powder-coated steel, brushed pale silver metallic machinery alloy, and near-black hydraulic hose rubber. Bottom row: dull oxidized warm bronze bearing alloy, pale desaturated warm ivory painted steel, and evenly spaced fine horizontal black ribbed rubber. Flat neutral-lit, orthographic and cropped edge-to-edge, understated clean wear with a few fine scratches and no rust or speckle. The 9 individual sampled material regions will be applied to separately shaped geometry. Only the color texture.",
     "CommanderJibSeat": "A flat orthographic 3 by 3 base-color atlas of teal enameled steel, charcoal petrol seat fabric, amber safety paint, graphite machinery powder coat, brushed pewter, molded cable rubber, a wordless cyan oscilloscope display, eggshell ivory and ribbed anti-slip tread."
   },
+  "validation": {
+    "blender": "4.5.12 LTS",
+    "unreal": "5.7.4",
+    "lod0_triangles": 10822,
+    "collision_hulls": 15,
+    "cushion_above_floor_m_at_quarter_intervals": [0.48, 0.86092, 1.265, 1.66908, 2.05],
+    "minimum_footrest_clearance_m": 0.083,
+    "method": "Raycast onto the cushion in five Blender lift poses and tested the seat's level orientation, both joint centers and nine seated sightlines at each pose. Reimported each FBX independently and compared all vertex positions, triangle counts, UVs and hull counts. Reloaded the saved Unreal packages in a fresh process and checked bounds, LOD0 triangles, both UV channels, convex collision and each mesh's dedicated base-color texture."
+  },
   "assets": [
+    {
+      "key": "CommanderJibWallMount",
+      "name": "SM_TRF_CommanderJibWallMount",
+      "mesh": "Models/SM_TRF_CommanderJibWallMount.fbx",
+      "model": "Models/SM_TRF_CommanderJibWallMount.fbx",
+      "texture": "Textures/T_TRF_CommanderJibWallMount_BC.png",
+      "material": "M_TRF_CommanderJibWallMount",
+      "materials": [
+        "M_TRF_CommanderJibWallMount"
+      ],
+      "material_slots": 1,
+      "roughness": 0.55,
+      "metallic": 0.34,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 4148,
+      "vertices": 2210,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 12444,
+      "triangle_uv_count": 12444,
+      "uv_min_triangle_area": {
+        "UVMap": 1.7716170077619608e-06,
+        "LightmapUV": 4.896982090940583e-07
+      },
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "d0f4ff47820c3f535e3ba5294384ee47b7b67c57cb4a534231704f341210c897",
+      "fbx_sha256": "19bda91c7834387d93679f9e06611e721994a3f14b809e70395623227174a966",
+      "bounds_m": [
+        -0.022,
+        -0.5,
+        0.52,
+        0.581,
+        0.5,
+        1.76232
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front_axis": "+X",
+      "collision_count": 5,
+      "ucx_count": 5,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_CommanderJibWallMount_00",
+          "part": "Wall anchor casting",
+          "bounds_m": [
+            -0.02,
+            -0.49,
+            0.53,
+            0.105,
+            0.49,
+            1.69
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibWallMount_01",
+          "part": "Wall clevis cheek",
+          "bounds_m": [
+            0.09,
+            -0.244,
+            0.674,
+            0.55,
+            -0.18,
+            1.546
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibWallMount_02",
+          "part": "Wall clevis cheek",
+          "bounds_m": [
+            0.09,
+            0.18,
+            0.674,
+            0.55,
+            0.244,
+            1.546
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibWallMount_03",
+          "part": "Gearbox",
+          "bounds_m": [
+            0.229,
+            -0.403,
+            0.918287,
+            0.571,
+            -0.24,
+            1.251713
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibWallMount_04",
+          "part": "Electric motor",
+          "bounds_m": [
+            0.217,
+            -0.395,
+            1.251,
+            0.415,
+            -0.197,
+            1.556
+          ]
+        }
+      ],
+      "features": "Eight wall-anchor bolts, raised clamping lands, twin relieved casting cheeks, through shaft, powered reduction drum, finned electric motor and fixed control feed.",
+      "pivot": "Inside face of rear wall projected onto floor"
+    },
+    {
+      "key": "CommanderJibArm",
+      "name": "SM_TRF_CommanderJibArm",
+      "mesh": "Models/SM_TRF_CommanderJibArm.fbx",
+      "model": "Models/SM_TRF_CommanderJibArm.fbx",
+      "texture": "Textures/T_TRF_CommanderJibArm_BC.png",
+      "material": "M_TRF_CommanderJibArm",
+      "materials": [
+        "M_TRF_CommanderJibArm"
+      ],
+      "material_slots": 1,
+      "roughness": 0.55,
+      "metallic": 0.34,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 3184,
+      "vertices": 1668,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 9552,
+      "triangle_uv_count": 9552,
+      "uv_min_triangle_area": {
+        "UVMap": 2.0911173237436742e-07,
+        "LightmapUV": 3.1480490747526346e-07
+      },
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "969997675f917a21f7763629ecdb0d12f7e86d5de463eac9be8dff9778aa892c",
+      "fbx_sha256": "6119d76dfe7765dd0671d2a729db341a43631a10039c1505b02e5e45e90ed888",
+      "bounds_m": [
+        -0.126,
+        -0.1905,
+        -0.154,
+        1.79742,
+        0.1905,
+        0.159
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front_axis": "+X",
+      "collision_count": 3,
+      "ucx_count": 3,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_CommanderJibArm_00",
+          "part": "Rigid boom and cross-members",
+          "bounds_m": [
+            0.015,
+            -0.16,
+            -0.143,
+            1.745,
+            0.16,
+            0.147
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibArm_01",
+          "part": "Proximal bearing",
+          "bounds_m": [
+            -0.126,
+            -0.175,
+            -0.122841,
+            0.126,
+            0.175,
+            0.122841
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_CommanderJibArm_02",
+          "part": "Distal bearing",
+          "bounds_m": [
+            1.613,
+            -0.19,
+            -0.084819,
+            1.787,
+            0.19,
+            0.084819
+          ]
+        }
+      ],
+      "features": "Tapered twin pierced load cheeks with real cutouts, transverse ties, protected inner loom, synchronized-belt housing, service markings and concentric hinge journals.",
+      "pivot": "Center of wall-side shaft",
+      "terminal_m": [
+        1.7,
+        0,
+        0
+      ]
+    },
     {
       "key": "CommanderJibSeat",
       "name": "SM_TRF_CommanderJibSeat",
@@ -22,333 +269,143 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 8550,
-      "vertices": 4685,
+      "triangles": 3490,
+      "vertices": 1881,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 15336,
-      "triangle_uv_count": 25650,
+      "uv_loops": 10470,
+      "triangle_uv_count": 10470,
+      "uv_min_triangle_area": {
+        "UVMap": 2.3404925286740763e-07,
+        "LightmapUV": 1.1016740586455853e-07
+      },
       "texture_size": [
         1024,
         1024
       ],
+      "texture_sha256": "c0cd973e0246c74626ddf22c44667d6c43ed2d89cbbc5b8b105461007595062b",
+      "fbx_sha256": "f1b1ad9f50817e090d886020cc4f400093dd61ee4e6b842f603b9ac025ff8b78",
       "bounds_m": [
-        -0.753,
-        -1.0535,
-        0.0,
-        0.753,
-        2.2825,
-        2.894
+        -0.248686,
+        -0.4745,
+        -0.217,
+        0.9025,
+        0.4745,
+        1.049
       ],
       "pivot_m": [
         0,
         0,
         0
       ],
-      "collision_count": 19,
-      "ucx_count": 19,
+      "front_axis": "+X",
+      "collision_count": 7,
+      "ucx_count": 7,
       "collision": [
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_00",
-          "part": "Anchor and shoe",
+          "part": "Chair pan and cushion",
           "bounds_m": [
-            -0.690915,
-            -0.624916,
-            0.010091,
-            -0.054085,
-            -0.025084,
-            0.209909
+            -0.013,
+            -0.317,
+            0.003,
+            0.617,
+            0.317,
+            0.177
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_01",
-          "part": "Foot",
+          "part": "Padded back",
           "bounds_m": [
-            -0.7485,
-            -0.655,
-            0.0,
-            -0.4815,
-            -0.425,
-            0.06
+            -0.192,
+            -0.285,
+            0.127,
+            0.145,
+            0.285,
+            0.805
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_02",
-          "part": "Anchor and shoe",
+          "part": "Headrest",
           "bounds_m": [
-            -0.690915,
-            0.025084,
-            0.010091,
-            -0.054085,
-            0.624916,
-            0.209909
+            -0.235,
+            -0.188,
+            0.866,
+            -0.055,
+            0.188,
+            1.041
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_03",
-          "part": "Foot",
+          "part": "Foot platform",
           "bounds_m": [
-            -0.7485,
-            0.425,
-            0.0,
-            -0.4815,
-            0.655,
-            0.06
+            0.57,
+            -0.404,
+            -0.221,
+            0.894,
+            0.404,
+            -0.133
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_04",
-          "part": "Anchor and shoe",
+          "part": "Armrest and controller",
           "bounds_m": [
-            0.054085,
-            -0.624916,
-            0.010091,
-            0.690915,
-            -0.025084,
-            0.209909
+            0.115,
+            -0.464,
+            0.328,
+            0.595,
+            -0.301,
+            0.424
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_05",
-          "part": "Foot",
+          "part": "Armrest and controller",
           "bounds_m": [
-            0.4815,
-            -0.655,
-            0.0,
-            0.7485,
-            -0.425,
-            0.06
+            0.115,
+            0.301,
+            0.328,
+            0.595,
+            0.464,
+            0.424
           ]
         },
         {
           "name": "UCX_SM_TRF_CommanderJibSeat_06",
-          "part": "Anchor and shoe",
+          "part": "Leveling hinge",
           "bounds_m": [
-            0.054085,
-            0.025084,
-            0.010091,
-            0.690915,
-            0.624916,
-            0.209909
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_07",
-          "part": "Foot",
-          "bounds_m": [
-            0.4815,
-            0.425,
-            0.0,
-            0.7485,
-            0.655,
-            0.06
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_08",
-          "part": "Yaw socket",
-          "bounds_m": [
-            -0.294,
-            -0.294,
-            0.018,
-            0.294,
-            0.294,
-            0.48
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_09",
-          "part": "Central yoke",
-          "bounds_m": [
-            -0.195,
-            -0.19,
-            0.54,
-            0.195,
-            0.17,
-            1.29
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_10",
-          "part": "Lattice hull",
-          "bounds_m": [
-            -0.1445,
-            -0.84,
-            0.69176,
-            0.1445,
-            1.49,
-            1.71447
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_11",
-          "part": "Rear weight stack",
-          "bounds_m": [
-            -0.263,
-            -1.045,
-            0.787,
-            0.263,
-            -0.665,
-            1.107
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_12",
-          "part": "Chair pan and pivot",
-          "bounds_m": [
-            -0.3075,
-            1.2815,
-            1.8215,
-            0.3075,
-            1.8385,
-            2.0145
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_13",
-          "part": "Occupied back frame",
-          "bounds_m": [
-            -0.263,
-            1.084,
-            1.98,
-            0.263,
-            1.37,
-            2.65
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_14",
-          "part": "Foot platform hull",
-          "bounds_m": [
-            -0.4175,
-            1.863,
-            1.5015,
-            0.4175,
-            2.267,
-            1.5925
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_15",
-          "part": "Footboard support",
-          "bounds_m": [
-            -0.25,
-            1.665,
-            1.51,
-            0.25,
-            2.085,
-            1.876
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_16",
-          "part": "Boarding ladder edge",
-          "bounds_m": [
-            0.419064,
-            1.884,
-            0.224563,
-            0.740936,
-            1.926,
-            1.523437
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_17",
-          "part": "Boarding ladder edge",
-          "bounds_m": [
-            0.419064,
-            2.182,
-            0.224563,
-            0.740936,
-            2.224,
-            1.523437
-          ]
-        },
-        {
-          "name": "UCX_SM_TRF_CommanderJibSeat_18",
-          "part": "Boarding ladder rungs",
-          "bounds_m": [
-            0.455527,
-            1.912,
-            0.324997,
-            0.713473,
-            2.196,
-            1.325003
+            -0.075,
+            -0.239,
+            -0.07312,
+            0.075,
+            0.239,
+            0.07312
           ]
         }
       ],
-      "pivot": "Floor under the yaw axis. The counterbalanced boom carries a seat facing local +Y.",
-      "front_axis": "+Y",
+      "features": "Level swivel yoke, separate terminal bushings, upholstered adjustable headrest and high back, armrest joystick, wordless instrument glass and raised anti-slip foot platform.",
+      "pivot": "Center of terminal horizontal shaft",
       "seat_cushion_m": [
-        0.0,
-        1.57,
-        2.025
+        0.32,
+        0,
+        0.18
       ],
       "seat_eye_m": [
-        0.0,
-        1.46,
-        2.79
+        0.25,
+        0,
+        0.94
       ],
       "seat_forward": [
-        0,
         1,
+        0,
         0
-      ],
-      "anchor_shoe_centres_m": [
-        [
-          -0.615,
-          -0.54,
-          0
-        ],
-        [
-          -0.615,
-          0.54,
-          0
-        ],
-        [
-          0.615,
-          -0.54,
-          0
-        ],
-        [
-          0.615,
-          0.54,
-          0
-        ]
-      ],
-      "features": "Four anchored outriggers, split yoke, Warren-truss tilt boom, parallel leveling rods, hydraulic cylinder, separate counterweights, flexible umbilicals, service ladder, raised operator seat, side controls and toe-protected foot platform."
+      ]
     }
-  ],
-  "validation": {
-    "method": "Fresh Blender 4.5 source open, independent FBX import and raw FBX unit/transform inspection. Checked winding and closed components, 19 convex hulls, atlas hash, triangle UVs, scale, measured seat contact, and nine unobstructed local seated sight rays.",
-    "assets": {
-      "CommanderJibSeat": {
-        "triangles": 8550,
-        "vertices": 4685,
-        "hulls": 19,
-        "closed_outward_components": 205,
-        "source_uv_triangle_area_min": {
-          "UVMap": 2.3404925286740763e-07,
-          "LightmapUV": 2.381554686792242e-08
-        },
-        "fbx_uv_triangle_area_min": {
-          "UVMap": 2.3404925286740763e-07,
-          "LightmapUV": 2.3815545091565582e-08
-        },
-        "fbx_sha256": "66586cb90227dd10fb9319e0139dc00d020ca68458147eabce299a81a2ff18e7",
-        "texture_sha256": "c0cd973e0246c74626ddf22c44667d6c43ed2d89cbbc5b8b105461007595062b",
-        "fbx_file_unit_cm": 1.0,
-        "max_fbx_position_error_m": 2.1490760104825313e-07,
-        "max_fbx_bounds_error_cm": 2.1219253540039062e-05,
-        "seat_cushion_hit_m": [
-          0.0,
-          1.57,
-          2.025
-        ],
-        "clear_seated_rays": 9
-      }
-    }
-  }
+  ]
 }

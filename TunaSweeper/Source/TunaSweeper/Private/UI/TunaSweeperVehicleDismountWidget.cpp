@@ -16,6 +16,9 @@
 void UTunaSweeperVehicleDismountWidget::SetVehicle(ATunaSweeperATVActor* InVehicle)
 {
 	Vehicle = InVehicle;
+	const ESlateVisibility StatusVisibility = InVehicle ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+	if (UWidget* Frame = GetWidgetFromName(TEXT("DurabilityFrame"))) Frame->SetVisibility(StatusVisibility);
+	if (DurabilityBar) DurabilityBar->SetVisibility(StatusVisibility);
 	// Apply the whole slot atomically; SetDesiredSizeInViewport resets anchors in UE 5.7.
 	if (auto* Viewport = UGameViewportSubsystem::Get(GetWorld()))
 	{

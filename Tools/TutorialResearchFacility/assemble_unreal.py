@@ -214,6 +214,10 @@ def populate(world, layout, meshes):
     settings.set_editor_property("kill_z", -1200)
     settings.set_editor_property("force_no_precomputed_lighting", True)
     for row in layout["meshes"]:
+        if "jib_actor" in row:
+            if row["label"] == row["jib_actor"]:
+                spawn(u.WallJibSeat, row["label"], row["group"], row["location_m"], row["yaw"])
+            continue
         actor = spawn(u.StaticMeshActor, row["label"], row["group"], row["location_m"], row["yaw"])
         component = actor.static_mesh_component
         component.set_static_mesh(meshes[row["key"]])

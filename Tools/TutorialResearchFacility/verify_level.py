@@ -122,21 +122,27 @@ def verify_level():
         barrier = labels.pop("Overlook_PawnBarrier").static_mesh_component
         assert barrier.get_collision_response_to_channel(u.CollisionChannel.ECC_PAWN) == u.CollisionResponseType.ECR_BLOCK
         assert barrier.get_collision_response_to_channel(u.CollisionChannel.ECC_VISIBILITY) == u.CollisionResponseType.ECR_IGNORE
-    assert len(labels) == len(layout["meshes"]), (len(labels), len(layout["meshes"]))
+    jibs = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.WallJibSeat)}
+    assert set(jibs) == {r["jib_actor"] for r in layout["meshes"] if "jib_actor" in r}
+    assert set(labels) == {r["label"] for r in layout["meshes"] if "jib_actor" not in r}
     counts = Counter()
     for p in layout["meshes"]:
-        a = labels[p["label"]]
-        component = a.static_mesh_component
+        if "jib_actor" in p:
+            components = jibs[p["jib_actor"]].get_components_by_class(u.StaticMeshComponent)
+            component, = [c for c in components if c.static_mesh and c.static_mesh.get_name() == "SM_TRF_" + p["key"]]
+        else:
+            component = labels[p["label"]].static_mesh_component
         if p["key"] in NONBLOCKING:
             assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION
         if "lamp_rgb" in p:
             data = component.get_editor_property("custom_primitive_data").get_editor_property("data")
             close(list(data)[:3], [v-1 for v in p["lamp_rgb"]], .001, p["label"])
         assert component.static_mesh.get_name() == "SM_TRF_" + p["key"], p["label"]
-        close(xyz(a.get_actor_location()), [100 * n for n in p["location_m"]], .06, p["label"])
-        close(xyz(a.get_actor_scale3d()), [1, 1, 1], 1e-5, p["label"])
-        angle = a.get_actor_rotation()
+        close(xyz(component.get_world_location()), [100 * n for n in p["location_m"]], .06, p["label"])
+        close(xyz(component.get_world_scale()), p.get("scale", [1, 1, 1]), 1e-5, p["label"])
+        angle = component.get_world_rotation()
         assert abs((angle.yaw - p["yaw"] + 180) % 360 - 180) < .02, p["label"]
+        assert abs(angle.pitch - p.get("pitch", 0)) < .02, p["label"]
         counts[p["key"]] += 1
     assert counts["SteelStairs"] == counts["StairDoorFrame"] == counts["StairDoorLeaf"] == 2
     assert counts["DoorBay4"] == counts["SecurityDoor"] == len(layout["rooms"])
@@ -199,7 +205,7 @@ def control_sightlines(world, layout, pawn):
     if not screens:
         return {}
     display = next(a for a in read(SOURCE / "ControlDisplays/manifest.json")["assets"] if a["key"] == "MonitorWall")
-    jib = next(a for a in read(SOURCE / "CommandJib/manifest.json")["assets"] if a["key"] == "CommanderJibSeat")
+    rig = read(SOURCE / "CommandJib/manifest.json")["rig"]
 
     def world_point(placement, offset):
         x, y, z = placement["location_m"]
@@ -212,7 +218,12 @@ def control_sightlines(world, layout, pawn):
     for p in layout["meshes"]:
         if p["group"] != screens["group"] or p["key"] not in ("WorkChair", "CommanderJibSeat"):
             continue
-        eye = world_point(p, jib["seat_eye_m"] if p["key"] == "CommanderJibSeat" else (0, 0, 1.18))
+        offset = (0, 0, 1.18)
+        if p["key"] == "CommanderJibSeat":
+            # The arm's symmetric end angles place the raised seat directly over the pickup seat.
+            dx, dy, dz = map(sum, zip(rig["seat_surface_m"], rig["eye_from_surface_m"]))
+            offset = (dx, dy, dz + 2 * rig["half_travel_m"])
+        eye = world_point(p, offset)
         for i, target in enumerate(targets):
             end = target + (target - eye).normal() * 8
             hit = u.SystemLibrary.line_trace_single(world, eye, end, u.TraceTypeQuery.TRACE_TYPE_QUERY1,

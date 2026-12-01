@@ -85,6 +85,12 @@ bool UTunaSweeperVehicleMountComponent::TryMount(ATunaSweeperTopDownCharacter* C
 
 bool UTunaSweeperVehicleMountComponent::FindDismountLocation(FVector& OutLocation) const
 {
+	const FRotator YawRotation(0, GetOwner()->GetActorRotation().Yaw, 0);
+	return FindDismountNear(GetComponentLocation(), YawRotation.RotateVector(FVector(0, DismountDistance, 0)), OutLocation);
+}
+
+bool UTunaSweeperVehicleMountComponent::FindDismountNear(const FVector& Origin, const FVector& SideOffset, FVector& OutLocation) const
+{
 	const auto* Character = Rider.Get();
 	const UWorld* World = GetWorld();
 	if (!Character || !World) return false;
@@ -95,12 +101,9 @@ bool UTunaSweeperVehicleMountComponent::FindDismountLocation(FVector& OutLocatio
 	GroundParams.AddIgnoredActor(GetOwner());
 	FCollisionQueryParams ClearanceParams(SCENE_QUERY_STAT(VehicleDismountClearance), false, Character);
 	// Try both sides and the rear; never teleport through a wall to an otherwise empty exit.
-	const FVector Origin = GetComponentLocation();
-	const FRotator YawRotation(0, GetOwner()->GetActorRotation().Yaw, 0);
-	for (const float Angle : {90.0f, -90.0f, 180.0f, 45.0f, -45.0f, 135.0f, -135.0f})
+	for (const float AngleFromSide : {0.0f, -180.0f, 90.0f, -45.0f, -135.0f, 45.0f, 135.0f})
 	{
-		const FVector Offset = YawRotation.RotateVector(FVector::ForwardVector.RotateAngleAxis(Angle, FVector::UpVector)) * DismountDistance;
-		const FVector Candidate = Origin + Offset;
+		const FVector Candidate = Origin + SideOffset.RotateAngleAxis(AngleFromSide, FVector::UpVector);
 		FHitResult Ground;
 		if (!World->LineTraceSingleByChannel(Ground, Candidate + FVector(0,0,50), Candidate - FVector(0,0,250), ECC_Pawn, GroundParams) ||
 			!Character->GetCharacterMovement()->IsWalkable(Ground)) continue;
@@ -180,7 +183,9 @@ void UTunaSweeperVehicleMountComponent::StartRiderPose()
 {
 	auto* Character = Rider.Get();
 	auto* ATV = Cast<ATunaSweeperATVActor>(GetOwner());
-	if (!Character || !ATV) return;
+	UClass* AnimClass = SeatAnimClass.Get();
+	if (!AnimClass && ATV) AnimClass = UTunaSweeperATVRiderAnimInstance::StaticClass();
+	if (!Character || !AnimClass) return;
 	auto* Mesh = Character->GetMesh();
 	// Keep unsupported/custom animation modes intact.
 	if (!Mesh || Mesh->GetAnimationMode() != EAnimationMode::AnimationBlueprint ||
@@ -192,8 +197,8 @@ void UTunaSweeperVehicleMountComponent::StartRiderPose()
 	Mesh->SetTickGroup(TG_PostPhysics);
 	Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	Mesh->bEnableUpdateRateOptimizations = false;
-	Mesh->AddTickPrerequisiteComponent(ATV->VehicleMesh);
-	Mesh->SetAnimInstanceClass(UTunaSweeperATVRiderAnimInstance::StaticClass());
+	if (ATV) Mesh->AddTickPrerequisiteComponent(ATV->VehicleMesh);
+	Mesh->SetAnimInstanceClass(AnimClass);
 	bRiderPoseActive = true;
 	if (IsValid(Character->EquippedWeapon))
 	{
@@ -315,7 +320,7 @@ void UTunaSweeperVehicleMountComponent::TickComponent(float DeltaTime, ELevelTic
 	{
 		const auto* PC = Cast<ATunaSweeperPlayerController>(Rider->GetController());
 		const bool bUiBlocked = PC && (PC->IsInventoryUiOpen() || PC->IsPauseMenuOpen() || PC->IsDialogueSequenceActive() || PC->IsHousingModeOpen());
-		DismountWidget->SetDismountHintVisible(bHintVisible);
+		DismountWidget->SetDismountHintVisible(IsDismountHintVisible());
 		DismountWidget->SetVisibility(!bUiBlocked ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	}
 }

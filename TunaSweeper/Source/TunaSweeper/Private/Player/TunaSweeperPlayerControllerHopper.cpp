@@ -65,12 +65,6 @@ void ATunaSweeperPlayerController::FlushPressedKeys()
 	Super::FlushPressedKeys();
 }
 
-void ATunaSweeperPlayerController::BuildInputStack(TArray<UInputComponent*>& InputStack)
-{
-	// Also discard action events that were already queued before the camera cut this frame.
-	if (!IsHopperShotActive()) Super::BuildInputStack(InputStack);
-}
-
 bool ATunaSweeperPlayerController::IsViewingHopper(const AActor* Actor) const
 {
 	return IsHopperShotActive() && Actor && HopperSubject.Get() == Actor;

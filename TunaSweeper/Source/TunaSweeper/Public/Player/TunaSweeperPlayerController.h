@@ -21,6 +21,7 @@ class UTunaSweeperQuestWidget;
 class UTunaSweeperScenarioPresentationWidget;
 class UTunaSweeperScreenFadeWidget;
 class UInputAction;
+class UEnhancedInputComponent;
 class ATunaSweeperPickupItemActor;
 class ATunaSweeperWardrobeActor;
 class ATunaSweeperQuestRewardLockerActor;
@@ -290,6 +291,9 @@ protected:
 	TSoftClassPtr<ATunaSweeperPickupItemActor> PickupItemActorClass;
 
 private:
+	void BindPauseMenuKeys(UInputComponent* Controls);
+	UPROPERTY(Transient)
+	TObjectPtr<UEnhancedInputComponent> WallJibSeatInput;
 	void UpdateHopperShot(float DeltaSeconds);
 	void FrameHopperShot();
 	void EndHopperShot(bool bRestoreView);

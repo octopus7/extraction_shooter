@@ -20,16 +20,16 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	UFUNCTION(BlueprintPure, Category="TunaSweeper|Vehicle")
-	bool CanMount(const ATunaSweeperTopDownCharacter* Character) const;
+	virtual bool CanMount(const ATunaSweeperTopDownCharacter* Character) const;
 	UFUNCTION(BlueprintCallable, Category="TunaSweeper|Vehicle")
 	bool TryMount(ATunaSweeperTopDownCharacter* Character);
 	UFUNCTION(BlueprintCallable, Category="TunaSweeper|Vehicle")
-	bool TryDismount();
+	virtual bool TryDismount();
 	UFUNCTION(BlueprintPure, Category="TunaSweeper|Vehicle")
 	ATunaSweeperTopDownCharacter* GetRider() const { return Rider.Get(); }
 	UFUNCTION(BlueprintPure, Category="TunaSweeper|Vehicle")
-	bool IsDismountHintVisible() const { return bHintVisible; }
-	bool FindDismountLocation(FVector& OutLocation) const;
+	virtual bool IsDismountHintVisible() const { return bHintVisible; }
+	virtual bool FindDismountLocation(FVector& OutLocation) const;
 	void ReleaseRiderForEndPlay();
 	void ReleaseRiderForVehicleDestruction();
 	void UpdateStationaryHint(float DeltaTime, float Speed);
@@ -62,6 +62,11 @@ public:
 	TObjectPtr<USoundBase> EngineDriveSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="TunaSweeper|Vehicle|Audio")
 	TObjectPtr<USoundBase> EngineBoostSound;
+protected:
+	bool FindDismountNear(const FVector& Origin, const FVector& SideOffset, FVector& OutLocation) const;
+	/** Non-driving seats can supply their own posture on the player's existing skeleton. */
+	UPROPERTY()
+	TSubclassOf<UAnimInstance> SeatAnimClass;
 private:
 	void ReleaseRider(const FVector& Location, bool bPlaySound);
 	void StopEngineAudio();

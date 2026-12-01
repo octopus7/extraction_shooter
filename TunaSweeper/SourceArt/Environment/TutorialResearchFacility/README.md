@@ -12,7 +12,9 @@ Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·�
 
 ## 조립 규격
 
-관제실은 12 × 12 m로 서버·전력실 또는 의무실 한 곳의 세 배 면적이다. 정면에는 4열 3단 모니터가 있고, 3인용 콘솔 두 줄과 여섯 좌석이 화면을 향한다. 후방 지휘석은 회전 받침대와 평행 크레인 암으로 들어 올려 앞줄 너머를 볼 수 있다. 모니터 양옆에 검은 서버랙을 한 대씩 두고 입구 반대쪽 벽에 네 대를 나란히 붙였다. 측면 통로가 출입문에서 화면 앞과 랙 정비 공간까지 이어진다. 시드가 바뀌면 화면·콘솔·좌석·출입 동선이 방과 함께 회전한다. [관제실 전경](Previews/UnrealControlRoom.png) · [모니터 벽](Previews/UnrealControlGrid.png) · [지휘석](Previews/CommandJib.png) · [지휘석 눈높이에서 본 모니터](Previews/CommanderView.png) · [관제실 주요 장면 720p 그리드](Previews/ControlRoomGrid720p.png) · [각 컷이 720p인 원본 그리드](Previews/ControlRoomGridFull.png)
+실제 게임 화면 네 컷에서 원심분리기실 문틀과 유리 칸막이의 접합부, 콘크리트와 흙바닥의 경계, 지휘석의 ‘앉기’와 상승 후 ‘내리기’를 확인할 수 있다. [720p 그리드](Previews/WallJibAndJunctions720p.png) · [각 컷이 720p인 원본](Previews/WallJibAndJunctionsFull.png)
+
+관제실은 12 × 12 m로 서버·전력실 또는 의무실 한 곳의 세 배 면적이다. 정면에는 4열 3단 모니터가 있고, 3인용 콘솔 두 줄과 여섯 좌석이 화면을 향한다. 뒷벽에 고정된 지휘석은 좌면 높이 48 cm에서 대기한다. 옆에서 ‘앉기’를 선택하면 크레인 팔이 탑승자를 205 cm까지 들어 올린다. 정상에서 나타나는 X ‘내리기’를 누르면 같은 궤도로 하강한 뒤 바닥에서 걸어 나올 수 있다. 모니터 양옆에 검은 서버랙을 한 대씩 두고 입구 반대쪽 벽에 네 대를 나란히 붙였다. 측면 통로가 출입문에서 화면 앞과 랙 정비 공간까지 이어진다. 시드가 바뀌면 화면·콘솔·좌석·출입 동선이 방과 함께 회전한다. [관제실 전경](Previews/UnrealControlRoom.png) · [모니터 벽](Previews/UnrealControlGrid.png) · [지휘석](Previews/CommandJib.png) · [지휘석 눈높이에서 본 모니터](Previews/CommanderView.png) · [관제실 주요 장면 720p 그리드](Previews/ControlRoomGrid720p.png) · [각 컷이 720p인 원본 그리드](Previews/ControlRoomGridFull.png)
 
 유리벽 생물 연구실에는 50 cm 무광 회백색 타일을, 서버·전력실과 의무실에는 25 cm 유광 타일을 깔았다. 작은 타일은 1 m마다 청록빛 포인트 무늬가 이어지므로 모듈 회전을 고정한다. 복도는 폭 2 m의 콘크리트 판을 돌려 배치해 표면 결을 바꾼다. 타일 모서리와 줄눈에는 전용 노멀·러프니스 맵을 쓴다. 노멀 원본은 OpenGL +Y이며 Unreal 임포트에서 녹색 채널을 뒤집는다. 점검 덮개와 난간 앞 6 m 배수구의 보행면은 바로 아래 콘크리트 판이 지지한다. [연구실 문턱](Previews/UnrealLabThreshold.png) · [게임 카메라 거리](Previews/UnrealFloorPlay.png)
 
@@ -37,7 +39,7 @@ S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함�
 
 서로 맞닿은 방에는 공유벽을 한 번만 배치한다. 계단실 측벽은 상부 바닥과 같은 높이인 2.4 m에서 끝난다. 출입문은 열린 상태이며 위에서 이동 경로를 볼 수 있게 천장을 열어 두었다. [조립 전경](Previews/FacilityOverview.png) · [계단 출입구](Previews/StairAccess.png)
 
-탈출 홀은 마지막 대기실과 같은 높이에 있는 16 × 12 m 굴착 공간이다. 가장자리를 암반 단면과 흙막이로 감싸고 중앙은 걸어서 가로지를 수 있게 비워 두었다. 가장자리가 부드러운 5,400 K 스포트라이트가 녹색 연막을 비춘다. 월드 아웃라이너의 `TutorialResearchFacility/ExtractionHall/Tutorial_ExtractionPoint`에서 탈출 범위와 대기 시간을 편집할 수 있다. [게임 화면](Previews/ExtractionHall.png) · [굴착 지형과 흙막이 Blender 원본](Excavation/Excavation.blend)
+탈출 홀은 마지막 대기실과 같은 높이에 있는 16 × 12 m 굴착 공간이다. 입구의 흙바닥은 폭 20 cm인 콘크리트 턱의 바깥 모서리에 같은 높이로 맞댄다. 가장자리를 암반 단면과 흙막이로 감싸고 중앙은 걸어서 가로지를 수 있게 비워 두었다. 가장자리가 부드러운 5,400 K 스포트라이트가 녹색 연막을 비춘다. 월드 아웃라이너의 `TutorialResearchFacility/ExtractionHall/Tutorial_ExtractionPoint`에서 탈출 범위와 대기 시간을 편집할 수 있다. [게임 화면](Previews/ExtractionHall.png) · [굴착 지형과 흙막이 Blender 원본](Excavation/Excavation.blend)
 
 ## 코드로 다시 조립하기
 

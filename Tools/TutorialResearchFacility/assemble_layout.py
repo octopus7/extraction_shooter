@@ -18,6 +18,7 @@ FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "Fl
             "Excavation")
 FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
 NONBLOCKING = {"FloodWater2", "FloorCableRun", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
+WALL_THICKNESS_M = 0.2
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
@@ -188,7 +189,7 @@ class Facility:
                     continue
                 n = outside[edge(p, add(p, ray))]
                 t = (n[1], -n[0])
-                start = add(p if t == ray else q, ray, 0.2)
+                start = add(p if t == ray else q, ray, WALL_THICKNESS_M)
                 for j in range(length):
                     reserve(add(p, ray, j), add(p, ray, j + 1))
                 for j in range(0, length, 2):
@@ -300,8 +301,14 @@ class Facility:
         x0, y0, x1, y1 = room["bounds"]
         desk = None
         for key, x, y, z, yaw in room["props"]:
+            if key == "CommanderJibSeat":
+                # Older saved layout specs locate the freestanding chair 1.30 m inside the rear wall.
+                x, y = local_xy((x, y), yaw, 0, -1.30)
+                key, yaw = "CommanderJibWallMount", yaw + 90
             row = self.mesh(key, (x0 + x, y0 + y), z, yaw, name)
-            if key == "LabDesk":
+            if key == "CommanderJibWallMount":
+                self.wall_jib(row)
+            elif key == "LabDesk":
                 desk = row
             elif key == "MonitorWall":
                 # The display bank casts a soft pool along its plinth and the front aisle.
@@ -320,6 +327,21 @@ class Facility:
                 self.meshes[-1]["lamp_rgb"] = room["fixture_rgb"]
                 self.lights[-1].update(rgb=room["fixture_rgb"], lumens=1550, radius_m=4.6)
         self.light(((x0 + x1) / 2, (y0 + y1) / 2), 2.8, name, "fixture_rgb" not in room, 1450, 6)
+
+    def wall_jib(self, mount):
+        rig = json.loads((SOURCE / "CommandJib/manifest.json").read_text(encoding="utf-8-sig"))["rig"]
+        px, py, pz = rig["pivot_m"]
+        length, drop = rig["arm_length_m"], rig["half_travel_m"]
+        yaw = mount["yaw"]
+        x, y, z = mount["location_m"]
+        group = mount["group"]
+        shoulder = local_xy((x, y), yaw, px, py)
+        wrist = local_xy(shoulder, yaw, math.sqrt(length**2 - drop**2), 0)
+        arm = self.mesh("CommanderJibArm", shoulder, z + pz, yaw, group)
+        arm["pitch"] = -math.degrees(math.asin(drop / length))
+        seat = self.mesh("CommanderJibSeat", wrist, z + pz - drop, yaw, group)
+        for part in (mount, arm, seat):
+            part["jib_actor"] = mount["label"]
 
     def hall_lamps(self, spine):
         used = set()
@@ -524,7 +546,8 @@ def floor_hardware(kit, hall, spine, bay, tiled_rooms):
 
 def extraction_hall(kit, stair, occupied):
     yaw = orientation(stair["outward"])
-    center = local_xy(stair["low"], yaw, 16, 0)
+    # The foundation cap forms a walkable sill outside the foyer floor's last grid edge.
+    center = local_xy(stair["low"], yaw, 16 + WALL_THICKNESS_M, 0)
     ground = stair["rise_m"]
 
     def place(x, y):
@@ -532,7 +555,8 @@ def extraction_hall(kit, stair, occupied):
 
     corners = [place(x, y) for x in (-6, 6) for y in (-8, 8)]
     xs, ys = zip(*corners)
-    footprint = cells(tuple(map(int, (min(xs), min(ys), max(xs), max(ys)))))
+    footprint = cells((2 * math.floor(min(xs) / 2), 2 * math.floor(min(ys) / 2),
+                       2 * math.ceil(max(xs) / 2), 2 * math.ceil(max(ys) / 2)))
     if footprint.intersection(occupied):
         raise ValueError("The exit excavation overlaps another part of the research facility")
     kit.mesh("ExcavationHall", center, ground, yaw, "ExtractionHall")

@@ -1,5 +1,6 @@
 #include "Player/TunaSweeperPlayerController.h"
 #include "Interaction/TutorialEntryKiosk.h"
+#include "Interaction/WallJibSeat.h"
 #include "UI/Astra/IconEditorGPT6Astra.h"
 #include "UI/Astra/EncyclopediaGPT6Astra.h"
 
@@ -605,6 +606,28 @@ void ATunaSweeperPlayerController::ApplyLevelBgmState()
 	}
 }
 
+void ATunaSweeperPlayerController::BindPauseMenuKeys(UInputComponent* Controls)
+{
+	Controls->BindKey(EKeys::Escape, IE_Pressed, this, &ATunaSweeperPlayerController::TogglePauseMenu).bExecuteWhenPaused = true;
+	if (IsPauseMenuKey(EKeys::K, GetWorld()))
+		Controls->BindKey(EKeys::K, IE_Pressed, this, &ATunaSweeperPlayerController::TogglePauseMenu).bExecuteWhenPaused = true;
+}
+
+void ATunaSweeperPlayerController::BuildInputStack(TArray<UInputComponent*>& InputStack)
+{
+	// Discard events already queued before a cinematic camera cut this frame.
+	if (IsHopperShotActive()) return;
+	const APawn* ControlledPawn = GetPawn();
+	if (ControlledPawn && Cast<AWallJibSeat>(ControlledPawn->GetAttachParentActor()))
+	{
+		// Keep possession, the current camera and the normal mapped X action. The pawn,
+		// quick slots and other gameplay bindings resume as soon as the rider detaches.
+		if (WallJibSeatInput && InputEnabled()) InputStack.Add(WallJibSeatInput);
+		return;
+	}
+	Super::BuildInputStack(InputStack);
+}
+
 void ATunaSweeperPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
@@ -616,11 +639,7 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 		InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ATunaSweeperPlayerController::HandleMeleeQuickSlotPressed);
 		InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ATunaSweeperPlayerController::HandleHousingRotateLeft);
 		InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ATunaSweeperPlayerController::HandleHousingRotateRight);
-		InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ATunaSweeperPlayerController::TogglePauseMenu).bExecuteWhenPaused = true;
-		if (IsPauseMenuKey(EKeys::K, GetWorld()))
-		{
-			InputComponent->BindKey(EKeys::K, IE_Pressed, this, &ATunaSweeperPlayerController::TogglePauseMenu).bExecuteWhenPaused = true;
-		}
+		BindPauseMenuKeys(InputComponent);
 		InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ATunaSweeperPlayerController::HandleHousingFacilityContextMenuPressed);
 		InputComponent->BindKey(EKeys::W, IE_Pressed, this, &ATunaSweeperPlayerController::HandleHousingMoveForwardPressed);
 		InputComponent->BindKey(EKeys::W, IE_Released, this, &ATunaSweeperPlayerController::HandleHousingMoveForwardReleased);
@@ -668,6 +687,10 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 	if (UInputAction* LoadedDropAction = DropAction.LoadSynchronous())
 	{
 		EnhancedInputComponent->BindAction(LoadedDropAction, ETriggerEvent::Started, this, &ATunaSweeperPlayerController::HandleDrop);
+		WallJibSeatInput = NewObject<UEnhancedInputComponent>(this);
+		WallJibSeatInput->RegisterComponent();
+		WallJibSeatInput->BindAction(LoadedDropAction, ETriggerEvent::Started, this, &ATunaSweeperPlayerController::HandleDrop);
+		BindPauseMenuKeys(WallJibSeatInput);
 	}
 
 	if (UInputAction* LoadedToggleDebugAction = ToggleEnemyCombatDebugAction.LoadSynchronous())
