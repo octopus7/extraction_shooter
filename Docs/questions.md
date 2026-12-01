@@ -9564,3 +9564,8 @@ Unreal Editor commandlet 검사 후 작업 트리에 나타난 무관한 139개 
 
 - 질문: 이미 커밋한 내용에 새 내용을 추가하려면 어떻게 하는가?
 - 답변: 수정할 커밋이 아직 푸시하지 않은 최신 커밋이라면 파일을 수정하고 `git add -p -- Docs/questions.md`로 넣을 구간만 스테이징한다. `git diff --cached`로 범위를 확인한 후 `git commit --amend --no-edit`를 실행한다. 메시지는 그대로이고 새 해시가 생긴다. 원래 커밋 시각도 보존하려면 amend 전에 PowerShell에서 `$env:GIT_COMMITTER_DATE = git log -1 --format=%cI`를 실행하고 amend 후 `Remove-Item Env:GIT_COMMITTER_DATE`를 실행한다. 작성 시각은 기본적으로 유지된다. 마지막에 `git show --stat HEAD`와 `git status --short`로 확인한다.
+
+## 2026-12-02 00:56:57 (소요시간: 00:00:39)
+
+- 질문: 마을 풀과 랜드스케이프 페인팅이 어긋나 보일 때 버추얼 텍스처가 적합한가?
+- 답변: 기존 PCG 식재에서 잔디 페인트 비중에 따라 경계 밀도를 점차 줄이고 편집 구역을 다시 생성한다. 색 차이가 남으면 마을 지면의 베이스 컬러를 RVT로 읽어 풀잎 뿌리에 섞는 방식을 권했다.
