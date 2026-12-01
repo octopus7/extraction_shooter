@@ -17,7 +17,7 @@ import tempfile
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import SOURCE, compile_layout
+from assemble_layout import FAMILIES, SOURCE, compile_layout
 
 MESH_FOLDER = "/Game/Environment/TutorialResearchFacility/Meshes"
 
@@ -64,7 +64,7 @@ def reserve_output(filename):
 
 def load_meshes(layout):
     available = set()
-    for group in ("Architecture", "Furnishings", "Access"):
+    for group in FAMILIES:
         manifest = read_json(SOURCE / group / "manifest.json")
         available.update(spec["key"] for spec in manifest["assets"])
     keys = {row["key"] for row in layout["meshes"]}
@@ -145,6 +145,46 @@ def overview(layout, center):
     component.set_editor_property("ortho_width", width_m * 100)
 
 
+def overlook_barrier(bay):
+    # Pawn-only barrier follows the full railing and overlaps its end posts.
+    x, y = bay["center"]
+    yaw = 90 if bay["tangent"][1] else 0
+    actor = spawn(u.StaticMeshActor, "Overlook_PawnBarrier", "Overlook", (x,y,2.1), yaw)
+    comp = actor.static_mesh_component
+    comp.set_static_mesh(u.load_asset("/Engine/BasicShapes/Cube.Cube"))
+    actor.set_actor_scale3d(u.Vector(bay["length_m"]+.15,.14,4.4))
+    comp.set_visibility(False)
+    comp.set_hidden_in_game(True)
+    comp.set_cast_shadow(False)
+    comp.set_collision_profile_name("InvisibleWall")
+    comp.set_collision_enabled(u.CollisionEnabled.QUERY_ONLY)
+    comp.set_collision_response_to_all_channels(u.CollisionResponseType.ECR_IGNORE)
+    comp.set_collision_response_to_channel(u.CollisionChannel.ECC_PAWN, u.CollisionResponseType.ECR_BLOCK)
+
+
+def populate(world, layout, meshes):
+    settings = world.get_world_settings()
+    settings.set_editor_property("kill_z", -1200)
+    settings.set_editor_property("force_no_precomputed_lighting", True)
+    for row in layout["meshes"]:
+        actor = spawn(u.StaticMeshActor, row["label"], row["group"], row["location_m"], row["yaw"])
+        component = actor.static_mesh_component
+        component.set_static_mesh(meshes[row["key"]])
+        component.set_mobility(u.ComponentMobility.STATIC)
+        component.set_editor_property("generate_overlap_events", False)
+        if row["key"] in ("FloodWater2", "FloorCableRun"):
+            component.set_collision_profile_name("NoCollision")
+            component.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+            actor.set_actor_enable_collision(False)
+    if layout["flood_bay"]:
+        overlook_barrier(layout["flood_bay"])
+    spawn(u.PlayerStart, "Tutorial_Entry_PlayerStart", "Entry", layout["spawn_m"], layout["spawn_yaw"])
+    xs, ys = zip(*layout["spine"])
+    center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+    light_map(layout, center)
+    overview(layout, center)
+
+
 def assemble(spec, package):
     filename = map_filename(package)
     with reserve_output(filename):
@@ -154,20 +194,7 @@ def assemble(spec, package):
         world = u.EditorLoadingAndSavingUtils.new_blank_map(False)
         if not world:
             raise RuntimeError("Unable to create a blank editor world")
-        settings = world.get_world_settings()
-        settings.set_editor_property("kill_z", -1200)
-        settings.set_editor_property("force_no_precomputed_lighting", True)
-        for row in layout["meshes"]:
-            actor = spawn(u.StaticMeshActor, row["label"], row["group"], row["location_m"], row["yaw"])
-            component = actor.static_mesh_component
-            component.set_static_mesh(meshes[row["key"]])
-            component.set_mobility(u.ComponentMobility.STATIC)
-            component.set_editor_property("generate_overlap_events", False)
-        spawn(u.PlayerStart, "Tutorial_Entry_PlayerStart", "Entry", layout["spawn_m"], layout["spawn_yaw"])
-        xs, ys = zip(*layout["spine"])
-        center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
-        light_map(layout, center)
-        overview(layout, center)
+        populate(world, layout, meshes)
         ensure_new(package, filename)
         if not u.EditorLoadingAndSavingUtils.save_map(world, package) or not filename.is_file():
             raise RuntimeError(f"Failed to save {package}")

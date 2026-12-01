@@ -28,6 +28,19 @@ def rounded(point):
     return [round(value, 2) for value in point]
 
 
+def crosses_box(start,end,bounds):
+    left,right = 0.,1.
+    for a,b,lo,hi in zip(start,end,*bounds):
+        if abs(b-a)<1e-7:
+            if not lo<=a<=hi:
+                return False
+        else:
+            t0,t1=sorted(((lo-a)/(b-a),(hi-a)/(b-a)))
+            left,right=max(left,t0),min(right,t1)
+            if left>right:
+                return False
+    return True
+
 class WalkTest:
     def __init__(self):
         self.started = time.monotonic()
@@ -56,6 +69,18 @@ class WalkTest:
         self.names = (["EntryFoyer", "EntryThreshold", "EntryLanding", "EntryRampFoot"] + turns +
                       ["ExitRampFoot", "ExitLanding", "ExitThreshold", "ExitFoyer"])
         assert len(self.names) == len(self.points)
+        bay = self.layout.get("flood_bay")
+        if bay:
+            x,y = bay["center"]
+            nx,ny = bay["normal"]
+            centerline = ((x-2*nx)*100,(y-2*ny)*100,0)
+            for i,(a,b) in enumerate(zip(self.points,self.points[1:])):
+                if abs(math.dist(a,centerline)+math.dist(b,centerline)-math.dist(a,b)) < .01:
+                    self.points.insert(i+1, ((x-1.1*nx)*100,(y-1.1*ny)*100,0))
+                    self.names.insert(i+1, "OverlookJump")
+                    break
+            else:
+                raise AssertionError("Overlook is not adjacent to the walk route")
         route_m = sum(math.dist(a, b) for a, b in zip(self.points, self.points[1:])) / 100
         self.report.update(engine=u.SystemLibrary.get_engine_version(), planned_route_length_m=round(route_m, 3),
                            planned_checkpoints=self.names)
@@ -76,6 +101,15 @@ class WalkTest:
         assert world.get_name().endswith(MAP.rsplit("/", 1)[-1]), world.get_name()
         self.world = world
         self.pawn = pawn
+        self.camera_manager = u.GameplayStatics.get_player_camera_manager(world,0)
+        self.vent_bounds = []
+        self.cable_positions = {r["label"]:r["location_m"][:2] for r in self.layout["meshes"] if r["key"]=="FloorCableRun"}
+        self.crossed_cables = set()
+        self.sight_samples = 0
+        for actor in u.GameplayStatics.get_all_actors_of_class(world,u.StaticMeshActor):
+            if actor.get_actor_label().startswith("Exhaust_"):
+                origin,extent = actor.get_actor_bounds(False)
+                self.vent_bounds.append((position(origin-extent),position(origin+extent)))
         self.half = pawn.capsule_component.get_scaled_capsule_half_height()
         center = position(pawn.get_actor_location())
         spawn = tuple(100 * c for c in self.layout["spawn_m"])
@@ -131,10 +165,34 @@ class WalkTest:
         self.longest_step = max(self.longest_step, step)
         self.lowest, self.highest = min(self.lowest, feet[2]), max(self.highest, feet[2])
         self.last_game, self.previous = game, feet
+        camera = position(self.camera_manager.get_camera_location())
+        if math.dist(camera,center)>100:
+            assert not any(crosses_box(camera,center,box) for box in self.vent_bounds), ("Exhaust wall blocks player",center,camera)
+            self.sight_samples += 1
+        for label,xy in self.cable_positions.items():
+            if math.dist(feet[:2], [100*v for v in xy]) < 25:
+                assert self.pawn.character_movement.is_moving_on_ground() and abs(feet[2])<10, ("Cable obstructs walk",label,feet)
+                self.crossed_cables.add(label)
         self.report.update(last_feet_cm=rounded(feet), min_foot_z_cm=round(self.lowest, 2),
                            max_foot_z_cm=round(self.highest, 2), largest_frame_displacement_cm=round(self.longest_step, 2),
                            actual_route_length_m=round(self.length / 100, 3),
                            actual_horizontal_length_m=round(self.horizontal / 100, 3))
+        if getattr(self, "jump_begin", None) is not None:
+            bay = self.layout["flood_bay"]
+            nx,ny = bay["normal"]
+            clearance = -sum((v-100*w)*n for v,w,n in zip(feet,bay["center"],(nx,ny)))
+            self.jump_closest = min(self.jump_closest,clearance)
+            self.jump_peak = max(self.jump_peak,feet[2])
+            assert clearance > 0 and feet[2] > -5, ("Railing crossed", feet)
+            self.pawn.add_movement_input(u.Vector(nx,ny,0),1)
+            if game-self.jump_begin > .18:
+                self.pawn.stop_jumping()
+            if game-self.jump_begin > 1.8 and self.pawn.character_movement.is_moving_on_ground():
+                assert self.jump_peak > 20 and self.jump_closest < 65, (self.jump_peak,self.jump_closest)
+                self.report["overlook_jump"] = dict(landed_on_walkway=True, max_foot_z_cm=round(self.jump_peak,2),
+                                                    closest_to_edge_cm=round(self.jump_closest,2))
+                self.jump_begin = None
+            return
         target = self.points[self.index]
         dx, dy = target[0] - feet[0], target[1] - feet[1]
         distance = math.hypot(dx, dy)
@@ -146,12 +204,19 @@ class WalkTest:
         if distance <= xy_tolerance and abs(feet[2] - target[2]) <= z_tolerance:
             if final and not self.pawn.character_movement.is_moving_on_ground():
                 return
+            if self.names[self.index] == "OverlookJump":
+                self.jump_begin, self.jump_peak, self.jump_closest = game, feet[2], math.inf
+                self.pawn.jump()
             self.reach(feet, game)
             if final:
                 self.report.update(exit_foot_z_cm=round(feet[2], 2), walk_seconds=round(game-self.begin_game, 3))
                 if self.report["entry_foot_z_cm"] - self.lowest < 210 or feet[2] - self.lowest < 210:
                     raise AssertionError("The character did not descend and climb the full staircase level")
                 self.report["walk_passed"] = True
+                assert self.crossed_cables==set(self.cable_positions), self.crossed_cables
+                assert self.sight_samples > 0, "No active player camera sampled"
+                self.report.update(cable_runs_walked=sorted(self.crossed_cables), clear_camera_samples=self.sight_samples,
+                                   exhaust_actors_checked=len(self.vent_bounds))
                 self.finish(self.report.get("collision_route_error"))
             return
         if distance > .01:

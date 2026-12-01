@@ -1,4 +1,8 @@
 {
+  "service_bay": true,
+  "mechanical_services": true,
+  "overlook_near": [-1,-2],
+  "corridor_cover": true,
   "spine": [[-4,-20],[-4,-14],[6,-14],[6,0],[-6,0],[-6,14],[4,14],[4,20]],
   "rooms": [
     {
@@ -16,16 +20,22 @@
     },
     {
       "name": "Lab",
-      "bounds": [8,-12,14,-4],
+      "bounds": [8,-12,16,-4],
       "door_offset": 2,
       "windows": true,
-      "fixtures": [[5.986,3.80,2.30,-90],[2.35,0.014,2.47,180]],
+      "window_module": "GlassWall2",
+      "fixtures": [[7.986,3.80,2.30,-90],[2.35,0.014,2.47,180]],
       "props": [
-        ["LabDesk",5.50,3.8,0,-90],
-        ["WorkChair",4.46,3.85,0,82],
-        ["LabSink",3.65,0.52,0,180],
-        ["Analyzer",4.05,7.48,0,0],
-        ["FileCabinet",5.52,5.7,0,-90]
+        ["LabDesk",7.50,3.8,0,-90],
+        ["WorkChair",6.46,3.85,0,82],
+        ["LabSink",5.85,7.48,0,0],
+        ["Analyzer",2.55,7.48,0,0],
+        ["FileCabinet",7.52,5.7,0,-90],
+        ["GlassWall2",0,2.4,0,0],
+        ["GlassWall2",2,2.4,0,0],
+        ["GlassWall2",4,2.4,0,0],
+        ["Glovebox",2.2,1.12,0,180],
+        ["Centrifuge",4.65,1.28,0,176]
       ],
       "desktop": [
         ["DocumentTray",-0.72,0.04,0.78,0],
@@ -35,14 +45,22 @@
     },
     {
       "name": "Stores",
-      "bounds": [-14,4,-8,12],
+      "bounds": [-18,4,-8,12],
       "door_offset": 2,
       "windows": false,
       "fixtures": [[0.014,2.36,2.48,90],[0.014,6.48,2.52,90]],
       "props": [
         ["HeavySafe",0.78,1.6,0,90],
-        ["MaterialsBox",0.85,4.3,0,90],
-        ["MaterialsBox",3.48,7.12,0,0],
+        ["MaterialsBox",1.05,6.15,0,90],
+        ["MaterialsBox",6.6,6.95,0,0],
+        ["Fence2",0,4,0,0],
+        ["Fence2",2,4,0,0],
+        ["Fence2",4,4,0,90],
+        ["FenceEndPost",4,6,0,90],
+        ["FenceGateLeaf",4,6.065,0,90],
+        ["SupplyStillage",2.6,6.5,0,90],
+        ["MaintenanceCart",5.1,1.55,0,8],
+        ["GasPipeBarrier",7.76,0.52,0,180],
         ["PowerPanel",0.008,6.68,1.58,90]
       ]
     }

@@ -12,7 +12,7 @@ import traceback
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import SOURCE, compile_layout
+from assemble_layout import FAMILIES, SOURCE, compile_layout
 
 DEST = "/Game/Environment/TutorialResearchFacility"
 MAP = "/Game/Maps/TutorialResearchFacilityMap"
@@ -44,7 +44,7 @@ def verify_assets():
     mel = u.MaterialEditingLibrary
     seen_materials, seen_textures, seen_files = set(), set(), set()
     results = {}
-    for group in ("Architecture", "Furnishings", "Access"):
+    for group in FAMILIES:
         group_path = SOURCE / group
         for spec in read(group_path / "manifest.json")["assets"]:
             key = spec["key"]
@@ -60,7 +60,7 @@ def verify_assets():
             # expression graph, including masked and emissive branches.
             nodes = set()
             pending = [mel.get_material_property_input_node(material, getattr(u.MaterialProperty, "MP_" + name))
-                       for name in ("BASE_COLOR", "METALLIC", "ROUGHNESS", "OPACITY_MASK", "EMISSIVE_COLOR")]
+                       for name in ("BASE_COLOR", "METALLIC", "ROUGHNESS", "OPACITY", "OPACITY_MASK", "EMISSIVE_COLOR")]
             while pending:
                 node = pending.pop()
                 if node and node not in nodes:
@@ -77,6 +77,9 @@ def verify_assets():
             assert material.get_editor_property("two_sided") == bool(spec.get("two_sided", False)), key
             if spec.get("emissive_strength", 0):
                 assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_EMISSIVE_COLOR)
+            if key in ("GlassWall2", "Glovebox", "FloodWater2"):
+                assert material.get_editor_property("blend_mode") == u.BlendMode.BLEND_TRANSLUCENT, key
+                assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_OPACITY), key
             seen_textures.add(tpath)
             pixels = (group_path / "Textures" / (tname + ".png")).read_bytes()
             digest = hashlib.sha256(pixels).hexdigest()
@@ -109,11 +112,17 @@ def verify_level():
     assert isinstance(world, u.World), MAP
     layout = compile_layout(read(SOURCE / "tutorial.json"))
     labels = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.StaticMeshActor)}
+    if layout["flood_bay"]:
+        barrier = labels.pop("Overlook_PawnBarrier").static_mesh_component
+        assert barrier.get_collision_response_to_channel(u.CollisionChannel.ECC_PAWN) == u.CollisionResponseType.ECR_BLOCK
+        assert barrier.get_collision_response_to_channel(u.CollisionChannel.ECC_VISIBILITY) == u.CollisionResponseType.ECR_IGNORE
     assert len(labels) == len(layout["meshes"]), (len(labels), len(layout["meshes"]))
     counts = Counter()
     for p in layout["meshes"]:
         a = labels[p["label"]]
         component = a.static_mesh_component
+        if p["key"] in ("FloodWater2", "FloorCableRun"):
+            assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION
         assert component.static_mesh.get_name() == "SM_TRF_" + p["key"], p["label"]
         close(xyz(a.get_actor_location()), [100 * n for n in p["location_m"]], .06, p["label"])
         close(xyz(a.get_actor_scale3d()), [1, 1, 1], 1e-5, p["label"])
@@ -174,8 +183,36 @@ def collision_route(world, layout, pawn):
         x, y = door["centre"]
         dx, dy = door["into"]
         doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
-    return dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
-                rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    result = dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
+                  rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    bay = layout.get("flood_bay")
+    if bay:
+        tests = 0
+        for along in (-2.95,-2,-1,0,1,2,2.95):
+            x,y = [100*(c+along*t) for c,t in zip(bay["center"],bay["tangent"])]
+            nx,ny = bay["normal"]
+            for height in (half+3, 145, 240, 330):
+                hit = u.SystemLibrary.capsule_trace_single_by_profile(
+                    world,u.Vector(x-60*nx,y-60*ny,height),u.Vector(x+60*nx,y+60*ny,height),radius,half,*opts)
+                assert hit and hit.to_tuple()[0], ("Open overlook edge",x,y,height)
+                tests += 1
+        result["blocked_overlook_sweeps"] = tests
+    gas_hits = 0
+    for row in layout["meshes"]:
+        if row["key"] != "GasPipeBarrier":
+            continue
+        x,y,_ = row["location_m"]
+        yaw=math.radians(row["yaw"])
+        front=(math.sin(yaw),-math.cos(yaw))
+        for z in (46,82):
+            start=u.Vector(100*x+100*front[0],100*y+100*front[1],z)
+            hit = u.SystemLibrary.capsule_trace_single_by_profile(world,start,u.Vector(100*x,100*y,z),20,35,*opts)
+            assert hit and hit.to_tuple()[0], ("Missing gas pipe collision", row["label"],z)
+            actors = [item for item in hit.to_tuple() if isinstance(item,u.Actor)]
+            assert any(a.get_actor_label()==row["label"] for a in actors), (row["label"],hit.to_tuple())
+            gas_hits += 1
+    result["gas_pipe_obstruction_sweeps"] = gas_hits
+    return result
 
 
 def run():

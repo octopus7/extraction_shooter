@@ -1,0 +1,517 @@
+{
+  "axis_contract": "Source and placement coordinates are metres in UE X north, Y east, Z up. FBX identity exports mirror Y and reverse winding, with -Y forward and +Z up. Each source object keeps the documented local mesh origin independent of its gallery transform.",
+  "paint": "Three original ImageGen diffuse material scans (security-partition hardware, workshop trolley, and strapped steel cargo) are composed into five dedicated 1024 px UV sheets. The pegboard perforations, hazard stripe, and orientation marks are authored per asset.",
+  "assets": [
+    {
+      "key": "Fence2",
+      "name": "SM_TRF_Fence2",
+      "mesh": "Models/SM_TRF_Fence2.fbx",
+      "model": "Models/SM_TRF_Fence2.fbx",
+      "texture": "Textures/T_TRF_Fence2_BC.png",
+      "material": "M_TRF_Fence2",
+      "materials": [
+        "M_TRF_Fence2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.54,
+      "metallic": 0.43,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 1154,
+      "vertices": 998,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 2258,
+      "minimum_triangle_uv_area": 1.1307653e-05,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.1,
+        -0.1,
+        0.0,
+        1.964,
+        0.1,
+        2.7
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 99,
+      "collision_count": 2,
+      "ucx_count": 2,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_Fence2_00",
+          "part": "Partition screen",
+          "bounds_m": [
+            0.035,
+            -0.025,
+            0.105,
+            1.964,
+            0.025,
+            2.586
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_Fence2_01",
+          "part": "Post",
+          "bounds_m": [
+            -0.041,
+            -0.041,
+            0,
+            0.041,
+            0.041,
+            2.7
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            0.035,
+            -0.025,
+            0.105
+          ],
+          [
+            1.964,
+            0.025,
+            2.586
+          ]
+        ],
+        [
+          [
+            -0.041,
+            -0.041,
+            0
+          ],
+          [
+            0.041,
+            0.041,
+            2.7
+          ]
+        ]
+      ],
+      "pivot": "Centre of the start post at floor level; panel spans the +X grid edge.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "module_span_m": 2.0,
+      "sight": "Open diamond fields are real mesh apertures. Simple collision closes the partition for movement."
+    },
+    {
+      "key": "FenceEndPost",
+      "name": "SM_TRF_FenceEndPost",
+      "mesh": "Models/SM_TRF_FenceEndPost.fbx",
+      "model": "Models/SM_TRF_FenceEndPost.fbx",
+      "texture": "Textures/T_TRF_FenceEndPost_BC.png",
+      "material": "M_TRF_FenceEndPost",
+      "materials": [
+        "M_TRF_FenceEndPost"
+      ],
+      "material_slots": 1,
+      "roughness": 0.51,
+      "metallic": 0.46,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 340,
+      "vertices": 244,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 644,
+      "minimum_triangle_uv_area": 0.0007674616645,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.1,
+        -0.1,
+        0.0,
+        0.1,
+        0.1,
+        2.7
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 23,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FenceEndPost_00",
+          "part": "Termination post",
+          "bounds_m": [
+            -0.046,
+            -0.046,
+            0,
+            0.046,
+            0.046,
+            2.7
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -0.046,
+            -0.046,
+            0
+          ],
+          [
+            0.046,
+            0.046,
+            2.7
+          ]
+        ]
+      ],
+      "pivot": "Centre of the anchor plate at floor level.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "FenceGateLeaf",
+      "name": "SM_TRF_FenceGateLeaf",
+      "mesh": "Models/SM_TRF_FenceGateLeaf.fbx",
+      "model": "Models/SM_TRF_FenceGateLeaf.fbx",
+      "texture": "Textures/T_TRF_FenceGateLeaf_BC.png",
+      "material": "M_TRF_FenceGateLeaf",
+      "materials": [
+        "M_TRF_FenceGateLeaf"
+      ],
+      "material_slots": 1,
+      "roughness": 0.51,
+      "metallic": 0.37,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 1074,
+      "vertices": 884,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 2048,
+      "minimum_triangle_uv_area": 1.00224279e-05,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.020923,
+        -0.098114,
+        0.072,
+        1.879,
+        0.098114,
+        2.62
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 79,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FenceGateLeaf_00",
+          "part": "Swinging gate leaf",
+          "bounds_m": [
+            0.031,
+            -0.025,
+            0.074,
+            1.877,
+            0.025,
+            2.62
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            0.031,
+            -0.025,
+            0.074
+          ],
+          [
+            1.877,
+            0.025,
+            2.62
+          ]
+        ]
+      ],
+      "pivot": "Hinge centreline at floor level, 0.065 m along +X from a stationary post centre.",
+      "closed_leaf_direction": "+X",
+      "nominal_post_spacing_m": 2.0,
+      "hinge_offset_from_post_m": [
+        0.065,
+        0,
+        0
+      ],
+      "fixed_posts": "FenceEndPost or the start post of Fence2"
+    },
+    {
+      "key": "MaintenanceCart",
+      "name": "SM_TRF_MaintenanceCart",
+      "mesh": "Models/SM_TRF_MaintenanceCart.fbx",
+      "model": "Models/SM_TRF_MaintenanceCart.fbx",
+      "texture": "Textures/T_TRF_MaintenanceCart_BC.png",
+      "material": "M_TRF_MaintenanceCart",
+      "materials": [
+        "M_TRF_MaintenanceCart"
+      ],
+      "material_slots": 1,
+      "roughness": 0.49,
+      "metallic": 0.2,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 2980,
+      "vertices": 1815,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 5580,
+      "minimum_triangle_uv_area": 6.6334032e-06,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.871,
+        -0.425,
+        0.0,
+        0.871,
+        0.418,
+        1.724
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 98,
+      "collision_count": 2,
+      "ucx_count": 2,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_MaintenanceCart_00",
+          "part": "Rolling cabinet",
+          "bounds_m": [
+            -0.735,
+            -0.406,
+            0,
+            0.735,
+            0.406,
+            1.053
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_MaintenanceCart_01",
+          "part": "Solid rear tool board",
+          "bounds_m": [
+            -0.652,
+            0.267,
+            1.052,
+            0.652,
+            0.367,
+            1.724
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -0.735,
+            -0.406,
+            0
+          ],
+          [
+            0.735,
+            0.406,
+            1.053
+          ]
+        ],
+        [
+          [
+            -0.652,
+            0.267,
+            1.052
+          ],
+          [
+            0.652,
+            0.367,
+            1.724
+          ]
+        ]
+      ],
+      "pivot": "Centre of the base footprint at floor level. Drawer fronts face -Y.",
+      "long_axis": "+X",
+      "opaque_sections": "Lower drawer cabinet and upper steel tool board."
+    },
+    {
+      "key": "SupplyStillage",
+      "name": "SM_TRF_SupplyStillage",
+      "mesh": "Models/SM_TRF_SupplyStillage.fbx",
+      "model": "Models/SM_TRF_SupplyStillage.fbx",
+      "texture": "Textures/T_TRF_SupplyStillage_BC.png",
+      "material": "M_TRF_SupplyStillage",
+      "materials": [
+        "M_TRF_SupplyStillage"
+      ],
+      "material_slots": 1,
+      "roughness": 0.62,
+      "metallic": 0.22,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 2092,
+      "vertices": 1392,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 3952,
+      "minimum_triangle_uv_area": 1.91171275e-05,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.824,
+        -0.554,
+        0.0,
+        0.824,
+        0.554,
+        1.698
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 113,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_SupplyStillage_00",
+          "part": "Cargo cases and skid",
+          "bounds_m": [
+            -0.812,
+            -0.534,
+            0,
+            0.812,
+            0.534,
+            1.619
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -0.812,
+            -0.534,
+            0
+          ],
+          [
+            0.812,
+            0.534,
+            1.619
+          ]
+        ]
+      ],
+      "pivot": "Centre of the skid footprint at floor level. The two long faces run along X.",
+      "long_axis": "+X",
+      "opaque_sections": "Two closed, strapped steel transit trunks."
+    }
+  ],
+  "validation": {
+    "method": "Blender 4.5 fresh-file FBX imports. All source vertices, triangle counts, identity pivots, mirrored Y coordinates, render bounds, named UCX dimensions, relative textures, and two non-degenerate UV channels were checked.",
+    "field_rays": "900 rays perpendicular to the wire field per panel; solid pawn hulls intercepted all samples. For each cargo prop, render geometry and UCX intercepted all 30 rays sampled from 0.42 to 1.59 m.",
+    "assets": {
+      "Fence2": {
+        "source_distance_max_m": 1.72e-07,
+        "uv0_min": 1.1307653039693832e-05,
+        "uv1_min": 1.1760552069972618e-06,
+        "triangles": 1154,
+        "vertices": 998,
+        "collision": 2,
+        "texture_sha256": "4f0494944d494868a2a16bb81713a1598263b3fdbf78e198a9ecfe6f497c9d00",
+        "fbx_sha256": "cfd61984053ad20cd60611441580d9401ca9ed96fcc20a7ceb03b5c8104de685",
+        "diamond_field_open_fraction": 0.7644
+      },
+      "FenceEndPost": {
+        "source_distance_max_m": 1.1e-08,
+        "uv0_min": 0.0007674616645090282,
+        "uv1_min": 1.6834877897053957e-05,
+        "triangles": 340,
+        "vertices": 244,
+        "collision": 1,
+        "texture_sha256": "31fffcfa138546747e1b425b7d7ef9fcea091a5ef01e7be19d0695da115c96a4",
+        "fbx_sha256": "c9cd1d3300833fe88c34287288d17cebbd0da2e762176c8eb21d3460f8fec97e"
+      },
+      "FenceGateLeaf": {
+        "source_distance_max_m": 1.64e-07,
+        "uv0_min": 1.0022427886724472e-05,
+        "uv1_min": 9.557420526107308e-07,
+        "triangles": 1074,
+        "vertices": 884,
+        "collision": 1,
+        "texture_sha256": "d9a95d2fdb50646ca0a300e404f15f7ed6ed0f4b600dd353edc30d56ab19719c",
+        "fbx_sha256": "9a05c1515bf6fe376359fecc278be95cbca31ef6f09664d28a718a0bd60970c8",
+        "diamond_field_open_fraction": 0.7478
+      },
+      "MaintenanceCart": {
+        "source_distance_max_m": 8.4e-08,
+        "uv0_min": 6.63340370010701e-06,
+        "uv1_min": 5.334932779987867e-07,
+        "triangles": 2980,
+        "vertices": 1815,
+        "collision": 2,
+        "texture_sha256": "22e6613eb5006d6e423c3b3cdc229a48354a6e6c8cdc13218dd99a9226f20bd7",
+        "fbx_sha256": "7554f6ee3ddb3352bb3faf99e2f2c7cf77db80123f1f9a9e91a4715eb37e9ebd",
+        "opaque_eye_height_rays_passed": 30
+      },
+      "SupplyStillage": {
+        "source_distance_max_m": 8.4e-08,
+        "uv0_min": 1.9117129340884276e-05,
+        "uv1_min": 4.0420900404569693e-07,
+        "triangles": 2092,
+        "vertices": 1392,
+        "collision": 1,
+        "texture_sha256": "62335c2bba76830998fee60d9f4a36a05154f3ebc6639c1a95b6f22a5561fe0f",
+        "fbx_sha256": "f0be5e27b3c9b6739e1074e7a6fbef9086e478d9b7774ff39efa59fee18cbef4",
+        "opaque_eye_height_rays_passed": 30
+      }
+    }
+  }
+}

@@ -1,33 +1,43 @@
 {
   "passed": true,
   "map": "/Game/Maps/TutorialResearchFacilityMap",
-  "map_sha256": "121f23a3ea1bab80db7d8bbaa10cbd09c1d16ee8f4e99a138c97f8be28db49ab",
+  "map_sha256": "ca2e7c84a0210c4dff582d4c7508358c91d945f5a03833311e3dce1dd650cfdd",
   "mesh_and_uv_report": "validation.json",
   "blender_reopen": {
     "passed": true,
     "libraries": [
       "//Access/Access.blend",
       "//Architecture/Architecture.blend",
-      "//Furnishings/Furnishings.blend"
+      "//FenceKit/FenceKit.blend",
+      "//FloodKit/FloodKit.blend",
+      "//FloorServices/FloorServices.blend",
+      "//Furnishings/Furnishings.blend",
+      "//GlassLab/GlassLab.blend",
+      "//UpperWall/UpperWall.blend",
+      "//Ventilation/Ventilation.blend"
     ],
-    "scene_mesh_instances": 321,
-    "unique_meshes": 28,
-    "unique_materials": 28,
-    "resolved_images": 28,
+    "scene_mesh_instances": 421,
+    "unique_meshes": 46,
+    "unique_materials": 46,
+    "resolved_images": 46,
     "blender": "4.5.12 LTS"
   },
   "painted_uvs": {
-    "meshes_audited": 28,
+    "meshes_audited": 46,
     "nondegenerate_uv0_on_every_triangle": true,
-    "unique_texture_hashes": 28
+    "unique_texture_hashes": 46
   },
   "gpu_materials": {
     "passed": true,
-    "compiled_material_texture_pairs": 28,
+    "compiled_material_texture_pairs": 46,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
     "previews": [
       "Previews/UnrealOverview.png",
-      "Previews/UnrealStores.png"
+      "Previews/UnrealStores.png",
+      "Previews/UnrealFlood.png",
+      "Previews/UnrealGlass.png",
+      "Previews/UnrealExhaust.png",
+      "Previews/UnrealServices.png"
     ]
   },
   "gameplay": {
@@ -60,10 +70,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2621.01,
+          -2621.84,
           242.15
         ],
-        "seconds": 0.815
+        "seconds": 0.835
       },
       {
         "checkpoint": "EntryLanding",
@@ -74,10 +84,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2421.57,
+          -2421.91,
           242.15
         ],
-        "seconds": 1.668
+        "seconds": 1.672
       },
       {
         "checkpoint": "EntryRampFoot",
@@ -88,10 +98,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2021.81,
-          20.84
+          -2021.96,
+          20.95
         ],
-        "seconds": 3.186
+        "seconds": 3.176
       },
       {
         "checkpoint": "HallTurn01",
@@ -102,10 +112,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -1421.62,
+          -1421.97,
           2.15
         ],
-        "seconds": 5.373
+        "seconds": 5.349
       },
       {
         "checkpoint": "HallTurn02",
@@ -115,11 +125,11 @@
           0
         ],
         "feet_cm": [
-          579.13,
-          -1400.37,
+          578.04,
+          -1400.33,
           2.15
         ],
-        "seconds": 8.845
+        "seconds": 8.806
       },
       {
         "checkpoint": "HallTurn03",
@@ -129,11 +139,25 @@
           0
         ],
         "feet_cm": [
-          599.78,
-          -21.06,
+          599.77,
+          -21.23,
           2.15
         ],
-        "seconds": 13.639
+        "seconds": 13.606
+      },
+      {
+        "checkpoint": "OverlookJump",
+        "target_cm": [
+          -100.0,
+          -90.0,
+          0
+        ],
+        "feet_cm": [
+          -78.59,
+          -87.7,
+          2.15
+        ],
+        "seconds": 16.082
       },
       {
         "checkpoint": "HallTurn04",
@@ -143,11 +167,11 @@
           0
         ],
         "feet_cm": [
-          -578.48,
-          -0.31,
+          -579.92,
+          -7.33,
           2.15
         ],
-        "seconds": 17.77
+        "seconds": 19.562
       },
       {
         "checkpoint": "HallTurn05",
@@ -157,11 +181,11 @@
           0
         ],
         "feet_cm": [
-          -599.77,
-          1379.19,
+          -599.79,
+          1378.61,
           2.15
         ],
-        "seconds": 22.567
+        "seconds": 24.373
       },
       {
         "checkpoint": "HallTurn06",
@@ -171,11 +195,11 @@
           0
         ],
         "feet_cm": [
-          378.65,
-          1399.69,
+          378.12,
+          1399.67,
           2.15
         ],
-        "seconds": 26.023
+        "seconds": 27.83
       },
       {
         "checkpoint": "ExitRampFoot",
@@ -185,11 +209,11 @@
           0.0
         ],
         "feet_cm": [
-          399.39,
-          1978.98,
+          399.46,
+          1978.38,
           2.15
         ],
-        "seconds": 28.162
+        "seconds": 29.958
       },
       {
         "checkpoint": "ExitLanding",
@@ -199,11 +223,11 @@
           240.0
         ],
         "feet_cm": [
-          399.97,
-          2378.11,
-          234.67
+          399.98,
+          2378.61,
+          234.97
         ],
-        "seconds": 29.677
+        "seconds": 31.468
       },
       {
         "checkpoint": "ExitThreshold",
@@ -214,10 +238,10 @@
         ],
         "feet_cm": [
           400.0,
-          2579.09,
-          241.96
+          2578.77,
+          242.15
         ],
-        "seconds": 30.54
+        "seconds": 32.313
       },
       {
         "checkpoint": "ExitFoyer",
@@ -228,15 +252,15 @@
         ],
         "feet_cm": [
           400.0,
-          2788.04,
-          241.96
+          2787.42,
+          242.15
         ],
-        "seconds": 31.489
+        "seconds": 33.265
       }
     ],
-    "actual_route_length_m": 88.016,
+    "actual_route_length_m": 89.923,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
-    "planned_route_length_m": 89.33,
+    "planned_route_length_m": 89.467,
     "planned_checkpoints": [
       "EntryFoyer",
       "EntryThreshold",
@@ -245,6 +269,7 @@
       "HallTurn01",
       "HallTurn02",
       "HallTurn03",
+      "OverlookJump",
       "HallTurn04",
       "HallTurn05",
       "HallTurn06",
@@ -275,50 +300,43 @@
         "Stores": 11
       },
       "capsule_radius_cm": 34.0,
-      "capsule_half_height_cm": 70.8885726928711
+      "capsule_half_height_cm": 70.8885726928711,
+      "blocked_overlook_sweeps": 28,
+      "gas_pipe_obstruction_sweeps": 4
     },
     "next_checkpoint": null,
     "last_feet_cm": [
       400.0,
-      2788.04,
-      241.96
+      2787.42,
+      242.15
     ],
     "min_foot_z_cm": 2.15,
     "max_foot_z_cm": 242.15,
-    "largest_frame_displacement_cm": 7.77,
-    "actual_horizontal_length_m": 86.698,
-    "exit_foot_z_cm": 241.96,
-    "walk_seconds": 31.489,
-    "elapsed_seconds": 32.55
+    "largest_frame_displacement_cm": 7.75,
+    "actual_horizontal_length_m": 87.419,
+    "overlook_jump": {
+      "landed_on_walkway": true,
+      "max_foot_z_cm": 92.15,
+      "closest_to_edge_cm": 41.06
+    },
+    "exit_foot_z_cm": 242.15,
+    "walk_seconds": 33.265,
+    "cable_runs_walked": [
+      "FloorService_FloorCableRun_001",
+      "FloorService_FloorCableRun_002"
+    ],
+    "clear_camera_samples": 3536,
+    "exhaust_actors_checked": 12,
+    "elapsed_seconds": 37.14
   },
   "variant_generation": {
     "seeds": [
       -48,
       47
     ],
-    "distinct_layouts_modulo_rotation": 96,
-    "corridor_length_range_m": [
-      70.0,
-      120.0
-    ],
-    "corridor_segment_counts": [
-      5,
-      7
-    ],
-    "original_template_sha256": "14d51adf0cf434f7255fa7e067a72e744866346a5eebf18c9e2509dc88eca222",
-    "saved_and_reopened_in_unreal": {
-      "passed": true,
-      "seed": 1729,
-      "room_count": 3,
-      "stairs": 2,
-      "landmarks": [
-        "Staff",
-        "Lab",
-        "Stores"
-      ],
-      "actors_after_reopen": 391,
-      "route_length_m": 104.0,
-      "repeated_save_protects_existing_map": true
-    }
+    "distinct_routes": 96,
+    "validated_service_bays": 96,
+    "saved_seed": 1729,
+    "mesh_instances_after_reopen": 493
   }
 }

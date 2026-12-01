@@ -1,0 +1,378 @@
+{
+  "unit": "metres",
+  "export": "Source +X north, +Y east, +Z up. For each identity-transform FBX copy, local Y is mirrored and polygon winding reversed. FBX -Y forward, +Z up; packaged with named convex UCX.",
+  "source": "GlassLab.blend. The three editable mesh objects use named part-selection vertex groups and gallery offsets. All collision hulls use the same local origin as their visual mesh.",
+  "paint": "Original built-in ImageGen albedo atlas for each asset. The two viewing sheets use linear texture-alpha opacity; opaque pieces occupy an alpha=1 atlas region. Each mesh owns one material and one 1024 px base-color map.",
+  "paint_prompts": {
+    "GlassWall2": "Generate a square, perspective-free game material texture atlas to UV-map an original underground laboratory glazed partition, worn but cared for. Exactly a 2 x 2 grid of equal square material samples touching edge-to-edge, each square fills the quadrant, no padding, no sample borders, no cast shadows. TOP LEFT: virtually transparent clear glass coating, the entire quadrant genuinely almost clear with native transparency, barely visible cool jade-green very fine wipe haze and one very soft diagonal reflection that fades gently; no backing, no window frame and no opaque background or checkerboard. TOP RIGHT: completely opaque full-bleed dark blue graphite powder-coated extruded aluminium, rubbed edges are modeled separately, delicate industrial surface variation in the plane. BOTTOM LEFT: completely opaque full-bleed satin silver stainless steel scan with fine horizontal grain. BOTTOM RIGHT: completely opaque full-bleed muted eucalyptus gray-teal institutional enamel, similar to dark seafoam; across the center a narrow muted brass gold horizontal enamel stripe 12% the height of this one quadrant. No objects, bolts, text, logos, numerals, border or deep directional lighting. A PBR albedo channel, orthographic and flat, grounded industrial mid-century technical style, realistically texture-painted, no CG walls or isometric illustrations. Color and finish are primary. Preserve native alpha only on top-left quadrant. Square format, high resolution.",
+    "Glovebox": "An original high quality square technical game albedo texture atlas, precisely three equal COLUMNS and two equal ROWS, six rectangular cells touching without gutters, full bleed. A quiet vintage-minimal dry mineral research instrument. Orthographic, flat diffuse exposure, zero directional light or shadows. Native transparent background on a single glass cell. Read left to right: TOP LEFT (x 0 to 1/3 and y 0 to 1/2) warm pale gray-ivory powder enamel with subtle unevenness; TOP MIDDLE satin brushed warm stainless steel, fine thin horizontal grain; TOP RIGHT uninterrupted dark petrol-blue teal enamel, subtle patina, no markings. BOTTOM LEFT (left third of lower half) muted ochre-caramel rubber gauntlet material scan, mild wrinkles and matte, no silhouettes; BOTTOM MIDDLE smoked blue-green optical coating, very transparent and delicate fine sheen across a native nearly transparent surface, no backing, no checkerboard; BOTTOM RIGHT a single laboratory instrument graphic graphic printed on a deep charcoal panel, subtle fine vertical scale ticks on the right, an austere tiny amber bar graph and a pale teal simple trace in its center, quiet almost black periphery. No letters, words, numbers, typography, frame borders, text, logos, handles, device silhouette or perspective. Perfectly straight cell boundaries exactly on thirds and the middle. The four material quadrants and the graphic must otherwise be completely opaque. Every panel independently fills its cell edge-to-edge. High resolution square 1:1.",
+    "Centrifuge": "A precisely arranged perspective-free material albedo texture atlas for an original period industrial laboratory centrifuge 3D game prop. Square canvas. Divide EXACTLY into THREE EQUAL-WIDTH COLUMNS by TWO EQUAL-HEIGHT ROWS with no gutters and no visible sample borders. All six samples have even diffuse exposure, without shade gradients or directionally baked lighting. Top row LEFT: pale mineral-cream vintage lab equipment enamel with tiny marks and subtle rubbed paint, entire region uniform finish. Top MIDDLE: muted iron oxide red/burnt terracotta powder coat, smooth satin industrial painted sheet, tiny wear. Top RIGHT: medium desaturated aluminium silver with visible fine concentric machine turning, circular metal surface texture only spanning full quadrant. Bottom row LEFT: near-black charcoal blue vulcanized rubber with subtle grain. Bottom MIDDLE: muted golden ochre injection moulded industrial polymer, faintly marbled with amber. Bottom RIGHT: an austere backlit rectangular chart on a very dark blue-green screen, three thin cream/teal horizontal stacked traces and a short golden-amber bar; keep generous dark empty edges; perfectly front-on; no case or buttons. All six samples fill their sections edge to edge, neutral white balance, real-world late twentieth-century technical texture scan, restrained wear. No letters, numbers, text, logos, borders, watermarks, actual equipment, objects, perspective, dramatic lighting or shadows."
+  },
+  "assets": [
+    {
+      "key": "GlassWall2",
+      "name": "SM_TRF_GlassWall2",
+      "model": "Models/SM_TRF_GlassWall2.fbx",
+      "mesh": "Models/SM_TRF_GlassWall2.fbx",
+      "texture": "Textures/T_TRF_GlassWall2_BC.png",
+      "material": "M_TRF_GlassWall2",
+      "materials": [
+        "M_TRF_GlassWall2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.26,
+      "metallic": 0.18,
+      "masked": false,
+      "two_sided": true,
+      "translucent": true,
+      "blend_mode": "translucent",
+      "opacity_source": "base-color texture alpha",
+      "emissive_strength": 0,
+      "pivot": "Start of the 2 m edge at floor level; interior reference face Y=0.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "wall",
+      "unit": "m",
+      "bounds_m": [
+        -0.0,
+        0.0,
+        -0.0,
+        2.0,
+        0.2,
+        3.0
+      ],
+      "dimensions_m": [
+        2.0,
+        0.2,
+        3.0
+      ],
+      "triangles": 370,
+      "vertices": 324,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "minimum_triangle_uv_area": 0.00155784946401,
+      "triangle_uv_count": 1110,
+      "uv_loops": 660,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "ea5fec26a82aa8de873993ecf13a1adb49bafdd4f36baeb437ff5a2d62307d12",
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0.2,
+            3
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_GlassWall2_00",
+          "part": "Solid full-height glazed partition",
+          "bounds_m": [
+            0,
+            0,
+            0,
+            2,
+            0.2,
+            3
+          ]
+        }
+      ],
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "glazing": "One physical sheet at local Y=0.101 m. Texture alpha gives approximately 9.2% opacity in the broad clear area. Frame, trim and safety manifestations are opaque."
+    },
+    {
+      "key": "Glovebox",
+      "name": "SM_TRF_Glovebox",
+      "model": "Models/SM_TRF_Glovebox.fbx",
+      "mesh": "Models/SM_TRF_Glovebox.fbx",
+      "texture": "Textures/T_TRF_Glovebox_BC.png",
+      "material": "M_TRF_Glovebox",
+      "materials": [
+        "M_TRF_Glovebox"
+      ],
+      "material_slots": 1,
+      "roughness": 0.4,
+      "metallic": 0.16,
+      "masked": false,
+      "two_sided": true,
+      "translucent": true,
+      "blend_mode": "translucent",
+      "opacity_source": "base-color texture alpha",
+      "emissive_strength": 0,
+      "pivot": "Placement datum at floor level below the centre of the nominal 2.48 x 1.06 m envelope.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -1.24,
+        -0.53,
+        0.0,
+        1.24,
+        0.53,
+        2.1
+      ],
+      "dimensions_m": [
+        2.48,
+        1.06,
+        2.1
+      ],
+      "triangles": 4454,
+      "vertices": 3017,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "minimum_triangle_uv_area": 1.2854126e-05,
+      "triangle_uv_count": 13362,
+      "uv_loops": 8294,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "1efb0c37f382e7369bdcb7fc86196affbf8ea6da126017d7a373cf3004bd90b3",
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            -1.143,
+            -0.453,
+            0.081
+          ],
+          [
+            0.706,
+            0.445,
+            0.832
+          ]
+        ],
+        [
+          [
+            -1.24,
+            -0.53,
+            0.818
+          ],
+          [
+            0.74,
+            0.53,
+            1.947
+          ]
+        ],
+        [
+          [
+            0.722,
+            -0.217,
+            1.157
+          ],
+          [
+            1.24,
+            0.261,
+            1.65
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_Glovebox_00",
+          "part": "Lower instrument stand",
+          "bounds_m": [
+            -1.143,
+            -0.453,
+            0.081,
+            0.706,
+            0.445,
+            0.832
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_Glovebox_01",
+          "part": "Worktop and observation chamber",
+          "bounds_m": [
+            -1.24,
+            -0.53,
+            0.818,
+            0.74,
+            0.53,
+            1.947
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_Glovebox_02",
+          "part": "Side transfer drum",
+          "bounds_m": [
+            0.722,
+            -0.217,
+            1.157,
+            1.24,
+            0.261,
+            1.65
+          ]
+        }
+      ],
+      "glazing": "One slanted viewing sheet. Texture alpha gives approximately 14% opacity on the viewing sheet. Chamber internals, cabinet, gloves and pass-through are opaque."
+    },
+    {
+      "key": "Centrifuge",
+      "name": "SM_TRF_Centrifuge",
+      "model": "Models/SM_TRF_Centrifuge.fbx",
+      "mesh": "Models/SM_TRF_Centrifuge.fbx",
+      "texture": "Textures/T_TRF_Centrifuge_BC.png",
+      "material": "M_TRF_Centrifuge",
+      "materials": [
+        "M_TRF_Centrifuge"
+      ],
+      "material_slots": 1,
+      "roughness": 0.38,
+      "metallic": 0.18,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "emissive_strength": 0,
+      "pivot": "Placement datum at floor level below the centre of the nominal 1.08 x 0.90 m envelope.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -0.54,
+        -0.45,
+        0.0,
+        0.54,
+        0.45,
+        1.52
+      ],
+      "dimensions_m": [
+        1.08,
+        0.9,
+        1.52
+      ],
+      "triangles": 2664,
+      "vertices": 1842,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "minimum_triangle_uv_area": 6.065086563e-05,
+      "triangle_uv_count": 7992,
+      "uv_loops": 4926,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "e2894ff0d504f1b456d865bf30db5f5b6174a6546b805c309e9416e3f93006ec",
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            -0.46,
+            -0.355,
+            0.105
+          ],
+          [
+            0.46,
+            0.355,
+            0.58
+          ]
+        ],
+        [
+          [
+            -0.54,
+            -0.45,
+            0.575
+          ],
+          [
+            0.54,
+            0.45,
+            0.978
+          ]
+        ],
+        [
+          [
+            -0.315,
+            0.232,
+            0.944
+          ],
+          [
+            0.315,
+            0.432,
+            1.52
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_Centrifuge_00",
+          "part": "Floor instrument pedestal",
+          "bounds_m": [
+            -0.46,
+            -0.355,
+            0.105,
+            0.46,
+            0.355,
+            0.58
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_Centrifuge_01",
+          "part": "Centrifuge housing",
+          "bounds_m": [
+            -0.54,
+            -0.45,
+            0.575,
+            0.54,
+            0.45,
+            0.978
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_Centrifuge_02",
+          "part": "Raised safety cover",
+          "bounds_m": [
+            -0.315,
+            0.232,
+            0.944,
+            0.315,
+            0.432,
+            1.52
+          ]
+        }
+      ]
+    }
+  ]
+}

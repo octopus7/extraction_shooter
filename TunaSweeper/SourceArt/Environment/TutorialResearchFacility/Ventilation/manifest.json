@@ -1,0 +1,162 @@
+{
+  "unit": "metres",
+  "axis_contract": "Original local coordinates match UE axes. Individual FBXs mirror author Y and reverse winding. Both back datums are local Y=0 and both faces project toward -Y.",
+  "source": "Ventilation.blend",
+  "paint_prompts": {
+    "ExhaustFan": "Use case photorealistic-natural. Square high-resolution PBR BASE COLOUR paint plate for a single large wall exhaust fan in a restrained underground research-facility game. Flat orthographic full bleed material scans, exactly four equal square swatches meeting at the exact central horizontal and vertical lines, no borders or gutters. TOP LEFT: uninterrupted weathered gray-green/blue-green powder-coated industrial fan housing enamel, medium light, fine orange peel texture, rare sparse oxidized nicks, slight tonal drift, no hardware. TOP RIGHT: broad sheets of pale silver lightly brushed aluminium fan blade metal, horizontally directional streaks and subtly varying broad highlights imparted by brushing, muted realistic pale silver surface. LOWER LEFT: slightly aged muted amber ochre industrial protective enamel, light rubbed patches through flattened semi-gloss paint. LOWER RIGHT: dark charcoal graphite iron fan shroud material surface with slight fine granular powder coat, almost black with restrained uniform tonal variations. Photographed flat illumination; these are uninterrupted material swatches, NOT a fan rendering. No blades, objects, physical samples, text, labels, frames, screws, lines marking the quadrant boundaries, logos or perspective. Each shot is flat to image plane. Practical machinery, tactile, no excessive rust. Square output.",
+    "ExhaustDuct2": "Use case photorealistic-natural. One original square PBR BASE COLOUR MATERIAL PAINT ATLAS of galvanized industrial ventilation duct metal for a believable basement laboratory. Flat contact-scan appearance for UV mapping, uniformly diffuse orthographic lighting. Exact 2x2 quadrants straight borders at center, fill each quadrant edge to edge. TOP LEFT: silvery middle-light grey zinc-galvanised steel sheet, subtle crystalline spangle highly varied natural overlapping angular zinc crystals at a fine/medium scale, slightly cool gray hue, no objects or bolts, no directional lighting. TOP RIGHT: older bluish medium-gray zinc galvanized steel sheet, slightly darkened oxidation, restrained brushed wipe marks from fabrication, quiet steel variation. BOTTOM LEFT: dark gray rolled-steel seam and flange metal with silver scuffs on a blue-gray evenly darkened satin raw metal closeup, continues edge to edge. BOTTOM RIGHT: a tightly woven charcoal-grey flexible HVAC connector fabric, lightly dusty accordion-friendly reinforcing texture, fine ribbed horizontal dark weave, flat, no styled objects or deep folds. No screws, framing, grilles, logos, lettering, no machinery geometry depicted, no borders, no paper or backgrounds, no environmental shadows. These are continuous surface material swatches to apply on actual 3D geometry. Square high resolution."
+  },
+  "assets": [
+    {
+      "key": "ExhaustFan",
+      "name": "SM_TRF_ExhaustFan",
+      "model": "Models/SM_TRF_ExhaustFan.fbx",
+      "texture": "Textures/T_TRF_ExhaustFan_BC.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "material": "M_TRF_ExhaustFan",
+      "materials": [
+        "M_TRF_ExhaustFan"
+      ],
+      "material_slots": 1,
+      "roughness": 0.42,
+      "metallic": 0.43,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Back centre on wall at Y=0; grille faces -Y. Lateral duct connectors are at X=+/-0.85 m.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        -0.85,
+        -0.479481,
+        -0.85,
+        0.85,
+        0.0,
+        0.85
+      ],
+      "dimensions_m": [
+        1.7,
+        0.479481,
+        1.7
+      ],
+      "triangles": 1802,
+      "vertices": 1015,
+      "components": 10,
+      "uv_channels": 1,
+      "uv_coordinates": 3586,
+      "minimum_triangle_uv_area": 0.0005265133222565055,
+      "texture_sha256": "9b6dac7ab5408791f8a19235aac41de1b2c330f2c105e6bb5061f8a43efd368d",
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_ExhaustFan_00",
+          "part": "Wall-mounted fan housing and protective front guard",
+          "bounds_m": [
+            -0.85,
+            -0.478,
+            -0.85,
+            0.85,
+            0.0,
+            0.85
+          ]
+        }
+      ],
+      "blades": 7,
+      "guard_rings": 3,
+      "side_duct_sockets_m": [
+        [
+          -0.85,
+          0,
+          0
+        ],
+        [
+          0.85,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "ExhaustDuct2",
+      "name": "SM_TRF_ExhaustDuct2",
+      "model": "Models/SM_TRF_ExhaustDuct2.fbx",
+      "texture": "Textures/T_TRF_ExhaustDuct2_BC.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "material": "M_TRF_ExhaustDuct2",
+      "materials": [
+        "M_TRF_ExhaustDuct2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.4,
+      "metallic": 0.58,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Start of rear mounting line at X=0, Y=0; section extends along +X to 2 m.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        0.0,
+        -0.43246,
+        -0.325,
+        2.0,
+        0.0,
+        0.325
+      ],
+      "dimensions_m": [
+        2.0,
+        0.43246,
+        0.65
+      ],
+      "triangles": 256,
+      "vertices": 186,
+      "components": 6,
+      "uv_channels": 1,
+      "uv_coordinates": 580,
+      "minimum_triangle_uv_area": 0.058563992381095886,
+      "texture_sha256": "cf4448f54b771914eef62f8dbe942f4d5d26701a6bb0d74792cd864b87e01b0e",
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_ExhaustDuct2_00",
+          "part": "Repeatable wall-side steel duct and flanges",
+          "bounds_m": [
+            0.0,
+            -0.431,
+            -0.325,
+            2.0,
+            0.0,
+            0.325
+          ]
+        }
+      ],
+      "repeat_x_m": 2,
+      "end_sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

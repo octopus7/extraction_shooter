@@ -8,6 +8,14 @@ Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·�
 
 ## 조립 규격
 
+S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함을 벽 쪽에 놓았다. 자재실 안쪽은 철망과 출입문으로 나누고 연구실의 복도 측과 실험대 옆에는 장비를 양쪽에서 볼 수 있는 유리벽을 조립했다. [철망 보관구역](FenceKit/FenceKit.blend) · [유리벽과 연구 장비](GlassLab/GlassLab.blend)
+
+중앙 복도 난간에서 3 m 아래의 하부 설비층을 내려다볼 수 있다. 바닥 위 0.48 m까지 물이 차 있고, 대형 천막 화물의 고박끈과 밸브 배관, 펌프가 수면 위로 드러난다. 2 m 난간 세 개가 복도와 맞닿은 가장자리를 막는다. 난간 위에는 캐릭터만 막는 충돌 영역이 이어진다. [하부 설비 원본](FloodKit/FloodKit.blend)
+
+[천을 씌우고 고박한 대형 화물](Previews/FreightPallet.png) · [침수된 하부층](Previews/FloodOverlook.png) · [유리벽 연구구역](Previews/GlassLab.png) · [철망 보관구역](Previews/FenceStores.png)
+
+북쪽을 보는 게임 카메라에 실내면이 보이는 후면 벽 두 구간은 높이 4.4 m로 확장했다. 높이 3.54 m에 대형 팬과 수평 덕트를 연결했다. 복도 바닥의 케이블 다발은 걸어서 가로지를 수 있고, 복도와 자재실의 고정 가스 배관은 옆으로 돌아가야 한다. [후면 벽의 환기 설비](Previews/ExhaustWall.png) · [바닥 전선](Previews/FloorCables.png) · [고정 가스 배관](Previews/FloorServices.png)
+
 | 부재 | 치수와 접합 기준 |
 | --- | --- |
 | 바닥 | 2 × 2 m. 피벗은 윗면 중앙이고 윗면이 보행 높이 0이다. |

@@ -1,0 +1,108 @@
+{
+  "axis_contract": "Source and placement coordinates are metres in UE X north, Y east, Z up. FBX identity export mirrors Y and reverses winding, with -Y forward and +Z up.",
+  "paint": "Original ImageGen exposed concrete scan, colour matched to Wall2 upper concrete. The lower 8 cm transitions into the corresponding existing upper concrete at the joint. End faces and narrow formed cap have their own UV cuts within the dedicated 1024 px base colour.",
+  "assets": [
+    {
+      "key": "WallRiser2",
+      "name": "SM_TRF_WallRiser2",
+      "mesh": "Models/SM_TRF_WallRiser2.fbx",
+      "model": "Models/SM_TRF_WallRiser2.fbx",
+      "texture": "Textures/T_TRF_WallRiser2_BC.png",
+      "material": "M_TRF_WallRiser2",
+      "materials": [
+        "M_TRF_WallRiser2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 156,
+      "vertices": 80,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 280,
+      "minimum_triangle_uv_area": 7.5548919e-06,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.2,
+        1.4
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "components": 1,
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_WallRiser2_00",
+          "part": "Solid concrete riser",
+          "bounds_m": [
+            0,
+            0,
+            0,
+            2,
+            0.2,
+            1.4
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0.2,
+            1.4
+          ]
+        ]
+      ],
+      "pivot": "Start of the grid edge, interior face Y=0 at the lower joint Z=0.",
+      "sockets_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "module_span_m": 2.0,
+      "wall_mount_face": "Y=0",
+      "assembly": "Place with the same XY and yaw as Wall2, at its base elevation plus 3 m."
+    }
+  ],
+  "validation": {
+    "method": "Fresh Blender 4.5 FBX import, matched to the source and the corresponding Wall2 top joint.",
+    "triangles": 156,
+    "manifold": true,
+    "sealed_sides_verified": 6,
+    "ucx_hulls": 1,
+    "max_source_vertex_delta_m": 1.7881393432617188e-07,
+    "uv0_triangle_area_min": 1.2807799976144452e-07,
+    "lightmap_triangle_area_min": 1.2439699048627517e-07,
+    "joined_elevation_m": 3.0,
+    "fbx_sha256": "284f4a02713ff78b685a46c26d4b8f39b94d05b0f8ca7893237cbfc020df5955",
+    "texture_sha256": "be36848093c09aa139f7ddb1c83303b95fe885e767027ff674535bd5cbc66a1f"
+  }
+}

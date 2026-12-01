@@ -1,0 +1,417 @@
+{
+  "unit": "metres",
+  "axis_contract": "Blender source uses Unreal X north, Y east, Z up in metres. FBXs mirror mesh Y and reverse winding at identity placement.",
+  "source": "FloodKit.blend",
+  "texture_source": "Original built-in ImageGen material plates of oilskin canvas, safety enamel, wet oak, verdigris cast iron, and a translucent blue-green ripple field. Canvas folds, pressure grooves, woven bands, anchors, buckles, and the industrial fittings are modeled. The individual sRGB atlases include small hand-laid trim, gauge and webbing details.",
+  "paint_prompts": {
+    "industrial_surfaces": "Use case photorealistic-natural. One original high resolution square texture paint plate for UV-mapped realistic equipment in a disused flooded underground industrial research facility. An EXACT 2 x 2 grid of four flat full-bleed equally sized material swatches. Top left: faded army-olive heavy waxed canvas tarpaulin flat surface, tightly woven cotton, slight wrinkles and salt staining, damp underside. Top right: ochre yellow old safety-enamel steel, mostly golden ochre intact paint with small edge-free patches of oxidized reddish-brown steel, slight roller grain and a few worn chips. Bottom left: long horizontal waterlogged old pallet timber grain, gray-brown seasoned wood with darker moisture, fine fissures, a couple of knots, full bleed seamless wood surface no gaps or planks. Bottom right: muted medium petrochemical blue-green oxidized enamel pipe paint, restrained patchy crystal-like corrosion, a few darker rust islands and rubbing spots, somewhat blue to distinguish olive fabric. Carefully aligned straight borders at x=50%, y=50%, no text, no labels, no numbers, no object silhouettes, no perspective, neutral flat diffuse exposure, soft and readable at a distance. Material should be full frame in each quadrant and reach all edges. Square output.",
+    "floodwater": "Use case photorealistic-natural. Asset type seamless square translucent WATER SURFACE MATERIAL TEXTURE with native semitransparent PNG pixels across the ENTIRE square. Full bleed perfectly overhead orthographic top-down texture of a slow floodwater ripple field for a small flooded industrial basement. Soft undulating, interleaved thin curves, irregular intersecting tiny mercury glints and broad flowing patches of translucent blue-green petroleum water. A faint sparse oily iridescent petrol-violet/cyan sheen, restrained faint reflections, calm opaque-to-translucent bluish-green color wash in the body; every pixel should be partially transparent, preserving approximately 55-80 percent opacity for the body, a little higher on wavelets. The surface is edge to edge, the entire image including corners is one continuous water material. No land, borders, soft vignette, no square-shaped patch sitting inside a margin, rocks, objects, square grids, tiles, foliage, bubbles or foam, sky or horizon. Perfectly tileable both directions, opposing edges must meet, uniform density and lighting all around, no small identifiable center. Realistic restrained dark blue-green floodwater, small reflections on broken fine wave crests, a few elongated rich turquoise bands, readable subtle contrast. Square 1024x1024 or greater."
+  },
+  "assets": [
+    {
+      "key": "FloodTarpPallet",
+      "name": "SM_TRF_FloodTarpPallet",
+      "model": "Models/SM_TRF_FloodTarpPallet.fbx",
+      "texture": "Textures/T_TRF_FloodTarpPallet_BC.png",
+      "material": "M_TRF_FloodTarpPallet",
+      "materials": [
+        "M_TRF_FloodTarpPallet"
+      ],
+      "material_slots": 1,
+      "roughness": 0.78,
+      "metallic": 0.035,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Heavy transport skid centered on floor, three tie-downs span local Y.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        -1.644906,
+        -1.1052,
+        0.0,
+        1.643028,
+        1.1052,
+        2.13715
+      ],
+      "dimensions_m": [
+        3.287934,
+        2.2104,
+        2.13715
+      ],
+      "triangles": 4436,
+      "vertices": 2778,
+      "uv_channels": 1,
+      "uv_coordinates": 8872,
+      "minimum_triangle_uv_area": 4.5032000343780965e-05,
+      "components": 23,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "38067a1ffe9eb3638380d64e24a5b9ea8cd4b0b3735416a1c361d8b5cc645af9",
+      "collision_count": 3,
+      "ucx_count": 3,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FloodTarpPallet_00",
+          "part": "Industrial timber pallet",
+          "bounds_m": [
+            -1.6,
+            -1.08,
+            0.0,
+            1.6,
+            1.08,
+            0.29
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodTarpPallet_01",
+          "part": "Secured covered freight",
+          "bounds_m": [
+            -1.5,
+            -0.988,
+            0.29,
+            1.5,
+            0.988,
+            1.86
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodTarpPallet_02",
+          "part": "Higher load below left crown",
+          "bounds_m": [
+            -1.4,
+            -0.9,
+            1.86,
+            0.53,
+            0.9,
+            2.075
+          ]
+        }
+      ],
+      "tie_down_count": 3,
+      "tie_down_width_m": 0.125
+    },
+    {
+      "key": "FloodValvePipe",
+      "name": "SM_TRF_FloodValvePipe",
+      "model": "Models/SM_TRF_FloodValvePipe.fbx",
+      "texture": "Textures/T_TRF_FloodValvePipe_BC.png",
+      "material": "M_TRF_FloodValvePipe",
+      "materials": [
+        "M_TRF_FloodValvePipe"
+      ],
+      "material_slots": 1,
+      "roughness": 0.42,
+      "metallic": 0.4,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Floor center. Main follows X and the handwheel leans toward -Y.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        -1.297,
+        -0.593601,
+        0.0,
+        1.306,
+        0.234,
+        1.533079
+      ],
+      "dimensions_m": [
+        2.603,
+        0.827601,
+        1.533079
+      ],
+      "triangles": 2756,
+      "vertices": 1708,
+      "uv_channels": 1,
+      "uv_coordinates": 5492,
+      "minimum_triangle_uv_area": 0.000368504406651482,
+      "components": 8,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "09c9185c675dbc9077f7aea6a3229fceda3e43f1f1ef1b6c7c741e068d42242a",
+      "collision_count": 4,
+      "ucx_count": 4,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FloodValvePipe_00",
+          "part": "Floor penetration and rising elbow",
+          "bounds_m": [
+            -1.259,
+            -0.16,
+            0.0,
+            -0.978,
+            0.16,
+            0.78
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodValvePipe_01",
+          "part": "Horizontal main",
+          "bounds_m": [
+            -1.125,
+            -0.145,
+            0.63,
+            1.115,
+            0.145,
+            0.933
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodValvePipe_02",
+          "part": "Upright and outlet flange",
+          "bounds_m": [
+            0.982,
+            -0.167,
+            0.78,
+            1.26,
+            0.167,
+            1.514
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodValvePipe_03",
+          "part": "Valve body and angled wheel",
+          "bounds_m": [
+            -0.412,
+            -0.561,
+            0.655,
+            0.133,
+            0.165,
+            1.377
+          ]
+        }
+      ]
+    },
+    {
+      "key": "FloodPump",
+      "name": "SM_TRF_FloodPump",
+      "model": "Models/SM_TRF_FloodPump.fbx",
+      "texture": "Textures/T_TRF_FloodPump_BC.png",
+      "material": "M_TRF_FloodPump",
+      "materials": [
+        "M_TRF_FloodPump"
+      ],
+      "material_slots": 1,
+      "roughness": 0.47,
+      "metallic": 0.46,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Floor center of anchor rails, motor at -X with suction on +X.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        -0.835,
+        -0.3605,
+        0.0,
+        0.835,
+        0.3605,
+        0.849574
+      ],
+      "dimensions_m": [
+        1.67,
+        0.721,
+        0.849574
+      ],
+      "triangles": 2224,
+      "vertices": 1340,
+      "uv_channels": 1,
+      "uv_coordinates": 4398,
+      "minimum_triangle_uv_area": 0.0003126719384454191,
+      "components": 7,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "a3aff6c3e55cac0df9d72e733120022f06d5d82bcf8b3afb0918b6f78c7ebb9d",
+      "collision_count": 4,
+      "ucx_count": 4,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FloodPump_00",
+          "part": "Pump skid",
+          "bounds_m": [
+            -0.835,
+            -0.361,
+            0.0,
+            0.835,
+            0.361,
+            0.158
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodPump_01",
+          "part": "Finned electric motor and terminal box",
+          "bounds_m": [
+            -0.769,
+            -0.211,
+            0.16,
+            -0.04,
+            0.212,
+            0.709
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodPump_02",
+          "part": "Shaft guard",
+          "bounds_m": [
+            -0.04,
+            -0.15,
+            0.27,
+            0.226,
+            0.15,
+            0.561
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_FloodPump_03",
+          "part": "Volute and discharge",
+          "bounds_m": [
+            0.199,
+            -0.256,
+            0.147,
+            0.752,
+            0.272,
+            0.828
+          ]
+        }
+      ]
+    },
+    {
+      "key": "FloodGuardrail2",
+      "name": "SM_TRF_FloodGuardrail2",
+      "model": "Models/SM_TRF_FloodGuardrail2.fbx",
+      "texture": "Textures/T_TRF_FloodGuardrail2_BC.png",
+      "material": "M_TRF_FloodGuardrail2",
+      "materials": [
+        "M_TRF_FloodGuardrail2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.5,
+      "metallic": 0.37,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "pivot": "Starts at X=0 on the rail centerline, Z=0 at the floor, ends at X=2.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        0.0,
+        -0.085,
+        0.0,
+        2.0,
+        0.085,
+        1.2
+      ],
+      "dimensions_m": [
+        2.0,
+        0.17,
+        1.2
+      ],
+      "triangles": 572,
+      "vertices": 364,
+      "uv_channels": 1,
+      "uv_coordinates": 1112,
+      "minimum_triangle_uv_area": 0.000725015124771744,
+      "components": 4,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_sha256": "330423375bc255c83fd047a3e5532b157476cb7a0cb5baf331f50ce75dc95ee1",
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_FloodGuardrail2_00",
+          "part": "Continuous two-metre player guard",
+          "bounds_m": [
+            0.0,
+            -0.042,
+            0.0,
+            2.0,
+            0.042,
+            1.2
+          ]
+        }
+      ],
+      "repeat_x_m": 2,
+      "rail_top_m": 1.2
+    },
+    {
+      "key": "FloodWater2",
+      "name": "SM_TRF_FloodWater2",
+      "model": "Models/SM_TRF_FloodWater2.fbx",
+      "texture": "Textures/T_TRF_FloodWater2_BC.png",
+      "material": "M_TRF_FloodWater2",
+      "materials": [
+        "M_TRF_FloodWater2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.16,
+      "metallic": 0.18,
+      "masked": false,
+      "two_sided": true,
+      "emissive_strength": 0,
+      "pivot": "Center of the mean waterline. XY edges at +/-1 m repeat on a 2 m grid.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "bounds_m": [
+        -1.0,
+        -1.0,
+        -0.008819,
+        1.0,
+        1.0,
+        0.0096
+      ],
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.018419
+      ],
+      "triangles": 128,
+      "vertices": 81,
+      "uv_channels": 1,
+      "uv_coordinates": 384,
+      "minimum_triangle_uv_area": 0.0078125,
+      "components": 1,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "d25f15cddc71156db484f19b26c5022831ef5a01221fe71061cad3f414c0dab1",
+      "collision_count": 0,
+      "ucx_count": 0,
+      "collision": [],
+      "blend_mode": "translucent",
+      "opacity_scale": 0.72,
+      "opacity_source": "base-color texture alpha",
+      "collision_profile": "NoCollision",
+      "repeat_xy_m": [
+        2,
+        2
+      ]
+    }
+  ]
+}

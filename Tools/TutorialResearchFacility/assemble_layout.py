@@ -12,6 +12,8 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environment/TutorialResearchFacility"
+FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "FloodKit",
+            "UpperWall", "Ventilation", "FloorServices")
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
@@ -117,7 +119,7 @@ class Facility:
     def shell(self, tiles, exits, height=0, group="Shell"):
         zones = unit_zones(tiles)
         for (x, y), zone in sorted(tiles.items()):
-            if not zone.endswith("Foundation"):
+            if not zone.endswith("Foundation") and zone != "FloodBay":
                 self.mesh("Floor2", (x + 1, y + 1), height, 0, zone)
         outside = perimeter(zones)
         left = set(outside)
@@ -238,7 +240,7 @@ class Facility:
             else:
                 available = offset - j if j < offset else len(seam) - j
                 length = min(2, available)
-                key = "Window2" if length == 2 and room["windows"] else f"Wall{length}"
+                key = room.get("window_module", "Window2") if length == 2 and room["windows"] else f"Wall{length}"
             for d in range(length):
                 if edge(add(p, t, d), add(p, t, d + 1)) not in seam:
                     raise ValueError(f"Discontinuous shared wall in {name}")
@@ -305,6 +307,148 @@ class Facility:
                     used.add(xy)
 
 
+def flood_site(tiles, preferred):
+    """Find a 6 x 6 m recess touching only one straight, six-metre hallway edge."""
+    options = []
+    for x, y in (p for p in tiles if tiles[p] == "Hall"):
+        for normal in CARDINALS:
+            tangent = (normal[1], -normal[0])
+            near = add((x + 1, y + 1), normal)
+            origin = add(near, tangent, -1)
+            samples = [add(add(near, tangent, s), normal, d) for s in (0, 2, 4) for d in (1, 3, 5)]
+            patch = {(a - 1, b - 1) for a, b in samples}
+            if patch.intersection(tiles):
+                continue
+            facing = {add((x, y), tangent, s) for s in (0, 2, 4)}
+            neighbours = {add(p, n, 2) for p in patch for n in CARDINALS}
+            # Also keep the outside corner posts clear of diagonal attachments.
+            diagonal = {add(add(p, (1, 0), dx), (0, 1), dy) for p in patch for dx in (-2,2) for dy in (-2,2)}
+            allowed = facing | {add((x,y), tangent, s) for s in (-2,6)}
+            if neighbours.intersection(tiles) != facing or any(tiles.get(p) != "Hall" for p in facing) or (diagonal.intersection(tiles) - allowed):
+                continue
+            mid = add(origin, tangent, 3)
+            options.append((math.dist(mid, preferred), origin, tangent, normal, patch))
+    if not options:
+        raise ValueError("No clear hallway frontage for the flooded service bay")
+    return min(options, key=lambda row: row[:4])[1:]
+
+
+def furnish_flood(kit, site):
+    origin, tangent, normal, patch = site
+    yaw = orientation(tangent)
+    def spot(along, across):
+        return add(add(origin, tangent, along), normal, across)
+    first = len(kit.meshes)
+    kit.shell(dict.fromkeys(patch, "LowerFloor"), [], -3, "LowerFloor")
+    # Lower the retaining-wall caps under the walkway tile to avoid coplanar faces.
+    for row in kit.meshes[first:]:
+        x,y,_ = row["location_m"]
+        on_rim = (x-origin[0])*normal[0] + (y-origin[1])*normal[1] == 0
+        if on_rim and (row["key"].startswith("Corner") or
+                       row["key"].startswith("Wall") and row["yaw"] % 180 == yaw % 180):
+            row["location_m"][2] -= .008
+    for x, y in sorted(patch):
+        kit.mesh("FloodWater2", (x + 1, y + 1), -2.52, 0, "LowerFloor")
+    for s in (0, 2, 4):
+        kit.mesh("FloodGuardrail2", spot(s, 0), 0, yaw, "Overlook")
+    kit.mesh("FloodTarpPallet", spot(2.0, 2.55), -3, yaw + 7, "LowerFloor")
+    kit.mesh("FloodValvePipe", spot(3.8, 5.25), -3, yaw, "LowerFloor")
+    kit.mesh("FloodPump", spot(4.82, 2.22), -3, yaw + 90, "LowerFloor")
+    for s in (1,5):
+        kit.fixture(spot(s, 5.98), -.82, yaw, "LowerFloor")
+    kit.fixture(spot(.015, 1.55), .95, yaw+90, "Overlook")
+    return dict(center=spot(3, 0), normal=normal, tangent=tangent, length_m=6,
+                floor_z_m=-3, water_z_m=-2.52)
+
+
+def corridor_cover(kit, spine):
+    used = []
+    for i, (a, b) in enumerate(zip(spine, spine[1:])):
+        mid = tuple((v+w)/2 for v,w in zip(a,b))
+        options = []
+        for wall, yaw in kit.wall_positions:
+            pos = local_xy(wall, yaw, 0, -.66)
+            if math.dist(mid, pos) > 3.4 or any(math.dist(pos,p) < 5 for p in used):
+                continue
+            if any(math.dist(pos,p) < 2.25 for p in spine):
+                continue
+            if any(math.dist(pos,d["centre"]) < 2.65 for d in kit.doorways):
+                continue
+            options.append((math.dist(mid,pos),pos,yaw))
+        if options:
+            _,pos,yaw = min(options)
+            kit.mesh("MaintenanceCart" if i % 2 == 0 else "SupplyStillage", pos, 0, yaw, "HallCover")
+            used.append(pos)
+            if math.dist(a,b) >= 10 and i % 2 == 0:
+                # Set a low supply box beside selected carts on the same wall.
+                for wall, facing in kit.wall_positions:
+                    side = local_xy(wall, facing, 0, -.61)
+                    if facing != yaw or abs(math.dist(side,pos)-2) > .06:
+                        continue
+                    if any(math.dist(side,p) < 2.25 for p in spine) or any(math.dist(side,d["centre"]) < 2.65 for d in kit.doorways):
+                        continue
+                    kit.mesh("MaterialsBox", side, 0, yaw, "HallCover")
+                    used.append(side)
+                    break
+
+
+def rear_wall_services(kit):
+    # In the north-up game camera an outward +X normal puts the visible face to the south.
+    bases = {tuple(r["location_m"][:2]) for r in kit.meshes if r["group"] == "Shell" and
+             r["key"] == "Wall2" and r["yaw"] == 270 and r["location_m"][2] == 0}
+    runs = []
+    for x,y in sorted(bases,reverse=True):
+        if (x,y+2) in bases:
+            continue
+        run = []
+        while (x,y) in bases:
+            run.append((x,y))
+            y -= 2
+        if len(run) >= 2:
+            runs.append(run)
+    used = []
+    for run in sorted(runs, key=lambda r:(min(len(r),3),r[0][0]),reverse=True):
+        if any(math.dist(run[0],p)<8 for p in used):
+            continue
+        x,y=run[0]
+        length=min(len(run),3)
+        for xy in run[:length]:
+            kit.mesh("WallRiser2",xy,3,270,"Exhaust")
+        kit.mesh("ExhaustFan",(x-.01,y-1.15),3.54,270,"Exhaust")
+        for index in range(1,length):
+            kit.mesh("ExhaustDuct2",(x-.01,y-2*index),3.54,270,"Exhaust")
+        used.append(run[0])
+        if len(used)==2:
+            break
+
+
+def floor_services(kit, spine):
+    cover = [r["location_m"][:2] for r in kit.meshes if r["group"]=="HallCover"]
+    pipes, cables = [], []
+    for i,(a,b) in enumerate(zip(spine,spine[1:])):
+        t = direction(a,b)
+        if i % 2 == 0 and len(cables)<3:
+            xy=add(a,t,2.5)
+            if all(math.dist(xy,p)>1.9 for p in cover):
+                kit.mesh("FloorCableRun",xy,0,orientation(turn(t)), "FloorService")
+                cables.append(xy)
+        if len(pipes)>=2 or i%2!=1:
+            continue
+        mid=add(a,t,math.dist(a,b)/2)
+        options=[]
+        for w,yaw in kit.wall_positions:
+            pos=local_xy(w,yaw,0,-.58)
+            if math.dist(mid,pos)>6 or any(math.dist(pos,p)<2.7 for p in cover+list(spine)+pipes+cables):
+                continue
+            if any(math.dist(pos,d["centre"])<2.9 for d in kit.doorways):
+                continue
+            options.append((math.dist(pos,mid),pos,yaw))
+        if options:
+            _,pos,yaw=min(options)
+            kit.mesh("GasPipeBarrier",pos,0,yaw,"FloorService")
+            pipes.append(pos)
+
+
 def compile_layout(spec):
     spine = [tuple(p) for p in spec["spine"]]
     if len(spine) < 2 or any(any(type(v) is not int or v % 2 for v in p) for p in spine):
@@ -334,6 +478,10 @@ def compile_layout(spec):
             if patch.intersection(tiles):
                 raise ValueError(f"Stairwell overlaps an occupied tile at {p}")
             tiles.update(dict.fromkeys(patch, label))
+    site = None
+    if spec.get("service_bay"):
+        site = flood_site(tiles, spec.get("overlook_near", spine[len(spine)//2]))
+        tiles.update(dict.fromkeys(site[-1], "FloodBay"))
     kit = Facility()
     kit.shell(tiles, [])
     zones = unit_zones(tiles)
@@ -341,9 +489,15 @@ def compile_layout(spec):
     for room in spec["rooms"]:
         kit.partition(room, zones, room_names)
         kit.dress(room)
+    bay = furnish_flood(kit, site) if site else None
+    if spec.get("corridor_cover"):
+        corridor_cover(kit, spine)
+    if spec.get("mechanical_services"):
+        rear_wall_services(kit)
+        floor_services(kit, spine)
     kit.hall_lamps(spine)
     stairs = [kit.stair(p, n, group) for (p, n), group in zip(mouths, ("Entry", "Exit"))]
-    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs,
+    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay,
                 rooms=spec["rooms"], doorways=kit.doorways, shells=kit.shells, meshes=kit.meshes,
                 lights=kit.lights, spawn_m=[*stairs[0]["foyer"], 3.34], spawn_yaw=orientation(direction(spine[0], spine[1])))
 

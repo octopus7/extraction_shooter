@@ -13,13 +13,13 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import SOURCE, compile_layout
+from assemble_layout import FAMILIES, SOURCE, compile_layout
 
 
 def catalog():
     templates, audit = {}, {}
     materials, images, hashes = set(), set(), set()
-    for group in ("Architecture", "Furnishings", "Access"):
+    for group in FAMILIES:
         family = SOURCE / group
         rows = json.loads((family / "manifest.json").read_text(encoding="utf-8-sig"))["assets"]
         names = [r["name"] for r in rows]
@@ -156,7 +156,7 @@ def build(args):
         return
     args.previews.mkdir(parents=True, exist_ok=True)
     # A neutral studio ground only appears in the review renders.
-    bpy.ops.mesh.primitive_plane_add(size=300, location=(cx, cy, -.24))
+    bpy.ops.mesh.primitive_plane_add(size=300, location=(cx, cy, -3.17 if layout["flood_bay"] else -.24))
     ground = bpy.context.object
     m = bpy.data.materials.new("Review backdrop")
     m.diffuse_color = (.105, .13, .14, 1)
@@ -167,9 +167,15 @@ def build(args):
     if spec != json.loads((SOURCE / "tutorial.json").read_text(encoding="utf-8-sig")):
         return
     for title, eye, target, lens in [
-        ("ResearchRoom", (8.75,-10.59,2.06), (13.06,-7.65,1.10), 22),
+        ("ResearchRoom", (9.1,-5.0,2.18), (13.65,-8.55,1.10), 19),
+        ("GlassLab", (11.9,-7.36,1.75), (11.0,-10.92,1.15), 21),
+        ("ExhaustWall", (8.55,-7.6,1.8), (15.9,-7.7,2.8), 23),
+        ("FloorServices", (-5.5,13.35,1.6), (-1.5,15.35,.72), 20),
+        ("FloorCables", (5.7,-13.7,1.45), (6.05,-11.5,.04), 19),
+        ("FenceStores", (-9.04,7.60,1.96), (-14.95,9.85,1.06), 22),
+        ("FloodOverlook", (0.9,-.25,2.65), (-1.35,-5.65,-1.8), 18),
         ("StairAccess", (-2.86,-18.37,1.78), (-4.06,-24.22,1.87), 22),
-        ("SecureStores", (-8.65,7.95,1.76), (-13.39,8.61,1.00), 25),
+        ("SecureStores", (-11.3,7.95,1.86), (-17.2,7.6,1.00), 22),
     ]:
         scene.camera = camera(scene, title, eye, target, lens=lens)
         scene.render.resolution_x, scene.render.resolution_y = 1300, 780
