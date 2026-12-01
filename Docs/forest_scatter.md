@@ -5,6 +5,7 @@
 ## 심어 둔 나무와 외곽 바위 찾기
 
 - 아웃라이너의 `Environment/Forest/Trees`를 열면 북서·북동·남서·남동 구역별로 심어 둔 나무가 있다. 이름은 `Tree_Planted_구역_번호_수종_X좌표_Y좌표` 형식이다. `P`와 `N`은 월드 원점 기준 양수와 음수, 숫자는 미터 단위의 최초 식재 위치다. 나무를 선택해 위치·회전·크기를 바로 편집할 수 있다.
+- 숲의 활엽수는 `/Game/Environment/AnimeTree/BP_AnimeFoliageTree`를 사용한다. 추가로 심은 나무는 `Upland`와 `Underwood` 아래 방위별 폴더에 있다. 물가 벚나무는 같은 블루프린트의 나무별 수관 색으로 구분한다.
 - 벚나무는 `Environment/Forest/Trees/CherryBlossom` 아래에 군락별로 모았다. `ElephantLake`는 코끼리 호숫가 5그루, `WestPool`은 상류 물가 3그루, `MiddleBend`는 중류 굽이 3그루다. 줄기 중심은 물가에서 2.7~6.7m 떨어진 녹지에 있다.
 - 숲과 마을에 심은 나무는 화면에서 플레이어와 커서를 중심으로 원형 구멍이 열린다. `/Game/Effects/DA_OcclusionRevealSettings`의 **Inner Diameter Cm**(400cm)와 **Outer Diameter Cm**(600cm)로 크기를 조절한다. 기본값에서 높은 수관은 각 중심의 반경 2m 안쪽에서 완전히 사라지고 2~3m 구간에서는 바깥쪽일수록 잎이 더 많이 남는다. 두 원이 겹치면 각 픽셀에서 더 강한 제거량을 한 번만 적용한다. **Vertical Reveal Start Above Player Cm**(60cm)와 **Vertical Reveal Fade Height Cm**(30cm)는 높이를 조절한다. 플레이어 액터 중심보다 60cm 높은 곳까지는 줄기가 보이고, 그 위 30cm 동안 원형 효과가 점차 강해진다.
 - `Environment/Forest/Hydrangeas` 아래의 `Hills`, `Buildings`, `Passages`에서 수국을 찾을 수 있다. 마을 통로 양쪽 바위 기슭, 창고·차고·전력 시설 주변, 서쪽 벽과 철망문 옆에 심었다. 이름은 `Hydrangea_Planted_장소_번호_X좌표_Y좌표` 형식이다. 위치를 옮기거나 새로 심을 때는 해당 장소 폴더에서 개별 액터를 편집한다.
@@ -45,7 +46,7 @@
 
 ## 마을 벚나무
 
-마을의 벚나무 6그루는 `Environment/Village/Trees/CherryBlossom` 아래의 `WellGreen`, `OrchardLane`, `EastGardens`, `MarketEdge`에서 편집한다. 두 맵은 `/Game/Environment/CherryBlossom/SM_CherryBlossom`을 공유한다. Blender 편집 원본은 `TunaSweeper/SourceArt/Environment/CherryBlossom/CherryBlossom_XHigh.blend`다. UV0은 줄기 방향과 꽃무리 형태를 따라 펼친 2048×2048 채색용 아틀라스, UV1은 라이트맵용이다.
+마을의 벚나무 6그루는 `Environment/Village/Trees/CherryBlossom` 아래의 `WellGreen`, `OrchardLane`, `EastGardens`, `MarketEdge`에서 편집한다. 마을 벚나무의 메시는 `/Game/Environment/CherryBlossom/SM_CherryBlossom`이다. Blender 편집 원본은 `TunaSweeper/SourceArt/Environment/CherryBlossom/CherryBlossom_XHigh.blend`다. UV0은 줄기 방향과 꽃무리 형태를 따라 펼친 2048×2048 채색용 아틀라스, UV1은 라이트맵용이다.
 
 ## 마을 잔디
 
