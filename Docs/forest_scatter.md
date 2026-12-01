@@ -32,6 +32,7 @@
 ## 녹지와 건물
 
 - 길에서 벗어난 녹지에는 급경사 둔덕이 있다. 둔덕 위에 심은 나무는 `Environment/Forest/Trees/Upland`의 방위별 폴더에서 편집한다. 북서쪽 보스 로봇 등판로와 고지는 계속 걸어 오를 수 있어야 한다.
+- 숲 안쪽의 막힌 비탈은 `Environment/Forest/Cliffs/InlandSlopes`에서 편집한다. 세로로 갈라진 회색 암반과 잔돌이 섞인 흙비탈은 랜드스케이프 표면을 따라가며, 보행 충돌은 원래 지형이 담당한다. 편집 원본은 `TunaSweeper/SourceArt/Environment/ForestScatter/ForestSlopeFaces.blend`다. 비탈을 고칠 때는 피복 아래의 **Rock** 페인트도 맞춰야 **Regenerate Forest** 후 바위 틈에서 잔디가 솟지 않는다.
 - 북서 고지의 보스 전투장은 `Environment/Forest/Highland/BossCourt`에 있다. 콘크리트 바닥판 39장 아래의 두 기초가 줄눈을 이어 주며, `WestWoods`와 `CentralMeadow` 식생 구역은 두 기초의 `ForestScatterFootprint`로 전투면을 비운다. 펌프장 쪽 모서리는 건물에 맞춰 꺾여 있다.
 - 마을행 터널의 좌우 바위는 `Environment/Forest/Passages/TunnelShoulders`, 그 뒤의 나무는 `Environment/Forest/Trees/Tunnel`에 있다. 중앙의 낙석을 치운 뒤에는 길에서 입구까지 걸어 들어갈 수 있어야 한다.
 - 랜드스케이프의 북서쪽 고지는 배치도 10시 방향의 넓은 회색 절벽을 따른다. 강바닥은 파란 수계를 따라 북동쪽 암반 출구까지 이어지고, 노란 길이 강을 가로지르는 두 곳은 얕은 여울이다. 에디터의 Landscape 모드에서 높이를 편집할 수 있다. 원본 505×505 높이맵은 `TunaSweeper/SourceArt/Environment/ForestScatter/RaidForest_Relief.r16`에 있다.
