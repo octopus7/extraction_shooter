@@ -1,4 +1,8 @@
 string_key,ko,en,ja,zh-Hans,zh-Hant,ru
+ui.interaction.inspect_cave_entrance,동굴 입구 조사,Inspect cave entrance,洞窟の入口を調べる,调查洞穴入口,調查洞穴入口,Осмотреть вход в пещеру
+ui.cave_entrance.warning_title,일방통행 경고,One-way passage,一方通行,单向通行警告,單向通行警告,Односторонний проход
+ui.cave_entrance.warning_body,이 입구로 들어가면 같은 길로 되돌아올 수 없습니다. 들어가시겠습니까?,"Once you enter the cave, you can’t return through this entrance. Do you want to enter?",洞窟に入ると、この入口からは引き返せません。入りますか？,进入洞穴后，无法从这个入口返回。要进入吗？,進入洞穴後，無法從這個入口返回。要進入嗎？,"Войдя в пещеру, вы не сможете вернуться через этот вход. Войти?"
+ui.cave_entrance.confirm,동굴 진입,Enter cave,洞窟に入る,进入洞穴,進入洞穴,Войти в пещеру
 achievement.01.name,첫 외출,First Outing,初めてのお出かけ,初次外出,初次外出,Первая вылазка
 achievement.02.name,붉은 신고식,First Blood,紅の洗礼,血色洗礼,血色洗禮,Кровавое посвящение
 achievement.03.name,새로운 가족,A New Family Member,新しい家族,家庭新成员,家庭新成員,Новый член семьи

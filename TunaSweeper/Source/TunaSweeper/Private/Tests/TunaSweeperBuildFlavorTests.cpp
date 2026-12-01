@@ -98,6 +98,7 @@ bool FTunaSweeperBuildFlavorPathTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Forest is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("UEDPIE_0_RaidForest")));
     TestTrue(TEXT("Village is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("/Game/MainRaid/RaidVillage")));
     TestTrue(TEXT("Plains is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("RaidPlains")));
+    TestTrue(TEXT("Ant cave keeps active raid state"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("/Game/MainRaid/UEDPIE_0_RaidAntCave")));
     TestFalse(TEXT("Development RaidMap is not gameplay"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("RaidMap")));
     TestEqual(TEXT("Legacy travel targets redirect to forest"), TunaSweeperBuildFlavor::ResolveGameplayLevelName(TEXT("RaidMap")), FName(TEXT("/Game/MainRaid/RaidForest")));
 	TestFalse(

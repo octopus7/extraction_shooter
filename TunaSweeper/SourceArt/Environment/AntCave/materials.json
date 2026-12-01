@@ -1,0 +1,21 @@
+{
+  "color_space": "sRGB hexadecimal",
+  "emission": "Multiply the linearized base color by emission_strength.",
+  "materials": [
+    { "name": "M_AntCave_Bedrock",      "srgb": "#9A7460", "metallic": 0.0,  "roughness": 0.92, "emission_strength": 0.0 },
+    { "name": "M_AntCave_Sandstone",    "srgb": "#B79374", "metallic": 0.0,  "roughness": 0.88, "emission_strength": 0.0 },
+    { "name": "M_AntCave_HoneyStone",   "srgb": "#C8A688", "metallic": 0.0,  "roughness": 0.88, "emission_strength": 0.0 },
+    { "name": "M_AntCave_MineralBand",  "srgb": "#D8BB98", "metallic": 0.0,  "roughness": 0.83, "emission_strength": 0.0 },
+    { "name": "M_AntCave_DeepRock",     "srgb": "#534640", "metallic": 0.0,  "roughness": 0.95, "emission_strength": 0.0 },
+    { "name": "M_AntCave_TunnelDark",   "srgb": "#201E20", "metallic": 0.0,  "roughness": 1.0,  "emission_strength": 0.0 },
+    { "name": "M_AntCave_Gasket",       "srgb": "#1C2629", "metallic": 0.12, "roughness": 0.72, "emission_strength": 0.0 },
+    { "name": "M_AntCave_Gunmetal",     "srgb": "#445258", "metallic": 0.65, "roughness": 0.39, "emission_strength": 0.0 },
+    { "name": "M_AntCave_PetrolArmor",  "srgb": "#426366", "metallic": 0.45, "roughness": 0.37, "emission_strength": 0.0 },
+    { "name": "M_AntCave_PlateEdge",    "srgb": "#668285", "metallic": 0.46, "roughness": 0.34, "emission_strength": 0.0 },
+    { "name": "M_AntCave_BrushedSteel", "srgb": "#A0ACA8", "metallic": 0.74, "roughness": 0.34, "emission_strength": 0.0 },
+    { "name": "M_AntCave_Ochre",        "srgb": "#CF8542", "metallic": 0.36, "roughness": 0.45, "emission_strength": 0.0 },
+    { "name": "M_AntCave_AmberOptic",   "srgb": "#FF9B2D", "metallic": 0.06, "roughness": 0.23, "emission_strength": 3.8 },
+    { "name": "M_AntCave_HatchPlate",   "srgb": "#697C7C", "metallic": 0.55, "roughness": 0.43, "emission_strength": 0.0 },
+    { "name": "M_AntCave_GreenLens",    "srgb": "#43F389", "metallic": 0.02, "roughness": 0.24, "emission_strength": 3.2 }
+  ]
+}

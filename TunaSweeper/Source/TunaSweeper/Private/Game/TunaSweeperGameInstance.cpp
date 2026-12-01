@@ -57,6 +57,9 @@ bool UTunaSweeperGameInstance::TryResolveLevelTravel(
 	case ETunaSweeperLevelTravelDestination::Plains:
 		OutTargetLevelName = TEXT("/Game/MainRaid/RaidPlains");
 		break;
+	case ETunaSweeperLevelTravelDestination::AntCave:
+		OutTargetLevelName = TEXT("/Game/MainRaid/RaidAntCave");
+		break;
 	case ETunaSweeperLevelTravelDestination::Basement:
 		OutTargetLevelName = FName(TEXT("/Game/Environment/Basement/Maps/L_Basement"));
 		break;

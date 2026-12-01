@@ -226,7 +226,8 @@ FString GetExternalMainPayloadRoot()
 	{
 		const FString Name = NormalizeLevelName(LevelName);
 		if (IsDemo()) return Name == NormalizeLevelName(GetRaidGameplayLevelName());
-		return Name == TEXT("RaidForest") || Name == TEXT("RaidVillage") || Name == TEXT("RaidPlains");
+		return Name == TEXT("RaidForest") || Name == TEXT("RaidVillage") ||
+			Name == TEXT("RaidPlains") || Name == TEXT("RaidAntCave");
 	}
 
 	FName ResolveGameplayLevelName(FName LevelName)
