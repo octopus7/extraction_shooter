@@ -1,0 +1,117 @@
+{
+  "units": "metres",
+  "axis_contract": "Top-centred XY source and placement coordinates. Mirrored Y and restored winding in the -Y forward, +Z up FBX.",
+  "paint": "One original power-trowelled cast-concrete albedo scan, with fine aggregate and quiet central sealer wear. Height-derived tangent detail and linear roughness share its surface features; the recessed saw cut is modelled along all four edges.",
+  "paint_prompt": "Orthographic, cross-polarized full-bleed scan of two metres of quiet warm mineral-grey cast-in-place corridor concrete. Subtle integral fine aggregate, softly blended trowel markings, sparse minute pinholes and restrained sealer abrasion. Uniform edges and calm centre. No internal joints, cracks, objects or text.",
+  "assets": [
+    {
+      "key": "CorridorSlab2",
+      "name": "SM_TRF_CorridorSlab2",
+      "mesh": "Models/SM_TRF_CorridorSlab2.fbx",
+      "model": "Models/SM_TRF_CorridorSlab2.fbx",
+      "texture": "Textures/T_TRF_CorridorSlab2_BC.png",
+      "material": "M_TRF_CorridorSlab2",
+      "materials": [
+        "M_TRF_CorridorSlab2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.748,
+      "metallic": 0,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 36,
+      "vertices": 20,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 72,
+      "triangle_uv_count": 108,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -1,
+        -1,
+        -0.13,
+        1,
+        1,
+        0
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_CorridorSlab2_00",
+          "bounds_m": [
+            -1,
+            -1,
+            -0.13,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -1,
+            -1,
+            -0.13
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      ],
+      "normal_texture": "Textures/T_TRF_CorridorSlab2_N.png",
+      "roughness_texture": "Textures/T_TRF_CorridorSlab2_R.png",
+      "normal_convention": "OpenGL +Y tangent space; invert green on import for DirectX.",
+      "pivot": "Centre of the 2 m square at its walking surface.",
+      "slab_depth_m": 0.13,
+      "joint_pitch_m": 2.0,
+      "joint_profile_m": {
+        "half_width": 0.0036,
+        "depth": 0.0044,
+        "bottom_half_width": 0.0011
+      }
+    }
+  ],
+  "validation": {
+    "method": "Blender 4.5 fresh source open and independent FBX import. Checked extents, winding, manifold meshes, simple convex hulls, colour space, packed map hashes, triangle count and UVs.",
+    "assets": {
+      "CorridorSlab2": {
+        "triangles": 36,
+        "vertices": 20,
+        "hulls": 1,
+        "source_uv_triangle_area_min": {
+          "UVMap": 0.00023345276713371277,
+          "LightmapUV": 0.0011499988613650203
+        },
+        "fbx_sha256": "8336a9fa65031f053d7b5c8558b3706295f42195c391e508304354649d0588f9",
+        "walkable_top_z_m": 0,
+        "seam_width_m": 0.0072,
+        "joined_quarter_turns": 4,
+        "roughness_p05_p95": [
+          0.698,
+          0.7961
+        ],
+        "fbx_uv_triangle_area_min": {
+          "UVMap": 0.00023345276713371277,
+          "LightmapUV": 0.0011499988613650203
+        },
+        "max_fbx_position_error_m": 1.3328003944934608e-07
+      }
+    }
+  }
+}

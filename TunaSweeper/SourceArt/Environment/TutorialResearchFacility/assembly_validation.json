@@ -1,44 +1,99 @@
 {
   "passed": true,
   "map": "/Game/Maps/TutorialResearchFacilityMap",
-  "map_sha256": "ca2e7c84a0210c4dff582d4c7508358c91d945f5a03833311e3dce1dd650cfdd",
+  "map_sha256": "af59ab8220d9584e02d1fa21e748847265bf97e7c38b5d798b9f5475f1718889",
   "mesh_and_uv_report": "validation.json",
   "blender_reopen": {
     "passed": true,
     "libraries": [
-      "//Access/Access.blend",
-      "//Architecture/Architecture.blend",
-      "//FenceKit/FenceKit.blend",
-      "//FloodKit/FloodKit.blend",
-      "//FloorServices/FloorServices.blend",
-      "//Furnishings/Furnishings.blend",
-      "//GlassLab/GlassLab.blend",
-      "//UpperWall/UpperWall.blend",
-      "//Ventilation/Ventilation.blend"
+      "//Access\\Access.blend",
+      "//Architecture\\Architecture.blend",
+      "//ClinicalWork\\ClinicalWork.blend",
+      "//CorridorFloor\\CorridorFloor.blend",
+      "//FenceKit\\FenceKit.blend",
+      "//FloodKit\\FloodKit.blend",
+      "//FloorHardware\\FloorHardware.blend",
+      "//FloorServices\\FloorServices.blend",
+      "//Furnishings\\Furnishings.blend",
+      "//GlassLab\\GlassLab.blend",
+      "//LabFloor\\LabFloor.blend",
+      "//OfficeClutter\\OfficeClutter.blend",
+      "//ServerPower\\ServerPower.blend",
+      "//UpperWall\\UpperWall.blend",
+      "//Ventilation\\Ventilation.blend"
     ],
-    "scene_mesh_instances": 421,
-    "unique_meshes": 46,
-    "unique_materials": 46,
-    "resolved_images": 46,
+    "scene_mesh_instances": 503,
+    "unique_meshes": 58,
+    "unique_materials": 58,
+    "resolved_images": 74,
     "blender": "4.5.12 LTS"
   },
   "painted_uvs": {
-    "meshes_audited": 46,
+    "meshes_audited": 58,
     "nondegenerate_uv0_on_every_triangle": true,
-    "unique_texture_hashes": 46
+    "unique_texture_hashes": 74
   },
   "gpu_materials": {
     "passed": true,
-    "compiled_material_texture_pairs": 46,
+    "compiled_materials": 58,
+    "compiled_textures": 74,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
     "previews": [
       "Previews/UnrealOverview.png",
-      "Previews/UnrealStores.png",
-      "Previews/UnrealFlood.png",
+      "Previews/UnrealSystems.png",
+      "Previews/UnrealClinic.png",
       "Previews/UnrealGlass.png",
+      "Previews/UnrealLabThreshold.png",
+      "Previews/UnrealFloorPlay.png",
+      "Previews/UnrealCorridor.png",
+      "Previews/UnrealFlood.png",
+      "Previews/UnrealStores.png",
       "Previews/UnrealExhaust.png",
       "Previews/UnrealServices.png"
     ]
+  },
+  "exterior_black": {
+    "FacilityOverview": {
+      "black_rgb": [
+        0,
+        0,
+        0
+      ],
+      "exterior_patches": 6,
+      "pixels": 384
+    },
+    "UnrealOverview": {
+      "black_rgb": [
+        0,
+        0,
+        0
+      ],
+      "exterior_patches": 6,
+      "pixels": 384
+    }
+  },
+  "room_fixture_linear_rgb": {
+    "Lab": [
+      0.46,
+      1.0,
+      0.59
+    ],
+    "Systems": [
+      0.15,
+      0.74,
+      1.0
+    ],
+    "Clinic": [
+      1.0,
+      0.43,
+      0.26
+    ]
+  },
+  "corridor_light_pools": {
+    "reader": 5,
+    "overlook": 1,
+    "hall": 6,
+    "turn": 7
   },
   "gameplay": {
     "passed": true,
@@ -70,10 +125,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2621.84,
+          -2621.33,
           242.15
         ],
-        "seconds": 0.835
+        "seconds": 0.845
       },
       {
         "checkpoint": "EntryLanding",
@@ -84,10 +139,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2421.91,
+          -2421.81,
           242.15
         ],
-        "seconds": 1.672
+        "seconds": 1.687
       },
       {
         "checkpoint": "EntryRampFoot",
@@ -98,10 +153,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -2021.96,
-          20.95
+          -2021.65,
+          20.72
         ],
-        "seconds": 3.176
+        "seconds": 3.198
       },
       {
         "checkpoint": "HallTurn01",
@@ -112,10 +167,10 @@
         ],
         "feet_cm": [
           -400.0,
-          -1421.97,
+          -1421.71,
           2.15
         ],
-        "seconds": 5.349
+        "seconds": 5.374
       },
       {
         "checkpoint": "HallTurn02",
@@ -125,11 +180,53 @@
           0
         ],
         "feet_cm": [
-          578.04,
+          578.15,
           -1400.33,
           2.15
         ],
-        "seconds": 8.806
+        "seconds": 8.834
+      },
+      {
+        "checkpoint": "LabApproach",
+        "target_cm": [
+          600,
+          -800,
+          0
+        ],
+        "feet_cm": [
+          599.45,
+          -821.91,
+          2.15
+        ],
+        "seconds": 10.96
+      },
+      {
+        "checkpoint": "LabFloor",
+        "target_cm": [
+          970.0,
+          -800.0,
+          0
+        ],
+        "feet_cm": [
+          948.7,
+          -800.85,
+          2.15
+        ],
+        "seconds": 12.327
+      },
+      {
+        "checkpoint": "LabReturn",
+        "target_cm": [
+          600,
+          -800,
+          0
+        ],
+        "feet_cm": [
+          621.93,
+          -800.03,
+          2.15
+        ],
+        "seconds": 13.644
       },
       {
         "checkpoint": "HallTurn03",
@@ -139,11 +236,53 @@
           0
         ],
         "feet_cm": [
-          599.77,
-          -21.23,
+          600.41,
+          -21.83,
           2.15
         ],
-        "seconds": 13.606
+        "seconds": 16.436
+      },
+      {
+        "checkpoint": "SystemsApproach",
+        "target_cm": [
+          200,
+          0,
+          0
+        ],
+        "feet_cm": [
+          221.29,
+          -0.78,
+          2.15
+        ],
+        "seconds": 17.903
+      },
+      {
+        "checkpoint": "SystemsFloor",
+        "target_cm": [
+          200.0,
+          370.0,
+          0
+        ],
+        "feet_cm": [
+          200.83,
+          348.75,
+          2.15
+        ],
+        "seconds": 19.271
+      },
+      {
+        "checkpoint": "SystemsReturn",
+        "target_cm": [
+          200,
+          0,
+          0
+        ],
+        "feet_cm": [
+          200.03,
+          21.9,
+          2.15
+        ],
+        "seconds": 20.589
       },
       {
         "checkpoint": "OverlookJump",
@@ -153,11 +292,11 @@
           0
         ],
         "feet_cm": [
-          -78.59,
-          -87.7,
+          -79.27,
+          -82.76,
           2.15
         ],
-        "seconds": 16.082
+        "seconds": 21.772
       },
       {
         "checkpoint": "HallTurn04",
@@ -167,11 +306,11 @@
           0
         ],
         "feet_cm": [
-          -579.92,
-          -7.33,
+          -579.84,
+          -7.34,
           2.15
         ],
-        "seconds": 19.562
+        "seconds": 25.261
       },
       {
         "checkpoint": "HallTurn05",
@@ -181,11 +320,53 @@
           0
         ],
         "feet_cm": [
-          -599.79,
-          1378.61,
+          -599.78,
+          1378.08,
           2.15
         ],
-        "seconds": 24.373
+        "seconds": 30.069
+      },
+      {
+        "checkpoint": "ClinicApproach",
+        "target_cm": [
+          -400,
+          1400,
+          0
+        ],
+        "feet_cm": [
+          -421.81,
+          1398.44,
+          2.15
+        ],
+        "seconds": 30.863
+      },
+      {
+        "checkpoint": "ClinicFloor",
+        "target_cm": [
+          -400.0,
+          1770.0,
+          0
+        ],
+        "feet_cm": [
+          -400.85,
+          1748.56,
+          2.15
+        ],
+        "seconds": 32.231
+      },
+      {
+        "checkpoint": "ClinicReturn",
+        "target_cm": [
+          -400,
+          1400,
+          0
+        ],
+        "feet_cm": [
+          -400.03,
+          1421.45,
+          2.15
+        ],
+        "seconds": 33.553
       },
       {
         "checkpoint": "HallTurn06",
@@ -195,11 +376,11 @@
           0
         ],
         "feet_cm": [
-          378.12,
-          1399.67,
+          378.45,
+          1400.4,
           2.15
         ],
-        "seconds": 27.83
+        "seconds": 36.349
       },
       {
         "checkpoint": "ExitRampFoot",
@@ -209,11 +390,11 @@
           0.0
         ],
         "feet_cm": [
-          399.46,
-          1978.38,
+          399.47,
+          1978.29,
           2.15
         ],
-        "seconds": 29.958
+        "seconds": 38.476
       },
       {
         "checkpoint": "ExitLanding",
@@ -224,10 +405,10 @@
         ],
         "feet_cm": [
           399.98,
-          2378.61,
-          234.97
+          2378.2,
+          234.72
         ],
-        "seconds": 31.468
+        "seconds": 39.985
       },
       {
         "checkpoint": "ExitThreshold",
@@ -238,10 +419,10 @@
         ],
         "feet_cm": [
           400.0,
-          2578.77,
+          2578.11,
           242.15
         ],
-        "seconds": 32.313
+        "seconds": 40.827
       },
       {
         "checkpoint": "ExitFoyer",
@@ -252,15 +433,15 @@
         ],
         "feet_cm": [
           400.0,
-          2787.42,
+          2787.22,
           242.15
         ],
-        "seconds": 33.265
+        "seconds": 41.777
       }
     ],
-    "actual_route_length_m": 89.923,
+    "actual_route_length_m": 109.868,
     "engine": "5.7.4-51494982+++UE5+Release-5.7",
-    "planned_route_length_m": 89.467,
+    "planned_route_length_m": 111.742,
     "planned_checkpoints": [
       "EntryFoyer",
       "EntryThreshold",
@@ -268,10 +449,19 @@
       "EntryRampFoot",
       "HallTurn01",
       "HallTurn02",
+      "LabApproach",
+      "LabFloor",
+      "LabReturn",
       "HallTurn03",
+      "SystemsApproach",
+      "SystemsFloor",
+      "SystemsReturn",
       "OverlookJump",
       "HallTurn04",
       "HallTurn05",
+      "ClinicApproach",
+      "ClinicFloor",
+      "ClinicReturn",
       "HallTurn06",
       "ExitRampFoot",
       "ExitLanding",
@@ -297,37 +487,40 @@
       "rooms_checked": {
         "Staff": 11,
         "Lab": 11,
-        "Stores": 11
+        "Stores": 11,
+        "Systems": 11,
+        "Clinic": 11
       },
       "capsule_radius_cm": 34.0,
       "capsule_half_height_cm": 70.8885726928711,
+      "flush_floor_hardware_contacts": 6,
       "blocked_overlook_sweeps": 28,
       "gas_pipe_obstruction_sweeps": 4
     },
     "next_checkpoint": null,
     "last_feet_cm": [
       400.0,
-      2787.42,
+      2787.22,
       242.15
     ],
-    "min_foot_z_cm": 2.15,
+    "min_foot_z_cm": 1.56,
     "max_foot_z_cm": 242.15,
-    "largest_frame_displacement_cm": 7.75,
-    "actual_horizontal_length_m": 87.419,
+    "largest_frame_displacement_cm": 4.11,
+    "actual_horizontal_length_m": 107.389,
     "overlook_jump": {
       "landed_on_walkway": true,
-      "max_foot_z_cm": 92.15,
-      "closest_to_edge_cm": 41.06
+      "max_foot_z_cm": 92.14,
+      "closest_to_edge_cm": 41.05
     },
     "exit_foot_z_cm": 242.15,
-    "walk_seconds": 33.265,
+    "walk_seconds": 41.777,
     "cable_runs_walked": [
       "FloorService_FloorCableRun_001",
       "FloorService_FloorCableRun_002"
     ],
-    "clear_camera_samples": 3536,
+    "clear_camera_samples": 4990,
     "exhaust_actors_checked": 12,
-    "elapsed_seconds": 37.14
+    "elapsed_seconds": 43.09
   },
   "variant_generation": {
     "seeds": [
@@ -337,6 +530,6 @@
     "distinct_routes": 96,
     "validated_service_bays": 96,
     "saved_seed": 1729,
-    "mesh_instances_after_reopen": 493
+    "mesh_instances_after_reopen": 713
   }
 }

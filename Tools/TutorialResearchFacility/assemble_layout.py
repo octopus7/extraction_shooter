@@ -13,7 +13,10 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "TunaSweeper/SourceArt/Environment/TutorialResearchFacility"
 FAMILIES = ("Architecture", "Furnishings", "Access", "FenceKit", "GlassLab", "FloodKit",
-            "UpperWall", "Ventilation", "FloorServices")
+            "UpperWall", "Ventilation", "FloorServices", "LabFloor", "CorridorFloor", "FloorHardware",
+            "ServerPower", "ClinicalWork", "OfficeClutter")
+FLOOR_MODULES = {"Floor2", "CorridorSlab2", "LabTileFloor2", "ClinicTileFloor2"}
+NONBLOCKING = {"FloodWater2", "FloorCableRun", "FloorHatch", "LinearDrain2", "PaperSpill", "ShiftFolder"}
 CARDINALS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
@@ -112,15 +115,28 @@ class Facility:
     def light(self, xy, z, group, warm=False, power=1150, radius=5.5):
         self.lights.append(dict(xyz=[*xy, z], group=group, warm=warm, lumens=power, radius_m=radius))
 
-    def fixture(self, xy, z, yaw, group, warm=False):
+    def fixture(self, xy, z, yaw, group, warm=False, pool=None):
         self.mesh("WallLamp", xy, z, yaw, group)
-        self.light(local_xy(xy, yaw, 0, -0.68), z - 0.16, group, warm)
+        if pool:
+            # Aim below the fixture, just into the circulation space.
+            kelvin, power, throw, across = {
+                "turn": (3950, 1280, 4.4, 1.65), "hall": (4800, 980, 4.1, 1.35),
+                "reader": (3550, 890, 3.8, 1.15), "overlook": (5600, 1050, 4.3, 1.25)
+            }[pool]
+            self.lights.append(dict(xyz=[*local_xy(xy,yaw,0,-.23), z-.11], group=group,
+                                    target=[*local_xy(xy,yaw,.28, -across), 0], kelvin=kelvin,
+                                    lumens=power, radius_m=throw, pool=pool, warm=warm))
+        else:
+            self.light(local_xy(xy, yaw, 0, -0.68), z - 0.16, group, warm)
 
-    def shell(self, tiles, exits, height=0, group="Shell"):
+    def shell(self, tiles, exits, height=0, group="Shell", floor_modules=None):
         zones = unit_zones(tiles)
         for (x, y), zone in sorted(tiles.items()):
             if not zone.endswith("Foundation") and zone != "FloodBay":
-                self.mesh("Floor2", (x + 1, y + 1), height, 0, zone)
+                key = (floor_modules or {}).get(zone, "Floor2")
+                # Quarter turns vary the surface grain while preserving both joint grids.
+                yaw = 90 * ((x // 2 + 2 * (y // 2)) % 4) if key in ("CorridorSlab2", "LabTileFloor2") else 0
+                self.mesh(key, (x + 1, y + 1), height, yaw, zone)
         outside = perimeter(zones)
         left = set(outside)
         def wall_base(edge_key):
@@ -249,7 +265,7 @@ class Facility:
                 centre = add(p, t, 2)
                 self.mesh("SecurityDoor", local_xy(p, yaw, 1.02, 0.09), 0.015, yaw + 90, name)
                 self.mesh("CardReader", local_xy(p, yaw, 3.48, -0.01), 1.19, yaw, name)
-                self.fixture(local_xy(centre, yaw, 0, -0.012), 2.7, yaw, name)
+                self.fixture(local_xy(centre, yaw, 0, -0.012), 2.7, yaw, name, pool="reader")
                 self.doorways.append(dict(room=name, centre=centre, into=n, width_m=2, height_m=2.4))
             j += length
 
@@ -288,7 +304,10 @@ class Facility:
                       z + desk["location_m"][2], desk["yaw"] + angle, name)
         for x, y, z, yaw in room["fixtures"]:
             self.fixture((x0 + x, y0 + y), z, yaw, name, warm=True)
-        self.light(((x0 + x1) / 2, (y0 + y1) / 2), 2.8, name, True, 1900, 6)
+            if "fixture_rgb" in room:
+                self.meshes[-1]["lamp_rgb"] = room["fixture_rgb"]
+                self.lights[-1].update(rgb=room["fixture_rgb"], lumens=1550, radius_m=4.6)
+        self.light(((x0 + x1) / 2, (y0 + y1) / 2), 2.8, name, "fixture_rgb" not in room, 1450, 6)
 
     def hall_lamps(self, spine):
         used = set()
@@ -303,7 +322,9 @@ class Facility:
                     continue
                 dist, xy, yaw = min(choices)
                 if dist < 4.8:
-                    self.fixture(local_xy(xy, yaw, 0, -0.012), 2.55, yaw, "Hall")
+                    at_turn = any(math.dist(xy, bend) < 3.4 for bend in spine[1:-1])
+                    self.fixture(local_xy(xy, yaw, 0, -0.012), 2.55, yaw, "Hall",
+                                 pool="turn" if at_turn else "hall")
                     used.add(xy)
 
 
@@ -356,7 +377,7 @@ def furnish_flood(kit, site):
     kit.mesh("FloodPump", spot(4.82, 2.22), -3, yaw + 90, "LowerFloor")
     for s in (1,5):
         kit.fixture(spot(s, 5.98), -.82, yaw, "LowerFloor")
-    kit.fixture(spot(.015, 1.55), .95, yaw+90, "Overlook")
+    kit.fixture(spot(.015, 1.55), .95, yaw+90, "Overlook", pool="overlook")
     return dict(center=spot(3, 0), normal=normal, tangent=tangent, length_m=6,
                 floor_z_m=-3, water_z_m=-2.52)
 
@@ -447,6 +468,46 @@ def floor_services(kit, spine):
             _,pos,yaw=min(options)
             kit.mesh("GasPipeBarrier",pos,0,yaw,"FloorService")
             pipes.append(pos)
+    if not pipes:
+        # New rooms may occupy both sides of a preferred corridor segment.
+        avoid = cover + cables + list(spine) + [d["centre"] for d in kit.doorways]
+        free = []
+        for wall, yaw in kit.wall_positions:
+            pos = local_xy(wall, yaw, 0, -.58)
+            clearance = min(math.dist(pos, other) for other in avoid)
+            if clearance >= 2.9:
+                free.append((clearance, pos, yaw))
+        if free:
+            _, pos, yaw = max(free)
+            kit.mesh("GasPipeBarrier", pos, 0, yaw, "FloorService")
+
+
+def floor_hardware(kit, hall, spine, bay, tiled_rooms):
+    if bay:
+        # Keep each drain wholly on the walkway side, clear of the railing feet.
+        for offset in (-2, 0, 2):
+            xy = add(add(bay["center"], bay["tangent"], offset), bay["normal"], -.34)
+            kit.mesh("LinearDrain2", xy, 0, orientation(bay["tangent"]), "Overlook")
+
+    excluded = [(p["location_m"][:2], 2.35) for p in kit.meshes
+                if p["group"] in ("HallCover", "FloorService") or p["key"] == "LinearDrain2"]
+    # Use slab centres to keep access covers clear of the expansion joints.
+    centres = [(x + 1, y + 1) for x, y in hall]
+
+    def hatch(near, axis):
+        choices = [p for p in centres if math.dist(p, near) <= 2 and
+                   all(math.dist(p, existing) >= clearance for existing, clearance in excluded)]
+        if not choices:
+            return
+        pos = min(choices, key=lambda p: (math.dist(p, near), p))
+        kit.mesh("FloorHatch", pos, 0, orientation(axis), "Hall")
+        excluded.append((pos, 5))
+
+    for door in kit.doorways:
+        if door["room"] in tiled_rooms:
+            hatch(add(door["centre"], door["into"], -1.2), turn(door["into"]))
+    for i in range(1, len(spine) - 1, 4):
+        hatch(spine[i], direction(spine[i], spine[i + 1]))
 
 
 def compile_layout(spec):
@@ -483,7 +544,11 @@ def compile_layout(spec):
         site = flood_site(tiles, spec.get("overlook_near", spine[len(spine)//2]))
         tiles.update(dict.fromkeys(site[-1], "FloodBay"))
     kit = Facility()
-    kit.shell(tiles, [])
+    floor_modules = {room["name"]: room["floor_module"] for room in spec["rooms"] if "floor_module" in room}
+    floor_modules["Hall"] = spec.get("hall_floor", "Floor2")
+    if set(floor_modules.values()) - FLOOR_MODULES:
+        raise ValueError(f"Unsupported walkable floor module in {floor_modules}")
+    kit.shell(tiles, [], floor_modules=floor_modules)
     zones = unit_zones(tiles)
     room_names = {room["name"] for room in spec["rooms"]}
     for room in spec["rooms"]:
@@ -495,6 +560,9 @@ def compile_layout(spec):
     if spec.get("mechanical_services"):
         rear_wall_services(kit)
         floor_services(kit, spine)
+    if spec.get("floor_hardware"):
+        tiled_rooms = {name for name, key in floor_modules.items() if key == "LabTileFloor2"}
+        floor_hardware(kit, hall, spine, bay, tiled_rooms)
     kit.hall_lamps(spine)
     stairs = [kit.stair(p, n, group) for (p, n), group in zip(mouths, ("Entry", "Exit"))]
     return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay,

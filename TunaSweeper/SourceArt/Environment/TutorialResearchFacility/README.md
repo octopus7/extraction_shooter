@@ -1,12 +1,16 @@
 # 튜토리얼 지하 연구시설
 
-Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·재질·텍스처는 `/Game/Environment/TutorialResearchFacility`에 있다. 서쪽 상부 대기실의 PlayerStart에서 출발해 철제 계단을 내려가면 S자 복도가 직원 준비실, 연구실, 자재실을 지난다. 동쪽 계단이 반대편 상부 대기실로 이어진다.
+Unreal 맵은 `/Game/Maps/TutorialResearchFacilityMap`이고 게임용 메시·재질·텍스처는 `/Game/Environment/TutorialResearchFacility`에 있다. 서쪽 상부 대기실에서 계단을 내려가면 S자 복도가 직원 준비실, 생물 연구실, 서버·전력실, 자재실, 의무실을 잇는다. 동쪽 계단을 오르면 반대편 대기실에 도착한다.
 
-[전체 Blender 장면](TutorialResearchFacility.blend)은 [건축](Architecture/Architecture.blend), [연구·생활 소품](Furnishings/Furnishings.blend), [계단·보안 설비](Access/Access.blend) 원본을 상대경로로 연결한다. 각 폴더의 `Models`에 피벗과 충돌체를 갖춘 개별 FBX가 있고, `Textures`와 `manifest.json`에는 메시별 전용 베이스 컬러와 UV·치수·재질 사양이 있다. 각 고유 메시에는 한 가지 재질과 한 장의 텍스처를 사용한다. 동일한 모듈을 여러 곳에 배치할 때는 메시를 인스턴스로 재사용한다.
+[전체 Blender 장면](TutorialResearchFacility.blend)은 각 설비와 소품의 편집 원본을 상대경로로 연결한다. 각 폴더의 `Models`에는 개별 FBX, `Textures`에는 메시별 전용 이미지, `manifest.json`에는 피벗·치수·재질·UV·충돌 사양이 있다. 고유 메시마다 재질 하나를 쓰며, 같은 모듈을 반복 배치할 때만 그 에셋을 재사용한다.
 
 건축 10종과 계단·보안 설비 6종에는 각 1024 × 1024 텍스처를, 연구·생활 소품 12종에는 각 512 × 512 텍스처를 쓴다. 계기판 눈금, 카드 리더 전면, 잎맥, 문짝처럼 고유한 그림이 필요한 부분에 UV를 넓게 배정했다. 평평한 옆면과 단순한 명암, 반복되는 작은 부품에는 좁은 영역을 사용했다. 미세 흠집과 물통의 수면·굴절광은 텍스처로 표현했다. [가구·생활 소품 12종](Previews/Furnishings.jpg) · [금고·전력 제어판·자재박스](Previews/SecurityProps.jpg)
 
 ## 조립 규격
+
+유리벽 생물 연구실에는 50 cm 무광 회백색 타일을, 서버·전력실과 의무실에는 25 cm 유광 타일을 깔았다. 작은 타일은 1 m마다 청록빛 포인트 무늬가 이어지므로 모듈 회전을 고정한다. 복도는 폭 2 m의 콘크리트 판을 돌려 배치해 표면 결을 바꾼다. 타일 모서리와 줄눈에는 전용 노멀·러프니스 맵을 쓴다. 노멀 원본은 OpenGL +Y이며 Unreal 임포트에서 녹색 채널을 뒤집는다. 점검 덮개와 난간 앞 6 m 배수구의 보행면은 바로 아래 콘크리트 판이 지지한다. [연구실 문턱](Previews/UnrealLabThreshold.png) · [게임 카메라 거리](Previews/UnrealFloorPlay.png)
+
+서버·전력실의 랙과 배전반은 청록 조명 아래 두고, 의무실의 진찰대와 가림막에는 살구색 조명을 비췄다. 생물 연구실의 현미경 작업대는 연녹색 벽등으로 구분한다. 책상 위에는 펜과 어긋난 문서철을, 의자 옆에는 가장자리가 들린 낱장 서류를 배치했다. 복도 벽등은 직선과 꺾임, 문 앞 단말, 침수층 난간을 향해 각각 조사각과 도달 거리를 갖는다. 벽 밖의 빈 공간은 검은색이다. [서버·전력실](Previews/UnrealSystems.png) · [의무실](Previews/UnrealClinic.png) · [생물 작업대](Previews/BioWorkstation.png) · [복도 조명](Previews/UnrealCorridor.png) · [흩어진 서류와 업무 폴더](Previews/OfficeClutter.png) · [세 방의 조명 비교](Previews/RoomLighting.png)
 
 S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함을 벽 쪽에 놓았다. 자재실 안쪽은 철망과 출입문으로 나누고 연구실의 복도 측과 실험대 옆에는 장비를 양쪽에서 볼 수 있는 유리벽을 조립했다. [철망 보관구역](FenceKit/FenceKit.blend) · [유리벽과 연구 장비](GlassLab/GlassLab.blend)
 

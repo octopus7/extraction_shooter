@@ -17,7 +17,7 @@ import tempfile
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import FAMILIES, SOURCE, compile_layout
+from assemble_layout import FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout
 
 MESH_FOLDER = "/Game/Environment/TutorialResearchFacility/Meshes"
 
@@ -97,18 +97,26 @@ def spawn(actor_type, label, group, point, yaw=0, pitch=0):
 def light_map(layout, center):
     for index, row in enumerate(layout["lights"]):
         label = f"Practical_{index:02}_{row['group']}"
-        light = spawn(u.PointLight, label, "Lighting", row["xyz"]).light_component
+        actor = spawn(u.SpotLight if "target" in row else u.PointLight, label, "Lighting", row["xyz"])
+        light = actor.light_component
         light.set_mobility(u.ComponentMobility.MOVABLE)
+        if "target" in row:
+            actor.set_actor_rotation(u.MathLibrary.find_look_at_rotation(cm(row["xyz"]), cm(row["target"])), False)
+            light.set_editor_property("inner_cone_angle", 27.0)
+            light.set_editor_property("outer_cone_angle", 52.0)
         light.set_editor_property("intensity_units", u.LightUnits.LUMENS)
         light.set_intensity(row["lumens"])
         light.set_editor_property("attenuation_radius", row["radius_m"] * 100)
         light.set_editor_property("source_radius", 10.0)
-        light.set_editor_property("cast_shadows", False)
-        light.set_editor_property("use_temperature", True)
-        light.set_editor_property("temperature", 3900.0 if row["warm"] else 5100.0)
+        # Hall spots face the floor. Reserve the local shadow map for the railing silhouette.
+        light.set_editor_property("cast_shadows", row.get("pool") == "overlook")
+        if "rgb" in row:
+            light.set_light_color(u.LinearColor(*row["rgb"], 1))
+        light.set_editor_property("use_temperature", "rgb" not in row)
+        light.set_editor_property("temperature", row.get("kelvin", 3900.0 if row["warm"] else 5100.0))
     for label, pitch, yaw, intensity, rgb, shadows in (
-        ("Overhead_Bounce", -61, -43, 2.7, (.86, .91, 1), True),
-        ("Soft_Fill", -47, 135, .85, (1, .91, .78), False),
+        ("Overhead_Bounce", -61, -43, 1.65, (.86, .91, 1), True),
+        ("Soft_Fill", -47, 135, .82, (1, .91, .78), False),
     ):
         actor = spawn(u.DirectionalLight, label, "Lighting", (*center, 15), yaw, pitch)
         light = actor.light_component
@@ -125,8 +133,16 @@ def light_map(layout, center):
         "override_auto_exposure_method": True, "auto_exposure_method": u.AutoExposureMethod.AEM_MANUAL,
         "override_auto_exposure_bias": True, "auto_exposure_bias": -1.10,
         "override_auto_exposure_apply_physical_camera_exposure": True, "auto_exposure_apply_physical_camera_exposure": False,
+        "override_bloom_intensity": True, "bloom_intensity": 0.0,
+        "override_film_grain_intensity": True, "film_grain_intensity": 0.0,
     }.items():
         settings.set_editor_property(name, value)
+    void_pass = u.load_asset("/Game/Environment/TutorialResearchFacility/Materials/M_TRF_ExteriorVoid")
+    if not void_pass:
+        raise FileNotFoundError("Missing facility exterior post-process material")
+    blendables = u.WeightedBlendables()
+    blendables.set_editor_property("array", [u.WeightedBlendable(weight=1.0, object=void_pass)])
+    settings.set_editor_property("weighted_blendables", blendables)
     volume.set_editor_property("settings", settings)
 
 
@@ -137,7 +153,7 @@ def overview(layout, center):
     camera.set_actor_rotation(rotation, False)
     component = camera.camera_component
     component.set_editor_property("projection_mode", u.CameraProjectionMode.ORTHOGRAPHIC)
-    floors = [r["location_m"] for r in layout["meshes"] if r["key"] == "Floor2"]
+    floors = [r["location_m"] for r in layout["meshes"] if r["key"] in FLOOR_MODULES]
     # Keep the shipped overview framing for its layout, and include larger or translated variants.
     half_w = max(abs(y-cy)+1 for _, y, _ in floors)
     half_h = max(abs(x-cx)+1 for x, _, _ in floors)
@@ -172,7 +188,10 @@ def populate(world, layout, meshes):
         component.set_static_mesh(meshes[row["key"]])
         component.set_mobility(u.ComponentMobility.STATIC)
         component.set_editor_property("generate_overlap_events", False)
-        if row["key"] in ("FloodWater2", "FloorCableRun"):
+        if "lamp_rgb" in row:
+            # Zero-initialised custom data keeps ordinary fixtures white.
+            component.set_default_custom_primitive_data_vector3(0, u.Vector(*(v-1 for v in row["lamp_rgb"])))
+        if row["key"] in NONBLOCKING:
             component.set_collision_profile_name("NoCollision")
             component.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
             actor.set_actor_enable_collision(False)

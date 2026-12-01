@@ -1,4 +1,6 @@
 {
+  "hall_floor": "CorridorSlab2",
+  "floor_hardware": true,
   "service_bay": true,
   "mechanical_services": true,
   "overlook_near": [-1,-2],
@@ -15,11 +17,14 @@
         ["StaffLocker",1.4,0.46,0,180],
         ["WaterCooler",4.4,0.50,0,180],
         ["WaterJug",5.25,0.54,0,160],
-        ["FloorPlant",0.8,4.55,0,20]
+        ["FloorPlant",0.8,4.55,0,20],
+        ["PaperSpill",2.05,1.55,0,31]
       ]
     },
     {
       "name": "Lab",
+      "fixture_rgb": [0.46, 1.0, 0.59],
+      "floor_module": "LabTileFloor2",
       "bounds": [8,-12,16,-4],
       "door_offset": 2,
       "windows": true,
@@ -35,12 +40,15 @@
         ["GlassWall2",2,2.4,0,0],
         ["GlassWall2",4,2.4,0,0],
         ["Glovebox",2.2,1.12,0,180],
-        ["Centrifuge",4.65,1.28,0,176]
+        ["Centrifuge",4.65,1.28,0,176],
+        ["BioWorkstation",3.75,5.0,0,0],
+        ["PaperSpill",5.88,4.54,0,-22]
       ],
       "desktop": [
         ["DocumentTray",-0.72,0.04,0.78,0],
         ["DeskPlant",0.74,0.18,0.78,17],
-        ["EnamelMug",0.62,-0.22,0.78,-24]
+        ["EnamelMug",0.62,-0.22,0.78,-24],
+        ["ShiftFolder",0.02,-0.12,0.78,-12]
       ]
     },
     {
@@ -63,6 +71,46 @@
         ["GasPipeBarrier",7.76,0.52,0,180],
         ["PowerPanel",0.008,6.68,1.58,90]
       ]
+    },
+    {
+      "name": "Systems",
+      "fixture_rgb": [0.15, 0.74, 1.0],
+      "bounds": [-2,2,6,8],
+      "floor_module": "ClinicTileFloor2",
+      "door_offset": 2,
+      "windows": true,
+      "fixtures": [[0.015,3.3,2.46,90],[5.65,5.98,2.5,0]],
+      "props": [
+        ["ServerRack",1.18,3.30,0,90],
+        ["ServerRack",1.18,4.70,0,90],
+        ["PowerSwitchboard",3.46,5.56,0,0],
+        ["PowerSwitchboard",5.04,5.56,0,0],
+        ["LabDesk",7.41,3.1,0,-90],
+        ["WorkChair",6.32,3.25,0,85],
+        ["FileCabinet",7.45,4.84,0,-90],
+        ["PaperSpill",5.76,2.51,0,116]
+      ],
+      "desktop": [["DocumentTray",-0.59,0.04,0.78,13],["ShiftFolder",0.04,-0.09,0.78,22],["EnamelMug",0.58,-0.15,0.78,0]]
+    },
+    {
+      "name": "Clinic",
+      "fixture_rgb": [1.0, 0.43, 0.26],
+      "bounds": [-8,16,0,22],
+      "floor_module": "ClinicTileFloor2",
+      "door_offset": 2,
+      "windows": false,
+      "fixtures": [[0.015,3.1,2.4,90],[5.86,5.98,2.52,0]],
+      "props": [
+        ["ExamCouch",1.93,4.15,0,90],
+        ["PrivacyScreen",3.13,3.93,0,90],
+        ["LabDesk",6.14,5.49,0,0],
+        ["WorkChair",6.17,4.31,0,180],
+        ["StaffLocker",0.92,0.54,0,180],
+        ["LabSink",7.49,2.04,0,-90],
+        ["FloorPlant",0.68,2.16,0,0],
+        ["PaperSpill",5.23,4.43,0,53]
+      ],
+      "desktop": [["DocumentTray",-0.6,0.08,0.78,0],["ShiftFolder",0.04,-0.16,0.78,-18],["DeskPlant",0.65,0.15,0.78,0]]
     }
   ]
 }

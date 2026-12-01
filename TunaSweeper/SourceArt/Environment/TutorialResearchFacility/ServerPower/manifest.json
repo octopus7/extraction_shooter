@@ -1,0 +1,195 @@
+{
+  "units": "metres",
+  "axis_contract": "Source +X north, +Y east, +Z up. Per-mesh identity FBX export mirrors Y then reverses winding, -Y forward / +Z up. Source gallery offsets are independent of the FBX placement origins.",
+  "paint": "Two independent original ImageGen sRGB hardware plates, each remapped to its own single 1024 square atlas. The server locator lights use its alpha as an emissive mask.",
+  "paint_prompts": {
+    "ServerRack": "One flat orthographic left-hand bank of varied graphite rack units with drive caddies, RJ45 sockets and subdued green diodes. A round axial fan grille above a graphite powder-coat material swatch on the right. Separate contiguous UV paint regions and no lettering.",
+    "PowerSwitchboard": "Four orthographic quadrants: cream analog gauge with needle and arc scale, a neutral ivory enamel swatch, a graphite two-pole breaker face and dark folded-steel louvers. Quiet wear, no letters or numerals."
+  },
+  "assets": [
+    {
+      "key": "ServerRack",
+      "name": "SM_TRF_ServerRack",
+      "mesh": "Models/SM_TRF_ServerRack.fbx",
+      "model": "Models/SM_TRF_ServerRack.fbx",
+      "texture": "Textures/T_TRF_ServerRack_BC.png",
+      "material": "M_TRF_ServerRack",
+      "materials": [
+        "M_TRF_ServerRack"
+      ],
+      "material_slots": 1,
+      "roughness": 0.53,
+      "metallic": 0.28,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 1.0,
+      "triangles": 3860,
+      "vertices": 2100,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 8320,
+      "triangle_uv_count": 11580,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.425,
+        -0.5,
+        0,
+        0.425,
+        0.5,
+        1.95
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_ServerRack_00",
+          "bounds_m": [
+            -0.425,
+            -0.5,
+            0,
+            0.425,
+            0.5,
+            1.95
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -0.425,
+            -0.5,
+            0
+          ],
+          [
+            0.425,
+            0.5,
+            1.95
+          ]
+        ]
+      ],
+      "pivot": "Floor centre. The removable equipment faces and the patch bays face local -Y.",
+      "front_axis": "-Y",
+      "emissive_mask": "Base-colour alpha isolates the mint activity and locator lights. Material remains opaque.",
+      "features": "Ten serviceable server and patch modules, two connected patch leads, side and rear access, two top fan cartridges and a channel of locator diodes."
+    },
+    {
+      "key": "PowerSwitchboard",
+      "name": "SM_TRF_PowerSwitchboard",
+      "mesh": "Models/SM_TRF_PowerSwitchboard.fbx",
+      "model": "Models/SM_TRF_PowerSwitchboard.fbx",
+      "texture": "Textures/T_TRF_PowerSwitchboard_BC.png",
+      "material": "M_TRF_PowerSwitchboard",
+      "materials": [
+        "M_TRF_PowerSwitchboard"
+      ],
+      "material_slots": 1,
+      "roughness": 0.58,
+      "metallic": 0.16,
+      "masked": false,
+      "two_sided": false,
+      "emissive_strength": 0,
+      "triangles": 3840,
+      "vertices": 2104,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 8508,
+      "triangle_uv_count": 11520,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "bounds_m": [
+        -0.75,
+        -0.275,
+        0,
+        0.75,
+        0.275,
+        1.65
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "collision_count": 1,
+      "ucx_count": 1,
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_PowerSwitchboard_00",
+          "bounds_m": [
+            -0.75,
+            -0.275,
+            0,
+            0.75,
+            0.275,
+            1.65
+          ]
+        }
+      ],
+      "collision_boxes": [
+        [
+          [
+            -0.75,
+            -0.275,
+            0
+          ],
+          [
+            0.75,
+            0.275,
+            1.65
+          ]
+        ]
+      ],
+      "pivot": "Floor centre. Breaker doors, analog meters and disconnect face local -Y.",
+      "front_axis": "-Y",
+      "features": "Two folded-steel enamel bays, inclined ceramic instrument fascia, three analog meter faces, twelve molded breakers, a rotary disconnect, front return grilles and raised linear roof vents."
+    }
+  ],
+  "validation": {
+    "method": "Blender 4.5 fresh source open and independent FBX import. Checked extents, winding, manifold meshes, simple convex hulls, colour space, packed map hashes, triangle count and UVs.",
+    "assets": {
+      "ServerRack": {
+        "triangles": 3860,
+        "vertices": 2100,
+        "hulls": 1,
+        "source_uv_triangle_area_min": {
+          "UVMap": 2.5936531145021036e-08,
+          "LightmapUV": 7.368932131157635e-09
+        },
+        "fbx_sha256": "1af9798355ba61b4e32cb639b6100beda28daf9c6ab66706f12125a3512a300b",
+        "fbx_uv_triangle_area_min": {
+          "UVMap": 2.5936531145021036e-08,
+          "LightmapUV": 7.368932131157635e-09
+        },
+        "max_fbx_position_error_m": 6.664001972467304e-08
+      },
+      "PowerSwitchboard": {
+        "triangles": 3840,
+        "vertices": 2104,
+        "hulls": 1,
+        "source_uv_triangle_area_min": {
+          "UVMap": 2.2751939354748174e-07,
+          "LightmapUV": 3.567469519794031e-08
+        },
+        "fbx_sha256": "63f38530fd6472ad2fcb627795c0b21d44a288d086f81512fba64460b2a40f4a",
+        "fbx_uv_triangle_area_min": {
+          "UVMap": 2.2751939354748174e-07,
+          "LightmapUV": 3.567469519794031e-08
+        },
+        "max_fbx_position_error_m": 6.705522537231445e-08
+      }
+    }
+  }
+}

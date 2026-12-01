@@ -69,6 +69,23 @@ class WalkTest:
         self.names = (["EntryFoyer", "EntryThreshold", "EntryLanding", "EntryRampFoot"] + turns +
                       ["ExitRampFoot", "ExitLanding", "ExitThreshold", "ExitFoyer"])
         assert len(self.names) == len(self.points)
+        # Cross the threshold onto each authored finish and return to the hall.
+        finishes = {room["name"] for room in self.layout["rooms"] if room.get("floor_module")}
+        for door in self.layout["doorways"]:
+            if door["room"] not in finishes:
+                continue
+            x, y = door["centre"]
+            nx, ny = door["into"]
+            hall = ((x - 2*nx)*100, (y - 2*ny)*100, 0)
+            interior = ((x + 1.7*nx)*100, (y + 1.7*ny)*100, 0)
+            for i, (a, b) in enumerate(zip(self.points, self.points[1:])):
+                if abs(math.dist(a, hall) + math.dist(hall, b) - math.dist(a, b)) < .01:
+                    self.points[i+1:i+1] = [hall, interior, hall]
+                    name = door["room"]
+                    self.names[i+1:i+1] = [name+"Approach", name+"Floor", name+"Return"]
+                    break
+            else:
+                raise AssertionError(f"Missing walk route to {door['room']}")
         bay = self.layout.get("flood_bay")
         if bay:
             x,y = bay["center"]

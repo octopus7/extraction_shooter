@@ -1,0 +1,148 @@
+{
+  "unit": "metres",
+  "source": "FloorHardware.blend. Named part vertex groups permit selection of individual components. Gallery placement is independent of the exported placement datum.",
+  "export": "Source X north, Y east, Z up. FBX uses mirrored local Y, reversed winding, -Y forward and +Z up at identity. Collision hulls are included only when listed.",
+  "paint": "Original built-in ImageGen powder-coated steel and brushed stainless stocks. Dedicated opaque 1024 px color, tangent-space OpenGL normal and linear roughness maps per asset. Hatch tread embossing is authored in calibrated relief; the drain apertures are mesh geometry.",
+  "paint_prompts": {
+    "FloorHatch": "Use case: product-mockup. Create a square 1024 \u00d7 1024 seamless full-frame material scan, a physically based game texture source, with a flat orthographic macro view of one .75m sheet of pressed cold-rolled steel. Its original dark graphite, faintly petrol-blue grey powder coating is rubbed smooth and slightly lighter at sporadic scuffs. Satin low sheen steel, subtle irregular mill streaks run left to right, short fine soft scratches clustered occasionally. Tactile microscopic hammered surface, restrained, cared for but used. Uniform diffuse ambient illumination, gentle variation in albedo, with no directional specular stripe, no highlight, vignette or cast shadow. Fill every pixel with this single uninterrupted material. No seams, panels, borders, bolts, fittings, parallel grooves, holes, stripes, raised lozenges, stains, images, lettering or marks. Technical photographic sample, medium-dark charcoal grey, aligned with horizontal axis, cool neutral lighting.",
+    "LinearDrain2": "Use case: product-mockup. A full-frame flat orthographic square 1024 \u00d7 1024 seamless PBR base color MATERIAL SCAN of a 0.60-meter piece of lightly used satin-finished stainless steel rolled stock in laboratory service. Fine horizontal linear brush finish and subdued irregular scuffing from years of cleaning. Low-contrast diffuse medium pewter, just a trace of neutral cool grey. Surface is all one sheet and genuinely subdued without mirror reflections or shiny gradients. A few long fine rubbed streaks, broad extremely subtle variation and faint differently brushed zones, no repeated geometric patterns. Uniform broad cross-polarized diffuse ambient light; no subject, edges, panels, shapes, puddles, pitting, holes, labels, screws, black lines, objects, text, border, vignette or cast shadows. Visually continuous across all four edges. Fill all pixels with the metal, normal lens pointing straight down."
+  },
+  "assets": [
+    {
+      "key": "FloorHatch",
+      "name": "SM_TRF_FloorHatch",
+      "model": "Models/SM_TRF_FloorHatch.fbx",
+      "mesh": "Models/SM_TRF_FloorHatch.fbx",
+      "texture": "Textures/T_TRF_FloorHatch_BC.png",
+      "normal_texture": "Textures/T_TRF_FloorHatch_N.png",
+      "roughness_texture": "Textures/T_TRF_FloorHatch_R.png",
+      "normal_format": "OpenGL tangent space (+Y)",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "a9584e8a0a07ca3b65c21637f65c2d94c4f573348c7189667d43d81fd3680198",
+      "normal_texture_sha256": "74ef80b8d01a667ad77fc5fea3471491cb5e44e6e67b3c7ad6b944e8933c1e40",
+      "roughness_texture_sha256": "79b83cd1bbcee136587a016d10ba73591f18938933c5e81eae484efdf5b23f57",
+      "material": "M_TRF_FloorHatch",
+      "materials": [
+        "M_TRF_FloorHatch"
+      ],
+      "material_slots": 1,
+      "roughness": 0.58,
+      "metallic": 0.42,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "pivot": "Center of the footprint at supporting floor elevation.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -0.375,
+        -0.3,
+        -0.002,
+        0.375,
+        0.3,
+        0.005345
+      ],
+      "dimensions_m": [
+        0.75,
+        0.6,
+        0.007345
+      ],
+      "triangles": 1414,
+      "vertices": 914,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 2854,
+      "triangle_uv_count": 4242,
+      "minimum_triangle_uv_area": 4.030231935e-07,
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "construction": "Graphite steel safety tread with two pressed handle cups, folding flush bails and six recessed socket fixings. The cover overlays an existing solid floor."
+    },
+    {
+      "key": "LinearDrain2",
+      "name": "SM_TRF_LinearDrain2",
+      "model": "Models/SM_TRF_LinearDrain2.fbx",
+      "mesh": "Models/SM_TRF_LinearDrain2.fbx",
+      "texture": "Textures/T_TRF_LinearDrain2_BC.png",
+      "normal_texture": "Textures/T_TRF_LinearDrain2_N.png",
+      "roughness_texture": "Textures/T_TRF_LinearDrain2_R.png",
+      "normal_format": "OpenGL tangent space (+Y)",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "a92bc85c0dfd843ab8e0583db7bcbdbbdeee553155d2e269bd73941a36eeb984",
+      "normal_texture_sha256": "9dd51f9b9ff1e15ee67f1ea525298b8f09ab83d63d7191da6887565e49dbdded",
+      "roughness_texture_sha256": "d1a741de24960cedca82045f3e0d998ac9d0eede4dec91b41a606ab75e89a1c0",
+      "material": "M_TRF_LinearDrain2",
+      "materials": [
+        "M_TRF_LinearDrain2"
+      ],
+      "material_slots": 1,
+      "roughness": 0.44,
+      "metallic": 0.7,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "pivot": "Center of the 2.000 m length at its supporting floor. Local X is the joining axis.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -1.0,
+        -0.08,
+        -0.0022,
+        1.0,
+        0.08,
+        0.0056
+      ],
+      "dimensions_m": [
+        2.0,
+        0.16,
+        0.0078
+      ],
+      "triangles": 3436,
+      "vertices": 2859,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 8064,
+      "triangle_uv_count": 10308,
+      "minimum_triangle_uv_area": 2.028471135e-05,
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "construction": "Four individually removable brushed stainless grates, 88 punched heel-safe slots over a dark inset drain pan, rolled side rails and eight socket retaining screws. Ends butt on local X at +/-1 m."
+    }
+  ]
+}

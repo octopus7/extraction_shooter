@@ -1,0 +1,367 @@
+{
+  "unit": "metres",
+  "source": "ClinicalWork.blend. Named part vertex groups permit selection of individual components. Gallery placement is independent of the exported placement datum.",
+  "export": "Source X north, Y east, Z up. FBX uses mirrored local Y, reversed winding, -Y forward and +Z up at identity. Collision hulls are included only when listed.",
+  "paint": "Three separately generated built-in ImageGen six-swatch color stocks. Individual UV atlases and corresponding tangent-space OpenGL normals and linear roughness maps distinguish cloth grain, paper and resin from satin metal. Carrier lid wells are registered across all three maps.",
+  "paint_prompts": {
+    "BioWorkstation": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: pale warm gray-green institutional powder-coated steel enamel. TOP CENTER: dark cool charcoal resin bench top, fine diffuse aggregate and pale infrequent swipes. TOP RIGHT: desaturated blue-green cast microscope enamel. BOTTOM LEFT: neutral satin aluminum with gentle horizontal brushing. BOTTOM CENTER: very dark almost charcoal machined black optic housing with fine straight mill grain, no grooves. BOTTOM RIGHT: pale neutral ivory translucent laboratory polymer, softly mottled matte surface. Strict two-by-three material sample grid.",
+    "ExamCouch": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: desaturated muted sea-green medical vinyl upholstery, subtly pebbled fine leatherette; keep color medium-low saturation and deep teal. TOP CENTER: muted light warm gray-beige steel enamel from a trolley frame, fine practical scratches. TOP RIGHT: off-white disposable examination couch tissue paper, very fine paper fiber and subtle transverse embossing. BOTTOM LEFT: satin nickel lightly scuffed metal tube, faint hairline brushing. BOTTOM CENTER: dark graphite gray medium rubber, flat cast texture. BOTTOM RIGHT: warm charcoal-brown seat underside phenolic composite. No stitching or objects, full-bleed six precise swatches.",
+    "PrivacyScreen": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: uninterrupted muted blue-green dusty sage healthcare privacy-curtain cloth, fine clean cotton-drill weave, no folds or lighting. TOP CENTER: slightly paler green-gray bound twill edging for institutional curtains, fine vertical weave. TOP RIGHT: satin brushed aluminum tube stock, a horizontal hairline finish. BOTTOM LEFT: pale gray-green powder-coated frame enamel with sparse nail scratches. BOTTOM CENTER: matte graphite cast-rubber wheel material, subtle mottling. BOTTOM RIGHT: medium silver aged plated hinge alloy, gently scuffed soft neutral satin surface. Six exact cells. No hanging curtain, furniture, icons, highlights or text."
+  },
+  "assets": [
+    {
+      "key": "BioWorkstation",
+      "name": "SM_TRF_BioWorkstation",
+      "model": "Models/SM_TRF_BioWorkstation.fbx",
+      "mesh": "Models/SM_TRF_BioWorkstation.fbx",
+      "texture": "Textures/T_TRF_BioWorkstation_BC.png",
+      "normal_texture": "Textures/T_TRF_BioWorkstation_N.png",
+      "roughness_texture": "Textures/T_TRF_BioWorkstation_R.png",
+      "normal_format": "OpenGL tangent space (+Y)",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "79165221e1603312566fd95b1ce5463b3b368716f3b41b665dd753e6b31cc712",
+      "normal_texture_sha256": "47ac321cfbfa9277c2f341df4095df949bd53b65fcb58558981e85098597d7e8",
+      "roughness_texture_sha256": "6d12b0ab943b7ce35c4e72439dfd369911a4cc200517c6c001c02092652e0090",
+      "material": "M_TRF_BioWorkstation",
+      "materials": [
+        "M_TRF_BioWorkstation"
+      ],
+      "material_slots": 1,
+      "roughness": 0.58,
+      "metallic": 0.17,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "pivot": "Center of the worktop footprint at floor elevation. The drawers and microscope controls face local -Y.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -1.0,
+        -0.403496,
+        0.0,
+        1.0,
+        0.4,
+        1.440385
+      ],
+      "dimensions_m": [
+        2.0,
+        0.803496,
+        1.440385
+      ],
+      "triangles": 5044,
+      "vertices": 2670,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 9428,
+      "triangle_uv_count": 15132,
+      "minimum_triangle_uv_area": 4.11776746e-08,
+      "collision_count": 3,
+      "collision_boxes": [
+        [
+          [
+            -0.994,
+            -0.392,
+            0
+          ],
+          [
+            0.994,
+            0.392,
+            0.927
+          ]
+        ],
+        [
+          [
+            -0.581,
+            -0.199,
+            0.927
+          ],
+          [
+            -0.156,
+            0.241,
+            1.446
+          ]
+        ],
+        [
+          [
+            0.141,
+            -0.205,
+            0.927
+          ],
+          [
+            0.834,
+            0.211,
+            1.063
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_BioWorkstation_00",
+          "part": "Workstation and drawer frame",
+          "bounds_m": [
+            -0.994,
+            -0.392,
+            0,
+            0.994,
+            0.392,
+            0.927
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_BioWorkstation_01",
+          "part": "Microscope",
+          "bounds_m": [
+            -0.581,
+            -0.199,
+            0.927,
+            -0.156,
+            0.241,
+            1.446
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_BioWorkstation_02",
+          "part": "Closed sample carriers",
+          "bounds_m": [
+            0.141,
+            -0.205,
+            0.927,
+            0.834,
+            0.211,
+            1.063
+          ]
+        }
+      ],
+      "collision_profile": "BlockAll",
+      "auto_generate_collision": false,
+      "can_affect_navigation": true,
+      "construction": "Epoxy bench, steel drawer pedestal, open mid shelf, compound binocular microscope with four objective barrels, stage and twin focus controls, plus two closed indexed sample carriers."
+    },
+    {
+      "key": "ExamCouch",
+      "name": "SM_TRF_ExamCouch",
+      "model": "Models/SM_TRF_ExamCouch.fbx",
+      "mesh": "Models/SM_TRF_ExamCouch.fbx",
+      "texture": "Textures/T_TRF_ExamCouch_BC.png",
+      "normal_texture": "Textures/T_TRF_ExamCouch_N.png",
+      "roughness_texture": "Textures/T_TRF_ExamCouch_R.png",
+      "normal_format": "OpenGL tangent space (+Y)",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "d62a1ae0abecd1b466c27a9d85f053c744e92f3762b26697a9fff8081880bf86",
+      "normal_texture_sha256": "0e9525cf315558cde78b5f9664c3ec6d8520a19a7c85ced7b4d787c10edadcc0",
+      "roughness_texture_sha256": "294b27b08b04ea875f75b46c62c37b6b366eaa31dc19e663fe6aadf8dfd7b3ad",
+      "material": "M_TRF_ExamCouch",
+      "materials": [
+        "M_TRF_ExamCouch"
+      ],
+      "material_slots": 1,
+      "roughness": 0.56,
+      "metallic": 0.13,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "pivot": "Center of the nominal 1.90 by 0.75 m footprint at floor elevation. Adjustable head at local +X.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -0.9501,
+        -0.3746,
+        0.0,
+        0.949,
+        0.3746,
+        0.972714
+      ],
+      "dimensions_m": [
+        1.8991,
+        0.7492,
+        0.972714
+      ],
+      "triangles": 4584,
+      "vertices": 2439,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 8440,
+      "triangle_uv_count": 13752,
+      "minimum_triangle_uv_area": 1.153320106e-09,
+      "collision_count": 2,
+      "collision_boxes": [
+        [
+          [
+            -0.948,
+            -0.373,
+            0
+          ],
+          [
+            0.927,
+            0.373,
+            0.783
+          ]
+        ],
+        [
+          [
+            0.444,
+            -0.362,
+            0.783
+          ],
+          [
+            0.91,
+            0.362,
+            0.967
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_ExamCouch_00",
+          "part": "Main upholstered couch and lift frame",
+          "bounds_m": [
+            -0.948,
+            -0.373,
+            0,
+            0.927,
+            0.373,
+            0.783
+          ]
+        },
+        {
+          "name": "UCX_SM_TRF_ExamCouch_01",
+          "part": "Raised adjustable back",
+          "bounds_m": [
+            0.444,
+            -0.362,
+            0.783,
+            0.91,
+            0.362,
+            0.967
+          ]
+        }
+      ],
+      "collision_profile": "BlockAll",
+      "auto_generate_collision": false,
+      "can_affect_navigation": true,
+      "construction": "Mobile upholstered examination couch with welted seat and raised head cushion, attached paper roll and drape, paired scissor frames, a lift ram, brake pedal and four casters."
+    },
+    {
+      "key": "PrivacyScreen",
+      "name": "SM_TRF_PrivacyScreen",
+      "model": "Models/SM_TRF_PrivacyScreen.fbx",
+      "mesh": "Models/SM_TRF_PrivacyScreen.fbx",
+      "texture": "Textures/T_TRF_PrivacyScreen_BC.png",
+      "normal_texture": "Textures/T_TRF_PrivacyScreen_N.png",
+      "roughness_texture": "Textures/T_TRF_PrivacyScreen_R.png",
+      "normal_format": "OpenGL tangent space (+Y)",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "0234659f32453b74a51a87081de4a201f39fe84737b73477d904b3ba15a0ef14",
+      "normal_texture_sha256": "b41c3b09e5f516540daa77ce25997217271e87b04a35b936df854a767b2eafd2",
+      "roughness_texture_sha256": "e829a67351e8503c684dfb7122be9c121aeba8015aa8ed88ccb3f685fae027a1",
+      "material": "M_TRF_PrivacyScreen",
+      "materials": [
+        "M_TRF_PrivacyScreen"
+      ],
+      "material_slots": 1,
+      "roughness": 0.68,
+      "metallic": 0.13,
+      "masked": false,
+      "two_sided": false,
+      "translucent": false,
+      "emissive_strength": 0,
+      "blend_mode": "opaque",
+      "opacity_source": "opaque",
+      "pivot": "Center of the opened footprint at floor elevation. The presentation face is local -Y.",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "front": "-Y",
+      "mount": "floor",
+      "unit": "m",
+      "bounds_m": [
+        -0.711,
+        -0.193,
+        0.0,
+        0.711,
+        0.193,
+        1.5
+      ],
+      "dimensions_m": [
+        1.422,
+        0.386,
+        1.5
+      ],
+      "triangles": 7248,
+      "vertices": 3920,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 13536,
+      "triangle_uv_count": 21744,
+      "minimum_triangle_uv_area": 1.732527011e-09,
+      "collision_count": 1,
+      "collision_boxes": [
+        [
+          [
+            -0.695,
+            -0.167,
+            0
+          ],
+          [
+            0.695,
+            0.166,
+            1.498
+          ]
+        ]
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_TRF_PrivacyScreen_00",
+          "part": "Folded privacy screen footprint",
+          "bounds_m": [
+            -0.695,
+            -0.167,
+            0,
+            0.695,
+            0.166,
+            1.498
+          ]
+        }
+      ],
+      "collision_profile": "BlockAll",
+      "auto_generate_collision": false,
+      "can_affect_navigation": true,
+      "construction": "Three articulated leaves with gathered double-sided closed cloth surfaces, woven edge bindings, five snap suspension straps per leaf, paired lift-off hinge barrels, rounded aluminum frames and stabilizing caster feet."
+    }
+  ]
+}

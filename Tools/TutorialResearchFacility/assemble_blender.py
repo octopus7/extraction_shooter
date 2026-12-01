@@ -22,6 +22,7 @@ def catalog():
     for group in FAMILIES:
         family = SOURCE / group
         rows = json.loads((family / "manifest.json").read_text(encoding="utf-8-sig"))["assets"]
+        specs = {row["key"]: row for row in rows}
         names = [r["name"] for r in rows]
         with bpy.data.libraries.load(str(family / f"{group}.blend"), link=True) as (available, loaded):
             assert set(names) <= set(available.objects), (group, set(names) - set(available.objects))
@@ -31,14 +32,20 @@ def catalog():
             assert key not in templates and len(obj.data.materials) == 1, key
             mat = obj.data.materials[0]
             textures = {n.image for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
-            assert len(textures) == 1 and mat not in materials and not images.intersection(textures), key
+            assert mat not in materials and not images.intersection(textures), key
             materials.add(mat)
             images.update(textures)
-            tex = textures.pop()
-            file = family / "Textures" / f"T_TRF_{key}_BC.png"
-            digest = hashlib.sha256(file.read_bytes()).hexdigest()
-            assert file.is_file() and digest not in hashes and tex.size[0] > 0 and tex.size[1] > 0, key
-            hashes.add(digest)
+            maps = {Path(img.filepath.removeprefix("//")).name: img for img in textures}
+            spec = specs[key]
+            paths = [family / spec[role] for role in ("texture", "normal_texture", "roughness_texture") if role in spec]
+            assert set(maps) == {path.name for path in paths} and len(textures) == len(paths), key
+            for path in paths:
+                img = maps[path.name]
+                sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                assert sha not in hashes and all(img.size), (key, path)
+                hashes.add(sha)
+            tex = maps[paths[0].name]
+            digest = hashlib.sha256(paths[0].read_bytes()).hexdigest()
             me = obj.data
             uv = me.uv_layers[0]
             me.calc_loop_triangles()
@@ -101,18 +108,38 @@ def build(args):
         bpy.data.collections[p["group"]].objects.link(instance)
         instance.location = p["location_m"]
         instance.rotation_euler.z = math.radians(p["yaw"])
+        if "lamp_rgb" in p:
+            instance.color = (*p["lamp_rgb"], 1)
     for i, p in enumerate(layout["lights"]):
         color = (1, .74, .48) if p["warm"] else (.82, .91, 1)
-        lamp = light(scene, f'{p["group"]}_Light_{i:02}', "POINT", p["xyz"], color, p["lumens"] * .043)
-        lamp.data.shadow_soft_size = .35
-    sun = light(scene, "Overhead diffuse light", "SUN", (0, 0, 12), (1, .90, .78), 2.3)
+        if "target" in p:
+            color = {"hall": (.86,.92,1), "turn": (1,.76,.55), "reader": (1,.68,.42),
+                     "overlook": (.72,.86,1)}[p["pool"]]
+            lamp = light(scene, f'{p["group"]}_Pool_{i:02}', "SPOT", p["xyz"], color, p["lumens"] * .09)
+            lamp.rotation_euler = (Vector(p["target"]) - lamp.location).to_track_quat("-Z", "Y").to_euler()
+            lamp.data.spot_size, lamp.data.spot_blend = math.radians(104), .6
+            lamp.data.shadow_soft_size = .10
+            lamp.data.use_custom_distance, lamp.data.cutoff_distance = True, p["radius_m"]
+        else:
+            lamp = light(scene, f'{p["group"]}_Light_{i:02}', "POINT", p["xyz"], p.get("rgb", color), p["lumens"] * .043)
+            lamp.data.shadow_soft_size = .35
+    sun = light(scene, "Overhead diffuse light", "SUN", (0, 0, 12), (1, .90, .78), 1.45)
     sun.rotation_euler = tuple(math.radians(a) for a in (25, -32, -34))
     sun.data.angle = math.radians(16)
     scene.world = bpy.data.worlds.new("Facility ambient")
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes.get("Background")
     background.inputs["Color"].default_value = (.40, .46, .52, 1)
-    background.inputs["Strength"].default_value = .52
+    background.inputs["Strength"].default_value = .33
+    nodes, links = scene.world.node_tree.nodes, scene.world.node_tree.links
+    rays = nodes.new("ShaderNodeLightPath")
+    mix = nodes.new("ShaderNodeMixShader")
+    void = nodes.new("ShaderNodeBackground")
+    void.inputs["Color"].default_value = (0, 0, 0, 1)
+    links.new(rays.outputs["Is Camera Ray"], mix.inputs[0])
+    links.new(background.outputs[0], mix.inputs[1])
+    links.new(void.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.get("World Output").inputs["Surface"])
     positions = [p["location_m"] for p in layout["meshes"]]
     centre = [(min(p[i] for p in positions) + max(p[i] for p in positions)) / 2 for i in (0,1)]
     span = max(max(p[i] for p in positions) - min(p[i] for p in positions) for i in (0,1))
@@ -141,6 +168,7 @@ def build(args):
     scene.render.resolution_x, scene.render.resolution_y = 1840, 1040
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+    scene.render.dither_intensity = 0.0
     scene.view_settings.view_transform = "AgX"
     for area in bpy.context.screen.areas:
         if area.type == "VIEW_3D":
@@ -155,12 +183,6 @@ def build(args):
     if not args.previews:
         return
     args.previews.mkdir(parents=True, exist_ok=True)
-    # A neutral studio ground only appears in the review renders.
-    bpy.ops.mesh.primitive_plane_add(size=300, location=(cx, cy, -3.17 if layout["flood_bay"] else -.24))
-    ground = bpy.context.object
-    m = bpy.data.materials.new("Review backdrop")
-    m.diffuse_color = (.105, .13, .14, 1)
-    ground.data.materials.append(m)
     scene.render.filepath = str((args.previews / "FacilityOverview.png").resolve())
     bpy.ops.render.render(write_still=True)
     # Interior and stair reference shots are tied to this authored tutorial.
@@ -170,12 +192,16 @@ def build(args):
         ("ResearchRoom", (9.1,-5.0,2.18), (13.65,-8.55,1.10), 19),
         ("GlassLab", (11.9,-7.36,1.75), (11.0,-10.92,1.15), 21),
         ("ExhaustWall", (8.55,-7.6,1.8), (15.9,-7.7,2.8), 23),
-        ("FloorServices", (-5.5,13.35,1.6), (-1.5,15.35,.72), 20),
+        ("FloorServices", (6.78,-6.25,1.58), (4.61,-4.05,.68), 22),
         ("FloorCables", (5.7,-13.7,1.45), (6.05,-11.5,.04), 19),
         ("FenceStores", (-9.04,7.60,1.96), (-14.95,9.85,1.06), 22),
         ("FloodOverlook", (0.9,-.25,2.65), (-1.35,-5.65,-1.8), 18),
         ("StairAccess", (-2.86,-18.37,1.78), (-4.06,-24.22,1.87), 22),
         ("SecureStores", (-11.3,7.95,1.86), (-17.2,7.6,1.00), 22),
+        ("SystemsOffice", (1.75,3.05,3.70), (1.7,6.65,.68), 20),
+        ("ClinicOffice", (-4.15,16.45,4.55), (-4.25,20.35,.65), 22),
+        ("BioWorkstation", (13.35,-9.13,2.20), (11.71,-7.02,.97), 27),
+        ("LabThreshold", (5.45,-7.20,3.95), (8.75,-8.38,.14), 22),
     ]:
         scene.camera = camera(scene, title, eye, target, lens=lens)
         scene.render.resolution_x, scene.render.resolution_y = 1300, 780

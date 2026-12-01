@@ -1,0 +1,153 @@
+{
+  "unit": "metres",
+  "source": "OfficeClutter.blend. Each source mesh contains separately selectable named component vertex groups. Gallery translations do not affect the contact origin.",
+  "export": "Source geometry is in metres with a zero FBX origin. UnitScaleFactor 1 and model-node scale 100 convert metres to Unreal centimetres, matching Architecture/Floor2. Source Y is mirrored with reversed winding, -Y forward and +Z up. Both decorative props use NoCollision.",
+  "paint": "Independent original built-in ImageGen diffuse atlas for each prop. Geometry-only charts, rules and diagrams contain no written content.",
+  "paint_prompts": {
+    "PaperSpill": "An original opaque square 3D game BASE COLOR UV PAINT ATLAS, exactly THREE EQUAL COLUMNS by TWO EQUAL ROWS, six portrait material panels filling the entire canvas, no gaps, borders, page shapes or perspective. Source artwork for a small spill of old loose forms in a working institutional research building. TOP LEFT panel: a pale warm ivory paper bearing a light graphite-blue orthogonal technical floor plan, three room outlines and a couple of hatch blocks on a generous white margin. TOP CENTER panel: a pale chalk-grey printed agency form with a muted slate-teal header bar, a table of restrained fine rules and several soft grey rectangular filler bars. TOP RIGHT panel: eggshell office paper with a single grey-green longitudinal line graph, fine axes and a few straight horizontal ruling lines, very simple and sober, large light margins. All print is original purely NONVERBAL geometry: absolutely zero letters, numbers, pseudo-writing, tiny text, characters, logos or emblems. BOTTOM LEFT: continuous almost blank slightly creamy paper stock, faint natural fibers. BOTTOM CENTER: uninterrupted warm pale mustard manila file-divider stock, gently worn and softly fibrous. BOTTOM RIGHT: uninterrupted pale muted seafoam-blue grey index-divider stock, light matte understated fibre. Each of the six sections extends all the way to the exact specified rectangular edge. Every sheet and swatch viewed perfectly head-on and shadowless; no outlines of clipped papers, no gaps, no dark edge, no highlights, no shadows, no objects, no curling drawn on, no watermark. Flat even diffuse scans. Square canvas, each individual panel has a portrait paper proportion.",
+    "ShiftFolder": "Create an original opaque square PBR game BASE COLOR texture paint atlas for a used open office shift binder, its loose documents, pencil and clip. Exactly 3 equally wide columns and 2 equally high rows, six adjacent full-bleed rectangular material cells without gutters, borders, perspective or object silhouettes. TOP LEFT: ivory laboratory paper with an understated pale warm-grey incident chart, two medium-width grey-green printed header blocks, broad blank margin, fine divider rules and a small unobtrusive grey diagram of pipes and valves. TOP MIDDLE: separate cool-white shift log sheet carrying a teal-grey ruled grid, a single restrained rectangular title bar, four long horizontal grey writing lines, no script. TOP RIGHT: old off-white cream scrap paper, very faint barely-visible graph checks and one small mustard-colored block. The three paper prints must consist exclusively of lines, rectangles and geometric symbols; NO letters, NO numbers, NO pseudo-writing, NO words, logos or emblems. BOTTOM LEFT: original uniform faded dark slate-teal clothbound dossier cover fabric, tactile fine woven linen/buckram, mottled with subtle handling and soft rub wear. BOTTOM MIDDLE: continuous warm amber-yellow natural pencil lacquer/caramel kraft-dyed material, faint grain and rubs, saturated but restrained. BOTTOM RIGHT: hardware swatch split horizontally within its cell: its upper two thirds are uninterrupted satin nickel silver, finely brushed uniform soft grey; its bottom third is uninterrupted dark charcoal graphite-black, quiet and matte. Strict subdivisions at one-third and two-thirds width, centered halfway height; no shadows between swatches. All regions stretch to the very perimeter. Orthographic cross-polarized flat diffuse scans, faithfully controlled functional palette, no physical binder, pen or paper boundaries, no scene or watermark."
+  },
+  "assets": [
+    {
+      "key": "PaperSpill",
+      "name": "SM_TRF_PaperSpill",
+      "mesh": "Models/SM_TRF_PaperSpill.fbx",
+      "texture": "Textures/T_TRF_PaperSpill_BC.png",
+      "material": "M_TRF_PaperSpill",
+      "material_slots": 1,
+      "roughness": 0.82,
+      "metallic": 0,
+      "masked": false,
+      "two_sided": true,
+      "translucent": false,
+      "blend_mode": "opaque",
+      "emissive_strength": 0,
+      "triangles": 324,
+      "vertices": 254,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 968,
+      "triangle_uv_count": 972,
+      "minimum_triangle_uv_area": 0.000992396381,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "52d6f2924acaf5238e92a903a24c799e46296d077fc3c78d42e331616e94e81a",
+      "bounds_m": [
+        -0.45,
+        -0.325,
+        0.0,
+        0.45,
+        0.325,
+        0.03208
+      ],
+      "dimensions_m": [
+        0.9,
+        0.65,
+        0.03208
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "Middle of the XY footprint at the lowest contact with the floor or desk.",
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "components": [
+        "Loose graph at left",
+        "Bent spare inspection form",
+        "Small displaced page",
+        "Manila tabbed divider",
+        "Blue tabbed divider",
+        "Underlying plan copy",
+        "Fanned blank sheet",
+        "Shift report",
+        "Calibration graph",
+        "Active marked floor plan"
+      ]
+    },
+    {
+      "key": "ShiftFolder",
+      "name": "SM_TRF_ShiftFolder",
+      "mesh": "Models/SM_TRF_ShiftFolder.fbx",
+      "texture": "Textures/T_TRF_ShiftFolder_BC.png",
+      "material": "M_TRF_ShiftFolder",
+      "material_slots": 1,
+      "roughness": 0.69,
+      "metallic": 0.025,
+      "masked": false,
+      "two_sided": true,
+      "translucent": false,
+      "blend_mode": "opaque",
+      "emissive_strength": 0,
+      "triangles": 988,
+      "vertices": 560,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 2012,
+      "triangle_uv_count": 2964,
+      "minimum_triangle_uv_area": 0.000188206075,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "74ea6f1de4279d44f7370a57effae4feefb20618368c087da8e4aa2dac9ebbdd",
+      "bounds_m": [
+        -0.2,
+        -0.16,
+        0.0,
+        0.2,
+        0.16,
+        0.02245
+      ],
+      "dimensions_m": [
+        0.4,
+        0.32,
+        0.02245
+      ],
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "Middle of the XY footprint at the lowest contact with the floor or desk.",
+      "collision_count": 0,
+      "collision_boxes": [],
+      "collision": [],
+      "collision_profile": "NoCollision",
+      "auto_generate_collision": false,
+      "can_affect_navigation": false,
+      "components": [
+        "Left linen cover",
+        "Right linen cover",
+        "Flexible cloth spine",
+        "Nickel ring carrier",
+        "Left tucked inspection sheet",
+        "Diagonal document pocket",
+        "Blank lower leaf",
+        "Right shift log",
+        "Loose graph reminder",
+        "Ring near bottom",
+        "Ring near top",
+        "Foldback clip spring",
+        "Nickel clip handle left",
+        "Nickel clip handle right",
+        "Golden hexagonal pencil barrel",
+        "Worn pencil ferrule",
+        "Dark pencil end",
+        "Sharpened exposed wood",
+        "Graphite writing tip"
+      ]
+    }
+  ]
+}

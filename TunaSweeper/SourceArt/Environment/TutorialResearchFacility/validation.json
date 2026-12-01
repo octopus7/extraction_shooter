@@ -13,7 +13,10 @@
         1024,
         1024
       ],
-      "instances": 146
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 58
     },
     "Wall2": {
       "group": "Architecture",
@@ -25,7 +28,10 @@
         1024,
         1024
       ],
-      "instances": 110
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 118
     },
     "Wall1": {
       "group": "Architecture",
@@ -36,6 +42,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 8
     },
@@ -49,7 +58,10 @@
         1024,
         1024
       ],
-      "instances": 30
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 33
     },
     "CornerOut": {
       "group": "Architecture",
@@ -61,7 +73,10 @@
         1024,
         1024
       ],
-      "instances": 14
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 17
     },
     "Window2": {
       "group": "Architecture",
@@ -73,7 +88,10 @@
         1024,
         1024
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     },
     "DoorBay4": {
       "group": "Architecture",
@@ -85,7 +103,10 @@
         1024,
         1024
       ],
-      "instances": 3
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 5
     },
     "SecurityDoor": {
       "group": "Architecture",
@@ -97,7 +118,10 @@
         1024,
         1024
       ],
-      "instances": 3
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 5
     },
     "CardReader": {
       "group": "Architecture",
@@ -109,7 +133,10 @@
         512,
         512
       ],
-      "instances": 3
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 5
     },
     "WallLamp": {
       "group": "Architecture",
@@ -121,7 +148,10 @@
         1024,
         1024
       ],
-      "instances": 27
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 32
     },
     "LabDesk": {
       "group": "Furnishings",
@@ -133,7 +163,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     },
     "WorkChair": {
       "group": "Furnishings",
@@ -145,7 +178,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     },
     "LabSink": {
       "group": "Furnishings",
@@ -157,7 +193,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "Analyzer": {
       "group": "Furnishings",
@@ -168,6 +207,9 @@
       "texture_wh": [
         512,
         512
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -181,7 +223,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "DeskPlant": {
       "group": "Furnishings",
@@ -193,7 +238,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "FileCabinet": {
       "group": "Furnishings",
@@ -205,7 +253,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "DocumentTray": {
       "group": "Furnishings",
@@ -217,7 +268,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     },
     "StaffLocker": {
       "group": "Furnishings",
@@ -229,7 +283,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "WaterCooler": {
       "group": "Furnishings",
@@ -240,6 +297,9 @@
       "texture_wh": [
         512,
         512
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -253,6 +313,9 @@
         512,
         512
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "EnamelMug": {
@@ -265,7 +328,10 @@
         512,
         512
       ],
-      "instances": 1
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
     },
     "HeavySafe": {
       "group": "Access",
@@ -276,6 +342,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -289,6 +358,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "MaterialsBox": {
@@ -300,6 +372,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 4
     },
@@ -313,6 +388,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 2
     },
     "StairDoorFrame": {
@@ -324,6 +402,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 2
     },
@@ -337,6 +418,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 2
     },
     "Fence2": {
@@ -348,6 +432,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 3
     },
@@ -361,6 +448,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "FenceGateLeaf": {
@@ -372,6 +462,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -385,6 +478,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 5
     },
     "SupplyStillage": {
@@ -397,7 +493,10 @@
         1024,
         1024
       ],
-      "instances": 4
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     },
     "GlassWall2": {
       "group": "GlassLab",
@@ -408,6 +507,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 5
     },
@@ -421,6 +523,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "Centrifuge": {
@@ -432,6 +537,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -445,6 +553,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "FloodValvePipe": {
@@ -456,6 +567,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 1
     },
@@ -469,6 +583,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 1
     },
     "FloodGuardrail2": {
@@ -480,6 +597,9 @@
       "texture_wh": [
         512,
         512
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 3
     },
@@ -493,6 +613,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 9
     },
     "WallRiser2": {
@@ -504,6 +627,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 6
     },
@@ -517,6 +643,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 2
     },
     "ExhaustDuct2": {
@@ -528,6 +657,9 @@
       "texture_wh": [
         1024,
         1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
       ],
       "instances": 4
     },
@@ -541,6 +673,9 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 2
     },
     "GasPipeBarrier": {
@@ -553,15 +688,214 @@
         1024,
         1024
       ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
       "instances": 2
+    },
+    "LabTileFloor2": {
+      "group": "LabFloor",
+      "triangles": 20,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 16
+    },
+    "ClinicTileFloor2": {
+      "group": "LabFloor",
+      "triangles": 20,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 24
+    },
+    "CorridorSlab2": {
+      "group": "CorridorFloor",
+      "triangles": 36,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 72
+    },
+    "FloorHatch": {
+      "group": "FloorHardware",
+      "triangles": 1414,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 3
+    },
+    "LinearDrain2": {
+      "group": "FloorHardware",
+      "triangles": 3436,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 3
+    },
+    "ServerRack": {
+      "group": "ServerPower",
+      "triangles": 3860,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
+    },
+    "PowerSwitchboard": {
+      "group": "ServerPower",
+      "triangles": 3840,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 2
+    },
+    "BioWorkstation": {
+      "group": "ClinicalWork",
+      "triangles": 5044,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 3,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 1
+    },
+    "ExamCouch": {
+      "group": "ClinicalWork",
+      "triangles": 4584,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 2,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 1
+    },
+    "PrivacyScreen": {
+      "group": "ClinicalWork",
+      "triangles": 7248,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 1,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR",
+        "NORMAL",
+        "ROUGHNESS"
+      ],
+      "instances": 1
+    },
+    "PaperSpill": {
+      "group": "OfficeClutter",
+      "triangles": 324,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 4
+    },
+    "ShiftFolder": {
+      "group": "OfficeClutter",
+      "triangles": 988,
+      "source_uv_channels": 2,
+      "render_uv_channels": 3,
+      "simple_collision": 0,
+      "texture_wh": [
+        1024,
+        1024
+      ],
+      "texture_maps": [
+        "BASE_COLOR"
+      ],
+      "instances": 3
     }
   },
-  "unique_meshes": 46,
-  "unique_materials": 46,
-  "unique_basecolor_textures": 46,
-  "static_mesh_instances": 421,
-  "unique_triangles": 50658,
-  "placed_triangles": 124944,
+  "unique_meshes": 58,
+  "unique_materials": 58,
+  "unique_basecolor_textures": 58,
+  "static_mesh_instances": 503,
+  "unique_triangles": 81472,
+  "placed_triangles": 193776,
   "corridor_length_m": 72.0,
   "stair_rise_m": [
     2.4,

@@ -12,7 +12,7 @@ import traceback
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import FAMILIES, SOURCE, compile_layout
+from assemble_layout import FAMILIES, NONBLOCKING, SOURCE, compile_layout
 
 DEST = "/Game/Environment/TutorialResearchFacility"
 MAP = "/Game/Maps/TutorialResearchFacilityMap"
@@ -60,36 +60,42 @@ def verify_assets():
             # expression graph, including masked and emissive branches.
             nodes = set()
             pending = [mel.get_material_property_input_node(material, getattr(u.MaterialProperty, "MP_" + name))
-                       for name in ("BASE_COLOR", "METALLIC", "ROUGHNESS", "OPACITY", "OPACITY_MASK", "EMISSIVE_COLOR")]
+                       for name in ("BASE_COLOR", "METALLIC", "NORMAL", "ROUGHNESS", "OPACITY", "OPACITY_MASK", "EMISSIVE_COLOR")]
             while pending:
                 node = pending.pop()
                 if node and node not in nodes:
                     nodes.add(node)
                     pending.extend(mel.get_inputs_for_material_expression(material, node))
-            textures = [n.get_editor_property("texture") for n in nodes if isinstance(n, u.MaterialExpressionTextureSample)]
-            assert len(textures) == 1, (key, textures)
-            tex = textures[0]
-            tname = f"T_TRF_{key}_BC"
-            tpath = tex.get_path_name().split(".")[0]
-            assert tpath == f"{DEST}/Textures/{tname}" and tpath not in seen_textures, key
-            assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_BASE_COLOR).get_editor_property("texture") == tex
-            assert tex.get_editor_property("srgb")
+            textures = {n.get_editor_property("texture") for n in nodes if isinstance(n, u.MaterialExpressionTextureSample)}
+            declared = {name: group_path / spec[role] for name, role in
+                        (("BASE_COLOR", "texture"), ("NORMAL", "normal_texture"), ("ROUGHNESS", "roughness_texture"))
+                        if role in spec}
+            assert len(textures) == len(declared), (key, textures)
+            for name, path in declared.items():
+                node = mel.get_material_property_input_node(material, getattr(u.MaterialProperty, "MP_" + name))
+                image = node.get_editor_property("texture")
+                tpath = image.get_path_name().split(".")[0]
+                assert image in textures and tpath == f"{DEST}/Textures/{path.stem}" and tpath not in seen_textures, key
+                assert bool(image.get_editor_property("srgb")) == (name == "BASE_COLOR"), (key, name)
+                if name == "NORMAL":
+                    assert image.get_editor_property("compression_settings") == u.TextureCompressionSettings.TC_NORMALMAP
+                    assert image.get_editor_property("flip_green_channel"), key
+                seen_textures.add(tpath)
+                pixels = path.read_bytes()
+                digest = hashlib.sha256(pixels).hexdigest()
+                assert digest not in seen_files, key
+                seen_files.add(digest)
+                wh = list(struct.unpack(">II", pixels[16:24]))
+                built = image.blueprint_get_built_texture_size().export_text()
+                close([float(re.search(axis + r"=([-+0-9.eE]+)", built).group(1)) for axis in ("X", "Y")], wh, 0, key)
+                if name == "BASE_COLOR":
+                    source_wh = wh
             assert material.get_editor_property("two_sided") == bool(spec.get("two_sided", False)), key
             if spec.get("emissive_strength", 0):
                 assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_EMISSIVE_COLOR)
             if key in ("GlassWall2", "Glovebox", "FloodWater2"):
                 assert material.get_editor_property("blend_mode") == u.BlendMode.BLEND_TRANSLUCENT, key
                 assert mel.get_material_property_input_node(material, u.MaterialProperty.MP_OPACITY), key
-            seen_textures.add(tpath)
-            pixels = (group_path / "Textures" / (tname + ".png")).read_bytes()
-            digest = hashlib.sha256(pixels).hexdigest()
-            assert digest not in seen_files, key
-            seen_files.add(digest)
-            source_wh = list(struct.unpack(">II", pixels[16:24]))
-            # UE 5.7 wraps FVector3f here as a generic reflected struct.
-            built = tex.blueprint_get_built_texture_size().export_text()
-            sizes = [float(re.search(axis + r"=([-+0-9.eE]+)", built).group(1)) for axis in ("X", "Y")]
-            close(sizes, source_wh, 0, key)
             tris = copy_lod(mesh, u.GeometryScriptLODType.SOURCE_MODEL).get_triangle_count()
             assert tris == spec["triangles"], (key, tris, spec["triangles"])
             source_uvs = editor.get_num_uv_channels(mesh, 0)
@@ -103,7 +109,7 @@ def verify_assets():
             close(xyz(b.origin - b.box_extent) + xyz(b.origin + b.box_extent), lohi, .16, key)
             results[key] = dict(group=group, triangles=tris, source_uv_channels=source_uvs,
                                 render_uv_channels=uvs, simple_collision=collisions,
-                                texture_wh=source_wh)
+                                texture_wh=source_wh, texture_maps=list(declared))
     return results
 
 
@@ -121,8 +127,11 @@ def verify_level():
     for p in layout["meshes"]:
         a = labels[p["label"]]
         component = a.static_mesh_component
-        if p["key"] in ("FloodWater2", "FloorCableRun"):
+        if p["key"] in NONBLOCKING:
             assert component.get_collision_enabled() == u.CollisionEnabled.NO_COLLISION
+        if "lamp_rgb" in p:
+            data = component.get_editor_property("custom_primitive_data").get_editor_property("data")
+            close(list(data)[:3], [v-1 for v in p["lamp_rgb"]], .001, p["label"])
         assert component.static_mesh.get_name() == "SM_TRF_" + p["key"], p["label"]
         close(xyz(a.get_actor_location()), [100 * n for n in p["location_m"]], .06, p["label"])
         close(xyz(a.get_actor_scale3d()), [1, 1, 1], 1e-5, p["label"])
@@ -134,6 +143,22 @@ def verify_level():
     starts = u.GameplayStatics.get_all_actors_of_class(world, u.PlayerStart)
     assert len(starts) == 1
     close(xyz(starts[0].get_actor_location()), [100 * c for c in layout["spawn_m"]], .05, "PlayerStart")
+    lamps = {actor.get_actor_label(): actor for actor in u.GameplayStatics.get_all_actors_of_class(world, u.Light)}
+    volumes = u.GameplayStatics.get_all_actors_of_class(world, u.PostProcessVolume)
+    exposure = next(v for v in volumes if v.get_actor_label() == "Facility_Exposure")
+    passes = exposure.get_editor_property("settings").get_editor_property("weighted_blendables").get_editor_property("array")
+    assert any(p.get_editor_property("object").get_name() == "M_TRF_ExteriorVoid" and
+               p.get_editor_property("weight") == 1 for p in passes)
+    for i, p in enumerate(layout["lights"]):
+        lamp = lamps[f"Practical_{i:02}_{p['group']}"]
+        if "target" in p:
+            assert isinstance(lamp, u.SpotLight), p
+            target = u.Vector(*(v*100 for v in p["target"]))
+            aim = (target - lamp.get_actor_location()).normal()
+            assert aim.dot(lamp.get_actor_forward_vector()) > .999, p
+        if "rgb" in p:
+            tint = lamp.light_component.get_light_color()
+            close([tint.r, tint.g, tint.b], p["rgb"], .012, p["group"])
     return layout, counts
 
 
@@ -185,6 +210,18 @@ def collision_route(world, layout, pawn):
         doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
     result = dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
                   rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    floor_contacts = 0
+    for p in layout["meshes"]:
+        if p["key"] not in ("FloorHatch", "LinearDrain2"):
+            continue
+        x, y, _ = p["location_m"]
+        contact = u.SystemLibrary.sphere_trace_single_by_profile(
+            world, u.Vector(100*x, 100*y, 12), u.Vector(100*x, 100*y, -8), 1.8, *opts)
+        assert contact and contact.to_tuple()[0] and abs(contact.to_tuple()[5].z) < .5, p["label"]
+        assert any(isinstance(actor, u.StaticMeshActor) and actor.static_mesh_component.static_mesh.get_name()
+                   == "SM_TRF_CorridorSlab2" for actor in contact.to_tuple()), p["label"]
+        floor_contacts += 1
+    result["flush_floor_hardware_contacts"] = floor_contacts
     bay = layout.get("flood_bay")
     if bay:
         tests = 0
