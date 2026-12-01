@@ -16,13 +16,15 @@ struct UTunaSweeperGameInstance::FCombatTestInventoryBackup
 	FTunaSweeperExperienceAnimationState ExperienceAnimation;
 	bool bRaidSession = false;
 	bool bPendingAnimation = false;
+	bool bStartUnarmed = false;
 };
 
-void UTunaSweeperGameInstance::BeginCombatTestSession()
+void UTunaSweeperGameInstance::BeginCombatTestSession(bool bStartUnarmed)
 {
 	if (IsCombatTestSession()) return;
 	EnsureInventoryStateInitialized();
 	auto Backup = MakeShared<FCombatTestInventoryBackup>();
+	Backup->bStartUnarmed = bStartUnarmed;
 	Backup->Items = ItemInstancesByUid;
 	Backup->Inventory = PlayerInventorySlots;
 	Backup->Equipment = EquipmentSlots;
@@ -63,11 +65,18 @@ void UTunaSweeperGameInstance::ResetCombatTestLoadout()
 	bHasActiveLootContainer = false;
 	bPendingBunkerItemStateSave = false;
 	bPendingRaidStorageSave = false;
-	if (!InitializeDemoStartingLoadout())
+	if (CombatTestInventoryBackup->bStartUnarmed)
 	{
-		UE_LOG(LogTunaSweeperGameInstance, Error, TEXT("Boss lab could not initialize rifle and ammunition."));
+		RuntimeSelectedWeaponSlotNumber = 1;
+		bRuntimeSelectedMeleeWeapon = false;
+		bHasRuntimeSelectedWeaponSelection = true;
 	}
-	GrantCombatTestReserveAmmo();
+	else
+	{
+		if (!InitializeDemoStartingLoadout())
+			UE_LOG(LogTunaSweeperGameInstance, Error, TEXT("Boss lab could not initialize rifle and ammunition."));
+		GrantCombatTestReserveAmmo();
+	}
 	BroadcastInventoryStateChanged();
 }
 

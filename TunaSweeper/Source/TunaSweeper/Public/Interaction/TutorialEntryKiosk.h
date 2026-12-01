@@ -20,7 +20,7 @@ public:
 	virtual bool TravelToTargetLevel(APawn* InstigatorPawn) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	static bool IsTutorialWorld(const UObject* WorldContext);
-	static void RecordTutorialArrival(ATunaSweeperPlayerController* Player);
+	static void RecordTutorialArrival(const UObject* WorldContext);
 	FVector GetExitFocusLocation() const;
 
 protected:

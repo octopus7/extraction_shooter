@@ -33,6 +33,12 @@ class FacilityJunctions(unittest.TestCase):
             manifest = json.loads((SOURCE / family / "manifest.json").read_text(encoding="utf-8-sig"))
             cls.assets.update((item["key"], item) for item in manifest["assets"])
 
+    def test_world_space_training_placements_stay_on_the_canonical_floor_plan(self):
+        self.assertIn("manual_gate", self.layouts["tutorial"]["training"])
+        for seed, layout in self.layouts.items():
+            if seed != "tutorial":
+                self.assertIsNone(layout["training"], seed)
+
     def test_lab_glass_starts_at_room_face_and_uses_contiguous_panels(self):
         for seed, layout in self.layouts.items():
             with self.subTest(seed=seed):

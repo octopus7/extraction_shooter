@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/PackageName.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Subsystem/TunaSweeperEnemySpawnSubsystem.h"
@@ -22,40 +23,79 @@ namespace VRTutorialRabbit
 		const TCHAR* Name;
 		EPart Parent;
 		const TCHAR* CutSlot;
-		FVector PivotFromFloor;
 		float GaitSign;
 	};
 
 	// Each mesh is local to its own joint. Parents precede their children for physics assembly.
 	const FPart Parts[PartCount] = {
-		{ TEXT("BodyFront"), BodyFront, nullptr,          FVector(  0,   0, 65),  0 },
-		{ TEXT("BodyRear"),  BodyFront, TEXT("CutSpine"), FVector(  0,   0, 65),  0 },
-		{ TEXT("Head"),      BodyFront, TEXT("CutNeck"),  FVector( 36,   0, 76),  0 },
-		{ TEXT("LegFrontL"), BodyFront, TEXT("CutHipFL"), FVector( 28, -24, 65),  1 },
-		{ TEXT("LegFrontR"), BodyFront, TEXT("CutHipFR"), FVector( 28,  24, 65), -1 },
-		{ TEXT("LegRearL"),  BodyRear,  TEXT("CutHipRL"), FVector(-30, -24, 64), -1 },
-		{ TEXT("LegRearR"),  BodyRear,  TEXT("CutHipRR"), FVector(-30,  24, 64),  1 },
+		{ TEXT("BodyFront"), BodyFront, nullptr,           0 },
+		{ TEXT("BodyRear"),  BodyFront, TEXT("CutSpine"),  0 },
+		{ TEXT("Head"),      BodyFront, TEXT("CutNeck"),   0 },
+		{ TEXT("LegFrontL"), BodyFront, TEXT("CutHipFL"),  1 },
+		{ TEXT("LegFrontR"), BodyFront, TEXT("CutHipFR"), -1 },
+		{ TEXT("LegRearL"),  BodyRear,  TEXT("CutHipRL"), -1 },
+		{ TEXT("LegRearR"),  BodyRear,  TEXT("CutHipRR"),  1 },
 	};
+
+	struct FChassis
+	{
+		const TCHAR* MeshPackagePrefix;
+		float CapsuleRadius;
+		float CapsuleHalfHeight;
+		float StrideLength;
+		FVector PivotFromFloor[PartCount];
+	};
+
+	const FChassis& GetChassis(bool bCompact)
+	{
+		static const FChassis Tall = {
+			TEXT("/Game/Characters/VRTutorialRabbit/Meshes/SM_VRRabbit_"), 54.f, 72.f, 92.f,
+			{ {0, 0, 65}, {0, 0, 65}, {36, 0, 76}, {28, -24, 65}, {28, 24, 65}, {-30, -24, 64}, {-30, 24, 64} }
+		};
+		static const FChassis Compact = {
+			TEXT("/Game/Characters/VRTutorialRabbit/Compact/Meshes/SM_VRRabbitCompact_"), 47.f, 49.f, 52.f,
+			{ {0, 0, 35}, {0, 0, 35}, {28, 0, 49}, {22, -32, 35}, {22, 32, 35}, {-23, -32, 34}, {-23, 32, 34} }
+		};
+		return bCompact ? Compact : Tall;
+	}
 
 	const FName HeatParameter(TEXT("Heat"));
 	const FName DefaultCombatProfile(TEXT("enemy.melee_lumberjack"));
-	constexpr float CapsuleHalfHeight = 72.f;
 }
 
 AVRTutorialRabbitEnemy::AVRTutorialRabbitEnemy()
+	: AVRTutorialRabbitEnemy(false)
+{
+}
+
+ACompactVRTutorialRabbitEnemy::ACompactVRTutorialRabbitEnemy()
+	: Super(true)
+{
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+}
+
+bool ACompactVRTutorialRabbitEnemy::IsChassisCursorHit(const AActor* Target, const UPrimitiveComponent* Component)
+{
+	const auto* Rabbit = Cast<ACompactVRTutorialRabbitEnemy>(Target);
+	return Rabbit && !Rabbit->IsDead() && Component == Rabbit->GetCapsuleComponent();
+}
+
+AVRTutorialRabbitEnemy::AVRTutorialRabbitEnemy(bool bUseCompactChassis)
+	: bCompactChassis(bUseCompactChassis)
 {
 	using namespace VRTutorialRabbit;
-	GetCapsuleComponent()->InitCapsuleSize(54.f, CapsuleHalfHeight);
+	const FChassis& Chassis = GetChassis(bCompactChassis);
+	GetCapsuleComponent()->InitCapsuleSize(Chassis.CapsuleRadius, Chassis.CapsuleHalfHeight);
 	VisualMesh->SetVisibility(false);
 	VisualMesh->SetHiddenInGame(true);
 	ForwardMarkerMesh->SetVisibility(false);
 	ForwardMarkerMesh->SetHiddenInGame(true);
 
-	for (const FPart& Spec : Parts)
+	for (int32 Index = 0; Index < PartCount; ++Index)
 	{
-		auto* Part = CreateDefaultSubobject<UStaticMeshComponent>(Spec.Name);
+		auto* Part = CreateDefaultSubobject<UStaticMeshComponent>(Parts[Index].Name);
 		Part->SetupAttachment(GetRootComponent());
-		Part->SetRelativeLocation(Spec.PivotFromFloor - FVector(0, 0, CapsuleHalfHeight));
+		Part->SetRelativeLocation(Chassis.PivotFromFloor[Index] - FVector(0, 0, Chassis.CapsuleHalfHeight));
 		Part->SetCanEverAffectNavigation(false);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->SetGenerateOverlapEvents(false);
@@ -83,8 +123,9 @@ void AVRTutorialRabbitEnemy::LoadRobotMeshes()
 	{
 		if (RobotParts[Index]->GetStaticMesh()) continue;
 		const TCHAR* Name = Parts[Index].Name;
-		const FString Path = FString::Printf(TEXT("/Game/Characters/VRTutorialRabbit/Meshes/SM_VRRabbit_%s.SM_VRRabbit_%s"), Name, Name);
-		RobotParts[Index]->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *Path));
+		const FString Package = FString(GetChassis(bCompactChassis).MeshPackagePrefix) + Name;
+		const FString ObjectPath = Package + TEXT(".") + FPackageName::GetShortName(Package);
+		RobotParts[Index]->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *ObjectPath));
 	}
 }
 
@@ -108,8 +149,9 @@ void AVRTutorialRabbitEnemy::BeginPlay()
 		}
 	}
 	Super::BeginPlay();
-	AlertIndicatorMesh->SetRelativeLocation(FVector(0, 0, 96));
-	EnemyStatusBubbleWidgetComponent->SetRelativeLocation(FVector(0, 0, 116));
+	const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+	AlertIndicatorMesh->SetRelativeLocation(FVector(0, 0, HalfHeight + 24.f));
+	EnemyStatusBubbleWidgetComponent->SetRelativeLocation(FVector(0, 0, HalfHeight + 44.f));
 }
 
 void AVRTutorialRabbitEnemy::Tick(float DeltaSeconds)
@@ -120,8 +162,8 @@ void AVRTutorialRabbitEnemy::Tick(float DeltaSeconds)
 	const float Speed = GetVelocity().Size2D();
 	if (Speed < 1.f && GaitWeight == 0.f) return;
 
-	// One stride per 92 cm. Diagonal legs share their phase and settle back to rest at a stop.
-	GaitPhase = FMath::Fmod(GaitPhase + Speed * DeltaSeconds * UE_TWO_PI / 92.f, UE_TWO_PI);
+	// Diagonal legs share their phase and settle back to rest at a stop.
+	GaitPhase = FMath::Fmod(GaitPhase + Speed * DeltaSeconds * UE_TWO_PI / GetChassis(bCompactChassis).StrideLength, UE_TWO_PI);
 	GaitWeight = FMath::FInterpConstantTo(GaitWeight, FMath::Clamp(Speed / 140.f, 0.f, 1.f), DeltaSeconds, 7.f);
 	const float Swing = 20.f * GaitWeight * FMath::Sin(GaitPhase);
 	for (int32 Index = LegFrontL; Index < PartCount; ++Index)
@@ -205,7 +247,7 @@ void AVRTutorialRabbitWreck::BreakApart(TConstArrayView<TObjectPtr<UStaticMeshCo
 	for (int32 Index = 0; Index < PartCount; ++Index)
 	{
 		if (GroupRoots[Index] != Index) continue;
-		FVector Outward = Parts[Index].PivotFromFloor.GetSafeNormal2D();
+		FVector Outward = Sources[Index]->GetRelativeLocation().GetSafeNormal2D();
 		if (Index == BodyFront) Outward = bSplitTorso ? FVector::ForwardVector : FVector::ZeroVector;
 		if (Index == BodyRear) Outward = -FVector::ForwardVector;
 		const bool bTorso = Index == BodyFront || Index == BodyRear;

@@ -3,6 +3,7 @@
 #include "WaveDefense/WaveDefenseDirector.h"
 #include "Component/TunaSweeperFactionComponent.h"
 #include "AI/Hopper/HopperEnemyCharacter.h"
+#include "AI/VRTutorialRabbitEnemy.h"
 #include "Combat/TunaSweeperProjectileDamage.h"
 #include "Combat/TunaSweeperCombatValue.h"
 #include "Weapon/TunaSweeperWeaponConfiguration.h"
@@ -188,20 +189,21 @@ namespace
 		return FMath::VRandCone(SafeDirection, FMath::DegreesToRadians(SafeSpreadDegrees)).GetSafeNormal();
 	}
 
-	FVector ResolveMuzzleLevelAimDirection(
+	FVector ResolveWeaponAimDirection(
 		const FVector& MuzzleWorldLocation,
 		const FVector& AimWorldPoint,
 		bool bHasAimWorldPoint,
 		const FVector& AimDirection,
 		const FVector& FallbackForward,
-        const AActor* AimTarget = nullptr)
+		const AActor* AimTarget = nullptr)
 	{
-        if (const auto* Hopper=Cast<ATunaSweeperHopperEnemyCharacter>(AimTarget);
-            Hopper && !Hopper->IsDead() && Hopper->GetMechHealth()>0 && bHasAimWorldPoint)
-        {
-            const FVector ToMech=(AimWorldPoint-MuzzleWorldLocation).GetSafeNormal();
-            if (!ToMech.IsNearlyZero()) return ToMech;
-        }
+		const auto* Hopper = Cast<ATunaSweeperHopperEnemyCharacter>(AimTarget);
+		const auto* Compact = Cast<ACompactVRTutorialRabbitEnemy>(AimTarget);
+		if (bHasAimWorldPoint && ((Hopper && !Hopper->IsDead() && Hopper->GetMechHealth() > 0) || (Compact && !Compact->IsDead())))
+		{
+			const FVector ToImpact = (AimWorldPoint - MuzzleWorldLocation).GetSafeNormal();
+			if (!ToImpact.IsNearlyZero()) return ToImpact;
+		}
 		FVector ResolvedDirection = FVector::ZeroVector;
 		if (bHasAimWorldPoint)
 		{
@@ -469,7 +471,7 @@ void ATunaSweeperWeapon::UpdateLaserSightBeam(
 	const FTransform LaserSightWorldTransform = GetLaserSightWorldTransform();
 	const FVector BeamStartWorld = LaserSightWorldTransform.GetLocation();
 	LaserSightComponent->SetWorldTransform(LaserSightWorldTransform);
-	const FVector LaserDirection = ResolveMuzzleLevelAimDirection(
+	const FVector LaserDirection = ResolveWeaponAimDirection(
 		BeamStartWorld,
 		AimWorldPoint,
 		bHasAimWorldPoint,
@@ -514,7 +516,7 @@ void ATunaSweeperWeapon::UpdateLaserSightBeam(
 	if (World && IsLaserSightDebugEnabled(*LaserSightComponent))
 	{
 		const float DebugRange = FMath::Max(1.0f, LaserSightFallbackRange);
-		const FVector LaserSightDirection = ResolveMuzzleLevelAimDirection(
+		const FVector LaserSightDirection = ResolveWeaponAimDirection(
 			BeamStartWorld,
 			FVector::ZeroVector,
 			false,
@@ -704,12 +706,14 @@ bool ATunaSweeperWeapon::FireWithAimIntent(
     const auto* Mech=Cast<ATunaSweeperHopperEnemyCharacter>(AimIntentActor);
     const bool bMechAim=Mech && !Mech->IsDead() && Mech->GetMechHealth()>0 && bHasAimIntentWorldPoint &&
         AimIntentComponent && AimIntentComponent->GetOwner()==Mech && AimIntentComponent->ComponentHasTag(TEXT("HopperMechHitBox"));
-	const FVector ShotDirection = ResolveMuzzleLevelAimDirection(
-		SpawnLocation,
-		bMechAim ? AimIntentWorldPoint : AimWorldPoint,
-		bMechAim || bHasAimWorldPoint,
+	const bool bCompactAim = bHasAimIntentWorldPoint && ACompactVRTutorialRabbitEnemy::IsChassisCursorHit(AimIntentActor, AimIntentComponent);
+	const bool bAimAtImpact = bMechAim || bCompactAim;
+	const FVector ShotDirection = ResolveWeaponAimDirection(
+		bCompactAim ? GetProjectileSpawnLocation() : SpawnLocation,
+		bAimAtImpact ? AimIntentWorldPoint : AimWorldPoint,
+		bAimAtImpact || bHasAimWorldPoint,
 		AimDirection,
-		GetActorForwardVector(), bMechAim ? AimIntentActor : nullptr);
+		GetActorForwardVector(), bAimAtImpact ? AimIntentActor : nullptr);
 
 	const TSubclassOf<ATunaSweeperProjectile> LoadedProjectileClass = ResolveProjectileClass();
 
@@ -940,6 +944,11 @@ void ATunaSweeperWeapon::PlayReloadPresentation(TSoftObjectPtr<USoundBase> Reloa
 	}
 }
 
+FVector ATunaSweeperWeapon::GetProjectileSpawnLocation() const
+{
+	return MuzzlePoint ? MuzzlePoint->GetComponentLocation() : GetActorLocation();
+}
+
 ATunaSweeperProjectile* ATunaSweeperWeapon::SpawnProjectile(
 	UWorld& World,
 	TSubclassOf<ATunaSweeperProjectile> ProjectileClassToSpawn,
@@ -957,8 +966,7 @@ ATunaSweeperProjectile* ATunaSweeperWeapon::SpawnProjectile(
 	const FGuid& BurnApplicationId,
 	int32 PenetrationTier)
 {
-	const FVector SpawnLocation = MuzzlePoint ? MuzzlePoint->GetComponentLocation() : GetActorLocation();
-	const FTransform SpawnTransform(ShotDirection.Rotation(), SpawnLocation);
+	const FTransform SpawnTransform(ShotDirection.Rotation(), GetProjectileSpawnLocation());
 	ATunaSweeperProjectile* SpawnedProjectile = World.SpawnActorDeferred<ATunaSweeperProjectile>(
 		ProjectileClassToSpawn, SpawnTransform, this, InstigatorPawn, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (SpawnedProjectile)

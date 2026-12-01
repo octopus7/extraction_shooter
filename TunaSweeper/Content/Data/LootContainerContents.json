@@ -372,5 +372,20 @@
     "id": 8053,
     "memo_ko": "튜토리얼 토끼 로봇 전리품: 1등급 전술 재킷",
     "items": [ { "item_id": 5010, "quantity": 1 } ]
+  },
+  {
+    "id": 8054,
+    "memo_ko": "가상 훈련장 입구 장비함",
+    "items": [ { "item_id": 1001, "quantity": 1 }, { "item_id": 2001, "quantity": 60 } ]
+  },
+  {
+    "id": 8055,
+    "memo_ko": "가상 훈련장 식량 상자",
+    "items": [ { "item_id": 3001, "quantity": 3 } ]
+  },
+  {
+    "id": 8056,
+    "memo_ko": "가상 훈련장 두 번째 토끼 로봇의 2등급 방탄조끼",
+    "items": [ { "item_id": 5001, "quantity": 1 } ]
   }
 ]

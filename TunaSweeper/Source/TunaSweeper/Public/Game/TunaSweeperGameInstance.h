@@ -271,6 +271,7 @@ class TUNASWEEPER_API UTunaSweeperGameInstance : public UGameInstance, public IT
 	friend class FTunaSweeperPauseExitSaveFailureTest;
 	friend class FTunaSweeperCarriedToolTest;
 	friend class FTunaSweeperEquipmentDataTest;
+	friend class FVRTutorialCourseTest;
 	friend class FTunaSweeperArmorPenetrationTest;
 	friend class FTunaSweeperPowerFacilityTest;
 	friend class FTunaSweeperRailInteractionTest;
@@ -963,7 +964,7 @@ public:
 	bool CommitPowerFacilityRepairs(const TArray<FName>& ObjectIds, const TArray<FTunaSweeperItemStack>& Requirements,
 		bool bConsumeItems, bool bSaveImmediately = true);
 	/** Temporary equipment for the local boss lab; restored when its game mode ends. */
-	void BeginCombatTestSession();
+	void BeginCombatTestSession(bool bStartUnarmed = false);
 	void ResetCombatTestLoadout();
 	void EndCombatTestSession();
 	bool IsCombatTestSession() const { return CombatTestInventoryBackup.IsValid(); }
@@ -981,6 +982,8 @@ public:
 	bool ConsumePendingBunkerEntryVitals(UTunaSweeperVitalsComponent* VitalsComponent);
 
 	FSimpleMulticastDelegate OnInventoryStateChanged;
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnConsumableUsed, int32, ETunaSweeperItemSlotSource);
+	FOnConsumableUsed OnConsumableUsed;
 	FSimpleMulticastDelegate OnWorldProgressChanged;
 	FSimpleMulticastDelegate OnSelectedInventoryItemChanged;
 	FSimpleMulticastDelegate OnActiveLootContainerUiClosed;

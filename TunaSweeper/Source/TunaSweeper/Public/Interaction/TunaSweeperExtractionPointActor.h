@@ -1,10 +1,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/Ticker.h"
 #include "GameFramework/Actor.h"
 #include "TunaSweeperExtractionPointActor.generated.h"
 
 class APawn;
+class AVRTutorialDirector;
 class APlayerController;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
@@ -58,6 +60,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Extraction")
 	bool ExtractPawn(APawn* InstigatorPawn);
+	void SetTrainingDirector(AVRTutorialDirector* Director);
 
 protected:
 	virtual void BeginPlay() override;
@@ -211,6 +214,7 @@ private:
 	bool CanExtractPawn(const APawn* Pawn) const;
 	void StopPawnForExtraction(APawn* Pawn) const;
 	bool BeginExtractionProtection(APawn* Pawn);
+	bool TravelWithExtractionProtection(APawn* Pawn);
 	void ReleaseExtractionProtection();
 	void CancelExtraction();
 
@@ -219,6 +223,7 @@ private:
 	bool bProtectedPawnWasDamageable = true;
 	bool bOwnsExtractionPause = false;
 	FDelegateHandle ExtractionTravelFailureHandle;
+	FTSTicker::FDelegateHandle TrainingDepartureTicker;
 	FText ResolveTransitionMessage() const;
 	void UpdateFallbackParticleEffect(float DeltaSeconds);
 	void ApplyFallbackParticleMaterials();
@@ -245,4 +250,5 @@ private:
 	float EffectElapsedSeconds = 0.0f;
 	bool bHasActiveNiagaraExtractionEffect = false;
 	bool bExtractionTriggered = false;
+	TWeakObjectPtr<AVRTutorialDirector> TrainingDirector;
 };

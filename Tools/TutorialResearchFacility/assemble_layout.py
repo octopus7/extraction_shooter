@@ -666,7 +666,10 @@ def compile_layout(spec):
     stairs = [kit.stair(p, n, group, has_hall and group == "Exit")
               for (p, n), group in zip(mouths, ("Entry", "Exit"))]
     extraction = extraction_hall(kit, stairs[-1], tiles) if has_hall else None
-    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay, extraction=extraction,
+    training = spec.get("training")
+    if training and not extraction:
+        raise ValueError("A training course requires the extraction hall")
+    return dict(units="metres", axes="+X north, +Y east, +Z up", spine=spine, stairs=stairs, flood_bay=bay, extraction=extraction, training=training,
                 rooms=spec["rooms"], doorways=kit.doorways, shells=kit.shells, meshes=kit.meshes,
                 lights=kit.lights, spawn_m=[*stairs[0]["foyer"], 3.34], spawn_yaw=orientation(direction(spine[0], spine[1])))
 

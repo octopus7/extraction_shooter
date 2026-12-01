@@ -31,6 +31,7 @@
 #include "Interaction/TunaSweeperPersistentDoorActor.h"
 #include "Interaction/TunaSweeperChainLinkGate.h"
 #include "Interaction/TunaSweeperGateLockControl.h"
+#include "Tutorial/VRTutorialDoorPanel.h"
 #include "Interaction/TunaSweeperPickupItemActor.h"
 #include "Interaction/TunaSweeperResearchStationActor.h"
 #include "Interaction/TunaSweeperWardrobeActor.h"
@@ -328,6 +329,9 @@ bool UTunaSweeperInteractionSubsystem::RequestInteraction(UTunaSweeperInteractab
 	case ETunaSweeperInteractionType::GateLockControl:
 		if (auto* Control = Cast<ATunaSweeperGateLockControl>(Interactable->GetOwner()))
 			return Control->OpenGate(InstigatorPawn);
+		return false;
+	case ETunaSweeperInteractionType::TrainingDoorPanel:
+		if (auto* Panel = Cast<AVRTutorialDoorPanel>(Interactable->GetOwner())) return Panel->Use(InstigatorPawn);
 		return false;
 	case ETunaSweeperInteractionType::WarpPoint:
 		bHandled = HandleWarpPointInteraction(Interactable, InstigatorPawn);

@@ -78,7 +78,12 @@ def candidate(template, normals, rng, parallel_rooms=False):
             bounds = rectangle(near, travel, frontage, normal, depth)
             placed[room["name"]] = place_room(room, original, normal, bounds)
         spine.append(list(add(start, travel, length)))
-    return {**deepcopy(template), "spine": spine, "rooms": [placed[r["name"]] for r in rooms]}
+    variant = deepcopy(template)
+    # Training encounters use world-space positions authored for the canonical floor plan.
+    variant.pop("training", None)
+    variant["spine"] = spine
+    variant["rooms"] = [placed[r["name"]] for r in rooms]
+    return variant
 
 
 def rooms_clear_of_stairs(spec):

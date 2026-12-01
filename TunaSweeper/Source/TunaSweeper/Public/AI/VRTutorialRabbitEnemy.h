@@ -16,6 +16,7 @@ public:
 	float TorsoSplitChance = 0.5f;
 
 protected:
+	explicit AVRTutorialRabbitEnemy(bool bUseCompactChassis);
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -32,4 +33,15 @@ private:
 
 	float GaitPhase = 0.f;
 	float GaitWeight = 0.f;
+	bool bCompactChassis = false;
+};
+
+UCLASS(Blueprintable)
+class TUNASWEEPER_API ACompactVRTutorialRabbitEnemy : public AVRTutorialRabbitEnemy
+{
+	GENERATED_BODY()
+
+public:
+	ACompactVRTutorialRabbitEnemy();
+	static bool IsChassisCursorHit(const AActor* Target, const UPrimitiveComponent* Component);
 };

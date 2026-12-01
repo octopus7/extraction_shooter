@@ -395,6 +395,7 @@ bool UTunaSweeperGameInstance::TryUseItemInSlot(const FTunaSweeperItemSlotRefere
 	ClearSelectedItemIfInvalid();
 	BroadcastInventoryStateChanged();
 	MarkItemStateMutationForSave();
+	OnConsumableUsed.Broadcast(ItemDefinition.Id, SlotReference.Source);
 	return true;
 }
 

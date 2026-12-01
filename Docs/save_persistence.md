@@ -4,7 +4,7 @@
 
 The first Mole conversation uses the active scenario pack's existing completion flag. When that conversation is complete, the base exit passage offers the tutorial once per gameplay slot. Choosing No records `tutorial.facility.skipped` in `CompletedScenarioFlags`. Reaching the tutorial map records `tutorial.facility.visited`. Either flag suppresses future passage prompts. A visit takes precedence over a previous skip for the kiosk glow. The kiosk remains usable in both states. Older slots without these flags receive the offer when eligible.
 
-Entry and extraction save the current gameplay inventory and quick slots. The tutorial return bypasses raid extraction achievement, quest and XP processing. Cameras, widget selection, glow animation and extraction hold time are transient. No save version change is required.
+Entry saves the player's normal equipment, inventory and quick slots and captures their vitals for the return to base. On arrival the facility records its existing visited flag, then starts an empty practice inventory under the combat-test save guard. Guns, ammo, armor, food, radio steps, kills and the green hatch timer belong to that run. The guard also covers quest credit, experience and achievements. Leaving through extraction, death or abandonment restores the pre-training item UIDs, equipment and quick slots during map teardown. Re-entering starts the course again.
 
 ## Progress telemetry
 

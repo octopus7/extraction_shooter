@@ -9,6 +9,9 @@
 #include "TunaSweeperGameHudWidget.generated.h"
 
 class AActor;
+class AVRTutorialDirector;
+class UImage;
+class UTunaSweeperScreenSpaceSpeechBubbleWidget;
 class ATunaSweeperDeliveryDestinationActor;
 class UProceduralMeshComponent;
 class UTexture2D;
@@ -402,6 +405,20 @@ protected:
 	FVector2D ExtractionProgressWidgetSize = FVector2D(180.0f, 36.0f);
 
 private:
+	UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UHorizontalBox> TrainingRadioRow;
+	UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> TrainingRadioPortrait;
+	UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UBorder> TrainingRadioScan;
+	UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UTextBlock> TrainingRadioSpeaker;
+	UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UTunaSweeperScreenSpaceSpeechBubbleWidget> TrainingRadioBubble;
+	TWeakObjectPtr<AVRTutorialDirector> TrainingRadioDirector;
+	FName TrainingRadioKey;
+	float RadioBurstTime = 0.f;
+	float RadioBindDelay = 0.f;
+	bool bTrainingRadioWorld = false;
+	UFUNCTION() void ShowTrainingRadio(FName Key);
+	void RefreshTrainingRadioText();
+	void TickTrainingRadio(float DeltaSeconds);
+	void DetachTrainingRadio();
 	struct FDeliveryIndicatorTarget
 	{
 		TWeakObjectPtr<ATunaSweeperDeliveryDestinationActor> Destination;

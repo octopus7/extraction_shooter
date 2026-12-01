@@ -1,4 +1,5 @@
 #include "UI/TunaSweeperGameHudWidget.h"
+#include "Interaction/TutorialEntryKiosk.h"
 #include "TunaSweeperGameHudWidgetShared.h"
 
 #include "AI/TunaSweeperEnemyAIController.h"
@@ -86,6 +87,8 @@ namespace
 void UTunaSweeperGameHudWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	bTrainingRadioWorld = ATutorialEntryKiosk::IsTutorialWorld(this);
+	RadioBindDelay = 0.f;
 
 	if (TrackedQuestMapButton)
 	{
@@ -147,6 +150,7 @@ void UTunaSweeperGameHudWidget::NativeConstruct()
 
 void UTunaSweeperGameHudWidget::NativeDestruct()
 {
+	DetachTrainingRadio();
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
 		TunaGameInstance->OnSelectedInventoryItemChanged.RemoveAll(this);
@@ -183,6 +187,7 @@ void UTunaSweeperGameHudWidget::NativeDestruct()
 void UTunaSweeperGameHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+	if (bTrainingRadioWorld) TickTrainingRadio(InDeltaTime);
 
 	RefreshBottomStatusFromGameInstance();
 	RefreshDebuffBarFromPlayer();

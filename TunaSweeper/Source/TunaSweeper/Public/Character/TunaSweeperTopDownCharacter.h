@@ -548,6 +548,7 @@ private:
 	friend class FTunaSweeperDemoStaminaTuningTest;
 	friend class FTunaSweeperEquipmentDataTest;
 	friend class FTunaSweeperCameraRelativeMovementTest;
+	friend class FVRTutorialCourseTest;
 	#endif
 	bool bExternalAimControl = false;
 	bool bHideTrailerLaser = false;

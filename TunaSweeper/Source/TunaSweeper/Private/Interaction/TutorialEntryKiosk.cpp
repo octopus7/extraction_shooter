@@ -165,6 +165,7 @@ bool ATutorialEntryKiosk::TravelToTargetLevel(APawn* Pawn)
 	if (!PC || !PC->IsLocalController() || !Game || Choice || bTravelling || PC->IsDialogueSequenceActive()
 		|| !FPackageName::DoesPackageExist(TutorialMap.ToString())) return false;
 	if (!Game->SaveForGameplayExit(false)) return false;
+	Game->CaptureBunkerEntryVitalsFromPawn(Pawn);
 	bTravelling = true;
 	UGameplayStatics::OpenLevel(this, TutorialMap);
 	return true;
@@ -175,11 +176,11 @@ bool ATutorialEntryKiosk::IsTutorialWorld(const UObject* WorldContext)
 	return WorldContext && UGameplayStatics::GetCurrentLevelName(WorldContext, true) == TEXT("TutorialResearchFacilityMap");
 }
 
-void ATutorialEntryKiosk::RecordTutorialArrival(ATunaSweeperPlayerController* PC)
+void ATutorialEntryKiosk::RecordTutorialArrival(const UObject* WorldContext)
 {
-	if (PC && PC->IsLocalController() && IsTutorialWorld(PC))
+	if (IsTutorialWorld(WorldContext) && WorldContext->GetWorld()->GetNetMode() != NM_DedicatedServer)
 	{
-		auto* Game = PC->GetGameInstance<UTunaSweeperGameInstance>();
+		auto* Game = WorldContext->GetWorld()->GetGameInstance<UTunaSweeperGameInstance>();
 		if (Game && !Game->IsScenarioProgressFlagSet(VisitedFlag)) Game->MarkScenarioProgressFlag(VisitedFlag);
 	}
 }

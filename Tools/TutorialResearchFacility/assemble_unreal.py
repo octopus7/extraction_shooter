@@ -17,7 +17,7 @@ import tempfile
 import unreal as u
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assemble_layout import FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout
+from assemble_layout import FAMILIES, FLOOR_MODULES, NONBLOCKING, SOURCE, compile_layout, local_xy
 
 MESH_FOLDER = "/Game/Environment/TutorialResearchFacility/Meshes"
 PANEL_SPARKS = "/Game/Environment/TutorialResearchFacility/FX/P_TRF_OpenPanelSparks"
@@ -223,6 +223,94 @@ def extraction_point(extraction):
     return point
 
 
+def training_actor(cls, role, pose):
+    tag = "VRTraining." + role
+    actor = spawn(cls, "VRTraining_" + role, "Training", pose["xyz"], pose["yaw"])
+    actor.set_editor_property("tags", [*actor.get_editor_property("tags"), tag])
+    return actor
+
+
+def supply_crate(role, pose, finish, definition, contents, hinge):
+    actor = training_actor(u.TunaSweeperLootContainerActor, role, pose)
+    actor.set_editor_property("use_component_mesh_presentation", True)
+    actor.set_editor_property("lid_pivot_relative_location", u.Vector(*hinge))
+    actor.get_lid_pivot_component().set_relative_location(u.Vector(*hinge), False, False)
+    for part, comp in (("Body", actor.get_body_mesh_component()), ("Lid", actor.get_lid_mesh_component())):
+        mesh = u.load_asset(f"/Game/Interaction/LootContainerSet/Meshes/SM_LC_{finish}_{part}")
+        if not mesh:
+            raise FileNotFoundError(f"Loot container mesh {finish} {part}")
+        comp.set_static_mesh(mesh)
+        comp.set_editor_property("override_materials", [])
+        comp.set_relative_location(u.Vector(), False, False)
+        comp.set_relative_scale3d(u.Vector(1, 1, 1))
+    actor.set_container_data_ids(definition, contents)
+
+
+def training_course(world, layout, hatch):
+    t = layout["training"]
+    if not t:
+        return
+    hatch.set_editor_property("tags", [*hatch.get_editor_property("tags"), "VRTraining.Hatch"])
+    hatch.set_editor_property("extraction_hold_seconds", 4.0)
+    supply_crate("WeaponCrate", t["weapon_crate"], "Metal", 7002, 8054, (0, -47.5, 50))
+    supply_crate("FoodCrate", t["food_crate"], "Wood", 7001, 8055, (0, -40, 46))
+    # Target points keep the combatants from acquiring the player across earlier lessons.
+    training_actor(u.TargetPoint, "FirstEnemy", t["first_enemy"])
+    training_actor(u.TargetPoint, "SecondEnemy", t["second_enemy"])
+
+    frame_mesh = u.load_asset(MESH_FOLDER + "/SM_TRF_DoorBay4")
+    for name, role in (("manual_gate", "DoorFrame"), ("powered_gate", "RemoteDoorFrame")):
+        gate = t[name]
+        x, y, z = gate["xyz"]
+        # The frame's pivot is the end of the four-metre corridor, not the hinge.
+        side = local_xy((x, y), gate["yaw"], -2, -.10)
+        frame = training_actor(u.StaticMeshActor, role, dict(xyz=(*side, z), yaw=gate["yaw"]))
+        frame.static_mesh_component.set_static_mesh(frame_mesh)
+        frame.static_mesh_component.set_mobility(u.ComponentMobility.STATIC)
+
+    gate = t["manual_gate"]
+    x, y, z = gate["xyz"]
+    # Swing forward from the right jamb to clear the gas pipe on the opposite wall.
+    hinge = local_xy((x, y), gate["yaw"], .98, 0)
+    door = training_actor(u.TunaSweeperDoorActor, "Door", dict(xyz=(*hinge, z), yaw=gate["yaw"]+180))
+    door.set_editor_properties(dict(door_body_extent=u.Vector(98, 5, 118.5),
+                                    open_hinge_relative_rotation=u.Rotator(yaw=-90),
+                                    door_body_relative_location=u.Vector(98, 0, 118.5),
+                                    door_mesh_relative_location=u.Vector(),
+                                    door_mesh_relative_scale=u.Vector(1, 1, 1),
+                                    interactable_relative_location=u.Vector(98, 0, 105)))
+    leaf = door.get_component_by_class(u.StaticMeshComponent)
+    leaf.set_static_mesh(u.load_asset(MESH_FOLDER + "/SM_TRF_SecurityDoor"))
+    leaf.set_relative_location(u.Vector(), False, False)
+    leaf.set_relative_scale3d(u.Vector(1, 1, 1))
+
+    powered = training_actor(u.TunaSweeperSlidingDoorActor, "RemoteDoor", t["powered_gate"])
+    powered.set_editor_properties(dict(door_width=200.0, door_height=240.0, door_thickness=12.0,
+                                       panel_travel_distance=105.0, door_frame_mesh=None,
+                                       auto_open_on_player_proximity=False))
+    panel = training_actor(u.VRTutorialDoorPanel, "RemotePanel", t["remote_panel"])
+    panel.get_component_by_class(u.StaticMeshComponent).set_static_mesh(u.load_asset(MESH_FOLDER + "/SM_TRF_PowerPanel"))
+    training_actor(u.VRTutorialDirector, "Director", dict(xyz=layout["spawn_m"], yaw=layout["spawn_yaw"]))
+
+    # The raised entry, encounters and hatch must share navigation in the saved map.
+    floors = [m["location_m"] for m in layout["meshes"] if m["key"] in FLOOR_MODULES]
+    xs, ys, zs = zip(*floors)
+    center = ((min(xs)+max(xs))/2, (min(ys)+max(ys))/2, (min(zs)+max(zs))/2)
+    extent = cm(((max(xs)-min(xs))/2+2, (max(ys)-min(ys))/2+2, (max(zs)-min(zs))/2+4))
+    nav = spawn(u.NavMeshBoundsVolume, "VRTraining_Navigation", "Training", center)
+    _, bounds = nav.get_actor_bounds(False)
+    if min(bounds.x, bounds.y, bounds.z) <= 0:
+        raise RuntimeError("Unable to create a navigation volume for the tutorial")
+    nav.set_actor_scale3d(u.Vector(extent.x/bounds.x, extent.y/bounds.y, extent.z/bounds.z))
+    nav_data = u.GameplayStatics.get_all_actors_of_class(world, u.RecastNavMesh)
+    if not nav_data:
+        nav_data = [spawn(u.RecastNavMesh, "VRTraining_Recast", "Training", center)]
+    for data in nav_data:
+        data.set_editor_property("runtime_generation", u.RuntimeGenerationType.DYNAMIC)
+        data.set_editor_property("force_rebuild_on_load", True)
+    u.SystemLibrary.execute_console_command(world, "RebuildNavigation")
+
+
 def populate(world, layout, meshes):
     settings = world.get_world_settings()
     settings.set_editor_property("kill_z", -1200)
@@ -250,7 +338,8 @@ def populate(world, layout, meshes):
         overlook_barrier(layout["flood_bay"])
     extraction = layout["extraction"]
     if extraction:
-        extraction_point(extraction)
+        hatch = extraction_point(extraction)
+        training_course(world, layout, hatch)
     spawn(u.PlayerStart, "Tutorial_Entry_PlayerStart", "Entry", layout["spawn_m"], layout["spawn_yaw"])
     xs, ys = zip(*layout["spine"])
     center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)

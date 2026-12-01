@@ -1,4 +1,5 @@
 #include "Interaction/TunaSweeperExtractionPointActor.h"
+#include "Tutorial/VRTutorialDirector.h"
 #include "Interaction/TutorialEntryKiosk.h"
 
 #include "Character/TunaSweeperTopDownCharacter.h"
@@ -180,6 +181,8 @@ void ATunaSweeperExtractionPointActor::BeginPlay()
 
 void ATunaSweeperExtractionPointActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	FTSTicker::RemoveTicker(TrainingDepartureTicker);
+	TrainingDepartureTicker.Reset();
 	if (GEngine) GEngine->OnTravelFailure().Remove(ExtractionTravelFailureHandle);
 	if (EndPlayReason == EEndPlayReason::Destroyed && bExtractionTriggered)
 		CancelExtraction();
@@ -252,6 +255,11 @@ float ATunaSweeperExtractionPointActor::GetCurrentHoldProgress() const
 		: 0.0f;
 }
 
+void ATunaSweeperExtractionPointActor::SetTrainingDirector(AVRTutorialDirector* Director)
+{
+	TrainingDirector = Director;
+}
+
 bool ATunaSweeperExtractionPointActor::ExtractPawn(APawn* InstigatorPawn)
 {
 	if (bExtractionTriggered || TargetLevelName.IsNone() || !CanExtractPawn(InstigatorPawn))
@@ -259,9 +267,32 @@ bool ATunaSweeperExtractionPointActor::ExtractPawn(APawn* InstigatorPawn)
 		return false;
 	}
 
-	const bool bTutorialReturn = ATutorialEntryKiosk::IsTutorialWorld(this) && TargetLevelName == TEXT("BunkerMap");
-	// Establish protection before persistence, rewards or any input-locking presentation.
+	if (TrainingDirector.IsValid() && CurrentHoldSeconds < ExtractionHoldSeconds) return false;
+	// Commit protection at the instant the hold completes, including while the final radio plays.
 	if (!BeginExtractionProtection(InstigatorPawn)) return false;
+	if (TrainingDirector.IsValid())
+	{
+		bExtractionTriggered = true;
+		StopPawnForExtraction(InstigatorPawn);
+		ResetHoldProgress();
+		UpdateHudProgressWidget();
+		TrainingDirector->CompleteHatchHold();
+		// Normal extraction pauses the world. A real-time ticker lets the HUD finish the radio.
+		TrainingDepartureTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(this,
+			[this](float)
+			{
+				TrainingDepartureTicker.Reset();
+				if (!ProtectedPawn.IsValid() || !TravelWithExtractionProtection(ProtectedPawn.Get())) CancelExtraction();
+				return false;
+			}), 2.8f);
+		return true;
+	}
+	return TravelWithExtractionProtection(InstigatorPawn);
+}
+
+bool ATunaSweeperExtractionPointActor::TravelWithExtractionProtection(APawn* InstigatorPawn)
+{
+	const bool bTutorialReturn = (TrainingDirector.IsValid() || ATutorialEntryKiosk::IsTutorialWorld(this)) && TargetLevelName == TEXT("BunkerMap");
 	if (bTutorialReturn)
 	{
 		auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
@@ -633,7 +664,7 @@ bool ATunaSweeperExtractionPointActor::IsPawnInsideExtractionArea(const APawn* P
 
 bool ATunaSweeperExtractionPointActor::CanExtractPawn(const APawn* Pawn) const
 {
-	if (!Pawn)
+	if (!Pawn || (TrainingDirector.IsValid() && !TrainingDirector->CanUseHatch()))
 	{
 		return false;
 	}
@@ -682,8 +713,11 @@ void ATunaSweeperExtractionPointActor::ReleaseExtractionProtection()
 
 void ATunaSweeperExtractionPointActor::CancelExtraction()
 {
+	FTSTicker::RemoveTicker(TrainingDepartureTicker);
+	TrainingDepartureTicker.Reset();
 	bExtractionTriggered = false;
 	ResetHoldProgress();
+	if (TrainingDirector.IsValid()) TrainingDirector->RetryHatch();
 	if (UGameInstance* Instance = GetGameInstance())
 	{
 		if (auto* Experience = Instance->GetSubsystem<UTunaSweeperRaidExperienceReturnSubsystem>())

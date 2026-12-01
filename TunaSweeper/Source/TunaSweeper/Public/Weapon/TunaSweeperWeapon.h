@@ -194,6 +194,7 @@ protected:
 	void DeactivateMuzzleFlashLight();
 
 private:
+	FVector GetProjectileSpawnLocation() const;
 	bool TryGetWeaponSocketWorldTransform(FName SocketName, FTransform& OutTransform) const;
 	FTransform GetMuzzleWorldTransform() const;
 	FTransform GetLaserSightWorldTransform() const;

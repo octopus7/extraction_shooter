@@ -125,6 +125,10 @@ def verify_level():
     assert isinstance(world, u.World), MAP
     layout = compile_layout(read(SOURCE / "tutorial.json"))
     labels = {a.get_actor_label(): a for a in u.GameplayStatics.get_all_actors_of_class(world, u.StaticMeshActor)}
+    if layout["training"]:
+        verify_training(world, layout)
+        labels.pop("VRTraining_DoorFrame")
+        labels.pop("VRTraining_RemoteDoorFrame")
     if layout["flood_bay"]:
         barrier = labels.pop("Overlook_PawnBarrier").static_mesh_component
         assert barrier.get_collision_response_to_channel(u.CollisionChannel.ECC_PAWN) == u.CollisionResponseType.ECR_BLOCK
@@ -206,6 +210,64 @@ def verify_level():
         assert point.get_editor_property("enable_smoke_signal_effect") and not point.get_editor_property("extraction_particle_system")
         assert point.get_editor_property("smoke_signal_sprite_material").get_name() == "M_TRF_ExtractionSmoke"
     return layout, counts
+
+
+def tagged(world, name):
+    actors = u.GameplayStatics.get_all_actors_with_tag(world, "VRTraining." + name)
+    assert len(actors) == 1, (name, actors)
+    return actors[0]
+
+
+def verify_training(world, layout):
+    t = layout["training"]
+    for name, key, cls in (("WeaponCrate", "weapon_crate", u.TunaSweeperLootContainerActor),
+                            ("FoodCrate", "food_crate", u.TunaSweeperLootContainerActor),
+                            ("FirstEnemy", "first_enemy", u.TargetPoint), ("SecondEnemy", "second_enemy", u.TargetPoint),
+                            ("RemoteDoor", "powered_gate", u.TunaSweeperSlidingDoorActor),
+                            ("RemotePanel", "remote_panel", u.VRTutorialDoorPanel)):
+        actor = tagged(world, name)
+        assert isinstance(actor, cls)
+        close(xyz(actor.get_actor_location()), [100*v for v in t[key]["xyz"]], .1, name)
+    for name, contents, finish in (("WeaponCrate", 8054, "Metal"), ("FoodCrate", 8055, "Wood")):
+        actor = tagged(world, name)
+        assert actor.get_contents_id() == contents
+        assert actor.get_body_mesh_component().static_mesh.get_name() == f"SM_LC_{finish}_Body"
+        assert actor.get_lid_mesh_component().static_mesh.get_name() == f"SM_LC_{finish}_Lid"
+    assert tagged(world, "Door").get_component_by_class(u.StaticMeshComponent).static_mesh.get_name() == "SM_TRF_SecurityDoor"
+    assert not tagged(world, "RemoteDoor").get_editor_property("auto_open_on_player_proximity")
+    assert tagged(world, "RemotePanel").get_component_by_class(u.StaticMeshComponent).static_mesh.get_name() == "SM_TRF_PowerPanel"
+    for role in ("DoorFrame", "RemoteDoorFrame"):
+        assert tagged(world, role).static_mesh_component.static_mesh.get_name() == "SM_TRF_DoorBay4"
+    assert isinstance(tagged(world, "Director"), u.VRTutorialDirector)
+    assert tagged(world, "Hatch").get_editor_property("extraction_hold_seconds") == 4.0
+    assert u.GameplayStatics.get_all_actors_of_class(world, u.NavMeshBoundsVolume)
+    assert any(nav.get_editor_property("runtime_generation") == u.RuntimeGenerationType.DYNAMIC
+               for nav in u.GameplayStatics.get_all_actors_of_class(world, u.RecastNavMesh))
+
+
+def check_training_gates(world, layout, pawn):
+    """Test the full closed width, then leave both gates open for the traversal check."""
+    cap = pawn.capsule_component
+    radius, half = cap.get_scaled_capsule_radius(), cap.get_scaled_capsule_half_height()
+    results = {}
+    for name, key in (("Door", "manual_gate"), ("RemoteDoor", "powered_gate")):
+        gate = tagged(world, name)
+        pose = layout["training"][key]
+        center, yaw = pose["xyz"], pose["yaw"]
+        def passage(along):
+            trace = [u.Vector(*(100*n for n in local_xy(center[:2], yaw, along, across)), 100*center[2]+half+3)
+                     for across in (-.76, .76)]
+            hit = u.SystemLibrary.capsule_trace_single_by_profile(
+                world, *trace, radius, half-1, "Pawn", False, [pawn], u.DrawDebugTrace.NONE, True)
+            return next((a for a in hit.to_tuple() if isinstance(a, u.Actor)), None) if hit else None
+        gate.set_door_open(False, True)
+        blocked = [passage(offset) for offset in (-1.55, -.65, 0, .65, 1.55)]
+        assert all(blocked) and blocked[2] == gate, (name, "closed", blocked)
+        gate.set_door_open(True, True)
+        open_hits = [passage(offset) for offset in (-.4, 0, .4)]
+        assert not any(open_hits), (name, "open", open_hits)
+        results[name] = {"blocked_sweeps": len(blocked), "clear_sweeps": len(open_hits)}
+    return results
 
 
 def route_points(layout):
@@ -338,6 +400,7 @@ def collision_route(world, layout, pawn):
                 samples += 1
         return samples, round(maximum, 2)
 
+    gates = check_training_gates(world, layout, pawn) if layout["training"] else {}
     samples, z_error = check(route_points(layout))
     doors = {}
     for door in layout["doorways"]:
@@ -346,6 +409,11 @@ def collision_route(world, layout, pawn):
         doors[door["room"]] = check([(x-1.3*dx, y-1.3*dy, 0), (x+1.9*dx, y+1.9*dy, 0)])[0]
     result = dict(route_support_and_capsule_samples=samples, max_floor_profile_error_cm=z_error,
                   rooms_checked=doors, capsule_radius_cm=radius, capsule_half_height_cm=half)
+    if gates:
+        result["training_gates"] = gates
+        # Go around the open leaf inside Systems before turning back to its wall-mounted control.
+        result["training_panel_route_samples"] = check([(2, 0, 0), (2, 4.65, 0), (.10, 4.65, 0), (-.65, 3.72, 0)])[0]
+        result["training_food_route_samples"] = check([(3.1, -14, 0), (4.05, -14.22, 0)])[0]
     if layout["extraction"]:
         x, y, z = layout["extraction"]["center_m"]
         # Sample a 6 x 8 m usable area around the smoke column, including the full extraction ring.
