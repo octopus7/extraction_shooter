@@ -70,11 +70,22 @@ void ATunaSweeperPlayerController::UpdateVRTrainingFoodPanel()
 	}
 }
 
-TArray<FKey> ATunaSweeperPlayerController::GetVRTrainingActionKeys(const UInputAction* Action) const
+TArray<FKey> ATunaSweeperPlayerController::GetMappedActionKeys(const UInputAction* Action) const
 {
 	const ULocalPlayer* Local = GetLocalPlayer();
 	const auto* Input = Local ? Local->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
 	return Input && Action ? Input->QueryKeysMappedToAction(Action) : TArray<FKey>();
+}
+
+TArray<FKey> ATunaSweeperPlayerController::GetQuickSlotKeys(int32 SlotNumber) const
+{
+	return QuickSlotActions.IsValidIndex(SlotNumber - 1) ? GetMappedActionKeys(QuickSlotActions[SlotNumber - 1].Get()) : TArray<FKey>();
+}
+
+TArray<FKey> ATunaSweeperPlayerController::GetAmmoSelectKeys() const
+{
+	const auto* Trainee = GetPawn<ATunaSweeperTopDownCharacter>();
+	return Trainee ? GetMappedActionKeys(Trainee->AmmoSelectAction.Get()) : TArray<FKey>();
 }
 
 bool ATunaSweeperPlayerController::GetVRTrainingFoodQuickSlot(FTunaSweeperItemSlotReference& OutSlot, TArray<FKey>& OutKeys) const
@@ -88,7 +99,7 @@ bool ATunaSweeperPlayerController::GetVRTrainingFoodQuickSlot(FTunaSweeperItemSl
 	{
 		const int32 ActionIndex = Index + WeaponQuickSlotCount;
 		if (!QuickSlotActions.IsValidIndex(ActionIndex) || !IsFood(Slots[Index], *Game)) continue;
-		OutKeys = GetVRTrainingActionKeys(QuickSlotActions[ActionIndex].Get());
+		OutKeys = GetQuickSlotKeys(ActionIndex + 1);
 		if (OutKeys.IsEmpty()) continue;
 		OutSlot.Source = ETunaSweeperItemSlotSource::UsableQuickSlot;
 		OutSlot.SlotIndex = Index;
@@ -110,7 +121,7 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 
 	auto SetAction = [this, &Prompt](EKind Kind, const UInputAction* Action)
 	{
-		Prompt.Keys = GetVRTrainingActionKeys(Action);
+		Prompt.Keys = GetMappedActionKeys(Action);
 		if (!Prompt.Keys.IsEmpty()) Prompt.Kind = Kind;
 	};
 
@@ -124,7 +135,7 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 			if (bBagOnly)
 			{
 				bVRTrainingWaitForBagClose = true;
-				VRTrainingSupportingKeys = GetVRTrainingActionKeys(Trainee.InventoryAction.Get());
+				VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.InventoryAction.Get());
 				// The focused HUD also accepts Tab directly in NativeOnPreviewKeyDown.
 				VRTrainingSupportingKeys.AddUnique(EKeys::Tab);
 				return {};
@@ -143,13 +154,13 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		{
 			const int32 ActionIndex = Index + WeaponQuickSlotCount;
 			if (Slots[Index].ItemUid.IsValid() || !QuickSlotActions.IsValidIndex(ActionIndex) ||
-				GetVRTrainingActionKeys(QuickSlotActions[ActionIndex].Get()).IsEmpty()) continue;
+				GetQuickSlotKeys(ActionIndex + 1).IsEmpty()) continue;
 			Prompt.Target.Source = ETunaSweeperItemSlotSource::UsableQuickSlot;
 			Prompt.Target.SlotIndex = Index;
 			if (!Game.CanMoveItemBetweenSlots(Prompt.Source, Prompt.Target)) continue;
 			Prompt.Kind = EKind::DragToQuickSlot;
 			Prompt.Keys.Add(EKeys::LeftMouseButton);
-			VRTrainingSupportingKeys = GetVRTrainingActionKeys(Trainee.InventoryAction.Get());
+			VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.InventoryAction.Get());
 			VRTrainingSupportingKeys.AddUnique(EKeys::Tab);
 			return Prompt;
 		}
@@ -173,7 +184,7 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		if (!bVRTrainingSprinted && Trainee.GetStamina() > 0.f && !Game.IsCarryWeightMovementBlocked())
 		{
 			SetAction(EKind::Sprint, Trainee.SprintAction.Get());
-			VRTrainingSupportingKeys = GetVRTrainingActionKeys(Trainee.MoveAction.Get());
+			VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.MoveAction.Get());
 			if (VRTrainingSupportingKeys.IsEmpty()) return {};
 			Prompt.bRequired = bVRTrainingChoseSprint;
 		}
@@ -191,7 +202,9 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		{
 			if (!QuickSlotActions.IsValidIndex(Number - 1) || !Game.TryGetEquipmentWeaponSlotItem(Number, Weapon, Definition) ||
 				Weapon.ItemId != TrainingPistol || Weapon.LoadedAmmoCount > 0) continue;
-			SetAction(EKind::SelectWeapon, QuickSlotActions[Number - 1].Get());
+			Prompt.Keys = GetQuickSlotKeys(Number);
+			if (Prompt.Keys.IsEmpty()) continue;
+			Prompt.Kind = EKind::SelectWeapon;
 			Prompt.Target = { ETunaSweeperItemSlotSource::Equipment, Number - 1 };
 			break;
 		}
@@ -205,17 +218,20 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		else
 		{
 			// The lesson requires a separate reload press, so arm only when both steps are bound.
-			if (GetVRTrainingActionKeys(Trainee.ReloadAction.Get()).IsEmpty()) return Prompt;
-			SetAction(EKind::AmmoSelect, Trainee.AmmoSelectAction.Get());
-			if (Trainee.IsAmmoSelectionOpen()) VRTrainingSupportingKeys = GetVRTrainingActionKeys(Trainee.AmmoFocusAction.Get());
+			if (GetMappedActionKeys(Trainee.ReloadAction.Get()).IsEmpty()) return Prompt;
+			Prompt.Keys = GetAmmoSelectKeys();
+			if (Prompt.Keys.IsEmpty()) return Prompt;
+			Prompt.Kind = EKind::AmmoSelect;
+			if (Trainee.IsAmmoSelectionOpen()) VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.AmmoFocusAction.Get());
 		}
+		if (Prompt.Kind != EKind::None) Prompt.Target = { ETunaSweeperItemSlotSource::Equipment, SlotNumber - 1 };
 	}
 	else if (Cue != VRTrainingCompletedFightCue && Weapon.LoadedAmmoCount > 0)
 	{
 		const bool bChoseFight = VRTrainingFightCue == Cue;
 		const bool bReadyToFire = Trainee.IsAiming() && bChoseFight;
 		SetAction(bReadyToFire ? EKind::Fire : EKind::Aim, bReadyToFire ? Trainee.FireAction.Get() : Trainee.AimAction.Get());
-		const auto OtherKeys = GetVRTrainingActionKeys(bReadyToFire ? Trainee.AimAction.Get() : Trainee.FireAction.Get());
+		const auto OtherKeys = GetMappedActionKeys(bReadyToFire ? Trainee.AimAction.Get() : Trainee.FireAction.Get());
 		if (OtherKeys.IsEmpty()) return {};
 		// Holding aim is part of firing. Before opting in, either combat key can express that choice.
 		if (bReadyToFire || !bChoseFight) VRTrainingSupportingKeys = OtherKeys;

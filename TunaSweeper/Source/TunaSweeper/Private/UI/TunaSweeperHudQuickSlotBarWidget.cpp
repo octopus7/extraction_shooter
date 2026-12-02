@@ -230,7 +230,7 @@ void UTunaSweeperHudQuickSlotBarWidget::SetSelectedQuickSlot(int32 SlotNumber)
 					: ESlateVisibility::Hidden);
 		}
 
-		const bool bShowAmmoKey = Index == SelectedIndex && Index < 2;
+		const bool bShowAmmoKey = Index == SelectedIndex && Index < 2 && bHasAmmoSelectKey;
 		if (SlotAmmoKeyBackgrounds.IsValidIndex(Index) && SlotAmmoKeyBackgrounds[Index])
 		{
 			SlotAmmoKeyBackgrounds[Index]->SetVisibility(bShowAmmoKey ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
@@ -238,7 +238,6 @@ void UTunaSweeperHudQuickSlotBarWidget::SetSelectedQuickSlot(int32 SlotNumber)
 		if (SlotAmmoKeyTexts.IsValidIndex(Index) && SlotAmmoKeyTexts[Index])
 		{
 			SlotAmmoKeyTexts[Index]->SetVisibility(bShowAmmoKey ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-			SlotAmmoKeyTexts[Index]->SetText(bShowAmmoKey ? FText::FromString(TEXT("T")) : FText::GetEmpty());
 		}
 	}
 }
@@ -268,7 +267,6 @@ void UTunaSweeperHudQuickSlotBarWidget::SetSelectedMeleeQuickSlot()
 		if (AmmoKeyText)
 		{
 			AmmoKeyText->SetVisibility(ESlateVisibility::Collapsed);
-			AmmoKeyText->SetText(FText::GetEmpty());
 		}
 	}
 
@@ -276,6 +274,51 @@ void UTunaSweeperHudQuickSlotBarWidget::SetSelectedMeleeQuickSlot()
 	{
 		QuickSlotMeleeSelectionFrame->SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
+}
+
+void UTunaSweeperHudQuickSlotBarWidget::SetWeaponKeyLabels(const FText& FirstWeapon, const FText& SecondWeapon, const FText& AmmoSelect)
+{
+	bHasAmmoSelectKey = !AmmoSelect.IsEmpty();
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const FText& WeaponKey = Index == 0 ? FirstWeapon : SecondWeapon;
+		const FString Prefix = FString::Printf(TEXT("QuickSlot%d"), Index + 1);
+		if (auto* Background = GetWidgetFromName(FName(*(Prefix + TEXT("NumberBackground")))))
+			Background->SetVisibility(WeaponKey.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+		if (auto* NumberText = Cast<UTextBlock>(GetWidgetFromName(FName(*(Prefix + TEXT("NumberText"))))))
+			NumberText->SetText(WeaponKey);
+		if (auto* AmmoText = Cast<UTextBlock>(GetWidgetFromName(FName(*(Prefix + TEXT("AmmoKeyText"))))))
+			AmmoText->SetText(AmmoSelect);
+	}
+	if (AmmoSelectorKeyText) AmmoSelectorKeyText->SetText(AmmoSelect);
+}
+
+FWeaponSlotKeycapGeometry UTunaSweeperHudQuickSlotBarWidget::GetVisibleWeaponKeycaps(int32 WeaponSlotNumber, const FGeometry& RelativeTo) const
+{
+	FWeaponSlotKeycapGeometry Result;
+	if (WeaponSlotNumber < 1 || WeaponSlotNumber > 2 || !IsRendered()) return Result;
+	auto VisibleBounds = [&RelativeTo](const UWidget* Part)
+	{
+		if (!Part) return FSlateRect();
+		FSlateRect Bounds = Part->GetPaintSpaceGeometry().GetRenderBoundingRect();
+		for (const UWidget* Ancestor = Part; Ancestor; Ancestor = Ancestor->GetParent())
+		{
+			if (!Ancestor->IsRendered()) return FSlateRect();
+			if (Ancestor->GetClipping() == EWidgetClipping::ClipToBounds || Ancestor->GetClipping() == EWidgetClipping::ClipToBoundsAlways)
+				Bounds = Bounds.IntersectionWith(Ancestor->GetPaintSpaceGeometry().GetRenderBoundingRect());
+		}
+		return FSlateRect(RelativeTo.AbsoluteToLocal(Bounds.GetTopLeft()), RelativeTo.AbsoluteToLocal(Bounds.GetBottomRight()))
+			.IntersectionWith(FSlateRect(FVector2D::ZeroVector, RelativeTo.GetLocalSize()));
+	};
+	const int32 Index = WeaponSlotNumber - 1;
+	Result.WeaponKey = VisibleBounds(GetWidgetFromName(FName(*FString::Printf(TEXT("QuickSlot%dNumberBackground"), WeaponSlotNumber))));
+	if (SlotAmmoKeyBackgrounds.IsValidIndex(Index))
+		Result.AmmoKey = VisibleBounds(SlotAmmoKeyBackgrounds[Index]);
+	if (!Result.AmmoKey.IsEmpty() && SlotAmmoTypeTexts.IsValidIndex(Index))
+		Result.AmmoType = VisibleBounds(SlotAmmoTypeTexts[Index]);
+	if (AmmoSelectorWeaponSlot == WeaponSlotNumber)
+		Result.SelectorKey = VisibleBounds(AmmoSelectorKeyBackground);
+	return Result;
 }
 
 void UTunaSweeperHudQuickSlotBarWidget::SetWeaponAmmoTypeText(
@@ -377,6 +420,7 @@ void UTunaSweeperHudQuickSlotBarWidget::SetAmmoSelectorOptions(
 
 	const int32 OptionCount = FMath::Min(OptionTexts.Num(), AmmoSelectorOptionTexts.Num());
 	const bool bShowPanel = bVisible && OptionCount > 0;
+	AmmoSelectorWeaponSlot = bShowPanel ? WeaponSlotNumber : INDEX_NONE;
 	if (AmmoSelectorPanel)
 	{
 		SetAmmoSelectorPanelPosition(WeaponSlotNumber);
@@ -411,6 +455,7 @@ void UTunaSweeperHudQuickSlotBarWidget::SetAmmoSelectorPrompt(
 	CacheNamedWidgets();
 
 	const bool bShowPanel = bVisible && !PromptText.IsEmpty();
+	AmmoSelectorWeaponSlot = bShowPanel ? WeaponSlotNumber : INDEX_NONE;
 	if (AmmoSelectorPanel)
 	{
 		SetAmmoSelectorPanelPosition(WeaponSlotNumber);
@@ -813,14 +858,14 @@ void UTunaSweeperHudQuickSlotBarWidget::SetAmmoSelectorPromptVisible(const FText
 
 void UTunaSweeperHudQuickSlotBarWidget::SetAmmoSelectorKeyHintVisible(bool bVisible)
 {
+	const bool bShowKey = bVisible && bHasAmmoSelectKey;
 	if (AmmoSelectorKeyBackground)
 	{
-		AmmoSelectorKeyBackground->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+		AmmoSelectorKeyBackground->SetVisibility(bShowKey ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	}
 
 	if (AmmoSelectorKeyText)
 	{
-		AmmoSelectorKeyText->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-		AmmoSelectorKeyText->SetText(bVisible ? FText::FromString(TEXT("T")) : FText::GetEmpty());
+		AmmoSelectorKeyText->SetVisibility(bShowKey ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	}
 }

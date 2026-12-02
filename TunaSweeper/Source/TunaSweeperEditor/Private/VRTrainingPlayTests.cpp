@@ -8,9 +8,13 @@
 #include "Components/StaticMeshComponent.h"
 #include "Editor.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
 #include "FileHelpers.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Game/TunaSweeperGameInstance.h"
@@ -27,6 +31,7 @@
 #include "Tutorial/VRTutorialDirector.h"
 #include "Tutorial/VRTutorialInputPrompt.h"
 #include "UI/TunaSweeperGameHudWidget.h"
+#include "UI/TunaSweeperHudQuickSlotBarWidget.h"
 #include "UI/TunaSweeperItemThumbnailSlotWidget.h"
 #include "Layout/WidgetPath.h"
 #include "UnrealClient.h"
@@ -179,7 +184,7 @@ namespace VRCoursePlayTest
 				Test->AddError(FString::Printf(TEXT("Training timed out after radio %02d (current %s, prompt %d, HUD %d, drag step %d, bag food %d, loaded %d, ammo menu %d)"),
 					LastCue, Director ? *Director->GetCurrentRadioKey().ToString() : TEXT("none"), PC ? int32(PC->GetVRTrainingInputPrompt().Kind) : -1,
 					Hud ? int32(Hud->GetHudMode()) : -1, DragStep, Game ? Game->CountInventoryItemById(3001) : -1,
-					Game ? Game->GetWeaponLoadedAmmoCount(1) : -1, Pawn && Pawn->IsAmmoSelectionOpen()));
+					Game ? Game->GetWeaponLoadedAmmoCount(TestWeaponSlot) : -1, Pawn && Pawn->IsAmmoSelectionOpen()));
 				return true;
 			}
 			if (!Game || !Pawn) return false;
@@ -199,22 +204,43 @@ namespace VRCoursePlayTest
 			{
 				if (Cue == 4 && !bEnteredFirstFight)
 				{
-					if (Game->GetWeaponLoadedAmmoCount(1) > 0)
+					if (Game->GetWeaponLoadedAmmoCount(TestWeaponSlot) > 0)
 					{
 						if (!Test->TestTrue(TEXT("The equipped weapon, ammunition and reload were selected with mapped keys"), bSelectedWeapon && bConfirmedAmmo && bSentReload)) return true;
+						if (auto* Input = RemappedInput.Get())
+						{
+							Input->RemoveMappingContext(AlternateMappings.Get());
+							Input->AddMappingContext(OriginalMappings.LoadSynchronous(), OriginalPriority);
+						}
 						bEnteredFirstFight = Approach(World, Pawn, TEXT("FirstEnemy"), FVector(-230, 0, 45));
 						return !Test->TestTrue(TEXT("Approach the first encounter"), bEnteredFirstFight);
 					}
 					const auto& Prompt = PC->GetVRTrainingInputPrompt();
-					if (Prompt.Keys.IsEmpty() || World->GetTimeSeconds() < LastKeyTime + .25f) return false;
-					if (Prompt.Kind == EVRTutorialInputKind::SelectWeapon && !bSelectedWeapon)
+					if (!Hud || Prompt.Keys.IsEmpty() || bSentReload || FScreenshotRequest::IsScreenshotRequested() ||
+						World->GetTimeSeconds() < LastKeyTime + .25f) return false;
+					const bool bMenuOpen = Pawn->IsAmmoSelectionOpen();
+					const TCHAR* Step = nullptr;
+					if (Prompt.Kind == EVRTutorialInputKind::SelectWeapon && !bSelectedWeapon) Step = TEXT("SelectWeapon");
+					if (Prompt.Kind == EVRTutorialInputKind::AmmoSelect && !bConfirmedAmmo) Step = bMenuOpen ? TEXT("AmmoMenu") : TEXT("AmmoSelect");
+					if (Prompt.Kind == EVRTutorialInputKind::Reload) Step = TEXT("Reload");
+					if (!Step) return false;
+					if (LastKeycapCheck != Step)
+					{
+						if (!CheckWeaponKeycaps(*PC, *Hud, Prompt, bMenuOpen)) return true;
+						LastKeycapCheck = Step;
+						if (FParse::Param(FCommandLine::Get(), TEXT("VRTrainingCapture")))
+						{
+							const FString Name = FString::Printf(TEXT("TrainingKeycapsSlot%d%s.png"), TestWeaponSlot, Step);
+							FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / Name, true, false);
+							return false;
+						}
+					}
+					if (Prompt.Kind == EVRTutorialInputKind::SelectWeapon)
 						bSelectedWeapon = true;
-					else if (Prompt.Kind == EVRTutorialInputKind::AmmoSelect && !bConfirmedAmmo)
-						bConfirmedAmmo = Pawn->IsAmmoSelectionOpen();
-					else if (Prompt.Kind == EVRTutorialInputKind::Reload && !bSentReload)
-						bSentReload = true;
+					else if (Prompt.Kind == EVRTutorialInputKind::AmmoSelect)
+						bConfirmedAmmo = bMenuOpen;
 					else
-						return false;
+						bSentReload = true;
 					PendingKeyRelease = Prompt.Keys[0];
 					LastKeyTime = World->GetTimeSeconds();
 					Key(PendingKeyRelease, IE_Pressed);
@@ -360,6 +386,11 @@ namespace VRCoursePlayTest
 				Ok=Interact(Tagged(World,TEXT("WeaponCrate")),Pawn) && Take(*Game,1001,E::Equipment) && Take(*Game,2001,E::Inventory);
 				Hud->SetHudMode(ETunaSweeperHudMode::None);
 				break;
+			case 4:
+				LastKeyTime = World->GetTimeSeconds();
+				if (FParse::Param(FCommandLine::Get(), TEXT("VRTrainingRemappedWeapon")))
+					Ok = SetUpRemappedWeapon(*PC, *Game);
+				break;
 			case 5: case 12:
 			{
 				TActorIterator<AVRTutorialRabbitEnemy> It(World);
@@ -432,6 +463,82 @@ namespace VRCoursePlayTest
 		bool bAssignedFood = false;
 		bool bTriedWrongKey = false;
 		bool bSentUseKey = false;
+		int32 TestWeaponSlot = 1;
+		FString LastKeycapCheck;
+		TSoftObjectPtr<UInputMappingContext> OriginalMappings;
+		TWeakObjectPtr<UInputMappingContext> AlternateMappings;
+		TWeakObjectPtr<UEnhancedInputLocalPlayerSubsystem> RemappedInput;
+		int32 OriginalPriority = 0;
+
+		bool SetUpRemappedWeapon(ATunaSweeperPlayerController& PC, UTunaSweeperGameInstance& Game)
+		{
+			auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC.GetLocalPlayer());
+			auto* Original = LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/Input/IMC_Player.IMC_Player"));
+			if (!Test->TestTrue(TEXT("Can replace the active PIE mapping context"), Input && Original && Input->HasMappingContext(Original, OriginalPriority)))
+				return false;
+			auto* Copy = DuplicateObject(Original, &PC, TEXT("TrainingWeaponTestMappings"));
+			bool bMappedWeapon = false, bMappedAmmo = false;
+			for (int32 Index = 0; Index < Copy->GetMappings().Num(); ++Index)
+			{
+				auto& Binding = Copy->GetMapping(Index);
+				if (!Binding.Action) continue;
+				if (Binding.Action->GetFName() == TEXT("IA_QuickSlot2")) { Binding.Key = EKeys::P; bMappedWeapon = true; }
+				if (Binding.Action->GetFName() == TEXT("IA_AmmoSelect")) { Binding.Key = EKeys::G; bMappedAmmo = true; }
+			}
+			if (!Test->TestTrue(TEXT("Rebind both real input actions in the private PIE context"), bMappedWeapon && bMappedAmmo)) return false;
+			using E = ETunaSweeperItemSlotSource;
+			if (!Test->TestTrue(TEXT("Move the practice pistol into the second equipment slot"),
+				Game.MoveItemBetweenSlots({E::Equipment, 0}, {E::Equipment, 1}))) return false;
+			TestWeaponSlot = 2;
+			OriginalMappings = Original;
+			AlternateMappings = Copy;
+			RemappedInput = Input;
+			Input->RemoveMappingContext(Original);
+			Input->AddMappingContext(Copy, OriginalPriority);
+			return true;
+		}
+
+		bool CheckWeaponKeycaps(const ATunaSweeperPlayerController& PC, const UTunaSweeperGameHudWidget& Hud,
+			const FVRTutorialInputPrompt& Prompt, bool bMenuOpen) const
+		{
+			const auto* Bar = Hud.GetQuickSlotBarWidget();
+			if (!Test->TestTrue(TEXT("The prompt targets the equipped pistol slot"), Bar && Prompt.Target.Source == ETunaSweeperItemSlotSource::Equipment &&
+				Prompt.Target.SlotIndex == TestWeaponSlot - 1)) return false;
+			const FGeometry& HudGeometry = Hud.GetPaintSpaceGeometry();
+			const auto Caps = Bar->GetVisibleWeaponKeycaps(TestWeaponSlot, HudGeometry);
+			const auto Other = Bar->GetVisibleWeaponKeycaps(3 - TestWeaponSlot, HudGeometry);
+			const FString Prefix = FString::Printf(TEXT("QuickSlot%d"), TestWeaponSlot);
+			auto CoversWidget = [&](const FSlateRect& Rect, const FString& WidgetName)
+			{
+				const auto* Part = Bar->GetWidgetFromName(FName(*WidgetName));
+				return Part && !Rect.IsEmpty() && Rect.ContainsPoint(HudGeometry.AbsoluteToLocal(Part->GetPaintSpaceGeometry().GetRenderBoundingRect().GetCenter()));
+			};
+			auto HasKeyText = [&](const FString& WidgetName, const FKey& Key)
+			{
+				const auto* TextWidget = Cast<UTextBlock>(Bar->GetWidgetFromName(FName(*WidgetName)));
+				return TextWidget && TextWidget->GetText().EqualTo(Hud.GetHudKeyText(Key));
+			};
+			const auto WeaponKeys = PC.GetQuickSlotKeys(TestWeaponSlot);
+			const auto AmmoKeys = PC.GetAmmoSelectKeys();
+			if (!Test->TestTrue(TEXT("Both controls have active bindings"), !WeaponKeys.IsEmpty() && !AmmoKeys.IsEmpty())) return false;
+			const bool bSelectingWeapon = Prompt.Kind == EVRTutorialInputKind::SelectWeapon;
+			const bool bSelectingAmmo = Prompt.Kind == EVRTutorialInputKind::AmmoSelect;
+			const bool bValidKey = (!bSelectingWeapon || Prompt.Keys[0] == WeaponKeys[0]) && (!bSelectingAmmo || Prompt.Keys[0] == AmmoKeys[0]);
+			bool bOk = Test->TestTrue(TEXT("The white instruction uses the live binding"), bValidKey);
+			if (TestWeaponSlot == 2)
+				bOk &= Test->TestTrue(TEXT("The alternate slot and ammo keys replaced the original bindings"), WeaponKeys[0] == EKeys::P && AmmoKeys[0] == EKeys::G);
+			bOk &= Test->TestTrue(TEXT("The highlighted number is the real bound keycap for this weapon"),
+				CoversWidget(Caps.WeaponKey, Prefix + TEXT("NumberBackground")) && HasKeyText(Prefix + TEXT("NumberText"), WeaponKeys[0]));
+			bOk &= Test->TestTrue(TEXT("The other weapon's number and ammunition keys are outside the highlight"),
+				!Other.WeaponKey.IsEmpty() && Caps.WeaponKey.IntersectionWith(Other.WeaponKey).IsEmpty() && Other.AmmoKey.IsEmpty() && Other.SelectorKey.IsEmpty());
+			bOk &= Test->TestTrue(TEXT("The ammo-type label and its physical keycap follow the selected weapon"),
+				bSelectingWeapon ? Caps.AmmoKey.IsEmpty() && Caps.AmmoType.IsEmpty() :
+				CoversWidget(Caps.AmmoKey, Prefix + TEXT("AmmoKeyBackground")) && !Caps.AmmoType.IsEmpty() && HasKeyText(Prefix + TEXT("AmmoKeyText"), AmmoKeys[0]));
+			bOk &= Test->TestTrue(TEXT("Only an open ammo menu contributes its actual confirmation keycap"),
+				bMenuOpen ? CoversWidget(Caps.SelectorKey, TEXT("AmmoSelectorKeyBackground")) && HasKeyText(TEXT("AmmoSelectorKeyText"), AmmoKeys[0]) : Caps.SelectorKey.IsEmpty());
+			return bOk;
+		}
+
 		bool bSelectedWeapon = false;
 		bool bConfirmedAmmo = false;
 		bool bSentReload = false;

@@ -6,6 +6,8 @@
 #include "AI/TunaSweeperEnemyCharacter.h"
 #include "UI/TunaSweeperDebugDisplaySettings.h"
 #include "EngineUtils.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputSubsystems.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 
 DEFINE_LOG_CATEGORY(LogTunaSweeperGameHud);
@@ -89,6 +91,11 @@ void UTunaSweeperGameHudWidget::NativeConstruct()
 	Super::NativeConstruct();
 	bTrainingRadioWorld = ATutorialEntryKiosk::IsTutorialWorld(this);
 	RadioBindDelay = 0.f;
+	if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetOwningLocalPlayer()))
+		Input->ControlMappingsRebuiltDelegate.AddUniqueDynamic(this, &ThisClass::RefreshWeaponKeyLabels);
+	if (auto* Controller = GetOwningPlayer())
+		Controller->GetOnNewPawnNotifier().AddWeakLambda(this, [this](APawn*) { RefreshWeaponKeyLabels(); });
+	RefreshWeaponKeyLabels();
 
 	if (TrackedQuestMapButton)
 	{
@@ -151,6 +158,10 @@ void UTunaSweeperGameHudWidget::NativeConstruct()
 void UTunaSweeperGameHudWidget::NativeDestruct()
 {
 	DetachTrainingRadio();
+	if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetOwningLocalPlayer()))
+		Input->ControlMappingsRebuiltDelegate.RemoveDynamic(this, &ThisClass::RefreshWeaponKeyLabels);
+	if (auto* Controller = GetOwningPlayer())
+		Controller->GetOnNewPawnNotifier().RemoveAll(this);
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
 		TunaGameInstance->OnSelectedInventoryItemChanged.RemoveAll(this);

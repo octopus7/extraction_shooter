@@ -14,6 +14,14 @@ class UBorder;
 class UHorizontalBox;
 class UTunaSweeperItemRaritySlotAccentWidget;
 
+struct FWeaponSlotKeycapGeometry
+{
+	FSlateRect WeaponKey;
+	FSlateRect AmmoType;
+	FSlateRect AmmoKey;
+	FSlateRect SelectorKey;
+};
+
 UCLASS(BlueprintType, Blueprintable)
 class TUNASWEEPER_API UTunaSweeperHudQuickSlotBarWidget : public UUserWidget
 {
@@ -42,6 +50,8 @@ public:
 	void SetSelectedMeleeQuickSlot();
 
 	void SetWeaponAmmoTypeText(int32 SlotNumber, const FText& AmmoTypeText, bool bVisible);
+	void SetWeaponKeyLabels(const FText& FirstWeapon, const FText& SecondWeapon, const FText& AmmoSelect);
+	FWeaponSlotKeycapGeometry GetVisibleWeaponKeycaps(int32 WeaponSlotNumber, const FGeometry& RelativeTo) const;
 	void SetWeaponAmmoText(int32 SlotNumber, int32 LoadedAmmoCount, int32 InventoryAmmoCount, bool bVisible);
 	void SetCancelableActionProgress(float Progress, bool bVisible, bool bRocketAiming = false);
 	void SetReloadProgress(float Progress, bool bVisible) { SetCancelableActionProgress(Progress, bVisible); }
@@ -53,6 +63,8 @@ protected:
 	virtual void NativePreConstruct() override;
 
 private:
+	bool bHasAmmoSelectKey = false;
+	int32 AmmoSelectorWeaponSlot = INDEX_NONE;
 	void CacheNamedWidgets();
 	void EnsureCancelableActionPromptWidgets();
 	int32 GetSlotIndex(int32 SlotNumber) const;

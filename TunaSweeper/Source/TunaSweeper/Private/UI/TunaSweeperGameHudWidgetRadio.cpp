@@ -89,7 +89,7 @@ void UTunaSweeperGameHudWidget::RefreshTrainingRadioText()
 			return;
 		}
 		FFormatNamedArguments Args;
-		Args.Add(TEXT("Key"), GetTrainingKeyText(Key));
+		Args.Add(TEXT("Key"), GetHudKeyText(Key));
 		Message = FText::Format(Message, Args);
 	}
 	const FText Speaker = Game->ResolveLocalizedText(TEXT("ui.tutorial.speaker_mole"), FText::GetEmpty());

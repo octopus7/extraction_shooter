@@ -225,6 +225,8 @@ public:
 
 	bool TryHandleHoveredItemInteract();
 
+	TArray<FKey> GetQuickSlotKeys(int32 SlotNumber) const;
+	TArray<FKey> GetAmmoSelectKeys() const;
 	const FVRTutorialInputPrompt& GetVRTrainingInputPrompt() const { return VRTrainingPrompt; }
 	bool GetVRTrainingFoodQuickSlot(FTunaSweeperItemSlotReference& OutSlot, TArray<FKey>& OutKeys) const;
 	static const FKey& GetInventoryUseKey() { return EKeys::U; }
@@ -317,7 +319,7 @@ private:
 	void UpdateVRTrainingFoodPanel();
 	void RefreshVRTrainingInput();
 	FVRTutorialInputPrompt ResolveVRTrainingPrompt(ATunaSweeperTopDownCharacter& Trainee, UTunaSweeperGameInstance& Game);
-	TArray<FKey> GetVRTrainingActionKeys(const UInputAction* Action) const;
+	TArray<FKey> GetMappedActionKeys(const UInputAction* Action) const;
 	bool IsVRTrainingKeyAllowed(const FKey& Key) const;
 	bool FilterVRTrainingKey(const FInputKeyEventArgs& Event);
 	bool CanUseVRTrainingHoveredFood() const;

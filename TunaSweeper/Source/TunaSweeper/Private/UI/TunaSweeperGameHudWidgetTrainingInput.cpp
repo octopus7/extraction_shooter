@@ -124,6 +124,16 @@ namespace
 			}
 		}
 
+		void Keycap(const FSlateRect& Rect, bool bPressNow) const
+		{
+			if (Rect.IsEmpty()) return;
+			const FSlateRect Rim = Rect.ExtendBy(FMargin(1.5f));
+			if (bPressNow)
+				Frame(Rim.ExtendBy(FMargin(2.f + 2.f * Pulse)), TrainingSourceColor.CopyWithNewOpacity(.68f - .28f * Pulse), 2.f, 5);
+			Frame(Rim, TrainingInk, bPressNow ? 5.f : 3.5f, 5);
+			Frame(Rim, bPressNow ? TrainingSourceColor : TrainingTargetColor, bPressNow ? 2.8f : 1.75f, 6);
+		}
+
 		void Arrow(const FSlateRect& From, const FSlateRect& To) const
 		{
 			const FVector2D Direction = (FVector2D(To.GetCenter()) - FVector2D(From.GetCenter())).GetSafeNormal();
@@ -331,7 +341,7 @@ void UTunaSweeperGameHudWidget::RevealTrainingDragSource() const
 	}
 }
 
-FText UTunaSweeperGameHudWidget::GetTrainingKeyText(const FKey& Key) const
+FText UTunaSweeperGameHudWidget::GetHudKeyText(const FKey& Key) const
 {
 	if (!Key.IsValid()) return FText::GetEmpty();
 	FName Name;
@@ -341,6 +351,18 @@ FText UTunaSweeperGameHudWidget::GetTrainingKeyText(const FKey& Key) const
 	else if (Key == EKeys::RightShift) Name = TEXT("ui.training.key.shift_right");
 	const auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
 	return Game && !Name.IsNone() ? Game->ResolveLocalizedText(Name, FText::GetEmpty()) : Key.GetDisplayName(false);
+}
+
+void UTunaSweeperGameHudWidget::RefreshWeaponKeyLabels()
+{
+	const auto* Controller = GetOwningPlayer<ATunaSweeperPlayerController>();
+	if (!QuickSlotBarWidget || !Controller) return;
+	auto KeyLabel = [this](const TArray<FKey>& Keys)
+	{
+		return Keys.IsEmpty() ? FText::GetEmpty() : GetHudKeyText(Keys[0]);
+	};
+	QuickSlotBarWidget->SetWeaponKeyLabels(KeyLabel(Controller->GetQuickSlotKeys(1)),
+		KeyLabel(Controller->GetQuickSlotKeys(2)), KeyLabel(Controller->GetAmmoSelectKeys()));
 }
 
 void UTunaSweeperGameHudWidget::DrawTrainingInput(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32& Layer) const
@@ -359,6 +381,7 @@ void UTunaSweeperGameHudWidget::DrawTrainingInput(const FGeometry& Geometry, FSl
 	const bool bHolding = bDrag && IsDraggingTrainingSource(Prompt.Source);
 	FSlateRect Source;
 	FSlateRect Target;
+	FWeaponSlotKeycapGeometry Keycaps;
 	if (bDrag)
 	{
 		Source = TrainingWidgetRect(FindTrainingSlotWidget(Prompt.Source), Geometry);
@@ -383,25 +406,24 @@ void UTunaSweeperGameHudWidget::DrawTrainingInput(const FGeometry& Geometry, FSl
 		int32 SlotNumber = INDEX_NONE;
 		if (Prompt.Kind == EVRTutorialInputKind::UseQuickSlot && Prompt.Target.IsValid())
 			SlotNumber = Prompt.Target.SlotIndex + InventoryQuickSlotFirstNumber;
-		else if (Prompt.Kind == EVRTutorialInputKind::SelectWeapon && Prompt.Target.Source == ETunaSweeperItemSlotSource::Equipment && Prompt.Target.IsValid())
+		else if (Prompt.Target.Source == ETunaSweeperItemSlotSource::Equipment && Prompt.Target.IsValid())
 			SlotNumber = Prompt.Target.SlotIndex + 1;
-		else if (Prompt.Kind == EVRTutorialInputKind::AmmoSelect || Prompt.Kind == EVRTutorialInputKind::Reload)
-		{
-			const auto* Character = Cast<ATunaSweeperTopDownCharacter>(Controller->GetPawn());
-			if (Character) SlotNumber = Character->GetSelectedWeaponSlotNumber();
-		}
 		if (SlotNumber > 0)
 		{
 			const FName BackgroundName(*FString::Printf(TEXT("QuickSlot%dBackground"), SlotNumber));
 			Target = TrainingWidgetRect(QuickSlotBarWidget->GetWidgetFromName(BackgroundName), Geometry);
+			if (SlotNumber <= 2)
+				Keycaps = QuickSlotBarWidget->GetVisibleWeaponKeycaps(SlotNumber, Geometry);
 		}
 	}
 
 	if (Prompt.bRequired)
 	{
-		TArray<FSlateRect, TInlineAllocator<6>> Holes;
+		TArray<FSlateRect, TInlineAllocator<10>> Holes;
 		if (!Source.IsEmpty()) Holes.Add(Source);
 		if (!Target.IsEmpty()) Holes.Add(Target);
+		for (const FSlateRect& Part : {Keycaps.WeaponKey, Keycaps.AmmoType, Keycaps.AmmoKey, Keycaps.SelectorKey})
+			if (!Part.IsEmpty()) Holes.Add(Part);
 		if (TrainingRadioRow && TrainingRadioRow->IsVisible())
 		{
 			auto KeepReadable = [&](const UWidget* Part, bool bFitText = false)
@@ -432,6 +454,7 @@ void UTunaSweeperGameHudWidget::DrawTrainingInput(const FGeometry& Geometry, FSl
 		if (!Shortcuts.IsEmpty() && !FirstSlot.IsEmpty()) Shortcuts.Top = FirstSlot.Top;
 		const FSlateRect AmmoChoices = TrainingWidgetRect(QuickSlotBarWidget->GetWidgetFromName(TEXT("AmmoSelectorPanel")), Geometry);
 		if (!Shortcuts.IsEmpty() && !AmmoChoices.IsEmpty()) Shortcuts.Top = FMath::Min(Shortcuts.Top, AmmoChoices.Top);
+		if (!Shortcuts.IsEmpty() && !Keycaps.AmmoKey.IsEmpty()) Shortcuts.Top = FMath::Min(Shortcuts.Top, Keycaps.AmmoKey.Top);
 	}
 	if (bDrag)
 	{
@@ -448,10 +471,15 @@ void UTunaSweeperGameHudWidget::DrawTrainingInput(const FGeometry& Geometry, FSl
 	}
 	else
 	{
-		Paint.Spotlight(Target, TrainingTargetColor, true);
+		const bool bSelectWeapon = Prompt.Kind == EVRTutorialInputKind::SelectWeapon;
+		const bool bSelectAmmo = Prompt.Kind == EVRTutorialInputKind::AmmoSelect;
+		Paint.Spotlight(Target, TrainingTargetColor, Keycaps.WeaponKey.IsEmpty());
+		Paint.Keycap(Keycaps.WeaponKey, bSelectWeapon);
+		Paint.Keycap(Keycaps.AmmoKey, bSelectAmmo);
+		Paint.Keycap(Keycaps.SelectorKey, bSelectAmmo);
 	}
 	const FKey Key = bDrag ? EKeys::LeftMouseButton : (Prompt.Keys.IsEmpty() ? EKeys::Invalid : Prompt.Keys[0]);
-	Paint.Action(GetTrainingKeyText(Key), Key == EKeys::LeftMouseButton,
+	Paint.Action(GetHudKeyText(Key), Key == EKeys::LeftMouseButton,
 		Game->ResolveLocalizedText(TrainingActionKey(Prompt.Kind, bHolding), FText::GetEmpty()), Shortcuts);
 	Layer += 8;
 }

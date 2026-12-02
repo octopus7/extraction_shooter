@@ -181,6 +181,7 @@ public:
 	UTunaSweeperHudQuickSlotBarWidget* GetQuickSlotBarWidget() const { return QuickSlotBarWidget; }
 
 	UTunaSweeperItemThumbnailSlotWidget* FindTrainingSlotWidget(const FTunaSweeperItemSlotReference& SlotRef) const;
+	FText GetHudKeyText(const FKey& Key) const;
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	UTunaSweeperHudBottomStatusWidget* GetBottomStatusWidget() const { return BottomStatusWidget; }
@@ -425,7 +426,7 @@ private:
 	void TickTrainingRadio(float DeltaSeconds);
 	void DetachTrainingRadio();
 	FKey TrainingRadioFoodKey;
-	FText GetTrainingKeyText(const FKey& Key) const;
+	UFUNCTION() void RefreshWeaponKeyLabels();
 	void RevealTrainingDragSource() const;
 	void UpdateTrainingRadioPosition() const;
 	void DrawTrainingInput(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32& Layer) const;

@@ -97,6 +97,7 @@ void UTunaSweeperGameHudWidget::HandleHousingStateChanged()
 
 void UTunaSweeperGameHudWidget::HandleLanguageChanged()
 {
+	RefreshWeaponKeyLabels();
 	RefreshTrainingRadioText();
 	RefreshTrackedQuest();
 	RefreshLocalizedTexts();
