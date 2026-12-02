@@ -1141,6 +1141,7 @@ bool UTunaSweeperGameInstance::SaveGameStateInternal(
 
 void UTunaSweeperGameInstance::ResetRuntimeStateForSaveSlotSelection()
 {
+	InvalidateVRTutorialLoadoutForSlotSelection();
 	if (auto* Progress = GetSubsystem<UTunaSweeperProgressTelemetrySubsystem>())
 	{
 		Progress->ResetGameplayTracking();

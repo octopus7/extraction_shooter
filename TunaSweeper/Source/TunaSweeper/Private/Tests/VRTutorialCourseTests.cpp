@@ -260,6 +260,86 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Original equipment sort lock restored"), Game->EquipmentSlots[0].bSortLocked);
 	TestEqual(TEXT("Original quick-slot UID restored"), Game->UsableQuickSlots[0].ItemUid, Drink);
 	TestEqual(TEXT("Training loot is discarded"), Game->CountCarriedItemById(5001), 0);
+
+	auto MakeItem = [&](int32 Id, int32 Quantity = 1)
+	{
+		FTunaSweeperItemInstance Item;
+		Item.ItemId = Id;
+		Item.Quantity = Quantity;
+		return Game->CreateItemInstanceFromTemplate(Item);
+	};
+	Game->EquipmentSlots[0].Clear();
+	Game->UsableQuickSlots[0].Clear();
+	Game->StorageSlots.SetNum(1);
+	Game->StorageSlots[0].ItemUid = Rifle;
+	Game->RaidStorageSlots.SetNum(1);
+	Game->RaidStorageSlots[0].ItemUid = Drink;
+	Game->bRaidStorageInitialized = true;
+	for (auto* Slots : {&Game->PlayerInventorySlots, &Game->EquipmentSlots, &Game->AuxiliaryBagSlots, &Game->UsableQuickSlots})
+	{
+		if (Slots->IsEmpty()) Slots->SetNum(1);
+		(*Slots)[0].ItemUid = MakeItem(3001);
+		const FGuid ExistingUid = (*Slots)[0].ItemUid;
+		Game->BeginCombatTestSession(true);
+		Game->PlayerInventorySlots[0].ItemUid = MakeItem(2001);
+		Game->EndCombatTestSession(true);
+		TestFalse(TEXT("An occupied original slot vetoes the whole transfer"), Game->PendingVRTutorialLoadout.IsValid());
+		TestEqual(TEXT("The occupied original slot survives extraction"), (*Slots)[0].ItemUid, ExistingUid);
+		(*Slots)[0].Clear();
+	}
+
+	Game->BeginCombatTestSession(true);
+	Game->PlayerInventorySlots[0].ItemUid = MakeItem(2001);
+	Game->EndCombatTestSession();
+	TestFalse(TEXT("Abandoning an empty-entry run never stages loot"), Game->PendingVRTutorialLoadout.IsValid());
+	Game->BeginCombatTestSession(true);
+	Game->PlayerInventorySlots[0].ItemUid = MakeItem(2001);
+	Game->EndCombatTestSession(true);
+	Game->ResolveVRTutorialArrival(TEXT("TitleMap"));
+	Game->ResolveVRTutorialArrival(TEXT("BunkerMap"));
+	TestTrue(TEXT("A different destination discards the transfer permanently"), Game->PlayerInventorySlots[0].IsEmpty());
+
+	Game->BeginCombatTestSession(true);
+	const FGuid PistolUid = MakeItem(1001);
+	const FGuid AttachmentUid = MakeItem(3002);
+	auto& TrainingGun = Game->ItemInstancesByUid.FindChecked(PistolUid);
+	TrainingGun.AttachmentSlots.Add(TEXT("TestAttachment"), AttachmentUid);
+	TrainingGun.LoadedAmmoItemId = 2001;
+	TrainingGun.LoadedAmmoCount = 4;
+	Game->EquipmentSlots[0].ItemUid = PistolUid;
+	const FGuid ReserveUid = MakeItem(2001, 19);
+	Game->PlayerInventorySlots[0].ItemUid = ReserveUid;
+	const FGuid QuickUid = MakeItem(3001);
+	Game->UsableQuickSlots[0].ItemUid = QuickUid;
+	const FGuid AuxiliaryUid = MakeItem(3002);
+	if (Game->AuxiliaryBagSlots.IsEmpty()) Game->AuxiliaryBagSlots.SetNum(1);
+	Game->AuxiliaryBagSlots[0].ItemUid = AuxiliaryUid;
+	const FGuid Uncollected = MakeItem(5001);
+	Game->EndCombatTestSession(true);
+	TestTrue(TEXT("Awaiting arrival leaves the real backpack empty"), Game->PlayerInventorySlots[0].IsEmpty());
+	Game->ResolveVRTutorialArrival(TEXT("BunkerMap"));
+	TestTrue(TEXT("A failed save leaves the imported inventory pending"), Game->bPendingBunkerItemStateSave);
+	Game->bSuppressSaveWritesForTests = false;
+	if (!TestTrue(TEXT("Retry saves the imported loadout to the isolated slot"), Game->FlushPendingBunkerItemStateSave())) return false;
+	if (!TestTrue(TEXT("The extracted loadout reloads from disk"), Game->LoadGameState())) return false;
+	TestEqual(TEXT("Equipped weapon identity survives reload"), Game->EquipmentSlots[0].ItemUid, PistolUid);
+	TestEqual(TEXT("Remaining magazine survives reload"), Game->GetWeaponLoadedAmmoCount(1), 4);
+	TestEqual(TEXT("Reserve stack identity survives reload"), Game->PlayerInventorySlots[0].ItemUid, ReserveUid);
+	TestEqual(TEXT("Remaining reserve quantity survives reload"), Game->CountCarriedItemById(2001), 19);
+	TestEqual(TEXT("Quick-slot item survives reload"), Game->UsableQuickSlots[0].ItemUid, QuickUid);
+	TestTrue(TEXT("Auxiliary bag item survives reload"), Game->AuxiliaryBagSlots.IsValidIndex(0) &&
+		Game->AuxiliaryBagSlots[0].ItemUid == AuxiliaryUid);
+	const auto* ReloadedGun = Game->ItemInstancesByUid.Find(PistolUid);
+	TestTrue(TEXT("The attachment reference and its item survive reload"), ReloadedGun &&
+		ReloadedGun->AttachmentSlots.FindRef(TEXT("TestAttachment")) == AttachmentUid && Game->ItemInstancesByUid.Contains(AttachmentUid));
+	TestFalse(TEXT("Uncollected item instances stay in the facility"), Game->ItemInstancesByUid.Contains(Uncollected));
+	TestEqual(TEXT("Stored base item survives extraction and reload"), Game->StorageSlots[0].ItemUid, Rifle);
+	TestEqual(TEXT("Stored raid item survives extraction and reload"), Game->RaidStorageSlots[0].ItemUid, Drink);
+	Game->BeginCombatTestSession();
+	Game->InvalidateVRTutorialLoadoutForSlotSelection();
+	TestTrue(TEXT("VR slot invalidation preserves the combat lab save guard"), Game->IsCombatTestSession());
+	Game->EndCombatTestSession();
+	TestEqual(TEXT("The combat lab still restores the original weapon"), Game->EquipmentSlots[0].ItemUid, PistolUid);
 	return true;
 }
 #endif

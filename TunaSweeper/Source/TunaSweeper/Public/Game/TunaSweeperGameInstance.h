@@ -968,7 +968,7 @@ public:
 	/** Temporary equipment for the local boss lab; restored when its game mode ends. */
 	void BeginCombatTestSession(bool bStartUnarmed = false);
 	void ResetCombatTestLoadout();
-	void EndCombatTestSession();
+	void EndCombatTestSession(bool bReturningFromVRTutorialHatch = false);
 	bool IsCombatTestSession() const { return CombatTestInventoryBackup.IsValid(); }
 	void MarkBunkerItemStateSavePending();
 	bool FlushPendingBunkerItemStateSave();
@@ -1013,6 +1013,11 @@ private:
 
 	struct FCombatTestInventoryBackup;
 	TSharedPtr<FCombatTestInventoryBackup> CombatTestInventoryBackup;
+	struct FVRTutorialExtractedLoadout;
+	TSharedPtr<FVRTutorialExtractedLoadout> PendingVRTutorialLoadout;
+	void InvalidateVRTutorialLoadoutForSlotSelection();
+	virtual void OnWorldChanged(UWorld* OldWorld, UWorld* NewWorld) override;
+	void ResolveVRTutorialArrival(FName LevelName);
 
 	enum class EUsableQuickSlotSaveMode : uint8
 	{

@@ -218,7 +218,16 @@ namespace VRCoursePlayTest
 				return true;
 			}
 			if (!Game || !Pawn) return false;
-			if (LastCue==15 && UGameplayStatics::GetCurrentLevelName(World)==TEXT("BunkerMap")) return true;
+			if (LastCue==15 && UGameplayStatics::GetCurrentLevelName(World)==TEXT("BunkerMap"))
+			{
+				FTunaSweeperItemInstance Gun;
+				FTunaSweeperItemDefinition Definition;
+				Test->TestTrue(TEXT("Returning to base retains the extracted gun, rounds and backpack armor"),
+					Game->TryGetEquipmentWeaponSlotItem(TestWeaponSlot, Gun, Definition) &&
+					Gun.Uid == ExtractedGun && Gun.LoadedAmmoCount == ExtractedRounds &&
+					Game->CountInventoryItemById(5001) > 0);
+				return true;
+			}
 			if (!Director) return false;
 			if (MovieDoorCue != 0)
 			{
@@ -490,6 +499,8 @@ namespace VRCoursePlayTest
 			case 13: Ok=Loot(8056,5001,E::Inventory); break;
 			case 14:
 			{
+				ExtractedGun = Game->GetEquipmentSlots()[TestWeaponSlot - 1].ItemUid;
+				ExtractedRounds = Game->GetWeaponLoadedAmmoCount(TestWeaponSlot);
 				auto* Hatch=Tagged(World,TEXT("Hatch"));
 				Ok=Hatch && Pawn->SetActorLocation(Hatch->GetActorLocation()+FVector(0,0,Pawn->GetSimpleCollisionHalfHeight()),false,nullptr,ETeleportType::TeleportPhysics);
 				break;
@@ -848,6 +859,8 @@ namespace VRCoursePlayTest
 		bool bTriedWrongKey = false;
 		bool bSentUseKey = false;
 		int32 TestWeaponSlot = 1;
+		FGuid ExtractedGun;
+		int32 ExtractedRounds = 0;
 		FString LastKeycapCheck;
 		TSoftObjectPtr<UInputMappingContext> OriginalMappings;
 		TWeakObjectPtr<UInputMappingContext> AlternateMappings;

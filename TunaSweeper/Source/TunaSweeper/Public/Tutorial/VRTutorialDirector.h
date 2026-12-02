@@ -34,6 +34,7 @@ public:
 	UTunaSweeperInteractableComponent* GetTrainingDoorInteraction() const;
 
 	void CompleteHatchHold();
+	void BeginHatchReturn() { bHatchReturnRequested = true; }
 	void RetryHatch();
 	bool OpenRemoteDoor();
 	void SetCombatPracticePaused(bool bPaused);
@@ -88,4 +89,5 @@ private:
 	bool bInitializedVitals = false;
 	bool bNeedsAmmo = false;
 	bool bOwnsSession = false;
+	bool bHatchReturnRequested = false;
 };

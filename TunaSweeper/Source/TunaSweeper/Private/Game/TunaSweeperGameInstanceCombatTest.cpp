@@ -17,6 +17,7 @@ struct UTunaSweeperGameInstance::FCombatTestInventoryBackup
 	bool bRaidSession = false;
 	bool bPendingAnimation = false;
 	bool bStartUnarmed = false;
+	bool bVRTutorialSlotReplaced = false;
 };
 
 void UTunaSweeperGameInstance::BeginCombatTestSession(bool bStartUnarmed)
@@ -96,10 +97,58 @@ void UTunaSweeperGameInstance::GrantCombatTestReserveAmmo()
 	}
 }
 
-void UTunaSweeperGameInstance::EndCombatTestSession()
+struct UTunaSweeperGameInstance::FVRTutorialExtractedLoadout
+{
+	TMap<FGuid, FTunaSweeperItemInstance> Items;
+	TArray<FTunaSweeperInventorySlot> Inventory, Equipment, Auxiliary, Quick;
+	int32 WeaponSlot = 1;
+	bool bMeleeSelected = false;
+	bool bHasSelection = false;
+};
+
+void UTunaSweeperGameInstance::EndCombatTestSession(bool bReturningFromVRTutorialHatch)
 {
 	if (!IsCombatTestSession()) return;
 	const auto Backup = CombatTestInventoryBackup;
+	if (Backup->bVRTutorialSlotReplaced)
+	{
+		// Slot selection already replaced the real inventory while the facility was open.
+		CombatTestInventoryBackup.Reset();
+		return;
+	}
+	if (bReturningFromVRTutorialHatch && Backup->bStartUnarmed &&
+		!HasOccupiedInventorySlotsBeyondCapacity(Backup->Inventory, 0) &&
+		!HasOccupiedInventorySlotsBeyondCapacity(Backup->Equipment, 0) &&
+		!HasOccupiedInventorySlotsBeyondCapacity(Backup->Auxiliary, 0) &&
+		!HasOccupiedInventorySlotsBeyondCapacity(Backup->Quick, 0))
+	{
+		TSet<FGuid> Carried;
+		CollectItemUidsFromSlots(PlayerInventorySlots, Carried);
+		CollectItemUidsFromSlots(EquipmentSlots, Carried);
+		CollectItemUidsFromSlots(AuxiliaryBagSlots, Carried);
+		CollectItemUidsFromSlots(UsableQuickSlots, Carried);
+		if (!Carried.IsEmpty())
+		{
+			auto Loadout = MakeShared<FVRTutorialExtractedLoadout>();
+			for (const FGuid& Uid : Carried)
+			{
+				const FTunaSweeperItemInstance* Item = ItemInstancesByUid.Find(Uid);
+				if (!Item || Backup->Items.Contains(Uid)) break;
+				Loadout->Items.Add(Uid, *Item);
+			}
+			if (Loadout->Items.Num() == Carried.Num())
+			{
+				Loadout->Inventory = MoveTemp(PlayerInventorySlots);
+				Loadout->Equipment = MoveTemp(EquipmentSlots);
+				Loadout->Auxiliary = MoveTemp(AuxiliaryBagSlots);
+				Loadout->Quick = MoveTemp(UsableQuickSlots);
+				Loadout->WeaponSlot = RuntimeSelectedWeaponSlotNumber;
+				Loadout->bMeleeSelected = bRuntimeSelectedMeleeWeapon;
+				Loadout->bHasSelection = bHasRuntimeSelectedWeaponSelection;
+				PendingVRTutorialLoadout = MoveTemp(Loadout);
+			}
+		}
+	}
 	ItemInstancesByUid = Backup->Items;
 	PlayerInventorySlots = Backup->Inventory;
 	EquipmentSlots = Backup->Equipment;
@@ -128,4 +177,54 @@ void UTunaSweeperGameInstance::EndCombatTestSession()
 	// Keep the save guard up while listeners refresh the restored equipment.
 	BroadcastInventoryStateChanged();
 	CombatTestInventoryBackup.Reset();
+}
+
+void UTunaSweeperGameInstance::OnWorldChanged(UWorld* OldWorld, UWorld* NewWorld)
+{
+	Super::OnWorldChanged(OldWorld, NewWorld);
+	if (NewWorld && PendingVRTutorialLoadout)
+	{
+		ResolveVRTutorialArrival(FName(*UWorld::RemovePIEPrefix(NewWorld->GetMapName())));
+	}
+}
+
+void UTunaSweeperGameInstance::InvalidateVRTutorialLoadoutForSlotSelection()
+{
+	PendingVRTutorialLoadout.Reset();
+	if (CombatTestInventoryBackup && CombatTestInventoryBackup->bStartUnarmed)
+	{
+		CombatTestInventoryBackup->bVRTutorialSlotReplaced = true;
+	}
+}
+
+void UTunaSweeperGameInstance::ResolveVRTutorialArrival(FName LevelName)
+{
+	const auto Loadout = MoveTemp(PendingVRTutorialLoadout);
+	if (!Loadout || LevelName != TunaSweeperScenario::BunkerMapName) return;
+
+	for (const auto& Entry : Loadout->Items)
+	{
+		ItemInstancesByUid.Add(Entry.Key, Entry.Value);
+		MarkItemEverAcquired(Entry.Value.ItemId);
+	}
+	// Preserve empty slots and sort locks configured before entering the facility.
+	auto ImportSlots = [](TArray<FTunaSweeperInventorySlot>& Destination, const TArray<FTunaSweeperInventorySlot>& Source)
+	{
+		if (Destination.Num() < Source.Num()) Destination.SetNum(Source.Num());
+		for (int32 Index = 0; Index < Source.Num(); ++Index)
+		{
+			Destination[Index].ItemUid = Source[Index].ItemUid;
+			Destination[Index].bSortLocked |= Source[Index].bSortLocked;
+		}
+	};
+	ImportSlots(PlayerInventorySlots, Loadout->Inventory);
+	ImportSlots(EquipmentSlots, Loadout->Equipment);
+	ImportSlots(AuxiliaryBagSlots, Loadout->Auxiliary);
+	ImportSlots(UsableQuickSlots, Loadout->Quick);
+	RuntimeSelectedWeaponSlotNumber = Loadout->WeaponSlot;
+	bRuntimeSelectedMeleeWeapon = Loadout->bMeleeSelected;
+	bHasRuntimeSelectedWeaponSelection = Loadout->bHasSelection;
+	bPendingBunkerItemStateSave = true;
+	FlushPendingBunkerItemStateSave();
+	BroadcastInventoryStateChanged();
 }

@@ -76,7 +76,7 @@ void AVRTutorialDirector::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		Game->OnInventoryStateChanged.RemoveAll(this);
 		Game->OnConsumableUsed.RemoveAll(this);
-		Game->EndCombatTestSession();
+		Game->EndCombatTestSession(bHatchReturnRequested && Reason == EEndPlayReason::LevelTransition);
 	}
 	Super::EndPlay(Reason);
 }
@@ -212,6 +212,7 @@ void AVRTutorialDirector::CompleteHatchHold()
 
 void AVRTutorialDirector::RetryHatch()
 {
+	bHatchReturnRequested = false;
 	if (CurrentCue == 15) Cue(14);
 }
 

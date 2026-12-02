@@ -302,6 +302,7 @@ bool ATunaSweeperExtractionPointActor::TravelWithExtractionProtection(APawn* Ins
 			CurrentHoldSeconds = 0.0f;
 			return false;
 		}
+		if (TrainingDirector.IsValid()) TrainingDirector->BeginHatchReturn();
 	}
 	bExtractionTriggered = true;
 	if (GetGameInstance() && !bTutorialReturn)
