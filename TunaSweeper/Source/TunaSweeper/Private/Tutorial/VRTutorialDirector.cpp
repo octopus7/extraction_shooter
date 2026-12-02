@@ -196,7 +196,7 @@ bool AVRTutorialDirector::OpenRemoteDoor()
 
 UTunaSweeperInteractableComponent* AVRTutorialDirector::GetTrainingDoorInteraction() const
 {
-	if (CurrentCue == 10 && ManualDoor.IsValid() && !ManualDoor->IsOpen())
+	if (CurrentCue == 10 && ManualDoor.IsValid() && !ManualDoor->HasOpenedDuringPlay())
 		return ManualDoor->GetInteractableComponent();
 	if (CurrentCue == 11 && RemotePanel.IsValid() && RemoteDoor.IsValid() &&
 		RemoteDoor->GetDoorState() == ETunaSweeperSlidingDoorState::Closed)
@@ -243,7 +243,7 @@ int32 AVRTutorialDirector::SuggestedRadio() const
 	case EArea::Hallway:
 		return 9;
 	case EArea::ManualDoor:
-		return ManualDoor.IsValid() && !ManualDoor->IsOpen() ? 10 : 0;
+		return ManualDoor.IsValid() && !ManualDoor->HasOpenedDuringPlay() ? 10 : 0;
 	case EArea::PoweredDoor:
 		if (RemoteDoor.IsValid() && RemoteDoor->GetDoorState() == ETunaSweeperSlidingDoorState::Closed) return 11;
 		return 0;

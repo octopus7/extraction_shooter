@@ -26,6 +26,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Door")
 	bool IsOpen() const { return bOpen; }
+	bool HasOpenedDuringPlay() const { return bHasOpenedDuringPlay; }
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Door")
 	bool ToggleDoor();
@@ -92,4 +93,5 @@ private:
 
 	UPROPERTY(Transient)
 	bool bOpen = false;
+	bool bHasOpenedDuringPlay = false;
 };

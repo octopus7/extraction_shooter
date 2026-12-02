@@ -276,7 +276,7 @@ namespace VRTrainingBypass
 			return false;
 		}
 
-		enum class EKeyPhase { Ready, WrongPressed, WrongReleased, CorrectPressed, CorrectReleased };
+		enum class EKeyPhase { Ready, WrongPressed, WrongReleased, CorrectPressed, CorrectReleased, ManualDoorClosedAgain };
 
 		bool CheckGateInput(ATunaSweeperPlayerController& PC, bool bPanel, int32 Cue)
 		{
@@ -321,6 +321,21 @@ namespace VRTrainingBypass
 				Test->AddInfo(FString::Printf(TEXT("%s ignored %s, opened with %s and cleared its input hint"),
 					bPanel ? TEXT("Powered gate at the remote panel") : TEXT("Manual door"),
 					*WrongKey.ToString(), *CorrectKey.ToString()));
+				if (!bPanel)
+				{
+					Door->ToggleDoor();
+					KeyPhase = EKeyPhase::ManualDoorClosedAgain;
+					break;
+				}
+				KeyPhase = EKeyPhase::Ready;
+				Advance();
+				break;
+			case EKeyPhase::ManualDoorClosedAgain:
+				if (GameTime - KeyEventTime < .5) return false;
+				if (bOpened || bTargetHint || Cue == 10)
+					return Fail(TEXT("Closing the manual door reactivated the completed door lesson"));
+				Test->AddInfo(TEXT("Closing the manual door kept its radio and required input cleared"));
+				Door->ToggleDoor();
 				KeyPhase = EKeyPhase::Ready;
 				Advance();
 				break;

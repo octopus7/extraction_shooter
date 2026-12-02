@@ -56,6 +56,7 @@ void ATunaSweeperDoorActor::BeginPlay()
 	Super::BeginPlay();
 
 	bOpen = bStartsOpen;
+	bHasOpenedDuringPlay = bStartsOpen;
 	ApplyComponentDefaults();
 	ApplyDoorState(true);
 }
@@ -100,6 +101,7 @@ void ATunaSweeperDoorActor::SetDoorOpen(bool bInOpen, bool bInstant)
 	}
 
 	bOpen = bInOpen;
+	bHasOpenedDuringPlay |= bOpen;
 	ApplyDoorState(bInstant);
 }
 
