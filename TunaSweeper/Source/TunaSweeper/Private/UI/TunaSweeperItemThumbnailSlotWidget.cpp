@@ -383,24 +383,16 @@ void UTunaSweeperItemThumbnailSlotWidget::NativeOnDragDetected(
 	DragOperation->bVRTrainingGuidedDrop = bGuided;
 	DragOperation->HoveredSlotReference = FTunaSweeperItemSlotReference();
 	DragOperation->bHasHoveredSlotReference = false;
-	if (bGuided)
+	auto* DragVisual = CreateWidget<UTunaSweeperItemThumbnailSlotWidget>(this, GetClass());
+	if (!DragVisual)
 	{
-		// Slate reparents the decorator. Keep the highlighted bag entry in its tile view for a retry.
-		auto* DragVisual = CreateWidget<UTunaSweeperItemThumbnailSlotWidget>(GetOwningPlayer(), GetClass());
-		if (!DragVisual)
-		{
-			OutOperation = nullptr;
-			return;
-		}
-		DragVisual->SetTileData(CachedTileData);
-		DragVisual->SetVisibility(ESlateVisibility::HitTestInvisible);
-		DragOperation->DefaultDragVisual = DragVisual;
+		OutOperation = nullptr;
+		return;
 	}
-	else
-	{
-		DragOperation->DefaultDragVisual = this;
-	}
-	DragOperation->Pivot = EDragPivot::MouseDown;
+	DragVisual->SetTileData(CachedTileData);
+	DragVisual->SetVisibility(ESlateVisibility::HitTestInvisible);
+	DragOperation->DefaultDragVisual = DragVisual;
+	DragOperation->Pivot = EDragPivot::CenterCenter;
 	OutOperation = DragOperation;
 }
 
