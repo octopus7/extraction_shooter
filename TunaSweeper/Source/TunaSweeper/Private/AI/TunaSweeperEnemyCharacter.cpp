@@ -57,7 +57,6 @@ namespace
 {
 	constexpr float LootDropGroundTraceUp = 500.0f;
 	constexpr float LootDropGroundTraceDown = 900.0f;
-	constexpr float LootContainerRootHeight = 40.0f;
 	constexpr float MinLootDropGroundNormalZ = 0.72f;
 	constexpr int32 LumberjackDropContainerDefinitionId = 7007;
 	constexpr int32 LumberjackDropContentsId = 8006;
@@ -1554,7 +1553,7 @@ FVector ATunaSweeperEnemyCharacter::ResolveLootDropLocation(AActor* IgnoredActor
 		GroundHit.bBlockingHit &&
 		GroundHit.ImpactNormal.Z >= MinLootDropGroundNormalZ)
 	{
-		return GroundHit.ImpactPoint + FVector(0.0f, 0.0f, LootContainerRootHeight);
+		return GroundHit.ImpactPoint + FVector(0.0f, 0.0f, LootDropGroundOffset);
 	}
 
 	return ActorLocation;

@@ -297,6 +297,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loot")
 	TSoftClassPtr<ATunaSweeperLootContainerActor> LootContainerClass;
 
+	// Height of the selected loot actor's origin above the surface it rests on, in cm.
+	float LootDropGroundOffset = 40.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quest")
 	FName EnemyId = NAME_None;
 

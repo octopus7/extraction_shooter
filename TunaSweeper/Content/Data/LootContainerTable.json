@@ -84,5 +84,12 @@
     "capacity": 12,
     "static_mesh_path": "/Game/Interaction/SupplyDrop/SM_SupplyDrop_Container.SM_SupplyDrop_Container",
     "mesh_scale": [1, 1, 1]
+  },
+  {
+    "id": 7012,
+    "name_string_key": "container.cardboard_box",
+    "capacity": 15,
+    "static_mesh_path": "/Game/Interaction/LootContainerSet/Meshes/SM_LC_RamenCarton.SM_LC_RamenCarton",
+    "mesh_scale": [1, 1, 1]
   }
 ]

@@ -13,6 +13,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Subsystem/TunaSweeperEnemySpawnSubsystem.h"
+#include "Tutorial/VRTutorialLootCarton.h"
 
 namespace VRTutorialRabbit
 {
@@ -114,6 +115,13 @@ AVRTutorialRabbitEnemy::AVRTutorialRabbitEnemy(bool bUseCompactChassis)
 	bSpawnDeathStrawberryBurst = false;
 	SeverSparks = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(
 		TEXT("/Game/Characters/VRTutorialRabbit/FX/NS_VRRabbit_SeverSparks.NS_VRRabbit_SeverSparks")));
+}
+
+void AVRTutorialRabbitEnemy::ConfigureTrainingEncounter(int32 ArmorContentsId)
+{
+	LootContainerClass = AVRTutorialLootCarton::StaticClass();
+	LootDropGroundOffset = 0.f;
+	ConfigureSpawnData({}, TEXT("enemy.vr_tutorial_rabbit"), AVRTutorialLootCarton::DefinitionId, ArmorContentsId, 30.f, 0);
 }
 
 void AVRTutorialRabbitEnemy::LoadRobotMeshes()

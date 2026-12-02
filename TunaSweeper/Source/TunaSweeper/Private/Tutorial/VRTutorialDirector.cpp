@@ -139,7 +139,7 @@ void AVRTutorialDirector::SpawnEncounter(int32 Index)
 	if (!Enemy) return;
 	// A pursuing training target can occupy the only way back from the switchboard.
 	Enemy->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-	Enemy->ConfigureSpawnData({}, TEXT("enemy.vr_tutorial_rabbit"), 7002, Index == 0 ? 8053 : 8056, 30.f, 0);
+	Enemy->ConfigureTrainingEncounter(Index == 0 ? 8053 : 8056);
 	Enemy->Tags.Add(EnemyActorTags[Index]);
 	Encounters[Index] = EEncounter::Active;
 	Enemy->OnDestroyed.AddDynamic(this, &ThisClass::OnEnemyDestroyed);

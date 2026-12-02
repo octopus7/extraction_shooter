@@ -5,8 +5,10 @@
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "AI/VRTutorialRabbitEnemy.h"
 #include "Components/TextBlock.h"
+#include "Components/StaticMeshComponent.h"
 #include "Editor.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
@@ -118,6 +120,25 @@ namespace VRCoursePlayTest
 		const auto& Slots = Game.GetUsableQuickSlots();
 		FTunaSweeperItemInstance Item;
 		return Slots.IsValidIndex(Index) && Game.TryGetItemInstance(Slots[Index].ItemUid, Item) && Item.ItemId == 3001 ? Item.Quantity : 0;
+	}
+
+	bool CheckLootCarton(FAutomationTestBase& Test, ATunaSweeperLootContainerActor& Carton, APawn& PlayerPawn)
+	{
+		const auto* Body = Carton.GetBodyMeshComponent();
+		if (!Test.TestTrue(TEXT("Armor drops use the ramen carton mesh"), Body && Body->GetStaticMesh() &&
+			Body->GetStaticMesh()->GetFName() == TEXT("SM_LC_RamenCarton"))) return false;
+		const FBox Box = Body->Bounds.GetBox();
+		const FVector Top(Box.GetCenter().X, Box.GetCenter().Y, Box.Max.Z);
+		const FVector Base(Top.X, Top.Y, Box.Min.Z);
+		FHitResult Floor;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(TrainingCartonFloor), false, &Carton);
+		Query.AddIgnoredActor(&PlayerPawn);
+		const bool bOnFloor = Carton.GetWorld()->LineTraceSingleByChannel(Floor, Base + FVector(0, 0, 4), Base - FVector(0, 0, 4), ECC_Visibility, Query);
+		return Test.TestTrue(TEXT("Cake-box-sized carton in centimeters"), Box.GetSize().Equals(FVector(34, 25, 18), 1.f)) &&
+			Test.TestTrue(TEXT("The carton rests on the room surface"), bOnFloor && FMath::Abs(Floor.ImpactPoint.Z - Base.Z) < 2.f) &&
+			Test.TestTrue(TEXT("Open prompt sits at the top of the carton"), Carton.GetInteractableComponent()->GetInteractionLocation().Equals(Top, 2.f)) &&
+			Test.TestTrue(TEXT("The sealed carton has no separate visible or colliding lid"), !Carton.GetLidMeshComponent()->GetStaticMesh() &&
+				Carton.GetLidMeshComponent()->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
 	}
 
 	bool Take(UTunaSweeperGameInstance& Game, int32 ItemId, ETunaSweeperItemSlotSource Dest)
@@ -275,6 +296,11 @@ namespace VRCoursePlayTest
 					UGameplayStatics::ApplyDamage(FirstPhotoTarget.Get(),10000,PC,Pawn,nullptr);
 					FirstPhotoTarget.Reset();
 				}
+				if (Cue == 13 && !bCartonPhoto && FParse::Param(FCommandLine::Get(), TEXT("VRTrainingCapture")) && FPlatformTime::Seconds()-LastChange > .45)
+				{
+					FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("TrainingRamenCarton.png"), true, false);
+					bCartonPhoto = true;
+				}
 				if (Cue==9)
 				{
 					Pawn->AddMovementInput(SprintDirection,1);
@@ -298,9 +324,12 @@ namespace VRCoursePlayTest
 				for (TActorIterator<ATunaSweeperLootContainerActor> It(World); It; ++It)
 				{
 					if (It->GetContentsId()!=Contents) continue;
-					const bool Ok=Interact(*It,Pawn) && Take(*Game,ItemId,Slot);
+					if (!CheckLootCarton(*Test, **It, *Pawn)) return false;
+					const FTransform Closed = It->GetBodyMeshComponent()->GetComponentTransform();
+					const bool Ok=Interact(*It,Pawn) && It->IsLidOpen() && !It->IsActorTickEnabled() &&
+						It->GetBodyMeshComponent()->GetComponentTransform().Equals(Closed) && Take(*Game,ItemId,Slot);
 					Hud->SetHudMode(ETunaSweeperHudMode::None);
-					return Ok;
+					return Ok && !It->IsActorTickEnabled() && It->GetBodyMeshComponent()->GetComponentTransform().Equals(Closed);
 				}
 				return false;
 			};
@@ -396,6 +425,7 @@ namespace VRCoursePlayTest
 		FKey SprintKey;
 		TWeakObjectPtr<AVRTutorialRabbitEnemy> FirstPhotoTarget;
 		bool bPhotoRequested=false;
+		bool bCartonPhoto = false;
 		int32 DragStep = 0;
 		int32 QuickSlotIndex = INDEX_NONE;
 		FKey UseKey, WrongKey;
