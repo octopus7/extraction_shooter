@@ -308,6 +308,7 @@ bool UTunaSweeperHudItemInfoPanelWidget::NativeOnDrop(
 	UDragDropOperation* InOperation)
 {
 	UTunaSweeperItemDragDropOperation* ItemDragOperation = Cast<UTunaSweeperItemDragDropOperation>(InOperation);
+	if (ItemDragOperation && ItemDragOperation->IsVRTrainingGuidedDrop()) return true;
 	if (!ItemDragOperation || ItemDragOperation->TileData.bIsEmpty)
 	{
 		return Super::NativeOnDrop(InGeometry, InDragDropEvent, InOperation);

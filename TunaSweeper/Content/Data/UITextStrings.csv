@@ -971,16 +971,33 @@ ui.training.title,전투와 물자 확보,Combat & Scavenging,戦闘と物資の
 ui.training.radio.01,들려? 두더지야. 여긴 VR 훈련장이야.,"Mole here, can you hear me? Welcome to VR training.",聞こえる？ モグラだよ。ここはVR訓練場だ。,听得见吗？我是鼹鼠。这里是 VR 训练场。,聽得見嗎？我是鼴鼠。這裡是 VR 訓練場。,Слышишь меня? Это Крот. Добро пожаловать на VR-полигон.
 ui.training.radio.02,"실전에 나가기 전에 한번 해 보자. 적을 상대하고, 쓸 만한 물건을 챙겨서 돌아오는 거야.","Let’s do a practice run before the real thing. Take on the enemies, grab what you can use, and make it back.",実戦の前に一度やってみよう。敵を相手にして、使えそうな物を拾って戻ってくるんだ。,实战前先练一趟。对付敌人，带上有用的东西，再回来。,實戰前先練一趟。對付敵人，帶上有用的東西，再回來。,"Давай потренируемся перед настоящей вылазкой. Разберись с врагами, подбери всё полезное и возвращайся."
 ui.training.radio.03,"앞에 상자 보이지? 권총은 무기 칸에 넣고, 탄약도 챙겨.",See that crate up ahead? Put the pistol in a weapon slot and grab the ammo.,前に箱が見える？ ピストルを武器スロットに入れて、弾薬も取っておこう。,看到前面的箱子了吗？把手枪放进武器栏，子弹也带上。,看到前面的箱子了嗎？把手槍放進武器欄，子彈也帶上。,Видишь ящик впереди? Помести пистолет в ячейку для оружия и забери патроны.
-ui.training.radio.04,권총에 쓸 탄을 골라서 장전해 봐.,Pick the right ammo for your pistol and load it.,ピストルに合う弾を選んで、装填してみよう。,选好手枪能用的子弹，装上试试。,選好手槍能用的子彈，裝上試試。,Подбери подходящие патроны и заряди пистолет.
-ui.training.radio.05,앞에 적 하나 있어. 권총으로 조준하고 쏴 봐.,One enemy up ahead. Aim your pistol and fire.,前に敵が一人いる。ピストルで狙って撃ってみて。,前面有个敌人。用手枪瞄准，开火试试。,前面有個敵人。用手槍瞄準，開火試試。,Впереди враг. Прицелься из пистолета и выстрели.
+ui.training.radio.04,권총에 쓸 탄을 골라 장전하고 복도로 들어가 봐.,"Pick the right ammo for your pistol, load it, and head into the hallway.",ピストルに合う弾を選んで装填したら、廊下に入ってみよう。,选好手枪用的子弹，装好后就进走廊吧。,選好手槍用的子彈，裝好後就進走廊吧。,"Подбери подходящие патроны, заряди пистолет и заходи в коридор."
+ui.training.radio.05,"앞에 토끼 로봇이 있어. 싸워도 되고, 피해 지나가도 돼.",A rabbit robot up ahead. You can fight it or slip past.,前にウサギ型のロボットがいるよ。戦ってもいいし、やり過ごしてもいい。,前面有台兔子机器人。你可以跟它打，也可以绕过去。,前面有台兔子機器人。你可以跟它打，也可以繞過去。,Впереди робот-кролик. Можешь вступить в бой или проскользнуть мимо.
 ui.training.radio.06,방금 쓰러뜨린 적을 뒤져 봐. 방어구가 있을 거야. 꺼내 입어.,Search the enemy you just took down. There should be some armor on them. Put it on.,今倒した敵を調べてみて。防具があるはずだから、取って装備しよう。,搜搜刚被你打倒的敌人。应该有护甲，拿出来穿上。,搜搜剛被你打倒的敵人。應該有護甲，拿出來穿上。,Обыщи поверженного врага. У него должна быть броня — забери её и надень.
-ui.training.radio.07,저 상자엔 통조림이 있어. 하나 챙겨서 퀵슬롯에 넣어 둬.,There’s canned food in that crate. Grab a can and put it in a quick slot.,あの箱には缶詰が入ってるよ。一つ取って、クイックスロットに入れておこう。,那个箱子里有罐头。拿一罐放进快捷栏。,那個箱子裡有罐頭。拿一罐放進快捷欄。,В том ящике есть консервы. Возьми банку и положи в ячейку быстрого доступа.
-ui.training.radio.08,방금 등록한 슬롯으로 먹어 봐. 포만감이 얼마나 차는지 봐 둬.,Eat it from the quick slot and see how much it fills you up.,さっきのスロットから缶詰を食べて、満腹度がどれくらい上がるか見ておこう。,用刚设好的快捷栏位吃罐头，看看能恢复多少饱腹度。,用剛設好的快捷欄位吃罐頭，看看能恢復多少飽腹度。,"Съешь консервы из ячейки быстрого доступа и посмотри, сколько сытости они восстановят."
+ui.training.radio.07,저 상자에 참치 통조림이 있어. 가방에 넣어. 커서를 통조림에 올리고 {Key}를 누르면 가방에서 바로 먹을 수도 있어.,There’s Canned Tuna in that crate. Put it in your bag. You can also eat it straight from your bag by hovering over it and pressing {Key}.,あの箱にツナ缶が入ってるよ。バッグに入れよう。カーソルを合わせて{Key}を押せば、バッグから直接食べることもできるよ。,那个箱子里有金枪鱼罐头。把它放进背包。把鼠标移到罐头上按 {Key}，也能直接从背包里吃。,那個箱子裡有鮪魚罐頭。把它放進背包。把滑鼠移到罐頭上按 {Key}，也能直接從背包裡吃。,В том ящике есть банка тунца. Положи её в рюкзак. Можешь съесть тунец прямо из рюкзака: наведи курсор на банку и нажми {Key}.
+ui.training.radio.08,퀵슬롯에 넣었네. 가방을 닫고 {Key}를 눌러 먹어 봐.,It’s in a quick slot now. Close your bag and press {Key} to eat it.,クイックスロットに入ったね。バッグを閉じて、{Key}を押して食べてみよう。,已经放进快捷栏了。关上背包，按 {Key} 吃罐头试试。,已經放進快捷欄了。關上背包，按 {Key} 吃罐頭試試。,"Банка в ячейке быстрого доступа. Закрой рюкзак и нажми {Key}, чтобы съесть тунец."
 ui.training.radio.09,복도 끝에 문 보이지? 거기까지 달려 봐.,See the door at the end of the hall? Sprint over to it.,廊下の突き当たりにドアが見える？ そこまでダッシュしてみて。,看到走廊尽头的门了吗？冲刺过去。,看到走廊盡頭的門了嗎？衝刺過去。,Видишь дверь в конце коридора? Беги к ней.
 ui.training.radio.10,이 문은 바로 열 수 있어. 가까이 가서 열어 봐.,You can open this one by hand. Walk up and try it.,このドアはその場で開けられるよ。近づいて開けてみて。,这扇门可以直接打开。走近点，试着打开。,這扇門可以直接打開。走近點，試著打開。,Эту дверь можно открыть вручную. Подойди и попробуй.
 ui.training.radio.11,저쪽 조작반 보이지? 거기 스위치를 누르면 이 문이 열려.,See that control panel over there? Press the switch to open this door.,あっちに操作盤が見える？ スイッチを押すと、このドアが開くよ。,看到那边的控制面板了吗？按下开关，这扇门就会打开。,看到那邊的控制面板了嗎？按下開關，這扇門就會打開。,"Видишь пульт вон там? Нажми на кнопку, и дверь откроется."
-ui.training.radio.12,전동문 너머에 적이 더 있어. 이번엔 네가 해 봐.,More enemies beyond that powered door. You take it from here.,電動ドアの向こうにも敵がいる。今度は任せたよ。,电动门后面还有敌人。这回交给你了。,電動門後面還有敵人。這回交給你了。,За дверью с электроприводом ещё есть враги. Теперь твоя очередь.
+ui.training.radio.12,전동문 너머에 적이 또 있어. 싸울지 피해 갈지는 네가 정해.,Another enemy beyond the powered door. Fight it or slip past. Your call.,電動ドアの向こうにも敵がいる。戦うか、やり過ごすかは任せたよ。,电动门后面还有个敌人。打还是绕过去，你来决定。,電動門後面還有個敵人。打還是繞過去，你來決定。,За дверью с электроприводом ещё один враг. Вступишь в бой или проскользнёшь мимо? Решать тебе.
 ui.training.radio.13,쓸 만한 방어구네. 챙겨 가자.,That’s decent armor. Let’s take it with us.,使えそうな防具だね。持っていこう。,这件护甲不错，带上吧。,這件護甲不錯，帶上吧。,Неплохая броня. Заберём с собой.
 ui.training.radio.14,녹색 해치가 탈출 지점이야. 해치 위에서 4초만 기다려.,The green hatch is your extraction point. Stand on it for four seconds.,緑のハッチが脱出地点だよ。ハッチの上で4秒待って。,绿色舱盖是撤离点。站在上面等 4 秒。,綠色艙蓋是撤離點。站在上面等 4 秒。,Зелёный люк — точка эвакуации. Постой на нём четыре секунды.
 ui.training.radio.15,무사히 나왔네. 훈련 끝이야. 기지에서 보자.,"You made it out in one piece. Training’s over, so I’ll see you back at base.",無事に脱出できたね。訓練は終わりだ。基地で会おう。,顺利撤出来了。训练结束，基地见。,順利撤出來了。訓練結束，基地見。,"Отлично, эвакуация прошла гладко. Тренировка окончена, увидимся на базе."
 ui.training.open_powered_door,전동문 열기,Open powered door,電動ドアを開ける,打开电动门,打開電動門,Открыть дверь с электроприводом
+ui.training.food.drag_radio,가방에서 참치 통조림에 커서를 올려. 마우스 왼쪽 버튼을 누른 채 퀵슬롯까지 옮긴 다음 놓아 봐.,Hold the left mouse button on the Canned Tuna in your bag. Drag it to a quick slot and release.,バッグのツナ缶にカーソルを合わせて左ボタンを押したまま、クイックスロットまで動かして離してみよう。,把鼠标移到背包里的金枪鱼罐头上，按住左键拖到快捷栏，再松开。,把滑鼠移到背包裡的鮪魚罐頭上，按住左鍵拖曳到快捷欄，再放開。,"Наведи курсор на банку тунца в рюкзаке. Зажми левую кнопку мыши, перетащи банку в ячейку быстрого доступа и отпусти кнопку."
+ui.training.food.drag_action,마우스 왼쪽 버튼을 누른 채 통조림 드래그,Hold the left mouse button and drag the tuna,マウスの左ボタンを押したままツナ缶をドラッグ,按住鼠标左键拖动罐头,按住滑鼠左鍵拖曳罐頭,Зажмите левую кнопку мыши и потяните банку
+ui.training.food.drop_action,화살표를 따라 강조된 퀵슬롯에서 버튼 놓기,Follow the arrow and release over the highlighted slot,矢印に沿って動かし、強調表示されたスロットでボタンを離す,沿箭头拖到高亮栏位，再松开鼠标,沿箭頭拖曳到醒目標示的欄位，再放開滑鼠,Ведите по стрелке и отпустите кнопку над выделенной ячейкой
+ui.training.food.source,참치 통조림,Canned Tuna,ツナ缶,金枪鱼罐头,鮪魚罐頭,Банка тунца
+ui.training.food.target,퀵슬롯 {Slot},Quick slot {Slot},クイックスロット {Slot},快捷栏 {Slot},快捷欄 {Slot},Ячейка быстрого доступа {Slot}
+ui.training.food.use_action,퀵슬롯으로 참치 통조림 먹기,Eat the tuna from the quick slot,クイックスロットからツナ缶を食べる,用快捷栏吃罐头,用快捷欄吃罐頭,Съесть тунец из ячейки быстрого доступа
+ui.training.input.interact,상호작용,Interact,インタラクト,互动,互動,Взаимодействие
+ui.training.input.select_weapon,권총 꺼내기,Draw pistol,ピストルを取り出す,拔出手枪,拔出手槍,Достать пистолет
+ui.training.input.ammo_select,탄약 선택,Select ammo,弾薬を選ぶ,选择弹药,選擇彈藥,Выбрать патроны
+ui.training.input.reload,장전,Reload,リロード,装弹,裝彈,Перезарядить
+ui.training.input.aim,조준,Aim,照準,瞄准,瞄準,Прицелиться
+ui.training.input.fire,발사,Fire,発射,开火,開火,Стрелять
+ui.training.input.sprint,달리기,Sprint,ダッシュ,冲刺,衝刺,Бежать
+ui.training.key.mouse_left,왼쪽 클릭,LMB,左クリック,鼠标左键,滑鼠左鍵,ЛКМ
+ui.training.key.mouse_right,오른쪽 클릭,RMB,右クリック,鼠标右键,滑鼠右鍵,ПКМ
+ui.training.key.shift_left,왼쪽 Shift,Left Shift,左 Shift,左 Shift,左 Shift,Левый Shift
+ui.training.key.shift_right,오른쪽 Shift,Right Shift,右 Shift,右 Shift,右 Shift,Правый Shift

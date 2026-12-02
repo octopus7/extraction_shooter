@@ -542,6 +542,8 @@ protected:
 	float DeathRagdollUpwardImpulse = 1800.0f;
 
 private:
+	// The local controller uses the same pawn-configured actions as SetupPlayerInputComponent.
+	friend class ATunaSweeperPlayerController;
 	friend class UTunaSweeperCombatLabAutopilotComponent;
 	friend class ATrailerGameMode;
 	#if WITH_DEV_AUTOMATION_TESTS

@@ -35,6 +35,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|HUD")
 	void SetHudState(const FTunaSweeperPlayerHudState& InHudState);
 
+	UTileView* GetSlotView(ETunaSweeperItemSlotSource Source) const;
+	const UWidget* GetInventoryPanel() const { return InventoryPanel; }
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;

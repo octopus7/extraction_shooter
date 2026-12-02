@@ -27,6 +27,7 @@ namespace
 void ATunaSweeperPlayerController::ProcessPlayerInput(float DeltaTime, bool bGamePaused)
 {
 	if (GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return;
+	RefreshVRTrainingInput();
 	Super::ProcessPlayerInput(DeltaTime, bGamePaused);
 }
 
@@ -56,12 +57,13 @@ bool ATunaSweeperPlayerController::InputKey(const FInputKeyEventArgs& Params)
 		}
 		if (bAwaitingRelease && (bReleased || HopperKeysAwaitingRelease.Contains(Key))) return true;
 	}
-	return IsHopperShotActive() || Super::InputKey(Params);
+	return IsHopperShotActive() || FilterVRTrainingKey(Params) || Super::InputKey(Params);
 }
 
 void ATunaSweeperPlayerController::FlushPressedKeys()
 {
 	PhysicalKeysDown.Reset();
+	VRTrainingKeysAwaitingRelease.Reset();
 	Super::FlushPressedKeys();
 }
 

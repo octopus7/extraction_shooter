@@ -3,6 +3,7 @@
 #include "AI/VRTutorialRabbitEnemy.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Component/TunaSweeperLaserSightComponent.h"
+#include "Component/TunaSweeperVitalsComponent.h"
 #include "Component/TunaSweeperWeaponCombatComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -16,6 +17,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "HAL/FileManager.h"
 #include "InputActionValue.h"
+#include "Interaction/TunaSweeperSlidingDoorActor.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
@@ -83,7 +85,11 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	auto* Achievements = Game->GetSubsystem<UTunaSweeperAchievementSubsystem>();
 	const int64 KillCount = Achievements->GetTotalEnemyKills();
 	auto* First = World->SpawnActor<ATargetPoint>(FVector(300, 0, 49), FRotator::ZeroRotator);
-	auto* Second = World->SpawnActor<ATargetPoint>(FVector(600, 0, 72), FRotator::ZeroRotator);
+	auto* Second = World->SpawnActor<ATargetPoint>(FVector(2600, 550, 72), FRotator::ZeroRotator);
+	auto* Gate = World->SpawnActor<ATunaSweeperSlidingDoorActor>(FVector(2600, 0, 0), FRotator::ZeroRotator);
+	auto* Food = World->SpawnActor<ATargetPoint>(FVector(1300, 0, 0), FRotator::ZeroRotator);
+	Gate->Tags.Add(TEXT("VRTraining.RemoteDoor"));
+	Food->Tags.Add(TEXT("VRTraining.FoodCrate"));
 	First->Tags.Add(TEXT("VRTraining.FirstEnemy"));
 	Second->Tags.Add(TEXT("VRTraining.SecondEnemy"));
 	auto* Director = World->SpawnActor<AVRTutorialDirector>();
@@ -91,30 +97,47 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Training owns the temporary session"), Game->IsCombatTestSession());
 	TestFalse(TEXT("Starts unarmed"), Game->IsEquipmentWeaponSlotOccupied(1));
 	TestFalse(TEXT("Training starts with empty quick slots"), Game->UsableQuickSlots[0].ItemUid.IsValid());
-	Director->Advance(.1f);
-	Director->Advance(3.f);
-	Director->Advance(3.f);
-	Director->Advance(20.f);
-	TestEqual(TEXT("Time cannot skip looting"), Director->CurrentCue, 3);
-	TestFalse(TEXT("Hatch is gated before training actions"), Director->CanUseHatch());
-	Director->MarkAction(9); // An earlier sprint remains credited when its cue arrives.
-	Director->MarkAction(10);
-	Director->MarkAction(11);
+	const FVector Entry(-2400, 0, 90);
+	auto Visit = [&](FVector Location) { Director->UpdateCourse(Location, 3.f); };
+	auto Robot = [&](FName Tag) -> AVRTutorialRabbitEnemy*
+	{
+		for (TActorIterator<AVRTutorialRabbitEnemy> It(World); It; ++It)
+			if (It->ActorHasTag(Tag)) return *It;
+		return nullptr;
+	};
+	const FName FirstTag(TEXT("VRTraining.FirstEnemy.Live"));
+	const FName SecondTag(TEXT("VRTraining.SecondEnemy.Live"));
+	Visit(Entry);
+	Visit(Entry);
+	Visit(Entry);
+	TestEqual(TEXT("The entry offers pistol looting"), Director->CurrentCue, 3);
 	TestTrue(TEXT("Give training pistol and ammo"), Game->AddItemToFirstAvailableInventorySlot(1001) &&
 		Game->AddItemToFirstAvailableInventorySlot(2001, 60));
-	Director->Advance(3.f);
+	Visit(Entry);
 	TestEqual(TEXT("Pistol still in backpack cannot complete equip instruction"), Director->CurrentCue, 3);
 	FTunaSweeperItemSlotReference Bag{ETunaSweeperItemSlotSource::Inventory, 0};
 	FTunaSweeperItemSlotReference GunSlot{ETunaSweeperItemSlotSource::Equipment, 0};
 	TestTrue(TEXT("Equip pistol through slot transfer"), Game->MoveItemBetweenSlots(Bag, GunSlot));
-	Director->Advance(3.f);
+	Visit(Entry);
 	TestEqual(TEXT("Equipped pistol and reserve unlock reload instruction"), Director->CurrentCue, 4);
 	int32 Loaded = 0;
 	TestTrue(TEXT("Complete ordinary reload"), Game->TryReloadWeaponSlot(1, 2001, Loaded) && Loaded > 0);
-	Director->Advance(3.f);
-	auto* FirstRobot = Director->Enemies[0].Get();
-	if (!TestNotNull(TEXT("First fight spawns only after reload"), FirstRobot)) return false;
+	Visit(Entry);
+	TestNull(TEXT("Reloading at the starting crate does not spawn a robot"), Robot(FirstTag));
+	Visit(First->GetActorLocation());
+	auto* FirstRobot = Robot(FirstTag);
+	if (!TestNotNull(TEXT("Entering the first corridor spawns the compact robot"), FirstRobot)) return false;
 	TestTrue(TEXT("First fight uses the compact model"), FirstRobot->IsA<ACompactVRTutorialRabbitEnemy>());
+	TestEqual(TEXT("The compact encounter yields to a walking pawn"),
+		FirstRobot->GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn), ECR_Overlap);
+	auto* Walker = World->SpawnActor<ATunaSweeperTopDownCharacter>(
+		FirstRobot->GetActorLocation() + FVector(0, 60, 25), FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("A walker can enter the compact robot's melee range"), Walker)) return false;
+	const auto& WalkerVitals = Walker->GetVitalsComponent()->GetVitalsState();
+	const float HealthBeforeMelee = WalkerVitals.Health;
+	TestTrue(TEXT("The yielding robot's melee attack still damages the walker"),
+		FirstRobot->AttackTarget(Walker) && WalkerVitals.Health < HealthBeforeMelee);
+	Walker->Destroy();
 	auto* Player = World->SpawnActor<ATunaSweeperTopDownCharacter>(FVector(-180, 0, 88), FRotator::ZeroRotator);
 	if (!TestTrue(TEXT("Select the loaded training pistol"), Player->SelectWeaponSlot(1))) return false;
 	auto* Pistol = Player->EquippedWeapon.Get();
@@ -183,42 +206,43 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	for (int32 Shot = 0; Shot < 10 && !FirstRobot->IsDead(); ++Shot)
 		if (!Shoot(false)) return false;
 	if (!TestTrue(TEXT("Real pistol impacts kill the exposed compact training robot"), FirstRobot->IsDead())) return false;
-	Director->Advance(3.f);
+	Visit(First->GetActorLocation());
 	TestEqual(TEXT("First kill advances to armor"), Director->CurrentCue, 6);
-	Game->AddItemToFirstAvailableInventorySlot(5010);
-	Director->Advance(3.f);
-	TestEqual(TEXT("Owning first armor is insufficient until equipped"), Director->CurrentCue, 6);
-	FTunaSweeperItemSlotReference Target{ETunaSweeperItemSlotSource::Equipment, 4};
-	TestTrue(TEXT("Equip first armor"), Game->MoveItemBetweenSlots(Bag, Target));
-	Director->Advance(3.f);
-	TestEqual(TEXT("Equipped first armor unlocks food instructions"), Director->CurrentCue, 7);
-	Director->OnConsumed(3001, ETunaSweeperItemSlotSource::Inventory);
-	Director->Advance(3.f);
-	TestEqual(TEXT("Eating directly from inventory cannot falsely complete the quick slot"), Director->CurrentCue, 7);
-	Game->AddItemToFirstAvailableInventorySlot(3001);
-	FTunaSweeperItemSlotReference Quick{ETunaSweeperItemSlotSource::UsableQuickSlot, 0};
-	TestTrue(TEXT("Move canned food into a usable quick slot"), Game->MoveItemBetweenSlots(Bag, Quick));
-	Director->Advance(3.f);
-	TestEqual(TEXT("Ready to consume from quick slot"), Director->CurrentCue, 8);
-	TestTrue(TEXT("Ordinary quick slot use completes the food lesson"), Game->TryUseItemInSlot(Quick, Player));
-	for (int32 Step = 9; Step <= 12; ++Step)
-	{
-		Director->Advance(3.f);
-		TestEqual(TEXT("Early actions retain one readable radio line each"), Director->CurrentCue, Step);
-	}
-	auto* SecondRobot = Director->Enemies[1].Get();
-	if (!TestNotNull(TEXT("Remote gate unlocks second combat"), SecondRobot)) return false;
+	TestNull(TEXT("Revisiting a defeated encounter does not spawn it again"), Robot(FirstTag));
+	Visit(Food->GetActorLocation());
+	TestEqual(TEXT("Leaving the jacket behind still offers food"), Director->CurrentCue, 7);
+	Game->AddItemToFirstAvailableInventorySlot(3001, 2);
+	TestTrue(TEXT("Eat the can directly from the bag"), Game->TryUseItemInSlot(Bag, Player));
+	Director->UpdateCourse(Food->GetActorLocation(), 5.f);
+	TestEqual(TEXT("A spare can still offers drag practice"), Director->GetCurrentRadioKey(), FName(TEXT("ui.training.food.drag_radio")));
+	TestTrue(TEXT("Direct use also works for the last can"), Game->TryUseItemInSlot(Bag, Player));
+	Visit(Food->GetActorLocation());
+	TestEqual(TEXT("Eating the last can never blocks the course"), Director->CurrentCue, 9);
+	const FVector BeforeGate = Gate->GetActorLocation() - FVector(0, 50, 0);
+	Visit(BeforeGate);
+	TestEqual(TEXT("A closed powered door directs the player to the panel"), Director->CurrentCue, 11);
+	Director->OpenRemoteDoor();
+	Visit(BeforeGate);
+	TestTrue(TEXT("Opening the door retires the panel instruction"), Director->GetCurrentRadioKey().IsNone());
+	TestNull(TEXT("The second robot waits until the player crosses the gate"), Robot(SecondTag));
+	Gate->SetDoorOpen(true, true);
+	Visit(Gate->GetActorLocation() + FVector(300, 100, 0));
+	TestNull(TEXT("The panel side room does not count as crossing the doorway"), Robot(SecondTag));
+	Visit(Second->GetActorLocation());
+	auto* SecondRobot = Robot(SecondTag);
+	if (!TestNotNull(TEXT("Crossing the gate starts the second encounter"), SecondRobot)) return false;
 	TestEqual(TEXT("Second encounter uses the tall original"), SecondRobot->GetClass(), AVRTutorialRabbitEnemy::StaticClass());
+	TestEqual(TEXT("The tall encounter also yields to a walking pawn"),
+		SecondRobot->GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn), ECR_Overlap);
 	SecondRobot->TakeDamage(1000.f, FDamageEvent(), nullptr, nullptr);
-	Director->Advance(3.f);
-	Game->AddItemToFirstAvailableInventorySlot(5001);
-	Director->Advance(3.f);
-	TestEqual(TEXT("Looting improved armor enables the green hatch"), Director->CurrentCue, 14);
+	Visit(Second->GetActorLocation());
+	TestEqual(TEXT("The second drop is suggested after a kill"), Director->CurrentCue, 13);
 	Director->CompleteHatchHold();
-	TestEqual(TEXT("A completed hold reaches the final radio"), Director->CurrentCue, 15);
-	TestFalse(TEXT("A committed hold cannot retrigger"), Director->CanUseHatch());
+	TestEqual(TEXT("Extraction supersedes the optional armor hint"), Director->CurrentCue, 15);
+	Visit(First->GetActorLocation());
+	TestEqual(TEXT("Final radio survives late ticks"), Director->CurrentCue, 15);
 	Director->RetryHatch();
-	TestTrue(TEXT("A failed return re-arms the hatch"), Director->CanUseHatch());
+	TestEqual(TEXT("A failed return restores extraction guidance"), Director->CurrentCue, 14);
 	Achievements->ReportEnemyKilled(TEXT("enemy.vr_tutorial_rabbit"), AVRTutorialRabbitEnemy::StaticClass());
 	TestEqual(TEXT("Practice kills never advance achievements"), Achievements->GetTotalEnemyKills(), KillCount);
 	Director->Destroy();

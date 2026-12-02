@@ -79,13 +79,7 @@ void UTunaSweeperGameHudWidget::ApplyHudModeVisibility()
 	EnsureInventoryQuickSlotPanelWidget();
 	if (InventoryQuickSlotPanel)
 	{
-		const bool bExternalPanelOpen =
-			ExternalPanelWidget &&
-			ExternalPanelWidget->GetExternalPanelMode() != ETunaSweeperHudExternalPanelMode::None;
-		const bool bShowInventoryQuickSlotPanel =
-			bUtilityModeOpen &&
-			bInventoryMode &&
-			!bExternalPanelOpen;
+		const bool bShowInventoryQuickSlotPanel = bUtilityModeOpen && IsInventoryOnlyPanelOpen();
 		SetTransitionedWidgetVisibility(
 			InventoryQuickSlotPanel,
 			bShowInventoryQuickSlotPanel

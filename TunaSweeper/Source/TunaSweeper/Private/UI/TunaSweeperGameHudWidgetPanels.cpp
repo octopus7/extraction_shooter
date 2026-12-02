@@ -466,6 +466,12 @@ bool UTunaSweeperGameHudWidget::IsInventoryUiOpen() const
 		IsWidgetVisible(ShopSellPanelWidget);
 }
 
+bool UTunaSweeperGameHudWidget::IsInventoryOnlyPanelOpen() const
+{
+	return ActiveHudMode == ETunaSweeperHudMode::Inventory && InventoryQuickSlotPanel &&
+		(bClearExternalPanelModeAfterHide || !ExternalPanelWidget || ExternalPanelWidget->GetExternalPanelMode() == ETunaSweeperHudExternalPanelMode::None);
+}
+
 bool UTunaSweeperGameHudWidget::IsShopPanelOpen() const
 {
 	return ActiveHudMode == ETunaSweeperHudMode::Inventory &&

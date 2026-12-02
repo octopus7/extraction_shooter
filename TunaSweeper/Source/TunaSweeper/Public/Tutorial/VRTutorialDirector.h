@@ -4,15 +4,16 @@
 #include "VRTutorialDirector.generated.h"
 
 class ATunaSweeperDoorActor;
-class ATunaSweeperEnemyCharacter;
 class ATunaSweeperExtractionPointActor;
 class ATunaSweeperSlidingDoorActor;
+class AVRTutorialDoorPanel;
+class UTunaSweeperInteractableComponent;
 class UTunaSweeperGameInstance;
 enum class ETunaSweeperItemSlotSource : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FVRTutorialRadioMessage, FName, StringKey);
 
-/** Runs one disposable training session in the facility. Cues wait for completed gameplay actions. */
+/** Runs optional encounters and location-specific radio guidance in one disposable training session. */
 UCLASS(Blueprintable)
 class TUNASWEEPER_API AVRTutorialDirector : public AActor
 {
@@ -26,8 +27,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Training")
 	FName GetCurrentRadioKey() const;
+	int32 GetCurrentRadioNumber() const { return CurrentCue; }
+	bool IsFoodPracticeArea() const { return Area == EArea::FoodCrate; }
+	UTunaSweeperInteractableComponent* GetTrainingDoorInteraction() const;
 
-	bool CanUseHatch() const;
 	void CompleteHatchHold();
 	void RetryHatch();
 	bool OpenRemoteDoor();
@@ -40,28 +43,41 @@ protected:
 
 private:
 	friend class FVRTutorialCourseTest;
+	enum class EArea : uint8 { Entry, FirstEncounter, FoodCrate, Hallway, ManualDoor, PoweredDoor, SecondEncounter, Exit };
+	enum class EEncounter : uint8 { Waiting, Active, Defeated };
+
 	void ObserveInventory();
 	void OnConsumed(int32 ItemId, ETunaSweeperItemSlotSource Source);
 	void Cue(int32 Number);
-	bool SpawnEncounter(int32 Index);
+	void SpawnEncounter(int32 Index);
 	UFUNCTION()
 	void OnEnemyDestroyed(AActor* Actor);
-	void MarkAction(int32 CueNumber);
-	void Advance(float DeltaSeconds);
+	void UpdateCourse(const FVector& PlayerLocation, float DeltaSeconds);
+	int32 SuggestedRadio() const;
 
 	TWeakObjectPtr<UTunaSweeperGameInstance> Game;
 	TWeakObjectPtr<ATunaSweeperDoorActor> ManualDoor;
 	TWeakObjectPtr<ATunaSweeperSlidingDoorActor> RemoteDoor;
+	TWeakObjectPtr<AVRTutorialDoorPanel> RemotePanel;
+	TWeakObjectPtr<AActor> FoodCrate;
 	TWeakObjectPtr<ATunaSweeperExtractionPointActor> Hatch;
 	TWeakObjectPtr<AActor> EnemyMarkers[2];
-	TWeakObjectPtr<ATunaSweeperEnemyCharacter> Enemies[2];
-	uint32 CompletedActions = 0;
+	EEncounter Encounters[2] = { EEncounter::Waiting, EEncounter::Waiting };
+	EArea Area = EArea::Entry;
 	int32 CurrentCue = 0;
+	int32 LastSpokenCue = 0;
 	float TimeOnCue = 0.f;
-	float SprintDistance = 0.f;
-	bool bHasWeapon = false;
-	bool bHasAmmo = false;
+	bool bEquippedWithAmmo = false;
+	bool bPistolLoaded = false;
+	bool bHasReloaded = false;
+	bool bJacketEquipped = false;
+	bool bFoodInBag = false;
+	bool bFoodInQuickSlot = false;
+	bool bAteFood = false;
+	bool bUsedFoodQuickSlot = false;
+	bool bPlayingDragRadio = false;
+	bool bHasVest = false;
+	bool bInitializedVitals = false;
 	bool bNeedsAmmo = false;
-	bool bNeedsFood = false;
 	bool bOwnsSession = false;
 };

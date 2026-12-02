@@ -5,8 +5,27 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Game/TunaSweeperGameInstance.h"
+#include "Player/TunaSweeperPlayerController.h"
 #include "Tutorial/VRTutorialDirector.h"
 #include "UI/TunaSweeperScreenSpaceSpeechBubbleWidget.h"
+
+namespace
+{
+	const FName TrainingBagUseRadio(TEXT("ui.training.radio.07"));
+	const FName TrainingQuickSlotRadio(TEXT("ui.training.radio.08"));
+
+	FKey GetFoodQuickSlotKey(const UUserWidget& Hud)
+	{
+		const auto* Controller = Hud.GetOwningPlayer<ATunaSweeperPlayerController>();
+		FTunaSweeperItemSlotReference FoodSlot;
+		TArray<FKey> Keys;
+		if (Controller && Controller->GetVRTrainingFoodQuickSlot(FoodSlot, Keys) && !Keys.IsEmpty())
+		{
+			return Keys[0];
+		}
+		return EKeys::Invalid;
+	}
+}
 
 void UTunaSweeperGameHudWidget::TickTrainingRadio(float DeltaSeconds)
 {
@@ -20,6 +39,15 @@ void UTunaSweeperGameHudWidget::TickTrainingRadio(float DeltaSeconds)
 			TrainingRadioDirector = Director;
 			Director->OnRadioMessage.AddUniqueDynamic(this, &ThisClass::ShowTrainingRadio);
 			ShowTrainingRadio(Director->GetCurrentRadioKey());
+		}
+	}
+	if (TrainingRadioKey == TrainingQuickSlotRadio)
+	{
+		const FKey CurrentKey = GetFoodQuickSlotKey(*this);
+		if (CurrentKey.IsValid() && CurrentKey != TrainingRadioFoodKey)
+		{
+			TrainingRadioFoodKey = CurrentKey;
+			RefreshTrainingRadioText();
 		}
 	}
 	if (!TrainingRadioPortrait || RadioBurstTime <= 0.f) return;
@@ -37,6 +65,7 @@ void UTunaSweeperGameHudWidget::TickTrainingRadio(float DeltaSeconds)
 void UTunaSweeperGameHudWidget::ShowTrainingRadio(FName Key)
 {
 	TrainingRadioKey = Key;
+	TrainingRadioFoodKey = Key == TrainingQuickSlotRadio ? GetFoodQuickSlotKey(*this) : EKeys::Invalid;
 	RadioBurstTime = 0.30f;
 	RefreshTrainingRadioText();
 }
@@ -50,10 +79,21 @@ void UTunaSweeperGameHudWidget::RefreshTrainingRadioText()
 		TrainingRadioRow->SetVisibility(ESlateVisibility::Collapsed);
 		return;
 	}
-	const FText Message = Game->ResolveLocalizedText(TrainingRadioKey, FText::GetEmpty());
+	FText Message = Game->ResolveLocalizedText(TrainingRadioKey, FText::GetEmpty());
+	if (TrainingRadioKey == TrainingBagUseRadio || TrainingRadioKey == TrainingQuickSlotRadio)
+	{
+		const FKey Key = TrainingRadioKey == TrainingBagUseRadio ? ATunaSweeperPlayerController::GetInventoryUseKey() : TrainingRadioFoodKey;
+		if (!Key.IsValid())
+		{
+			TrainingRadioRow->SetVisibility(ESlateVisibility::Collapsed);
+			return;
+		}
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("Key"), GetTrainingKeyText(Key));
+		Message = FText::Format(Message, Args);
+	}
 	const FText Speaker = Game->ResolveLocalizedText(TEXT("ui.tutorial.speaker_mole"), FText::GetEmpty());
-	const FText Course = Game->ResolveLocalizedText(TEXT("ui.training.title"), FText::GetEmpty());
-	TrainingRadioSpeaker->SetText(FText::Format(INVTEXT("{0}  ·  {1}"), Speaker, Course));
+	TrainingRadioSpeaker->SetText(Speaker);
 	TrainingRadioBubble->Configure(Message, ETunaSweeperSpeechBubbleTailDirection::Left);
 	TrainingRadioRow->SetVisibility(Message.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 }

@@ -1,4 +1,5 @@
 #include "UI/TunaSweeperItemThumbnailSlotWidget.h"
+#include "Player/TunaSweeperPlayerController.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Blueprint/WidgetTree.h"
@@ -142,6 +143,15 @@ namespace TunaSweeperItemThumbnailSlotLayout
 	constexpr float EquipmentRootWidth = 112.0f;
 	constexpr float EquipmentSlotSize = 98.0f;
 	constexpr float EquipmentIconSize = 92.0f;
+}
+
+bool UTunaSweeperItemDragDropOperation::IsVRTrainingGuidedDrop() const
+{
+	if (bVRTrainingGuidedDrop) return true;
+	// A drag may have started before the radio armed its lesson.
+	const auto* Tile = GetTypedOuter<UTunaSweeperItemThumbnailSlotWidget>();
+	const auto* PC = Tile ? Tile->GetOwningPlayer<ATunaSweeperPlayerController>() : nullptr;
+	return PC && PC->GetVRTrainingInputPrompt().Kind == EVRTutorialInputKind::DragToQuickSlot;
 }
 
 void UTunaSweeperItemThumbnailSlotWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
@@ -337,6 +347,14 @@ void UTunaSweeperItemThumbnailSlotWidget::NativeOnDragDetected(
 {
 	bSuppressNextMouseButtonUpSelection = true;
 
+	const auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer());
+	const bool bGuided = PC && PC->GetVRTrainingInputPrompt().Kind == EVRTutorialInputKind::DragToQuickSlot;
+	if (bGuided && !PC->GetVRTrainingInputPrompt().AllowsDragSource(GetCachedSlotReference()))
+	{
+		OutOperation = nullptr;
+		return;
+	}
+
 	if (CachedTileData.bIsEmpty)
 	{
 		OutOperation = nullptr;
@@ -362,9 +380,26 @@ void UTunaSweeperItemThumbnailSlotWidget::NativeOnDragDetected(
 	}
 
 	DragOperation->TileData = CachedTileData;
+	DragOperation->bVRTrainingGuidedDrop = bGuided;
 	DragOperation->HoveredSlotReference = FTunaSweeperItemSlotReference();
 	DragOperation->bHasHoveredSlotReference = false;
-	DragOperation->DefaultDragVisual = this;
+	if (bGuided)
+	{
+		// Slate reparents the decorator. Keep the highlighted bag entry in its tile view for a retry.
+		auto* DragVisual = CreateWidget<UTunaSweeperItemThumbnailSlotWidget>(GetOwningPlayer(), GetClass());
+		if (!DragVisual)
+		{
+			OutOperation = nullptr;
+			return;
+		}
+		DragVisual->SetTileData(CachedTileData);
+		DragVisual->SetVisibility(ESlateVisibility::HitTestInvisible);
+		DragOperation->DefaultDragVisual = DragVisual;
+	}
+	else
+	{
+		DragOperation->DefaultDragVisual = this;
+	}
 	DragOperation->Pivot = EDragPivot::MouseDown;
 	OutOperation = DragOperation;
 }
@@ -431,6 +466,16 @@ bool UTunaSweeperItemThumbnailSlotWidget::NativeOnDrop(
 		SourceSlot.SlotIndex = ItemDragOperation->TileData.SourceIndex;
 	}
 	const FTunaSweeperItemSlotReference TargetSlot = GetCachedSlotReference();
+	if (ItemDragOperation->IsVRTrainingGuidedDrop())
+	{
+		const auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer());
+		FGuid SourceUid;
+		if (PC && PC->GetVRTrainingInputPrompt().AllowsDrop(SourceSlot, TargetSlot) &&
+			TunaGameInstance->TryGetSlotItemUid(SourceSlot, SourceUid) && SourceUid == ItemDragOperation->TileData.ItemInstance.Uid)
+			TunaGameInstance->MoveItemBetweenSlots(SourceSlot, TargetSlot);
+		ItemDragOperation->bHasHoveredSlotReference = false;
+		return true;
+	}
 	if (InDragDropEvent.GetModifierKeys().IsControlDown() &&
 		UTunaSweeperItemStackSplitPopupWidget::TryOpenStackSplitPopup(
 			GetOwningPlayer(),
@@ -931,6 +976,11 @@ bool UTunaSweeperItemThumbnailSlotWidget::CanAcceptDragOperation(UDragDropOperat
 		SourceSlot.Source = ItemDragOperation->TileData.Source;
 		SourceSlot.SlotIndex = ItemDragOperation->TileData.SourceIndex;
 	}
+	if (ItemDragOperation->IsVRTrainingGuidedDrop())
+	{
+		const auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer());
+		if (!PC || !PC->GetVRTrainingInputPrompt().AllowsDrop(SourceSlot, GetCachedSlotReference())) return false;
+	}
 	return TunaGameInstance->CanMoveItemBetweenSlots(SourceSlot, GetCachedSlotReference());
 }
 
@@ -1119,6 +1169,12 @@ bool UTunaSweeperItemThumbnailSlotWidget::CanShowHoverPrompt() const
 
 void UTunaSweeperItemThumbnailSlotWidget::ShowHoverPrompt(const FPointerEvent& InMouseEvent)
 {
+	if (const auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer());
+		PC && PC->GetVRTrainingInputPrompt().Kind == EVRTutorialInputKind::DragToQuickSlot)
+	{
+		HideHoverPrompt();
+		return;
+	}
 	if (!CanShowHoverPrompt())
 	{
 		HideHoverPrompt();

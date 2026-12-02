@@ -279,6 +279,7 @@ void ATunaSweeperTopDownCharacter::FireWeapon()
 		return;
 	}
 
+	if (auto* PC = Cast<ATunaSweeperPlayerController>(GetController())) PC->CompleteVRTrainingShot();
 	AddWeaponSpreadRecoilShot(WeaponTypeTag);
 }
 

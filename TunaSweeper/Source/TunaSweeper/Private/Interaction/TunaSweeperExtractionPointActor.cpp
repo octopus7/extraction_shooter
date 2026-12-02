@@ -664,7 +664,7 @@ bool ATunaSweeperExtractionPointActor::IsPawnInsideExtractionArea(const APawn* P
 
 bool ATunaSweeperExtractionPointActor::CanExtractPawn(const APawn* Pawn) const
 {
-	if (!Pawn || (TrainingDirector.IsValid() && !TrainingDirector->CanUseHatch()))
+	if (!Pawn)
 	{
 		return false;
 	}

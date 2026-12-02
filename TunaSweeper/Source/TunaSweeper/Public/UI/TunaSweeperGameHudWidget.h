@@ -2,6 +2,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "CoreMinimal.h"
+#include "InputCoreTypes.h"
 #include "Inventory/TunaSweeperInventoryTypes.h"
 #include "Subsystem/TunaSweeperItemDataSubsystem.h"
 #include "UI/TunaSweeperHudTypes.h"
@@ -128,6 +129,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	bool IsInventoryUiOpen() const;
+	bool IsInventoryOnlyPanelOpen() const;
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	bool IsShopPanelOpen() const;
@@ -178,6 +180,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	UTunaSweeperHudQuickSlotBarWidget* GetQuickSlotBarWidget() const { return QuickSlotBarWidget; }
 
+	UTunaSweeperItemThumbnailSlotWidget* FindTrainingSlotWidget(const FTunaSweeperItemSlotReference& SlotRef) const;
+
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	UTunaSweeperHudBottomStatusWidget* GetBottomStatusWidget() const { return BottomStatusWidget; }
 
@@ -192,6 +196,7 @@ protected:
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	virtual FReply NativeOnPreviewMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual int32 NativePaint(
 		const FPaintArgs& Args,
 		const FGeometry& AllottedGeometry,
@@ -419,6 +424,11 @@ private:
 	void RefreshTrainingRadioText();
 	void TickTrainingRadio(float DeltaSeconds);
 	void DetachTrainingRadio();
+	FKey TrainingRadioFoodKey;
+	FText GetTrainingKeyText(const FKey& Key) const;
+	void RevealTrainingDragSource() const;
+	void UpdateTrainingRadioPosition() const;
+	void DrawTrainingInput(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32& Layer) const;
 	struct FDeliveryIndicatorTarget
 	{
 		TWeakObjectPtr<ATunaSweeperDeliveryDestinationActor> Destination;

@@ -1735,6 +1735,7 @@ bool UItemContainerWidget::NativeOnDrop(
 	UDragDropOperation* InOperation)
 {
 	UTunaSweeperItemDragDropOperation* ItemDragOperation = Cast<UTunaSweeperItemDragDropOperation>(InOperation);
+	if (ItemDragOperation && ItemDragOperation->IsVRTrainingGuidedDrop()) return true;
 	if (SlotSource == ETunaSweeperItemSlotSource::Shop ||
 		SlotSource == ETunaSweeperItemSlotSource::WorkbenchRecipe ||
 		SlotSource == ETunaSweeperItemSlotSource::WorkbenchDismantleItem ||

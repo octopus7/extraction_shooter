@@ -187,7 +187,12 @@ void UTunaSweeperGameHudWidget::NativeDestruct()
 void UTunaSweeperGameHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
-	if (bTrainingRadioWorld) TickTrainingRadio(InDeltaTime);
+	if (bTrainingRadioWorld)
+	{
+		TickTrainingRadio(InDeltaTime);
+		UpdateTrainingRadioPosition();
+		RevealTrainingDragSource();
+	}
 
 	RefreshBottomStatusFromGameInstance();
 	RefreshDebuffBarFromPlayer();
@@ -210,6 +215,8 @@ void UTunaSweeperGameHudWidget::NativeTick(const FGeometry& MyGeometry, float In
 
 FReply UTunaSweeperGameHudWidget::NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
+	if (auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer()); PC && PC->HandleVRTrainingHudKey(InKeyEvent.GetKey(), InKeyEvent.IsRepeat()))
+		return FReply::Handled();
 	if (InKeyEvent.GetKey() == EKeys::Escape && ActiveHudMode == ETunaSweeperHudMode::QuestRewardLocker)
 	{
 		if (ATunaSweeperPlayerController* Controller = Cast<ATunaSweeperPlayerController>(GetOwningPlayer()))
@@ -248,6 +255,14 @@ FReply UTunaSweeperGameHudWidget::NativeOnPreviewKeyDown(const FGeometry& InGeom
 	}
 
 	return Super::NativeOnPreviewKeyDown(InGeometry, InKeyEvent);
+}
+
+FReply UTunaSweeperGameHudWidget::NativeOnPreviewMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	if (auto* PC = Cast<ATunaSweeperPlayerController>(GetOwningPlayer()); PC &&
+		PC->ShouldBlockVRTrainingHudClick(InMouseEvent.GetEffectingButton(), InMouseEvent.GetScreenSpacePosition()))
+		return FReply::Handled();
+	return Super::NativeOnPreviewMouseButtonDown(InGeometry, InMouseEvent);
 }
 
 int32 UTunaSweeperGameHudWidget::NativePaint(
@@ -354,6 +369,10 @@ int32 UTunaSweeperGameHudWidget::NativePaint(
 	DrawDeliveryIndicators(AllottedGeometry, OutDrawElements, CurrentLayerId);
 	DrawHeadphoneNoiseRipples(AllottedGeometry, OutDrawElements, CurrentLayerId);
 	DrawEnemyCombatDebugOverlay(AllottedGeometry, OutDrawElements, CurrentLayerId);
+	if (bTrainingRadioWorld)
+	{
+		DrawTrainingInput(AllottedGeometry, OutDrawElements, CurrentLayerId);
+	}
 
 	if (IsWeaponCrosshairSuppressed())
 	{

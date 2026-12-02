@@ -7,10 +7,14 @@
 #include "Subsystem/TunaSweeperScenarioSubsystem.h"
 #include "Subsystem/TunaSweeperItemDataSubsystem.h"
 #include "TimerManager.h"
+#include "Tutorial/VRTutorialInputPrompt.h"
 #include "UI/TunaSweeperDialogueWidget.h"
 #include "TunaSweeperPlayerController.generated.h"
 
 class ACameraActor;
+class AVRTutorialDirector;
+class ATunaSweeperTopDownCharacter;
+class UTunaSweeperGameInstance;
 class ATunaSweeperHopperEnemyCharacter;
 class UTunaSweeperGameHudWidget;
 class UTunaSweeperIntroMenuWidget;
@@ -218,6 +222,15 @@ public:
 
 	bool TryHandleHoveredItemInteract();
 
+	const FVRTutorialInputPrompt& GetVRTrainingInputPrompt() const { return VRTrainingPrompt; }
+	bool GetVRTrainingFoodQuickSlot(FTunaSweeperItemSlotReference& OutSlot, TArray<FKey>& OutKeys) const;
+	static const FKey& GetInventoryUseKey() { return EKeys::U; }
+	bool HandleVRTrainingHudKey(const FKey& Key, bool bRepeat);
+	bool ShouldBlockVRTrainingHudClick(const FKey& Key, const FVector2D& ScreenPosition);
+	bool TryVRTrainingDoorInteraction();
+	bool ConfirmVRTrainingAmmoSelection();
+	void CompleteVRTrainingShot();
+
 protected:
 	friend class FTunaWardrobeInteractionTest;
 	friend class FTunaQuestRewardLockerInteractionTest;
@@ -291,6 +304,33 @@ protected:
 	TSoftClassPtr<ATunaSweeperPickupItemActor> PickupItemActorClass;
 
 private:
+#if WITH_DEV_AUTOMATION_TESTS
+	friend class FVRTutorialInputGateTest;
+#endif
+	void InitializeVRTrainingInput();
+	void TrackVRTrainingLootPanel(const FTunaSweeperLootContainerInstance& Container);
+	void UpdateVRTrainingFoodPanel();
+	void RefreshVRTrainingInput();
+	FVRTutorialInputPrompt ResolveVRTrainingPrompt(ATunaSweeperTopDownCharacter& Trainee, UTunaSweeperGameInstance& Game);
+	TArray<FKey> GetVRTrainingActionKeys(const UInputAction* Action) const;
+	bool IsVRTrainingKeyAllowed(const FKey& Key) const;
+	bool FilterVRTrainingKey(const FInputKeyEventArgs& Event);
+	bool CanUseVRTrainingHoveredFood() const;
+	void OnVRTrainingConsumableUsed(int32 ItemId, ETunaSweeperItemSlotSource Source);
+	TWeakObjectPtr<AVRTutorialDirector> VRTrainingDirector;
+	FVRTutorialInputPrompt VRTrainingPrompt;
+	TArray<FKey> VRTrainingSupportingKeys;
+	TSet<FKey> VRTrainingKeysAwaitingRelease;
+	FGuid VRTrainingAmmoConfirmedWeapon;
+	int32 VRTrainingFightCue = 0;
+	int32 VRTrainingCompletedFightCue = 0;
+	int32 VRTrainingFoodAtCrateOpen = INDEX_NONE;
+	bool bVRTrainingShowedFoodPanel = false;
+	bool bVRTrainingWaitForBagClose = false;
+	bool bVRTrainingUsedFoodQuickSlot = false;
+	bool bVRTrainingChoseSprint = false;
+	bool bVRTrainingSprinted = false;
+
 	void BindPauseMenuKeys(UInputComponent* Controls);
 	UPROPERTY(Transient)
 	TObjectPtr<UEnhancedInputComponent> WallJibSeatInput;

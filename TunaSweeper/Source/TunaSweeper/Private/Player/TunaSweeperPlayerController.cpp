@@ -434,6 +434,7 @@ void ATunaSweeperPlayerController::SetDeveloperAlwaysSlowPresentationPreference(
 void ATunaSweeperPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	InitializeVRTrainingInput();
 	ATutorialEntryKiosk::RecordTutorialArrival(this);
 	if (IsLocalController() && GetGameInstance())
 	{
@@ -496,6 +497,7 @@ void ATunaSweeperPlayerController::BeginPlay()
 
 void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>()) Game->OnConsumableUsed.RemoveAll(this);
 	EndHopperShot(false);
 	CloseEncyclopedia();
 	CloseIconEditorPanel();
@@ -634,7 +636,7 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 
 	if (InputComponent)
 	{
-		InputComponent->BindKey(EKeys::U, IE_Pressed, this, &ATunaSweeperPlayerController::HandleUseHoveredItem);
+		InputComponent->BindKey(GetInventoryUseKey(), IE_Pressed, this, &ATunaSweeperPlayerController::HandleUseHoveredItem);
 		InputComponent->BindKey(EKeys::L, IE_Pressed, this, &ATunaSweeperPlayerController::HandleToggleHoveredInventorySortLock);
 		InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ATunaSweeperPlayerController::HandleMeleeQuickSlotPressed);
 		InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ATunaSweeperPlayerController::HandleHousingRotateLeft);
@@ -711,6 +713,7 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 
 void ATunaSweeperPlayerController::PlayerTick(float DeltaTime)
 {
+	UpdateVRTrainingFoodPanel();
 	Super::PlayerTick(DeltaTime);
 	if (IsHopperShotActive())
 	{
@@ -1615,6 +1618,7 @@ void ATunaSweeperPlayerController::HandleMeleeQuickSlotPressed()
 
 void ATunaSweeperPlayerController::HandleUseHoveredItem()
 {
+	if (!CanUseVRTrainingHoveredFood()) return;
 	if (IsIntroMap() || IsOpeningScenarioMap())
 	{
 		return;
@@ -2168,6 +2172,7 @@ void ATunaSweeperPlayerController::OpenLootContainerPanel(const FTunaSweeperLoot
 	if (GameHudWidget)
 	{
 		GameHudWidget->ShowLootContainerPanel(ContainerInstance);
+		TrackVRTrainingLootPanel(ContainerInstance);
 		CancelPawnGameplayActions();
 	}
 }

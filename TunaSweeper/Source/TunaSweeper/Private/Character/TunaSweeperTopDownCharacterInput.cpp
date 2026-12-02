@@ -234,6 +234,7 @@ void ATunaSweeperTopDownCharacter::HandleInteract(const FInputActionValue& Value
 			return;
 		}
 
+		if (TunaPlayerController->TryVRTrainingDoorInteraction()) return;
 		if (TunaPlayerController->TryHandleHoveredItemInteract())
 		{
 			return;

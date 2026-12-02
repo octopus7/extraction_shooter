@@ -863,6 +863,17 @@ void UTunaSweeperHudInventoryAreaWidget::ApplyHudState()
 	}
 }
 
+UTileView* UTunaSweeperHudInventoryAreaWidget::GetSlotView(ETunaSweeperItemSlotSource Source) const
+{
+	switch (Source)
+	{
+	case ETunaSweeperItemSlotSource::Inventory: return InventoryTileView;
+	case ETunaSweeperItemSlotSource::AuxiliaryBag: return AuxiliaryBagTileView;
+	case ETunaSweeperItemSlotSource::Equipment: return EquipmentReserveTileView;
+	default: return nullptr;
+	}
+}
+
 void UTunaSweeperHudInventoryAreaWidget::RefreshInventoryItems()
 {
 	UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>();
@@ -913,6 +924,7 @@ bool UTunaSweeperHudInventoryAreaWidget::NativeOnDrop(
 	UDragDropOperation* InOperation)
 {
 	UTunaSweeperItemDragDropOperation* ItemDragOperation = Cast<UTunaSweeperItemDragDropOperation>(InOperation);
+	if (ItemDragOperation && ItemDragOperation->IsVRTrainingGuidedDrop()) return true;
 	if (!ItemDragOperation || ItemDragOperation->TileData.bIsEmpty)
 	{
 		return Super::NativeOnDrop(InGeometry, InDragDropEvent, InOperation);
