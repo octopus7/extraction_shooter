@@ -168,6 +168,8 @@ namespace VRCoursePlayTest
 		Query.AddIgnoredActor(&PlayerPawn);
 		const bool bOnFloor = Carton.GetWorld()->LineTraceSingleByChannel(Floor, Base + FVector(0, 0, 4), Base - FVector(0, 0, 4), ECC_Visibility, Query);
 		return Test.TestTrue(TEXT("Cake-box-sized carton in centimeters"), Box.GetSize().Equals(FVector(34, 25, 18), 1.f)) &&
+			Test.TestTrue(TEXT("The pawn can pass through the carton without stepping up"),
+				Body->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Overlap && !Body->CanCharacterStepUp(&PlayerPawn)) &&
 			Test.TestTrue(TEXT("The carton rests on the room surface"), bOnFloor && FMath::Abs(Floor.ImpactPoint.Z - Base.Z) < 2.f) &&
 			Test.TestTrue(TEXT("Open prompt sits at the top of the carton"), Carton.GetInteractableComponent()->GetInteractionLocation().Equals(Top, 2.f)) &&
 			Test.TestTrue(TEXT("The sealed carton has no separate visible or colliding lid"), !Carton.GetLidMeshComponent()->GetStaticMesh() &&

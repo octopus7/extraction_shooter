@@ -65,6 +65,11 @@ void ATunaSweeperLootContainerActor::OnConstruction(const FTransform& Transform)
 void ATunaSweeperLootContainerActor::BeginPlay()
 {
 	Super::BeginPlay();
+	for (UStaticMeshComponent* Mesh : {VisualMesh.Get(), LidMesh.Get()})
+	{
+		Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		Mesh->CanCharacterStepUpOn = ECB_No;
+	}
 	ApplyLidPivotLocation();
 	RefreshContainerPresentation();
 	ApplyLidRotation(bLidOpen ? OpenLidRelativeRotation : ClosedLidRelativeRotation);
