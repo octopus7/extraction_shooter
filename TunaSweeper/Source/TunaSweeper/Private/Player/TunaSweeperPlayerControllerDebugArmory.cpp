@@ -100,6 +100,7 @@ void ATunaSweeperPlayerController::UpdateDebugArmoryInteraction()
 
 void ATunaSweeperPlayerController::OnUnPossess()
 {
+	EndVRTrainingCombatInput();
 	EndHopperShot(true);
 	CloseEncyclopedia();
 	CloseIconEditorPanel();

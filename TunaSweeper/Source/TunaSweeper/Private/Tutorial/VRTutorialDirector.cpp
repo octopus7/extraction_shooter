@@ -11,6 +11,7 @@
 #include "Interaction/TunaSweeperSlidingDoorActor.h"
 #include "Interaction/TutorialEntryKiosk.h"
 #include "Tutorial/VRTutorialDoorPanel.h"
+#include "Tutorial/VRTutorialInputPrompt.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace
@@ -70,6 +71,7 @@ void AVRTutorialDirector::BeginPlay()
 
 void AVRTutorialDirector::EndPlay(const EEndPlayReason::Type Reason)
 {
+	SetCombatPracticePaused(false);
 	if (bOwnsSession && Game.IsValid())
 	{
 		Game->OnInventoryStateChanged.RemoveAll(this);
@@ -81,6 +83,7 @@ void AVRTutorialDirector::EndPlay(const EEndPlayReason::Type Reason)
 
 FName AVRTutorialDirector::GetCurrentRadioKey() const
 {
+	if (!CombatPracticeRadio.IsNone()) return CombatPracticeRadio;
 	if (bPlayingDragRadio) return TEXT("ui.training.food.drag_radio");
 	return CurrentCue > 0 ? FName(*FString::Printf(TEXT("ui.training.radio.%02d"), CurrentCue)) : NAME_None;
 }
@@ -144,6 +147,36 @@ void AVRTutorialDirector::SpawnEncounter(int32 Index)
 	Encounters[Index] = EEncounter::Active;
 	Enemy->OnDestroyed.AddDynamic(this, &ThisClass::OnEnemyDestroyed);
 	Enemy->FinishSpawning(Pose);
+	TrainingEnemies[Index] = Enemy;
+	Enemy->SetTrainingPaused(bCombatPracticePaused);
+}
+
+void AVRTutorialDirector::SetCombatPracticePaused(bool bPaused)
+{
+	if (bPaused == bCombatPracticePaused) return;
+	bCombatPracticePaused = bPaused;
+	for (const auto& Target : TrainingEnemies)
+		if (auto* Enemy = Target.Get()) Enemy->SetTrainingPaused(bPaused);
+}
+
+bool AVRTutorialDirector::IsEncounterActive(int32 CueNumber) const
+{
+	const int32 Index = CueNumber == 5 ? 0 : CueNumber == 12 ? 1 : INDEX_NONE;
+	const auto* Target = Index != INDEX_NONE ? TrainingEnemies[Index].Get() : nullptr;
+	return Target && !Target->IsDead();
+}
+
+void AVRTutorialDirector::SetCombatPracticeRadio(EVRTutorialInputKind Kind, bool bChosen)
+{
+	FName Next;
+	if ((CurrentCue == 5 || CurrentCue == 12) && (bChosen || TimeOnCue >= RadioReadSeconds))
+	{
+		if (Kind == EVRTutorialInputKind::HipFire) Next = TEXT("ui.training.combat.hip_radio");
+		else if (Kind == EVRTutorialInputKind::Aim || Kind == EVRTutorialInputKind::Fire) Next = TEXT("ui.training.combat.aim_radio");
+	}
+	if (Next == CombatPracticeRadio) return;
+	CombatPracticeRadio = Next;
+	OnRadioMessage.Broadcast(GetCurrentRadioKey());
 }
 
 void AVRTutorialDirector::OnEnemyDestroyed(AActor* Actor)
@@ -185,6 +218,7 @@ void AVRTutorialDirector::RetryHatch()
 void AVRTutorialDirector::Cue(int32 Number)
 {
 	if (Number == CurrentCue) return;
+	CombatPracticeRadio = NAME_None;
 	bPlayingDragRadio = false;
 	CurrentCue = Number;
 	if (Number > 0) LastSpokenCue = Number;

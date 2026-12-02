@@ -37,8 +37,9 @@ namespace
 		case EVRTutorialInputKind::SelectWeapon: return TEXT("ui.training.input.select_weapon");
 		case EVRTutorialInputKind::AmmoSelect: return TEXT("ui.training.input.ammo_select");
 		case EVRTutorialInputKind::Reload: return TEXT("ui.training.input.reload");
+		case EVRTutorialInputKind::HipFire: return TEXT("ui.training.input.hip_fire");
 		case EVRTutorialInputKind::Aim: return TEXT("ui.training.input.aim");
-		case EVRTutorialInputKind::Fire: return TEXT("ui.training.input.fire");
+		case EVRTutorialInputKind::Fire: return TEXT("ui.training.input.aimed_fire");
 		case EVRTutorialInputKind::UseQuickSlot: return TEXT("ui.training.food.use_action");
 		case EVRTutorialInputKind::Sprint: return TEXT("ui.training.input.sprint");
 		case EVRTutorialInputKind::DragToQuickSlot:

@@ -984,6 +984,8 @@ ui.training.radio.13,쓸 만한 방어구네. 챙겨 가자.,That’s decent arm
 ui.training.radio.14,녹색 연막이 피어나는 곳이 탈출 지점이야. 그 안에서 4초만 기다려.,The green smoke marks your extraction point. Stay in that area for four seconds.,緑の煙が出ている場所が脱出地点だよ。その範囲内で4秒待って。,冒绿烟的地方就是撤离点。在撤离区里待 4 秒。,冒綠煙的地方就是撤離點。在撤離區裡待 4 秒。,Видишь зелёный дым? Это точка эвакуации. Оставайся в этой зоне четыре секунды.
 ui.training.radio.15,무사히 나왔네. 훈련 끝이야. 기지에서 보자.,"You made it out in one piece. Training’s over, so I’ll see you back at base.",無事に脱出できたね。訓練は終わりだ。基地で会おう。,顺利撤出来了。训练结束，基地见。,順利撤出來了。訓練結束，基地見。,"Отлично, эвакуация прошла гладко. Тренировка окончена, увидимся на базе."
 ui.training.open_powered_door,전동문 열기,Open powered door,電動ドアを開ける,打开电动门,打開電動門,Открыть дверь с электроприводом
+ui.training.combat.hip_radio,먼저 조준 없이 발사 버튼({FireKey})으로 한 발 쏴 봐.,"First, press {FireKey} to fire one shot without aiming.",まずは照準を合わせずに、{FireKey}で一発撃ってみよう。,先别瞄准，按 {FireKey} 开一枪。,先別瞄準，按 {FireKey} 開一槍。,Сначала нажми {FireKey} и сделай один выстрел без прицеливания.
+ui.training.combat.aim_radio,이번엔 조준 버튼({AimKey})을 누른 채 발사 버튼({FireKey})으로 한 발 쏴 봐.,Now hold {AimKey} to aim and press {FireKey} to fire one shot.,今度は{AimKey}を押したまま照準を合わせて、{FireKey}で一発撃ってみよう。,这次按住 {AimKey} 瞄准，再按 {FireKey} 开一枪。,這次按住 {AimKey} 瞄準，再按 {FireKey} 開一槍。,"Теперь удерживай {AimKey}, чтобы прицелиться, и нажми {FireKey} для одного выстрела."
 ui.training.food.drag_radio,가방에서 참치 통조림에 커서를 올려. 마우스 왼쪽 버튼을 누른 채 퀵슬롯까지 옮긴 다음 놓아 봐.,Hold the left mouse button on the Canned Tuna in your bag. Drag it to a quick slot and release.,バッグのツナ缶にカーソルを合わせて左ボタンを押したまま、クイックスロットまで動かして離してみよう。,把鼠标移到背包里的金枪鱼罐头上，按住左键拖到快捷栏，再松开。,把滑鼠移到背包裡的鮪魚罐頭上，按住左鍵拖曳到快捷欄，再放開。,"Наведи курсор на банку тунца в рюкзаке. Зажми левую кнопку мыши, перетащи банку в ячейку быстрого доступа и отпусти кнопку."
 ui.training.food.drag_action,마우스 왼쪽 버튼을 누른 채 통조림 드래그,Hold the left mouse button and drag the tuna,マウスの左ボタンを押したままツナ缶をドラッグ,按住鼠标左键拖动罐头,按住滑鼠左鍵拖曳罐頭,Зажмите левую кнопку мыши и потяните банку
 ui.training.food.drop_action,화살표를 따라 강조된 퀵슬롯에서 버튼 놓기,Follow the arrow and release over the highlighted slot,矢印に沿って動かし、強調表示されたスロットでボタンを離す,沿箭头拖到高亮栏位，再松开鼠标,沿箭頭拖曳到醒目標示的欄位，再放開滑鼠,Ведите по стрелке и отпустите кнопку над выделенной ячейкой
@@ -996,6 +998,8 @@ ui.training.input.ammo_select,탄약 선택,Select ammo,弾薬を選ぶ,选择�
 ui.training.input.reload,장전,Reload,リロード,装弹,裝彈,Перезарядить
 ui.training.input.aim,조준,Aim,照準,瞄准,瞄準,Прицелиться
 ui.training.input.fire,발사,Fire,発射,开火,開火,Стрелять
+ui.training.input.hip_fire,조준 없이 한 발 쏘기,Fire once without aiming,照準を合わせずに一発撃つ,不瞄准开一枪,不瞄準開一槍,Выстрелить один раз без прицеливания
+ui.training.input.aimed_fire,조준 사격,Aim and fire,狙いをつけて撃つ,瞄准射击,瞄準射擊,Прицелиться и выстрелить
 ui.training.input.sprint,달리기,Sprint,ダッシュ,冲刺,衝刺,Бежать
 ui.training.key.mouse_left,왼쪽 클릭,LMB,左クリック,鼠标左键,滑鼠左鍵,ЛКМ
 ui.training.key.mouse_right,오른쪽 클릭,RMB,右クリック,鼠标右键,滑鼠右鍵,ПКМ

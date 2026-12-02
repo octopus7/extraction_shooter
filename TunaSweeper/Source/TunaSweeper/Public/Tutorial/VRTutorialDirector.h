@@ -7,9 +7,11 @@ class ATunaSweeperDoorActor;
 class ATunaSweeperExtractionPointActor;
 class ATunaSweeperSlidingDoorActor;
 class AVRTutorialDoorPanel;
+class AVRTutorialRabbitEnemy;
 class UTunaSweeperInteractableComponent;
 class UTunaSweeperGameInstance;
 enum class ETunaSweeperItemSlotSource : uint8;
+enum class EVRTutorialInputKind : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FVRTutorialRadioMessage, FName, StringKey);
 
@@ -34,6 +36,9 @@ public:
 	void CompleteHatchHold();
 	void RetryHatch();
 	bool OpenRemoteDoor();
+	void SetCombatPracticePaused(bool bPaused);
+	void SetCombatPracticeRadio(EVRTutorialInputKind Kind, bool bChosen);
+	bool IsEncounterActive(int32 CueNumber) const;
 
 protected:
 	virtual void PostInitializeComponents() override;
@@ -62,6 +67,9 @@ private:
 	TWeakObjectPtr<AActor> FoodCrate;
 	TWeakObjectPtr<ATunaSweeperExtractionPointActor> Hatch;
 	TWeakObjectPtr<AActor> EnemyMarkers[2];
+	TWeakObjectPtr<AVRTutorialRabbitEnemy> TrainingEnemies[2];
+	bool bCombatPracticePaused = false;
+	FName CombatPracticeRadio;
 	EEncounter Encounters[2] = { EEncounter::Waiting, EEncounter::Waiting };
 	EArea Area = EArea::Entry;
 	int32 CurrentCue = 0;

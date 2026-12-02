@@ -7,18 +7,31 @@ class UTunaSweeperInteractableComponent;
 
 enum class EVRTutorialInputKind : uint8
 {
-	None, Interact, SelectWeapon, AmmoSelect, Reload, Aim, Fire, UseQuickSlot, Sprint, DragToQuickSlot
+	None, Interact, SelectWeapon, AmmoSelect, Reload, HipFire, Aim, Fire, UseQuickSlot, Sprint, DragToQuickSlot
 };
 
 struct FVRTutorialInputPrompt
 {
 	EVRTutorialInputKind Kind = EVRTutorialInputKind::None;
 	TArray<FKey> Keys;
+	FKey AimKey;
+	FKey FireKey;
 	FTunaSweeperItemSlotReference Source;
 	FTunaSweeperItemSlotReference Target;
 	TWeakObjectPtr<UTunaSweeperInteractableComponent> Interactable;
 	// Before the player chooses combat or sprinting, the hint leaves the route open.
 	bool bRequired = true;
+
+	bool IsCombatPractice() const
+	{
+		return Kind == EVRTutorialInputKind::HipFire || Kind == EVRTutorialInputKind::Aim || Kind == EVRTutorialInputKind::Fire;
+	}
+
+	bool AllowsCombatShot(bool bTriggerPressed, bool bAiming) const
+	{
+		return bRequired && bTriggerPressed &&
+			((Kind == EVRTutorialInputKind::HipFire && !bAiming) || (Kind == EVRTutorialInputKind::Fire && bAiming));
+	}
 
 	bool AllowsDragSource(const FTunaSweeperItemSlotReference& Slot) const
 	{

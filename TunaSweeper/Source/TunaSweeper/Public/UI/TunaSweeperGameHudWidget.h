@@ -423,9 +423,12 @@ private:
 	bool bTrainingRadioWorld = false;
 	UFUNCTION() void ShowTrainingRadio(FName Key);
 	void RefreshTrainingRadioText();
+	bool UpdateTrainingCombatRadioKeys();
 	void TickTrainingRadio(float DeltaSeconds);
 	void DetachTrainingRadio();
 	FKey TrainingRadioFoodKey;
+	FKey TrainingRadioAimKey;
+	FKey TrainingRadioFireKey;
 	UFUNCTION() void RefreshWeaponKeyLabels();
 	void RevealTrainingDragSource() const;
 	void UpdateTrainingRadioPosition() const;

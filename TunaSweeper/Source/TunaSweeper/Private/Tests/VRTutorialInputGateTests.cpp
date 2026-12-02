@@ -36,6 +36,17 @@ bool FVRTutorialInputGateTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A held direction still receives its release"), PC->FilterVRTrainingKey(FInputKeyEventArgs::CreateSimulated(EKeys::W, IE_Released, 0.f)));
 	TestFalse(TEXT("Release clears suppression"), PC->VRTrainingKeysAwaitingRelease.Contains(EKeys::W));
 
+	Prompt.Kind = EVRTutorialInputKind::HipFire;
+	TestFalse(TEXT("Holding the trigger cannot substitute for a fresh hip shot"), Prompt.AllowsCombatShot(false, false));
+	TestFalse(TEXT("An aimed trigger cannot complete hip fire"), Prompt.AllowsCombatShot(true, true));
+	TestTrue(TEXT("A new unaimed trigger is accepted"), Prompt.AllowsCombatShot(true, false));
+	Prompt.Kind = EVRTutorialInputKind::Aim;
+	TestFalse(TEXT("Shooting before aiming cannot bypass the aim step"), Prompt.AllowsCombatShot(true, false));
+	Prompt.Kind = EVRTutorialInputKind::Fire;
+	TestFalse(TEXT("A held trigger cannot satisfy aimed fire"), Prompt.AllowsCombatShot(false, true));
+	TestFalse(TEXT("Releasing aim before firing cannot satisfy aimed fire"), Prompt.AllowsCombatShot(true, false));
+	TestTrue(TEXT("A new trigger while aiming is accepted"), Prompt.AllowsCombatShot(true, true));
+
 	using ESlot = ETunaSweeperItemSlotSource;
 	Prompt.Kind = EVRTutorialInputKind::DragToQuickSlot;
 	Prompt.Source = { ESlot::AuxiliaryBag, 2 };

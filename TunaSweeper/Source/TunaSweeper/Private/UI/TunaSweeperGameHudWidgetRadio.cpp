@@ -13,6 +13,8 @@ namespace
 {
 	const FName TrainingBagUseRadio(TEXT("ui.training.radio.07"));
 	const FName TrainingQuickSlotRadio(TEXT("ui.training.radio.08"));
+	const FName TrainingHipFireRadio(TEXT("ui.training.combat.hip_radio"));
+	const FName TrainingAimedFireRadio(TEXT("ui.training.combat.aim_radio"));
 
 	FKey GetFoodQuickSlotKey(const UUserWidget& Hud)
 	{
@@ -25,6 +27,18 @@ namespace
 		}
 		return EKeys::Invalid;
 	}
+}
+
+bool UTunaSweeperGameHudWidget::UpdateTrainingCombatRadioKeys()
+{
+	if (TrainingRadioKey != TrainingHipFireRadio && TrainingRadioKey != TrainingAimedFireRadio) return false;
+	const auto* PC = GetOwningPlayer<ATunaSweeperPlayerController>();
+	if (!PC) return false;
+	const auto& Prompt = PC->GetVRTrainingInputPrompt();
+	if (TrainingRadioAimKey == Prompt.AimKey && TrainingRadioFireKey == Prompt.FireKey) return false;
+	TrainingRadioAimKey = Prompt.AimKey;
+	TrainingRadioFireKey = Prompt.FireKey;
+	return true;
 }
 
 void UTunaSweeperGameHudWidget::TickTrainingRadio(float DeltaSeconds)
@@ -50,6 +64,7 @@ void UTunaSweeperGameHudWidget::TickTrainingRadio(float DeltaSeconds)
 			RefreshTrainingRadioText();
 		}
 	}
+	if (UpdateTrainingCombatRadioKeys()) RefreshTrainingRadioText();
 	if (!TrainingRadioPortrait || RadioBurstTime <= 0.f) return;
 	RadioBurstTime = FMath::Max(0.f, RadioBurstTime - DeltaSeconds);
 	const bool bInterference = RadioBurstTime > 0.f && FMath::Sin(RadioBurstTime * 145.f) > 0.1f;
@@ -66,6 +81,7 @@ void UTunaSweeperGameHudWidget::ShowTrainingRadio(FName Key)
 {
 	TrainingRadioKey = Key;
 	TrainingRadioFoodKey = Key == TrainingQuickSlotRadio ? GetFoodQuickSlotKey(*this) : EKeys::Invalid;
+	UpdateTrainingCombatRadioKeys();
 	RadioBurstTime = 0.30f;
 	RefreshTrainingRadioText();
 }
@@ -90,6 +106,18 @@ void UTunaSweeperGameHudWidget::RefreshTrainingRadioText()
 		}
 		FFormatNamedArguments Args;
 		Args.Add(TEXT("Key"), GetHudKeyText(Key));
+		Message = FText::Format(Message, Args);
+	}
+	else if (TrainingRadioKey == TrainingHipFireRadio || TrainingRadioKey == TrainingAimedFireRadio)
+	{
+		if (!TrainingRadioFireKey.IsValid() || !TrainingRadioAimKey.IsValid())
+		{
+			TrainingRadioRow->SetVisibility(ESlateVisibility::Collapsed);
+			return;
+		}
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("FireKey"), GetHudKeyText(TrainingRadioFireKey));
+		Args.Add(TEXT("AimKey"), GetHudKeyText(TrainingRadioAimKey));
 		Message = FText::Format(Message, Args);
 	}
 	const FText Speaker = Game->ResolveLocalizedText(TEXT("ui.tutorial.speaker_mole"), FText::GetEmpty());

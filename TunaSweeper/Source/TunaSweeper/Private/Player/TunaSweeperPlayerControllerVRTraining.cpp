@@ -4,7 +4,9 @@
 #include "Engine/LocalPlayer.h"
 #include "EnhancedInputSubsystems.h"
 #include "Game/TunaSweeperGameInstance.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "InputAction.h"
+#include "InputActionValue.h"
 #include "InputKeyEventArgs.h"
 #include "Subsystem/TunaSweeperInteractionSubsystem.h"
 #include "Subsystem/TunaSweeperLevelTransitionSubsystem.h"
@@ -166,7 +168,7 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		}
 		return {};
 	}
-	if (bUiOpen || IsMoveInputIgnored() || IsLookInputIgnored() || Trainee.IsRolling() || Trainee.IsCancelableActionActive()) return Prompt;
+	if (bUiOpen || Super::IsMoveInputIgnored() || IsLookInputIgnored() || Trainee.IsRolling() || Trainee.IsCancelableActionActive()) return Prompt;
 	if (Cue == 10 || Cue == 11)
 	{
 		auto* Target = VRTrainingDirector->GetTrainingDoorInteraction();
@@ -226,15 +228,33 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 		}
 		if (Prompt.Kind != EKind::None) Prompt.Target = { ETunaSweeperItemSlotSource::Equipment, SlotNumber - 1 };
 	}
-	else if (Cue != VRTrainingCompletedFightCue && Weapon.LoadedAmmoCount > 0)
+	else if (!bVRTrainingAimedShot && Weapon.LoadedAmmoCount > 0 && !Trainee.IsAmmoSelectionOpen() && VRTrainingDirector->IsEncounterActive(Cue))
 	{
+		auto MappedAim = GetMappedActionKeys(Trainee.AimAction.Get());
+		auto FireKeys = GetMappedActionKeys(Trainee.FireAction.Get());
+		auto Unusable = [this](const FKey& Key)
+		{
+			return !Key.IsValid() || Key == EKeys::AnyKey || Key == EKeys::MouseX || Key == EKeys::MouseY ||
+				Key == EKeys::Mouse2D || IsPauseMenuKey(Key, GetWorld());
+		};
+		MappedAim.RemoveAll([&Unusable](const FKey& Key)
+		{
+			return Unusable(Key) || Key == EKeys::MouseWheelAxis || Key == EKeys::MouseScrollUp || Key == EKeys::MouseScrollDown;
+		});
+		FireKeys.RemoveAll(Unusable);
+		// Each step needs a distinct input so the player can hold aim and pull the trigger separately.
+		auto AimKeys = MappedAim.FilterByPredicate([&FireKeys](const FKey& Key) { return !FireKeys.Contains(Key); });
+		FireKeys.RemoveAll([&MappedAim](const FKey& Key) { return MappedAim.Contains(Key); });
+		if (AimKeys.IsEmpty() || FireKeys.IsEmpty()) return Prompt;
 		const bool bChoseFight = VRTrainingFightCue == Cue;
-		const bool bReadyToFire = Trainee.IsAiming() && bChoseFight;
-		SetAction(bReadyToFire ? EKind::Fire : EKind::Aim, bReadyToFire ? Trainee.FireAction.Get() : Trainee.AimAction.Get());
-		const auto OtherKeys = GetMappedActionKeys(bReadyToFire ? Trainee.AimAction.Get() : Trainee.FireAction.Get());
-		if (OtherKeys.IsEmpty()) return {};
-		// Holding aim is part of firing. Before opting in, either combat key can express that choice.
-		if (bReadyToFire || !bChoseFight) VRTrainingSupportingKeys = OtherKeys;
+		Prompt.AimKey = AimKeys[0];
+		Prompt.FireKey = FireKeys[0];
+		Prompt.Kind = !bVRTrainingHipFired ? EKind::HipFire : (bChoseFight && Trainee.IsAiming() ? EKind::Fire : EKind::Aim);
+		Prompt.Keys = Prompt.Kind == EKind::Aim ? AimKeys : FireKeys;
+		if (!bChoseFight)
+			VRTrainingSupportingKeys = Prompt.Kind == EKind::Aim ? FireKeys : AimKeys;
+		else if (Prompt.Kind == EKind::Fire)
+			VRTrainingSupportingKeys = AimKeys;
 		Prompt.bRequired = bChoseFight;
 	}
 	return Prompt;
@@ -250,11 +270,25 @@ void ATunaSweeperPlayerController::RefreshVRTrainingInput()
 	}
 	const auto PreviousKind = VRTrainingPrompt.Kind;
 	const bool bWasRequired = VRTrainingPrompt.bRequired;
+	const bool bWasPracticingCombat = bWasRequired && VRTrainingPrompt.IsCombatPractice();
 	bVRTrainingWaitForBagClose = false;
 	VRTrainingSupportingKeys.Reset();
 	auto* Trainee = Cast<ATunaSweeperTopDownCharacter>(GetPawn());
 	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
 	VRTrainingPrompt = Trainee && Game ? ResolveVRTrainingPrompt(*Trainee, *Game) : FVRTutorialInputPrompt();
+	const bool bCombatLocked = VRTrainingPrompt.IsCombatPractice() && VRTrainingPrompt.bRequired;
+	if (!VRTrainingPrompt.IsCombatPractice()) VRTrainingFightCue = 0;
+	if (bWasPracticingCombat != bCombatLocked) VRTrainingDirector->SetCombatPracticePaused(bCombatLocked);
+	VRTrainingDirector->SetCombatPracticeRadio(VRTrainingPrompt.Kind, bCombatLocked);
+	if (bCombatLocked && !bWasPracticingCombat)
+	{
+		Trainee->EndFire(FInputActionValue(false));
+		Trainee->EndSprint(FInputActionValue(false));
+		if (VRTrainingPrompt.Kind == EVRTutorialInputKind::HipFire) Trainee->EndAim(FInputActionValue(false));
+		Trainee->CurrentMoveInput = FVector2D::ZeroVector;
+		Trainee->ConsumeMovementInputVector();
+		if (auto* Movement = Trainee->GetCharacterMovement()) Movement->StopMovementImmediately();
+	}
 	if (!VRTrainingPrompt.bRequired || VRTrainingPrompt.Kind == EVRTutorialInputKind::None ||
 		(PreviousKind == VRTrainingPrompt.Kind && bWasRequired)) return;
 
@@ -264,6 +298,22 @@ void ATunaSweeperPlayerController::RefreshVRTrainingInput()
 		if (IsVRTrainingKeyAllowed(Key)) continue;
 		Super::InputKey(FInputKeyEventArgs::CreateSimulated(Key, Key.IsAnalog() ? IE_Axis : IE_Released, 0.f));
 		VRTrainingKeysAwaitingRelease.Add(Key);
+	}
+}
+
+bool ATunaSweeperPlayerController::IsMoveInputIgnored() const
+{
+	return Super::IsMoveInputIgnored() || (VRTrainingPrompt.bRequired && VRTrainingPrompt.IsCombatPractice());
+}
+
+void ATunaSweeperPlayerController::EndVRTrainingCombatInput()
+{
+	VRTrainingFightCue = 0;
+	if (VRTrainingPrompt.IsCombatPractice()) VRTrainingPrompt = {};
+	if (auto* Director = VRTrainingDirector.Get())
+	{
+		Director->SetCombatPracticePaused(false);
+		Director->SetCombatPracticeRadio(EVRTutorialInputKind::None, false);
 	}
 }
 
@@ -290,7 +340,7 @@ bool ATunaSweeperPlayerController::IsVRTrainingKeyAllowed(const FKey& Key) const
 	return VRTrainingPrompt.Keys.Contains(Key) || VRTrainingSupportingKeys.Contains(Key);
 }
 
-bool ATunaSweeperPlayerController::FilterVRTrainingKey(const FInputKeyEventArgs& Event)
+bool ATunaSweeperPlayerController::FilterVRTrainingKey(const FInputKeyEventArgs& Event, bool bWasHeld)
 {
 	if (!VRTrainingDirector.IsValid()) return false;
 	const FKey& Key = Event.Key;
@@ -306,7 +356,8 @@ bool ATunaSweeperPlayerController::FilterVRTrainingKey(const FInputKeyEventArgs&
 	if (Event.Event == IE_Pressed || Event.Event == IE_DoubleClick) RefreshVRTrainingInput();
 	if (!VRTrainingPrompt.bRequired)
 	{
-		if (VRTrainingPrompt.Kind == EVRTutorialInputKind::Aim &&
+		if (Event.Event != IE_Pressed && Event.Event != IE_DoubleClick && !(bAnalog && !bWasHeld)) return false;
+		if (VRTrainingPrompt.IsCombatPractice() &&
 			(VRTrainingPrompt.Keys.Contains(Key) || VRTrainingSupportingKeys.Contains(Key)))
 			VRTrainingFightCue = VRTrainingDirector->GetCurrentRadioNumber();
 		else if (VRTrainingPrompt.Kind == EVRTutorialInputKind::Sprint && VRTrainingPrompt.Keys.Contains(Key))
@@ -372,8 +423,10 @@ bool ATunaSweeperPlayerController::ConfirmVRTrainingAmmoSelection()
 	return true;
 }
 
-void ATunaSweeperPlayerController::CompleteVRTrainingShot()
+void ATunaSweeperPlayerController::CompleteVRTrainingShot(EVRTutorialInputKind Shot)
 {
-	if (VRTrainingPrompt.Kind == EVRTutorialInputKind::Fire)
-		VRTrainingCompletedFightCue = VRTrainingFightCue;
+	if (Shot == EVRTutorialInputKind::HipFire) bVRTrainingHipFired = true;
+	else if (Shot == EVRTutorialInputKind::Fire) bVRTrainingAimedShot = true;
+	else return;
+	RefreshVRTrainingInput();
 }

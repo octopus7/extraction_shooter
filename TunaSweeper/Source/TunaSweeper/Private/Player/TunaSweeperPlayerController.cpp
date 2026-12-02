@@ -500,6 +500,7 @@ void ATunaSweeperPlayerController::BeginPlay()
 
 void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	EndVRTrainingCombatInput();
 	if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>()) Game->OnConsumableUsed.RemoveAll(this);
 	EndHopperShot(false);
 	CloseEncyclopedia();

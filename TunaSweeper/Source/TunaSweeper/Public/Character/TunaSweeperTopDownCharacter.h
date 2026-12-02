@@ -586,7 +586,7 @@ private:
 	void BeginVerticalJump(const FInputActionValue& Value);
 	void EndVerticalJump(const FInputActionValue& Value);
 	void HandleMoveStopped(const FInputActionValue& Value);
-	void FireWeapon();
+	void FireWeapon(bool bTriggerPressed = false);
 	bool IsGameplayActionInputLocked() const;
 	bool CanUseSelectedWeaponSlot();
 	bool CanUseSelectedMeleeWeapon();

@@ -159,7 +159,8 @@ void ATunaSweeperTopDownCharacter::HandleMoveStopped(const FInputActionValue& Va
 
 void ATunaSweeperTopDownCharacter::BeginFire(const FInputActionValue& Value)
 {
-	if (ATunaSweeperPlayerController* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetController()))
+	auto* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetController());
+	if (TunaPlayerController)
 	{
 		if (TunaPlayerController->IsHousingPlacementActive())
 		{
@@ -185,11 +186,13 @@ void ATunaSweeperTopDownCharacter::BeginFire(const FInputActionValue& Value)
 		CancelItemUse();
 	}
 
-	FireWeapon();
+	const bool bPracticeShot = TunaPlayerController && TunaPlayerController->GetVRTrainingInputPrompt().IsCombatPractice();
+	FireWeapon(true);
 
-	if (GetWorld())
+	if (GetWorld() && !bPracticeShot)
 	{
-		GetWorldTimerManager().SetTimer(FireTimerHandle, this, &ATunaSweeperTopDownCharacter::FireWeapon, FireInterval, true, FireInterval);
+		const auto Repeat = FTimerDelegate::CreateUObject(this, &ATunaSweeperTopDownCharacter::FireWeapon, false);
+		GetWorldTimerManager().SetTimer(FireTimerHandle, Repeat, FireInterval, true, FireInterval);
 	}
 }
 
@@ -206,6 +209,8 @@ void ATunaSweeperTopDownCharacter::BeginAim(const FInputActionValue& Value)
 		return;
 	}
 
+	const auto* TrainingPC = Cast<ATunaSweeperPlayerController>(GetController());
+	if (TrainingPC && TrainingPC->GetVRTrainingInputPrompt().Kind == EVRTutorialInputKind::HipFire) return;
 	bIsAiming = true;
 }
 

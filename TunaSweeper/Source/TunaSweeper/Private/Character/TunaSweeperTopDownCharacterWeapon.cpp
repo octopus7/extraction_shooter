@@ -161,12 +161,24 @@ void ATunaSweeperTopDownCharacter::ClearEquippedWeaponActor()
 	SavedWeaponRelativeTransform = FTransform::Identity;
 }
 
-void ATunaSweeperTopDownCharacter::FireWeapon()
+void ATunaSweeperTopDownCharacter::FireWeapon(bool bTriggerPressed)
 {
 	if (IsGameplayActionInputLocked())
 	{
 		CancelActiveGameplayActions();
 		return;
+	}
+
+	auto* TrainingPC = Cast<ATunaSweeperPlayerController>(GetController());
+	EVRTutorialInputKind PracticeShot = EVRTutorialInputKind::None;
+	if (TrainingPC)
+	{
+		const auto& Prompt = TrainingPC->GetVRTrainingInputPrompt();
+		if (Prompt.IsCombatPractice())
+		{
+			if (!Prompt.AllowsCombatShot(bTriggerPressed, bIsAiming)) return;
+			PracticeShot = Prompt.Kind;
+		}
 	}
 
 	if (bIsDead || !CanUseSelectedWeaponSlot())
@@ -279,7 +291,7 @@ void ATunaSweeperTopDownCharacter::FireWeapon()
 		return;
 	}
 
-	if (auto* PC = Cast<ATunaSweeperPlayerController>(GetController())) PC->CompleteVRTrainingShot();
+	if (!bIsBunkerMap && PracticeShot != EVRTutorialInputKind::None) TrainingPC->CompleteVRTrainingShot(PracticeShot);
 	AddWeaponSpreadRecoilShot(WeaponTypeTag);
 }
 

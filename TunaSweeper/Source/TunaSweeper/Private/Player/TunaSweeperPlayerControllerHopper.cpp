@@ -29,12 +29,14 @@ void ATunaSweeperPlayerController::ProcessPlayerInput(float DeltaTime, bool bGam
 	if (GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return;
 	RefreshVRTrainingInput();
 	Super::ProcessPlayerInput(DeltaTime, bGamePaused);
+	if (VRTrainingPrompt.IsCombatPractice()) RefreshVRTrainingInput();
 }
 
 bool ATunaSweeperPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
 	if (GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return true;
 	const FKey& Key = Params.Key;
+	const bool bWasHeld = PhysicalKeysDown.Contains(Key);
 	const bool bAnalog = Key.IsAnalog();
 	// Mouse deltas and wheel pulses have no held state. Gamepad axes return to neutral.
 	if (!bAnalog || Key.IsGamepadKey())
@@ -57,7 +59,7 @@ bool ATunaSweeperPlayerController::InputKey(const FInputKeyEventArgs& Params)
 		}
 		if (bAwaitingRelease && (bReleased || HopperKeysAwaitingRelease.Contains(Key))) return true;
 	}
-	return IsHopperShotActive() || FilterVRTrainingKey(Params) || Super::InputKey(Params);
+	return IsHopperShotActive() || FilterVRTrainingKey(Params, bWasHeld) || Super::InputKey(Params);
 }
 
 void ATunaSweeperPlayerController::FlushPressedKeys()

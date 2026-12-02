@@ -135,6 +135,10 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	if (!TestNotNull(TEXT("A walker can enter the compact robot's melee range"), Walker)) return false;
 	const auto& WalkerVitals = Walker->GetVitalsComponent()->GetVitalsState();
 	const float HealthBeforeMelee = WalkerVitals.Health;
+	Director->SetCombatPracticePaused(true);
+	TestFalse(TEXT("A robot in reach cannot deal melee damage during an input hold"), FirstRobot->AttackTarget(Walker));
+	TestEqual(TEXT("The walker's health is unchanged during the hold"), WalkerVitals.Health, HealthBeforeMelee);
+	Director->SetCombatPracticePaused(false);
 	TestTrue(TEXT("The yielding robot's melee attack still damages the walker"),
 		FirstRobot->AttackTarget(Walker) && WalkerVitals.Health < HealthBeforeMelee);
 	Walker->Destroy();
@@ -203,6 +207,10 @@ bool FVRTutorialCourseTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Solid cover between pistol and visible robot intercepts the shot"), FirstRobot->GetHealth(), HealthBehindCover);
 	Cover->Destroy();
 	TestTrue(TEXT("The unobstructed laser terminates on the compact robot"), FVector::Distance(LaserEnd(), Body) <= FirstRobot->GetSimpleCollisionHalfHeight() + 1);
+	Director->SetCombatPracticePaused(true);
+	if (!Shoot(false)) return false;
+	TestTrue(TEXT("A frozen training robot still takes damage from the player's projectile"), FirstRobot->GetHealth() < HealthBehindCover);
+	Director->SetCombatPracticePaused(false);
 	for (int32 Shot = 0; Shot < 10 && !FirstRobot->IsDead(); ++Shot)
 		if (!Shoot(false)) return false;
 	if (!TestTrue(TEXT("Real pistol impacts kill the exposed compact training robot"), FirstRobot->IsDead())) return false;

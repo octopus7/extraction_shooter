@@ -52,6 +52,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PlayerTick(float DeltaTime) override;
 	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
+	virtual bool IsMoveInputIgnored() const override;
 	virtual void ProcessPlayerInput(float DeltaTime, bool bGamePaused) override;
 	virtual void FlushPressedKeys() override;
 	virtual void BuildInputStack(TArray<UInputComponent*>& InputStack) override;
@@ -234,7 +235,7 @@ public:
 	bool ShouldBlockVRTrainingHudClick(const FKey& Key, const FVector2D& ScreenPosition);
 	bool TryVRTrainingDoorInteraction();
 	bool ConfirmVRTrainingAmmoSelection();
-	void CompleteVRTrainingShot();
+	void CompleteVRTrainingShot(EVRTutorialInputKind Shot);
 
 protected:
 	friend class FTunaWardrobeInteractionTest;
@@ -318,10 +319,11 @@ private:
 	void TrackVRTrainingLootPanel(const FTunaSweeperLootContainerInstance& Container);
 	void UpdateVRTrainingFoodPanel();
 	void RefreshVRTrainingInput();
+	void EndVRTrainingCombatInput();
 	FVRTutorialInputPrompt ResolveVRTrainingPrompt(ATunaSweeperTopDownCharacter& Trainee, UTunaSweeperGameInstance& Game);
 	TArray<FKey> GetMappedActionKeys(const UInputAction* Action) const;
 	bool IsVRTrainingKeyAllowed(const FKey& Key) const;
-	bool FilterVRTrainingKey(const FInputKeyEventArgs& Event);
+	bool FilterVRTrainingKey(const FInputKeyEventArgs& Event, bool bWasHeld = false);
 	bool CanUseVRTrainingHoveredFood() const;
 	void OnVRTrainingConsumableUsed(int32 ItemId, ETunaSweeperItemSlotSource Source);
 	TWeakObjectPtr<AVRTutorialDirector> VRTrainingDirector;
@@ -330,7 +332,8 @@ private:
 	TSet<FKey> VRTrainingKeysAwaitingRelease;
 	FGuid VRTrainingAmmoConfirmedWeapon;
 	int32 VRTrainingFightCue = 0;
-	int32 VRTrainingCompletedFightCue = 0;
+	bool bVRTrainingHipFired = false;
+	bool bVRTrainingAimedShot = false;
 	int32 VRTrainingFoodAtCrateOpen = INDEX_NONE;
 	bool bVRTrainingShowedFoodPanel = false;
 	bool bVRTrainingWaitForBagClose = false;

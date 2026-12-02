@@ -867,6 +867,36 @@ void ATunaSweeperEnemyAIController::StartNonCombatWander()
 	NonCombatStateEndTimeSeconds = GetWorldTimeSeconds(this) + GetRandomRangeValue(WanderSeconds, 0.05f);
 }
 
+void ATunaSweeperEnemyAIController::SetMeleeSimulationPaused(bool bPaused)
+{
+	if (bPaused == (MeleePauseStartSeconds >= 0.0)) return;
+	const double Now = GetWorldTimeSeconds(this);
+	UPathFollowingComponent* Path = GetPathFollowingComponent();
+	if (bPaused)
+	{
+		MeleePauseStartSeconds = Now;
+		bTickEnabledBeforeMeleePause = IsActorTickEnabled();
+		SetActorTickEnabled(false);
+		if (Path && Path->GetStatus() == EPathFollowingStatus::Moving)
+		{
+			PausedMeleeMove = Path->GetCurrentRequestId();
+			Path->PauseMove(PausedMeleeMove);
+		}
+		return;
+	}
+
+	const double Elapsed = Now - MeleePauseStartSeconds;
+	LastMeleeAttackTimeSeconds += Elapsed;
+	NonCombatStateEndTimeSeconds += Elapsed;
+	AwarenessStateStartTimeSeconds += Elapsed;
+	AwarenessStateEndTimeSeconds += Elapsed;
+	if (TargetSightLostTimeSeconds >= 0.0) TargetSightLostTimeSeconds += Elapsed;
+	MeleePauseStartSeconds = -1.0;
+	if (Path && PausedMeleeMove.IsValid()) Path->ResumeMove(PausedMeleeMove);
+	PausedMeleeMove = FAIRequestID::InvalidRequest;
+	SetActorTickEnabled(bTickEnabledBeforeMeleePause);
+}
+
 void ATunaSweeperEnemyAIController::UpdateMeleeCombat(
 	float DistanceToTarget,
 	ATunaSweeperEnemyCharacter* EnemyCharacter,

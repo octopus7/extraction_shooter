@@ -1,5 +1,6 @@
 #include "AI/VRTutorialRabbitEnemy.h"
 
+#include "AI/TunaSweeperEnemyAIController.h"
 #include "AI/VRTutorialRabbitWreck.h"
 #include "Component/TunaSweeperFactionComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -8,6 +9,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/PackageName.h"
 #include "NiagaraFunctionLibrary.h"
@@ -162,9 +164,31 @@ void AVRTutorialRabbitEnemy::BeginPlay()
 	EnemyStatusBubbleWidgetComponent->SetRelativeLocation(FVector(0, 0, HalfHeight + 44.f));
 }
 
+bool AVRTutorialRabbitEnemy::IsStandardCombatSuppressed() const
+{
+	return bTrainingPaused || Super::IsStandardCombatSuppressed();
+}
+
+void AVRTutorialRabbitEnemy::SetTrainingPaused(bool bPaused)
+{
+	if (bTrainingPaused == bPaused || IsDead()) return;
+	bTrainingPaused = bPaused;
+	if (auto* AI = Cast<ATunaSweeperEnemyAIController>(GetController()))
+		AI->SetMeleeSimulationPaused(bPaused);
+	auto* Movement = GetCharacterMovement();
+	if (bPaused)
+	{
+		bMovementTickedBeforePause = Movement->IsComponentTickEnabled();
+		Movement->StopMovementImmediately();
+		ConsumeMovementInputVector();
+	}
+	Movement->SetComponentTickEnabled(!bPaused && bMovementTickedBeforePause);
+}
+
 void AVRTutorialRabbitEnemy::Tick(float DeltaSeconds)
 {
 	using namespace VRTutorialRabbit;
+	if (bTrainingPaused && !IsDead()) return;
 	Super::Tick(DeltaSeconds);
 	if (IsDead() || GetNetMode() == NM_DedicatedServer) return;
 	const float Speed = GetVelocity().Size2D();

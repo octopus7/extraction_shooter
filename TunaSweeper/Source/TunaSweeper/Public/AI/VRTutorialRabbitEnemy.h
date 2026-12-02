@@ -11,6 +11,8 @@ class TUNASWEEPER_API AVRTutorialRabbitEnemy : public ATunaSweeperEnemyCharacter
 public:
 	AVRTutorialRabbitEnemy();
 	void ConfigureTrainingEncounter(int32 ArmorContentsId);
+	void SetTrainingPaused(bool bPaused);
+	virtual bool IsStandardCombatSuppressed() const override;
 
 	/** Probability of breaking the spine and neck. The other outcome ejects all four legs. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rabbit|Destruction", meta = (ClampMin = "0.0", ClampMax = "1.0"))
@@ -35,6 +37,8 @@ private:
 	float GaitPhase = 0.f;
 	float GaitWeight = 0.f;
 	bool bCompactChassis = false;
+	bool bTrainingPaused = false;
+	bool bMovementTickedBeforePause = false;
 };
 
 UCLASS(Blueprintable)

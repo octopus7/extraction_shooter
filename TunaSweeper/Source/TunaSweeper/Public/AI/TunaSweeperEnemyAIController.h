@@ -84,6 +84,7 @@ public:
 	bool IsEngagedWith(const AActor* Actor) const { return Actor && CurrentTargetActor.Get() == Actor && (bIsCombatEngaged || AwarenessState == ETunaSweeperEnemyAwarenessState::Alerted); }
 	void NotifySuspicionAtLocation(const FVector& SuspicionLocation);
 	void NotifyDamageTaken(AActor* SuspectedActor);
+	void SetMeleeSimulationPaused(bool bPaused);
 
 	/** Patterns may interrupt a ranged enemy only between complete attacks/reloads. */
 	bool CanStartCombatPattern() const;
@@ -271,6 +272,9 @@ private:
 	double AwarenessStateEndTimeSeconds = 0.0;
 	double CombatDebugEntryReasonTimeSeconds = -1000.0;
 	double LastMeleeAttackTimeSeconds = -1000.0;
+	double MeleePauseStartSeconds = -1.0;
+	bool bTickEnabledBeforeMeleePause = false;
+	FAIRequestID PausedMeleeMove = FAIRequestID::InvalidRequest;
 	double NextShotTimeSeconds = 0.0;
 	double NextAllowedFireTimeSeconds = 0.0;
 	double LastShotTimeSeconds = -1000.0;
