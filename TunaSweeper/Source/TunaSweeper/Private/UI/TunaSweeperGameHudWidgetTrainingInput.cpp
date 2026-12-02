@@ -219,8 +219,15 @@ namespace
 			const double RowTop = Shortcuts.IsEmpty() ? View.Y - 90. : Shortcuts.Top;
 			const FVector2D At(FMath::Clamp(CenterX - Size.X * .5, 6., FMath::Max(6., View.X - Size.X - 6.)), FMath::Max(6., RowTop - 12. - Height));
 			const FSlateRect Plate = FSlateRect::FromPointAndExtent(At, Size);
-			Box(Plate.ExtendBy(FMargin(1.5f)), TrainingInk.CopyWithNewOpacity(.72f), 6, 10.f);
-			Box(Plate, FLinearColor::White, 7, 9.f);
+			Box(Plate.ExtendBy(FMargin(1.5f)), FLinearColor(.16f, .46f, .67f), 5, 10.f);
+			const float H = static_cast<float>(Height);
+			FSlateDrawElement::MakeGradient(Elements, Layer + 6, MakeHudLocalBoxGeometry(Hud, At, Size),
+				{{FVector2f(0, 0), FLinearColor(.91f, .98f, 1.f)},
+				 {FVector2f(0, H * .12f), FLinearColor(.65f, .91f, 1.f)},
+				 {FVector2f(0, H * .46f), FLinearColor(.47f, .80f, .98f)},
+				 {FVector2f(0, H * .52f), FLinearColor(.31f, .67f, .92f)},
+				 {FVector2f(0, H), FLinearColor(.58f, .88f, .99f)}},
+				Orient_Horizontal, ESlateDrawEffect::None, FVector4f(9.f, 9.f, 9.f, 9.f));
 			const double X = At.X + 16. * Fit;
 			if (bDrawMouse)
 			{
