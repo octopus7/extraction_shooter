@@ -66,6 +66,8 @@ FName UTunaSweeperGameHudWidget::GetSelectedWeaponTypeTag() const
 
 bool UTunaSweeperGameHudWidget::IsWeaponCrosshairSuppressed() const
 {
+	const auto* Controller = GetOwningPlayer<ATunaSweeperPlayerController>();
+	if (Controller && Controller->IsTutorialChoiceOpen()) return true;
 	if (IsGameplayBottomHudSuppressed())
 	{
 		return true;

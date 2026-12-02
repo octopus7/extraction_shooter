@@ -369,7 +369,7 @@ bool ATunaSweeperTopDownCharacter::IsGameplayActionInputLocked() const
 	if (IsMountedInVehicle() || Cast<ATunaSweeperRaidLiftActor>(GetAttachParentActor())) return true;
 	const ATunaSweeperPlayerController* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetController());
 	return TunaPlayerController &&
-		(TunaPlayerController->IsHopperShotActive() || TunaPlayerController->IsInventoryUiOpen() ||
+		(TunaPlayerController->IsHopperShotActive() || TunaPlayerController->IsInventoryUiOpen() || TunaPlayerController->IsTutorialChoiceOpen() ||
 			TunaPlayerController->IsPauseMenuOpen() ||
 			TunaPlayerController->IsDialogueSequenceActive() ||
 			TunaPlayerController->IsHousingModeOpen());

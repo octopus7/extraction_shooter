@@ -172,6 +172,9 @@ public:
 	void ApplyDefaultGameInputMode();
 	// Restore the current modal policy without clearing movement/look locks.
 	void RestoreInputModeAfterTransientModal() { ApplyDefaultGameInputModeInternal(false); }
+	void BeginTutorialChoice(UUserWidget& Choice);
+	void EndTutorialChoice(UUserWidget& Choice);
+	bool IsTutorialChoiceOpen() const { return TutorialChoice.IsValid(); }
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Input")
 	bool IsInventoryUiOpen() const;
@@ -304,6 +307,8 @@ protected:
 	TSoftClassPtr<ATunaSweeperPickupItemActor> PickupItemActorClass;
 
 private:
+	TWeakObjectPtr<UUserWidget> TutorialChoice;
+	TOptional<ESlateVisibility> TutorialChoiceHudVisibility;
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FVRTutorialInputGateTest;
 #endif

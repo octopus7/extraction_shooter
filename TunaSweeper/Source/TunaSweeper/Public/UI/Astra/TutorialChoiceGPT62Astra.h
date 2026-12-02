@@ -18,7 +18,9 @@ class TUNASWEEPER_API UTutorialChoiceGPT62Astra : public UUserWidget
 
 public:
 	explicit UTutorialChoiceGPT62Astra(const FObjectInitializer& ObjectInitializer);
+	virtual void RemoveFromParent() override;
 	FTutorialAnswer OnAnswer;
+	FSimpleMulticastDelegate OnDismissed;
 
 protected:
 	virtual void NativeOnInitialized() override;

@@ -1,16 +1,12 @@
 // Authored by gpt-6.2-astra with max reasoning effort.
 #include "UI/Astra/TutorialChoiceGPT62Astra.h"
 
-#include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
-#include "Components/CanvasPanelSlot.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Game/TunaSweeperGameInstance.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerController.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 
 UTutorialChoiceGPT62Astra::UTutorialChoiceGPT62Astra(const FObjectInitializer& ObjectInitializer)
@@ -64,46 +60,28 @@ void UTutorialChoiceGPT62Astra::NativeConstruct()
 	SetSelection(true);
 }
 
+void UTutorialChoiceGPT62Astra::RemoveFromParent()
+{
+	Super::RemoveFromParent();
+	OnDismissed.Broadcast();
+}
+
 void UTutorialChoiceGPT62Astra::NativeTick(const FGeometry& Geometry, float DeltaSeconds)
 {
 	Super::NativeTick(Geometry, DeltaSeconds);
-	auto* PanelSlot = Cast<UCanvasPanelSlot>(ChoicePanel->Slot);
 	const FVector2D Screen = Geometry.GetLocalSize();
 	const FVector2D Desired = ChoicePanel->GetDesiredSize();
-	if (!PanelSlot || Screen.X <= 0.0 || Screen.Y <= 0.0 || Desired.X <= 0.0 || Desired.Y <= 0.0)
+	if (Screen.X <= 0.0 || Screen.Y <= 0.0 || Desired.X <= 0.0 || Desired.Y <= 0.0)
 	{
 		return;
 	}
 
-	// AddToPlayerScreen gives the canvas this player's DPI-adjusted coordinates.
-	FVector2D Anchor = Screen * 0.5;
-	if (const APawn* Pawn = GetOwningPlayerPawn())
-	{
-		const FVector Shoulder = Pawn->GetActorLocation() + FVector::UpVector * (0.6f * Pawn->GetSimpleCollisionHalfHeight());
-		FVector2D Projected;
-		if (UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), Shoulder, Projected, true))
-		{
-			Anchor = Projected;
-		}
-	}
-
 	const double Margin = FMath::Min3(12.0, Screen.X * 0.1, Screen.Y * 0.1);
 	const double Scale = FMath::Min3(1.0, (Screen.X - 2.0 * Margin) / Desired.X, (Screen.Y - 2.0 * Margin) / Desired.Y);
-	const FVector2D FittedSize = Desired * Scale;
 	const FVector2D RenderScale(Scale, Scale);
 	if (!ChoicePanel->GetRenderTransform().Scale.Equals(RenderScale))
 	{
 		ChoicePanel->SetRenderScale(RenderScale);
-	}
-	constexpr double SideGap = 48.0;
-	const double Right = Anchor.X + SideGap;
-	const double X = Right + FittedSize.X <= Screen.X - Margin ? Right : Anchor.X - SideGap - FittedSize.X;
-	const FVector2D Position(
-		FMath::Clamp(X, Margin, Screen.X - FittedSize.X - Margin),
-		FMath::Clamp(Anchor.Y - FittedSize.Y * 0.5, Margin, Screen.Y - FittedSize.Y - Margin));
-	if (!PanelSlot->GetPosition().Equals(Position, 0.1))
-	{
-		PanelSlot->SetPosition(Position);
 	}
 }
 

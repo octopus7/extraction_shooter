@@ -1,5 +1,4 @@
 #include "Interaction/TutorialEntryKiosk.h"
-#include "Character/TunaSweeperTopDownCharacter.h"
 #include "Components/BoxComponent.h"
 #include "Components/MaterialBillboardComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -102,25 +101,19 @@ void ATutorialEntryKiosk::TryOffer()
 		Choice = nullptr;
 		return;
 	}
-	if (auto* Character = Cast<ATunaSweeperTopDownCharacter>(PC->GetPawn())) Character->CancelActiveGameplayActions();
-	PC->SetIgnoreMoveInput(true);
-	PC->SetIgnoreLookInput(true);
 	Choice->OnAnswer.AddUObject(this, &ATutorialEntryKiosk::Answer);
-	FInputModeUIOnly Input;
-	Input.SetWidgetToFocus(Choice->TakeWidget());
-	Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	PC->SetInputMode(Input);
-	PC->bShowMouseCursor = true;
-	Choice->SetFocus();
+	Choice->OnDismissed.AddUObject(this, &ATutorialEntryKiosk::CloseChoice);
+	PC->BeginTutorialChoice(*Choice);
 }
 
 void ATutorialEntryKiosk::CloseChoice()
 {
 	if (!Choice) return;
 	Choice->OnAnswer.RemoveAll(this);
-	Choice->RemoveFromParent();
+	Choice->OnDismissed.RemoveAll(this);
+	if (Choice->IsInViewport()) Choice->RemoveFromParent();
+	if (auto* PC = LocalPlayer.Get()) PC->EndTutorialChoice(*Choice);
 	Choice = nullptr;
-	if (auto* PC = LocalPlayer.Get()) PC->ApplyDefaultGameInputMode();
 }
 
 void ATutorialEntryKiosk::Answer(bool bAccept)

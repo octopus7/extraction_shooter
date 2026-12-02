@@ -17,8 +17,11 @@
 #include "EnhancedInputComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/SlateUser.h"
 #include "EngineUtils.h"
 #include "EngineUtils.h"
 #include "Game/TunaSweeperGameInstance.h"
@@ -756,7 +759,7 @@ void ATunaSweeperPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	if (IsInventoryUiOpen())
+	if (IsInventoryUiOpen() || IsTutorialChoiceOpen())
 	{
 		return;
 	}
@@ -2484,8 +2487,52 @@ void ATunaSweeperPlayerController::ApplyDefaultGameInputMode()
 	ApplyDefaultGameInputModeInternal(true);
 }
 
+void ATunaSweeperPlayerController::BeginTutorialChoice(UUserWidget& Choice)
+{
+	TutorialChoice = &Choice;
+	CancelPawnGameplayActions();
+	FlushPressedKeys();
+	SetIgnoreMoveInput(true);
+	SetIgnoreLookInput(true);
+	// The viewport HUD paints over the player-screen layer. Keep it readable and let pointer events reach the choice.
+	if (GameHudWidget && GameHudWidget->IsVisible())
+	{
+		TutorialChoiceHudVisibility = GameHudWidget->GetVisibility();
+		GameHudWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
+	}
+	RestoreInputModeAfterTransientModal();
+}
+
+void ATunaSweeperPlayerController::EndTutorialChoice(UUserWidget& Choice)
+{
+	if (TutorialChoice.Get() != &Choice) return;
+	TutorialChoice.Reset();
+	SetIgnoreMoveInput(false);
+	SetIgnoreLookInput(false);
+	if (TutorialChoiceHudVisibility.IsSet() && GameHudWidget && GameHudWidget->GetVisibility() == ESlateVisibility::HitTestInvisible)
+	{
+		GameHudWidget->SetVisibility(TutorialChoiceHudVisibility.GetValue());
+	}
+	TutorialChoiceHudVisibility.Reset();
+	if (IsDialogueSequenceActive()) return;
+	if (ULocalPlayer* Local = GetLocalPlayer(); Local && FSlateApplication::IsInitialized())
+	{
+		if (auto User = Local->GetSlateUser()) FSlateApplication::Get().SetUserFocusToGameViewport(User->GetUserIndex());
+	}
+	RestoreInputModeAfterTransientModal();
+}
+
 void ATunaSweeperPlayerController::ApplyDefaultGameInputModeInternal(bool bReleaseGameplayInputLocks)
 {
+	if (UUserWidget* Choice = TutorialChoice.Get())
+	{
+		FInputModeUIOnly Mode;
+		Mode.SetWidgetToFocus(Choice->TakeWidget());
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		SetInputMode(Mode);
+		bShowMouseCursor = true;
+		return;
+	}
 	if (DifficultyAdjustmentWidget && DifficultyAdjustmentWidget->IsInViewport())
 	{
 		FInputModeUIOnly Mode;
