@@ -692,6 +692,8 @@ public:
 	bool ToggleInventorySlotSortLock(const FTunaSweeperItemSlotReference& SlotReference);
 	bool ToggleHoveredInventorySlotSortLock();
 	bool IsEquipmentWeaponSlotOccupied(int32 WeaponSlotNumber);
+
+	int32 GetFirstOccupiedWeaponSlotNumber();
 	bool TryGetEquipmentWeaponSlotItem(
 		int32 WeaponSlotNumber,
 		FTunaSweeperItemInstance& OutItemInstance,

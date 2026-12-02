@@ -234,7 +234,6 @@ public:
 	bool HandleVRTrainingHudKey(const FKey& Key, bool bRepeat);
 	bool ShouldBlockVRTrainingHudClick(const FKey& Key, const FVector2D& ScreenPosition);
 	bool TryVRTrainingDoorInteraction();
-	bool ConfirmVRTrainingAmmoSelection();
 	void CompleteVRTrainingShot(EVRTutorialInputKind Shot);
 
 protected:
@@ -330,7 +329,6 @@ private:
 	FVRTutorialInputPrompt VRTrainingPrompt;
 	TArray<FKey> VRTrainingSupportingKeys;
 	TSet<FKey> VRTrainingKeysAwaitingRelease;
-	FGuid VRTrainingAmmoConfirmedWeapon;
 	int32 VRTrainingFightCue = 0;
 	bool bVRTrainingHipFired = false;
 	bool bVRTrainingAimedShot = false;

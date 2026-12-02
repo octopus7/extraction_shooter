@@ -1,5 +1,19 @@
 #include "TunaSweeperGameInstanceShared.h"
 
+int32 UTunaSweeperGameInstance::GetFirstOccupiedWeaponSlotNumber()
+{
+	const TArray<FTunaSweeperInventorySlot>& Slots = GetEquipmentSlots();
+	for (int32 SlotNumber = 1; SlotNumber <= TunaSweeperInventory::WeaponEquipmentSlotCount; ++SlotNumber)
+	{
+		const int32 SlotIndex = GetEquipmentSlotIndexForWeaponSlotNumber(SlotNumber);
+		if (Slots.IsValidIndex(SlotIndex) && !Slots[SlotIndex].IsEmpty())
+		{
+			return SlotNumber;
+		}
+	}
+	return INDEX_NONE;
+}
+
 bool UTunaSweeperGameInstance::IsEquipmentWeaponSlotOccupied(int32 WeaponSlotNumber)
 {
 	FTunaSweeperItemInstance WeaponInstance;

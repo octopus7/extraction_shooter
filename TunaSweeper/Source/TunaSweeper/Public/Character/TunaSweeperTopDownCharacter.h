@@ -735,6 +735,7 @@ private:
 	bool bIsUsingItem = false;
 	bool bAmmoSelectionOpen = false;
 	bool bMeleeWeaponSelected = false;
+	bool bHadEquippedGun = false;
 	bool bMeleeSwingActive = false;
 	bool bMeleeJudgementApplied = false;
 	bool bCameraHitReactionActive = false;

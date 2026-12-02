@@ -165,6 +165,7 @@ void ATunaSweeperTopDownCharacter::BeginPlay()
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
 		TunaGameInstance->OnInventoryStateChanged.RemoveAll(this);
+		bHadEquippedGun = TunaGameInstance->GetFirstOccupiedWeaponSlotNumber() != INDEX_NONE;
 		TunaGameInstance->OnInventoryStateChanged.AddUObject(this, &ATunaSweeperTopDownCharacter::HandleInventoryStateChanged);
 		TunaGameInstance->OnExperienceChanged.RemoveAll(this);
 		TunaGameInstance->OnExperienceChanged.AddUObject(this, &ATunaSweeperTopDownCharacter::ApplyProgressionStatBonuses);

@@ -391,6 +391,17 @@ bool ATunaSweeperTopDownCharacter::RestoreRuntimeSelectedWeaponSelection()
 
 void ATunaSweeperTopDownCharacter::RefreshSelectedWeaponAfterInventoryChanged()
 {
+	if (UTunaSweeperGameInstance* Game = GetGameInstance<UTunaSweeperGameInstance>())
+	{
+		const int32 FirstGunSlot = Game->GetFirstOccupiedWeaponSlotNumber();
+		const bool bPreviouslyHadGun = bHadEquippedGun;
+		bHadEquippedGun = FirstGunSlot != INDEX_NONE;
+		if (!bPreviouslyHadGun && bHadEquippedGun && SelectWeaponSlot(FirstGunSlot))
+		{
+			return;
+		}
+	}
+
 	if (SelectedWeaponSlotNumber > 0 && CanUseSelectedWeaponSlot())
 	{
 		ApplyEquippedWeaponAttachmentVisuals();

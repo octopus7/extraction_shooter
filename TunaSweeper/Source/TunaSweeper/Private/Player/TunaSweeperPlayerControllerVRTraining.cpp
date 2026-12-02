@@ -215,18 +215,11 @@ FVRTutorialInputPrompt ATunaSweeperPlayerController::ResolveVRTrainingPrompt(ATu
 	if (Cue == 4)
 	{
 		if (Weapon.LoadedAmmoCount > 0 || Game.CountInventoryItemById(TrainingAmmo) <= 0 || Game.GetWeaponMagazineCapacity(SlotNumber) <= 0) return Prompt;
-		if (VRTrainingAmmoConfirmedWeapon == Weapon.Uid && Game.GetWeaponInventoryAmmoCount(SlotNumber) > 0 && !Trainee.IsAmmoSelectionOpen())
-			SetAction(EKind::Reload, Trainee.ReloadAction.Get());
-		else
-		{
-			// The lesson requires a separate reload press, so arm only when both steps are bound.
-			if (GetMappedActionKeys(Trainee.ReloadAction.Get()).IsEmpty()) return Prompt;
-			Prompt.Keys = GetAmmoSelectKeys();
-			if (Prompt.Keys.IsEmpty()) return Prompt;
-			Prompt.Kind = EKind::AmmoSelect;
-			if (Trainee.IsAmmoSelectionOpen()) VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.AmmoFocusAction.Get());
-		}
-		if (Prompt.Kind != EKind::None) Prompt.Target = { ETunaSweeperItemSlotSource::Equipment, SlotNumber - 1 };
+		Prompt.Keys = GetAmmoSelectKeys();
+		if (Prompt.Keys.IsEmpty()) return Prompt;
+		Prompt.Kind = EKind::AmmoSelect;
+		Prompt.Target = { ETunaSweeperItemSlotSource::Equipment, SlotNumber - 1 };
+		if (Trainee.IsAmmoSelectionOpen()) VRTrainingSupportingKeys = GetMappedActionKeys(Trainee.AmmoFocusAction.Get());
 	}
 	else if (!bVRTrainingAimedShot && Weapon.LoadedAmmoCount > 0 && !Trainee.IsAmmoSelectionOpen() && VRTrainingDirector->IsEncounterActive(Cue))
 	{
@@ -408,18 +401,6 @@ bool ATunaSweeperPlayerController::TryVRTrainingDoorInteraction()
 	if (auto* Interaction = GetWorld()->GetSubsystem<UTunaSweeperInteractionSubsystem>())
 		Interaction->RequestInteraction(VRTrainingPrompt.Interactable.Get(), GetPawn());
 	RefreshVRTrainingInput();
-	return true;
-}
-
-bool ATunaSweeperPlayerController::ConfirmVRTrainingAmmoSelection()
-{
-	if (VRTrainingPrompt.Kind != EVRTutorialInputKind::AmmoSelect) return false;
-	const auto* Trainee = Cast<ATunaSweeperTopDownCharacter>(GetPawn());
-	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
-	FTunaSweeperItemInstance Weapon;
-	FTunaSweeperItemDefinition Definition;
-	if (!Trainee || !Game || !Game->TryGetEquipmentWeaponSlotItem(Trainee->GetSelectedWeaponSlotNumber(), Weapon, Definition)) return false;
-	VRTrainingAmmoConfirmedWeapon = Weapon.Uid;
 	return true;
 }
 

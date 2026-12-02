@@ -314,19 +314,11 @@ void ATunaSweeperTopDownCharacter::ConfirmAmmoSelection()
 
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
-		const bool bWasAmmoUnspecified = TunaGameInstance->GetWeaponSelectedAmmoItemId(SelectedWeaponSlotNumber) == INDEX_NONE;
 		const bool bAmmoSelected = TunaGameInstance->SetSelectedAmmoItemForWeaponSlot(
 			SelectedWeaponSlotNumber,
 			AmmoSelectionItemIds[AmmoSelectionFocusIndex]);
-		auto* TrainingController = Cast<ATunaSweeperPlayerController>(GetController());
-		const bool bPracticeReloadKey = bAmmoSelected && TrainingController && TrainingController->ConfirmVRTrainingAmmoSelection();
-		const bool bShouldAutoReload =
-			!bPracticeReloadKey && bWasAmmoUnspecified &&
-			bAmmoSelected &&
-			TunaGameInstance->GetWeaponInventoryAmmoCount(SelectedWeaponSlotNumber) > 0;
-
 		CloseAmmoSelection();
-		if (bShouldAutoReload)
+		if (bAmmoSelected && TunaGameInstance->GetWeaponLoadedAmmoCount(SelectedWeaponSlotNumber) == 0)
 		{
 			StartReload();
 		}
