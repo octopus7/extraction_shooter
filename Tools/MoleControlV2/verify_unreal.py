@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 reload validation for the additive stone-vault control room.
+"""Read-only UE 5.8 reload validation for the additive stone-vault control room.
 
 The validator only loads assets/maps and writes its own validation report. It
 never saves or edits Unreal packages and remains after the importer is removed.

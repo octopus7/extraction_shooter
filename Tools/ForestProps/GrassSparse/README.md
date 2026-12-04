@@ -37,7 +37,7 @@
 & Tools/ForestProps/GrassSparse/run_unreal.ps1 -Render
 ```
 
-UE 검사 프로젝트는 `TunaSweeper/Saved/GrassSparseAudit/`에 생성한다. 게임 DLL이 없는 독립 작업트리에서도 설치된 UE 5.7을 사용하며, Content junction으로 이 작업트리의 실제 Content를 마운트한다. 애셋은 `/Game/Nature/ForestProps/GrassSparse/`에만 저장한다. DDC도 검사 폴더 내부에 저장한다. 기존 자연물 해시를 임포트 전후 비교하며 기존 BP·맵·게임 모듈은 수정하지 않는다. 게임 전체 실행 검증을 대신하지 않는다.
+UE 검사 프로젝트는 `TunaSweeper/Saved/GrassSparseAudit/`에 생성한다. 게임 DLL이 없는 독립 작업트리에서도 설치된 UE 5.8을 사용하며, Content junction으로 이 작업트리의 실제 Content를 마운트한다. 애셋은 `/Game/Nature/ForestProps/GrassSparse/`에만 저장한다. DDC도 검사 폴더 내부에 저장한다. 기존 자연물 해시를 임포트 전후 비교하며 기존 BP·맵·게임 모듈은 수정하지 않는다. 게임 전체 실행 검증을 대신하지 않는다.
 
 ## 검증 결과
 

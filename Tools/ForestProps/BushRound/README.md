@@ -30,7 +30,7 @@
 
 Blender 4.5 LTS 스크립트는 seed 90631로 동일한 지오메트리를 생성한다. 원본 저장 후에만 프리뷰 바닥·조명·복제본을 추가하므로 FBX와 원본에 검수 오브젝트가 섞이지 않는다.
 
-UE 5.7 검증은 `TunaSweeper/Saved/BushRoundReview/`의 임시 콘텐츠 전용 프로젝트를 사용한다. Content junction은 현재 체크아웃의 Content를 가리키며 저장은 `/Game/Nature/ForestProps/BushRound/` 안으로 제한한다. 게임 모듈 빌드나 기존 맵 변경 없이 실제 `.uasset`를 만들고 별도 프로세스에서 재로드한다. Unreal 캐시 접근 때문에 샌드박스 밖 실행이 필요할 수 있다.
+UE 5.8 검증은 `TunaSweeper/Saved/BushRoundReview/`의 임시 콘텐츠 전용 프로젝트를 사용한다. Content junction은 현재 체크아웃의 Content를 가리키며 저장은 `/Game/Nature/ForestProps/BushRound/` 안으로 제한한다. 게임 모듈 빌드나 기존 맵 변경 없이 실제 `.uasset`를 만들고 별도 프로세스에서 재로드한다. Unreal 캐시 접근 때문에 샌드박스 밖 실행이 필요할 수 있다.
 
 기존 6개 Nature 그룹은 `existing_assets.json`, Blender 원본과 Bush FBX 비교는 `existing_blender.json` 및 `Previews/ExistingStyle.png`에 기록했다. 비교용 원본은 각자 정규화했으므로 그 그림은 크기 비교 자료가 아니다. `SimpleTree`와 `RockBasic`은 원본의 대표 mesh object, Bush는 UE에서 내보낸 기존 mesh이다.
 

@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 validation for the saved additional interior asset pack.
+"""Read-only UE 5.8 validation for the saved additional interior asset pack.
 
 Run in an independent Python commandlet. This file does not import, create,
 modify, or save Unreal assets and remains after the one-off importer is removed.

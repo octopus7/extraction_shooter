@@ -7,8 +7,8 @@ public class TunaSweeperStoveTarget : TargetRules
 	public TunaSweeperStoveTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
-		DefaultBuildSettings = BuildSettingsVersion.V6;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
+		DefaultBuildSettings = BuildSettingsVersion.V7;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		bOverrideBuildEnvironment = true;
 		CustomConfig = "Stove";
 		GlobalDefinitions.Add("TUNASWEEPER_DEMO=0");

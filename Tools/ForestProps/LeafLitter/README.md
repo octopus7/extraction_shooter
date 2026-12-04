@@ -41,7 +41,7 @@ Blender 원본에 팔레트가 packed 되어 있다. FBX에도 텍스처를 내�
 `model_manifest.json`, `fbx_validation.json`, UE import/reload JSON을 검증 근거로 보관한다.
 원본의 조명·지면·카메라와 반복 배치 오브젝트는 FBX에 포함되지 않는다.
 
-새 워크트리의 프로젝트 C++ 바이너리 대신 `Saved/LeafLitterHost`의 콘텐츠 전용 UE 5.7
+새 워크트리의 프로젝트 C++ 바이너리 대신 `Saved/LeafLitterHost`의 콘텐츠 전용 UE 5.8
 호스트가 실제 `TunaSweeper/Content`를 /Game으로 마운트한다. DDC도 이 임시 폴더에 둔다.
 기존 BP·맵·공용 자연물을 저장하지 않는다. 전체 게임 빌드/PIE 검증과 구분한다.
 UE 표시 검증은 숨겨진 실제 에디터에서 임시 월드와 SceneCapture2D를 만들고

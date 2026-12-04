@@ -1,6 +1,6 @@
 # Ethanol facility validation
 
-Run `verify_assets.py` with UE 5.7 `-ExecutePythonScript=<absolute script path>` and the TunaSweeper project, using `/Engine/Maps/Entry` as the startup map. Coordinate editor closure first. The script refuses PIE or dirty maps, loads RaidVillage, and never saves packages. An unattended invocation exits after validation.
+Run `verify_assets.py` with UE 5.8 `-ExecutePythonScript=<absolute script path>` and the TunaSweeper project, using `/Engine/Maps/Entry` as the startup map. Coordinate editor closure first. The script refuses PIE or dirty maps, loads RaidVillage, and never saves packages. An unattended invocation exits after validation.
 
 Checks include silo dimensions (280 × 270 × 350 cm), one material, UVs and collision, replaceable BP mesh, repair requirements, production recipe and localized keys, unique placement, upright orientation, ground contact and front approach clearance. Output: `TunaSweeper/Saved/EthanolWork/asset_validation.json` and `ETHANOL_VERIFY_PASS`.
 

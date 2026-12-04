@@ -98,7 +98,7 @@ void UHopperPresentationComponent::PrepareWreckMaterials()
             if (Material) Material->EnsureIsComplete();
 #endif
 #if UE_WITH_PSO_PRECACHING
-        Burst->PrecachePSOs();
+        Burst->PrecacheAssetPSOs();
         BoostPSOPriority(EPSOPrecachePriority::High, Burst->GetMaterialPSOPrecacheRequestIDs());
 #endif
     }

@@ -16,7 +16,7 @@ $taskArgs=@(
     "-abslog=$taskOutput/verify.log"
 )
 $taskQuoted=$taskArgs | ForEach-Object {'"'+$_+'"'}
-$taskProcess=Start-Process 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskQuoted -WindowStyle Hidden -Wait -PassThru
+$taskProcess=Start-Process 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskQuoted -WindowStyle Hidden -Wait -PassThru
 $taskReport=Join-Path $taskOutput 'verification.json'
 if (!(Test-Path -LiteralPath $taskReport)) {throw 'Verification report missing'}
 if ((Get-Item -LiteralPath $taskReport).LastWriteTime -lt $taskStarted) {throw 'Verification report stale'}

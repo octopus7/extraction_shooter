@@ -4,7 +4,7 @@ Builders use Unreal coordinates in centimetres: +X muzzle/forward, +Y right,
 +Z up.  Helpers convert to Blender's -Y forward, -X export-right, +Z up so
 the legacy FBX importer's handedness conversion restores UE +Y right.  The world
 origin remains the receiver/attachment pivot and FBX import is expected at
-identity transform in UE 5.7.
+identity transform in UE 5.8.
 """
 from __future__ import annotations
 
@@ -311,7 +311,7 @@ def end(expected_size_cm, size_tolerance_cm=1.0):
 def save_family():
     manifest = {
         "family": family,
-        "engine": "Unreal Engine 5.7",
+        "engine": "Unreal Engine 5.8",
         "axis_contract": "+X muzzle/forward, +Y right, +Z up",
         "unit_contract": "authoring cm, Blender m, FBX unit metadata, UE identity import",
         "pivot_contract": "receiver attachment reference at origin; centered laterally",

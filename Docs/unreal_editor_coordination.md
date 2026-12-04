@@ -4,7 +4,7 @@ Read and follow these rules before checking, opening, reusing, or closing an edi
 
 ## Identify the relevant editor
 
-- Scope Unreal Editor detection and close/build coordination by executable path and engine version, not process name alone. Inspect the process executable path to distinguish UE 5.7 from UE 5.8; ignore UE 5.8 editors for this project. For UE 5.7, inspect the command line/project path when available and ignore editors opened for a different project. Only the editor for `D:/github/extraction_shooter/TunaSweeper/TunaSweeper.uproject` is a confirmed match; do not treat an unknown version or project as a confirmed match or close it without identifying it. Apply this scope when checking whether an editor is open, reusing one, requesting closure, and verifying closure.
+- Scope Unreal Editor detection and close/build coordination by executable path and engine version, not process name alone. Inspect the process executable path to distinguish UE 5.7 from UE 5.8; ignore UE 5.7 editors for this project. For UE 5.8, inspect the command line/project path when available and ignore editors opened for a different project. Only the editor for `D:/github/extraction_shooter/TunaSweeper/TunaSweeper.uproject` is a confirmed match; do not treat an unknown version or project as a confirmed match or close it without identifying it. Apply this scope when checking whether an editor is open, reusing one, requesting closure, and verifying closure.
 
 ## Open and reuse
 

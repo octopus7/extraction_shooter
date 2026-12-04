@@ -1,7 +1,7 @@
 param([ValidateSet('verify_unreal.py','verify_scene_driver.py')][string]$Script='verify_unreal.py',[switch]$FullEditor)
 $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$taskEngine='C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64'
+$taskEngine='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64'
 $taskArgs=@((Join-Path $taskRoot 'TunaSweeper/TunaSweeper.uproject'),'-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,GeometryScripting','-unattended','-nosplash','-nosound','-stdout','-FullStdOutLogOutput',"-abslog=$taskRoot/TunaSweeper/Saved/Logs/ExtractionMarkers_$Script.log",'-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0','-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:EditorStartupMap=/Engine/Maps/Entry')
 if($FullEditor){
  $taskArgs+=@('-RenderOffscreen',"-ExecCmds=py $PSScriptRoot/$Script,t.MaxFPS 20")

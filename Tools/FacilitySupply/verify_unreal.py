@@ -1,6 +1,6 @@
 """Verify the five split forest facility supplies through normal loot and interaction APIs.
 
-Run UE 5.7 with -ExecutePythonScript=<this file> -unattended -saveddirsuffix=FacilitySupplyQA.
+Run UE 5.8 with -ExecutePythonScript=<this file> -unattended -saveddirsuffix=FacilitySupplyQA.
 """
 import hashlib
 import json

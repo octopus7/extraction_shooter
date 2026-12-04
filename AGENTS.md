@@ -12,10 +12,10 @@
 - Permanent user preference: when the user asks to proceed in a new conversation/task, create the new task with Sol (`model: "gpt-5.6-sol"`) and high reasoning (`thinking: "high"`) by default. An explicitly specified model or reasoning effort overrides its respective default. Apply this preference across future conversations in this project.
 - Blender modeling host workflow: when a modeling instruction arrives in the Blender script modeling host conversation, create a new task using Astra (`model: "gpt-6-astra"`) with high reasoning (`thinking: "high"`), and have that task perform the modeling work, validate the results, and commit the completed changes. This overrides the general Sol default for those modeling tasks. Answer ordinary questions directly in the host conversation without saving question or request logs for them.
 - The Unreal Engine project is `TunaSweeper/TunaSweeper.uproject`.
-- Before detecting, opening, reusing, or closing Unreal Editor, read and follow [Unreal Editor coordination](Docs/unreal_editor_coordination.md). Target only UE 5.7 for this project; coordinate safe closure and post-build reopening with other conversations.
-- Treat TunaSweeper as an Unreal Engine 5.7 project.
-- Version check: `TunaSweeper.uproject` has `"EngineAssociation": "5.7"`, and both `TunaSweeper.Target.cs` and `TunaSweeperEditor.Target.cs` use `EngineIncludeOrderVersion.Unreal5_7`.
-- Prefer UE 5.7-compatible APIs and build settings when editing C++ or project configuration.
+- Before detecting, opening, reusing, or closing Unreal Editor, read and follow [Unreal Editor coordination](Docs/unreal_editor_coordination.md). Target only UE 5.8 for this project; coordinate safe closure and post-build reopening with other conversations.
+- Treat TunaSweeper as an Unreal Engine 5.8 project.
+- Version check: `TunaSweeper.uproject` has `"EngineAssociation": "5.8"`, and both `TunaSweeper.Target.cs` and `TunaSweeperEditor.Target.cs` use `EngineIncludeOrderVersion.Unreal5_8`.
+- Prefer UE 5.8-compatible APIs and build settings when editing C++ or project configuration.
 - For Windows packaging with `RunUAT BuildCookRun`, request escalated permissions up front because AutomationTool writes AppData logs/caches and fails under the sandbox.
 - Only when performing store build packaging or repackaging, read and follow `Docs/store_packaging_checklist.md` before starting. Do not load this checklist for ordinary code edits, editor builds, or unrelated questions.
 - Record completed user instructions in `Docs/requests.md` at the end of the task, using `## YYYY-MM-DD HH:mm:ss (소요시간: HH:MM:SS)` as the entry heading. The timestamp is when the user request was received or work began, and elapsed time is measured from that start time until the task is completed or the final response is being prepared. Do not include a timezone suffix, do not use `(elapsed: ...)`, and do not write `00:00:00` as a placeholder.

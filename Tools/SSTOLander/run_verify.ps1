@@ -3,7 +3,7 @@ param([switch]$AllowMissingAssets)
 $ErrorActionPreference = 'Stop'
 $sstoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $sstoProject = Join-Path $sstoRoot 'TunaSweeper/TunaSweeper.uproject'
-$sstoEditor = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$sstoEditor = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $sstoSaved = Join-Path $sstoRoot 'TunaSweeper/Saved/SSTOLander_20261003'
 $sstoReport = Join-Path $sstoSaved 'verification.json'
 $sstoLog = Join-Path $sstoSaved 'verify_ssto.log'

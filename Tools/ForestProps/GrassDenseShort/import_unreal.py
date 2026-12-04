@@ -1,4 +1,4 @@
-"""UE 5.7 import or read-only fresh-process reload, restricted to this prop folder."""
+"""UE 5.8 import or read-only fresh-process reload, restricted to this prop folder."""
 import hashlib
 import json
 import os
@@ -94,7 +94,7 @@ assert unreal.MaterialEditingLibrary.get_material_property_input_node(mat,unreal
 assert str(mesh.get_editor_property('body_setup').get_editor_property('default_instance').get_editor_property('collision_profile_name'))=='NoCollision'
 assert protected()==before
 report={'passed':True,'mode':'fresh-process reload' if VERIFY else 'import','engine':unreal.SystemLibrary.get_engine_version(),
-        'host':'Content-only UE 5.7 validation project; Content junction targets actual TunaSweeper Content',
+        'host':'Content-only UE 5.8 validation project; Content junction targets actual TunaSweeper Content',
         'asset':mesh.get_path_name(),'bounds_cm':bounds,'max_axis_bounds_error_cm':error,
         'vertices_lod0':sub.get_number_verts(mesh,0),'triangles_lod0':mesh.get_num_triangles(0),
         'lod_count':mesh.get_num_lods(),'sections_lod0':mesh.get_num_sections(0),'uv_channels':sub.get_num_uv_channels(mesh,0),

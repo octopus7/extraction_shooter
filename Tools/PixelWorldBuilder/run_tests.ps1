@@ -2,8 +2,8 @@ param([string]$ReportName = 'PixelWorldBuilder')
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $project = Join-Path $repoRoot 'TunaSweeper/TunaSweeper.uproject'
-$editor = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
-$interactive = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe'
+$editor = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$interactive = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
 $matching = @(Get-CimInstance Win32_Process -Filter "Name = 'UnrealEditor.exe' OR Name = 'UnrealEditor-Cmd.exe'" | Where-Object {
     $_.ExecutablePath -and ($_.ExecutablePath.Replace('\','/') -ieq $interactive -or $_.ExecutablePath.Replace('\','/') -ieq $editor) -and
     $_.CommandLine -and $_.CommandLine.Replace('\','/').Contains($project.Replace('\','/'))

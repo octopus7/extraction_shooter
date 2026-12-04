@@ -50,7 +50,7 @@ Blender 검증: 유한 좌표/단위 노멀, 퇴화 면 0, 닫힌 기하, 0~1 UV
 UE 검증: cm 치수, 측정한 축 변환, Z=0 피벗, UV 2개, 재질/텍스처 연결,
 불투명/단면 설정, 충돌 없음과 navigation 설정을 재로드해 확인한다.
 
-현재 worktree에는 게임 모듈 바이너리가 없으므로 UE 5.7의 disposable 콘텐츠 전용 검증
+현재 worktree에는 게임 모듈 바이너리가 없으므로 UE 5.8의 disposable 콘텐츠 전용 검증
 프로젝트를 Saved/BushSparseAudit에 만든다. 성공한 3개 애셋만 동일 /Game 경로로 실제
 TunaSweeper Content에 복사하고 SHA256 동일성을 확인한다. 재로드는 실제 목적지에서
 동일 바이트를 다시 가져와 수행한다. 기존 공용 애셋, BP, 맵은 수정하지 않는다.

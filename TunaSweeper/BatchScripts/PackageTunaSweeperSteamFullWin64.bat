@@ -15,8 +15,8 @@ if /I not "%CONFIGURATION%"=="Development" if /I not "%CONFIGURATION%"=="Shippin
     exit /b 2
 )
 
-set "UE_ROOT=%UE_5_7_ROOT%"
-if "%UE_ROOT%"=="" set "UE_ROOT=C:\Program Files\Epic Games\UE_5.7"
+set "UE_ROOT=%UE_5_8_ROOT%"
+if "%UE_ROOT%"=="" set "UE_ROOT=C:\Program Files\Epic Games\UE_5.8"
 
 set "RUN_UAT=%UE_ROOT%\Engine\Build\BatchFiles\RunUAT.bat"
 if not exist "%RUN_UAT%" set "RUN_UAT=%UE_ROOT%\Build\BatchFiles\RunUAT.bat"
@@ -29,7 +29,7 @@ if not exist "%PROJECT_FILE%" (
 if not exist "%RUN_UAT%" (
     echo Unreal RunUAT.bat not found.
     echo Checked UE root: "%UE_ROOT%"
-    echo Set UE_5_7_ROOT to your Unreal Engine 5.7 install directory and run again.
+    echo Set UE_5_8_ROOT to your Unreal Engine 5.8 install directory and run again.
     exit /b 1
 )
 
@@ -81,7 +81,7 @@ set "PACKAGE_EXIT_CODE=%ERRORLEVEL%"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%BUILD_FLAVOR_DATA%" -Mode Clean
 if not "%ERRORLEVEL%"=="0" if "%PACKAGE_EXIT_CODE%"=="0" set "PACKAGE_EXIT_CODE=%ERRORLEVEL%"
 if "%PACKAGE_EXIT_CODE%"=="0" (
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\ValidateSteamFullLootClasses.ps1" -PackageRoot "%ARCHIVE_PLATFORM_DIR%" -UnrealPak "%UE_ROOT%\Engine\Binaries\Win64\UnrealPak.exe"
+    for %%I in ("%RUN_UAT%") do powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\ValidateSteamFullLootClasses.ps1" -PackageRoot "%ARCHIVE_PLATFORM_DIR%" -UnrealPak "%%~dpI..\..\Binaries\Win64\UnrealPak.exe"
     if errorlevel 1 set "PACKAGE_EXIT_CODE=1"
 )
 if "%PACKAGE_EXIT_CODE%"=="0" (

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $taskLog = Join-Path $taskRoot 'TunaSweeper/Saved/Logs/BarrierGate_Python.log'
-& 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' `
+& 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' `
     "$taskRoot/TunaSweeper/TunaSweeper.uproject" `
     '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities' '-run=pythonscript' "-script=$PSScriptRoot/verify_unreal.py" `
     '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0' `

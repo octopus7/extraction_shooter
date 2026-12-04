@@ -27,13 +27,13 @@
 재생성 명령:
 
 ```powershell
-& 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe' 'D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' -TunaSweeperRebuildProceduralTerrainTest -TunaSweeperProceduralTerrainTestQuit -unattended -nop4 -nosplash -log
+& 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' 'D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' -TunaSweeperRebuildProceduralTerrainTest -TunaSweeperProceduralTerrainTestQuit -unattended -nop4 -nosplash -log
 ```
 
 확인용 실행:
 
 ```powershell
-Start-Process -FilePath 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList @('D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject','D:\github\extraction_shooter\TunaSweeper\Content\PrototypeTerrainPathCreekMap.umap','-nop4')
+Start-Process -FilePath 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList @('D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject','D:\github\extraction_shooter\TunaSweeper\Content\PrototypeTerrainPathCreekMap.umap','-nop4')
 ```
 
 주의:
@@ -353,19 +353,19 @@ Landscape collision을 샘플링하지 않아도 재생성 결과가 결정적�
 빌드:
 
 ```powershell
-& 'C:\Program Files\Epic Games\UE_5.7\Engine\Build\BatchFiles\Build.bat' TunaSweeperEditor Win64 Development -Project='D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' -WaitMutex
+& 'C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat' TunaSweeperEditor Win64 Development -Project='D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' -WaitMutex
 ```
 
 에셋/맵 재생성:
 
 ```powershell
-& 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe' 'D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' /Game/PrototypeImagegenEnvironmentMap -TunaSweeperRebuildImagegenEnvironmentPrototype -TunaSweeperImagegenEnvironmentPrototypeQuit -unattended -nop4 -nosplash -log
+& 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' 'D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject' /Game/PrototypeImagegenEnvironmentMap -TunaSweeperRebuildImagegenEnvironmentPrototype -TunaSweeperImagegenEnvironmentPrototypeQuit -unattended -nop4 -nosplash -log
 ```
 
 확인용 에디터 실행:
 
 ```powershell
-Start-Process -FilePath 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList @('D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject','/Game/PrototypeImagegenEnvironmentMap','-nop4')
+Start-Process -FilePath 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList @('D:\github\extraction_shooter\TunaSweeper\TunaSweeper.uproject','/Game/PrototypeImagegenEnvironmentMap','-nop4')
 ```
 
 ## 주의점

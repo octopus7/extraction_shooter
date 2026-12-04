@@ -1,4 +1,4 @@
-"""UE5.7 isolated-folder import and fresh-process reload verification."""
+"""UE5.8 isolated-folder import and fresh-process reload verification."""
 import unreal, json, os, itertools
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]

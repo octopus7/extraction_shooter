@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 audit of the persisted six-module kit. Never imports or saves assets."""
+"""Read-only UE 5.8 audit of the persisted six-module kit. Never imports or saves assets."""
 from pathlib import Path
 import unreal,json
 ROOT=Path(__file__).resolve().parents[2]

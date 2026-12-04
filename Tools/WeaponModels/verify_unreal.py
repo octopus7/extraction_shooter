@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 reload validation for the Tuna weapon model pack.
+"""Read-only UE 5.8 reload validation for the Tuna weapon model pack.
 
 This module never imports, creates, modifies, or saves Unreal assets.  It is
 kept after the one-off importer is removed.

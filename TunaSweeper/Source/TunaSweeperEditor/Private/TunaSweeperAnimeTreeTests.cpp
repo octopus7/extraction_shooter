@@ -471,6 +471,9 @@ bool FAnimeTreeRenderTest::RunTest(const FString& Parameters)
 	Capture->ShowFlags.SetTonemapper(false);
 	Capture->ShowFlags.SetEyeAdaptation(false);
 	Capture->ShowFlags.SetAntiAliasing(false);
+	// The first scene capture can otherwise render fallback leaf cards while on-demand shaders compile.
+	if (!TestNotNull(TEXT("Leaf material"), Tree->LeafMaterial.Get())) return false;
+	Tree->LeafMaterial->EnsureIsComplete();
 	FAssetCompilingManager::Get().FinishAllCompilation();
 	IStreamingManager::Get().StreamAllResources(10.f);
 	const FMaterialResource* LeafResource = Tree->LeafMaterial->GetMaterialResource(GMaxRHIShaderPlatform);

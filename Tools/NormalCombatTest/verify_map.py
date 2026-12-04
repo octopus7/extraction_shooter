@@ -1,4 +1,4 @@
-"""Read-only validation of the saved normal combat test arena (UE 5.7)."""
+"""Read-only validation of the saved normal combat test arena (UE 5.8)."""
 from pathlib import Path
 import hashlib
 import json

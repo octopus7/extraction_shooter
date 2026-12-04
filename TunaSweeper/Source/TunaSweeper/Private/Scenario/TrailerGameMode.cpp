@@ -514,7 +514,7 @@ bool ATrailerGameMode::SetUpShot()
 		const FVector AlongPier = (Beacon->GetActorLocation() - Entrance).GetSafeNormal2D();
 		Goal = Beacon->GetActorLocation() - AlongPier * 305.f;
 		// Detach before enabling walking: the preceding shot ends on a moving coach.
-		Player->SetBase(nullptr);
+		Player->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
 		PlacePlayer(Entrance);
 		auto* Movement = Player->GetCharacterMovement();
 		Movement->SetPlaneConstraintOrigin(Entrance);

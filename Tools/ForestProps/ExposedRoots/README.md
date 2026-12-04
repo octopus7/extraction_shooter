@@ -43,7 +43,7 @@ UE 5.7.4 실측 변환은 `(X, -Y, Z) × 100`이며 최대 경계 오차는 0.00
 & Tools/ForestProps/ExposedRoots/run_unreal.ps1 -Mode Preview
 ```
 
-UE 5.7 임시 검사 프로젝트는 `TunaSweeper/Saved/ExposedRootsUE`에 생성한다. 현재 worktree에 게임 모듈 바이너리가 없으므로 엔진 기본 Python/EditorScriptingUtilities만 사용하는 프로젝트에서 동일 `/Game` 경로로 임포트한다. Import 성공 후 전용 새 uasset 폴더만 본 프로젝트에 복사한다. Reload/Preview는 본 프로젝트의 최종 uasset을 다시 검사 호스트에 복사하여 새로운 UE 프로세스로 연다. 작업별 로컬 DDC와 메모리 fallback, Zen 자동실행 비활성화로 AppData 캐시 의존을 피한다. Preview는 실제 UE 재질과 메시를 임시 월드에서 렌더하며 레벨을 저장하지 않는다. 게임 빌드/실제 데모 레벨 배치는 이 소품 제작 검증에 포함하지 않는다.
+UE 5.8 임시 검사 프로젝트는 `TunaSweeper/Saved/ExposedRootsUE`에 생성한다. 현재 worktree에 게임 모듈 바이너리가 없으므로 엔진 기본 Python/EditorScriptingUtilities만 사용하는 프로젝트에서 동일 `/Game` 경로로 임포트한다. Import 성공 후 전용 새 uasset 폴더만 본 프로젝트에 복사한다. Reload/Preview는 본 프로젝트의 최종 uasset을 다시 검사 호스트에 복사하여 새로운 UE 프로세스로 연다. 작업별 로컬 DDC와 메모리 fallback, Zen 자동실행 비활성화로 AppData 캐시 의존을 피한다. Preview는 실제 UE 재질과 메시를 임시 월드에서 렌더하며 레벨을 저장하지 않는다. 게임 빌드/실제 데모 레벨 배치는 이 소품 제작 검증에 포함하지 않는다.
 
 Blender 보고서는 퇴화 면, 비정상 노멀, nonmanifold edge, UV 삼각형 면적, FBX 재로드와 치수를 검증한다. UE 보고서는 엔진 버전, cm 치수/축, UV, 재질 연결/불투명/단면, 충돌 없음과 새 프로세스 재로드를 검증한다. 프리뷰는 Hero/Back/Top/Side/WithExistingStump/Repetition/UE를 제공한다.
 

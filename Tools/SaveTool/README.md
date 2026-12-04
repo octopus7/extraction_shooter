@@ -1,10 +1,10 @@
 # TunaSweeper 세이브 도구 — 사람용 CLI
 
-.NET 10 콘솔 프로그램이 프로젝트 전용 UE 5.7 커맨드렛을 실행합니다. `.sav` 파일과 이 프로그램만으로 실행할 수는 없습니다. **이 문서는 사람이 콘솔 툴을 사용하는 방법**입니다. 에이전트가 .NET 없이 직접 실행할 때는 [커맨드렛 문서](../../Docs/save_tool_commandlet.md)를 사용하세요.
+.NET 10 콘솔 프로그램이 프로젝트 전용 UE 5.8 커맨드렛을 실행합니다. `.sav` 파일과 이 프로그램만으로 실행할 수는 없습니다. **이 문서는 사람이 콘솔 툴을 사용하는 방법**입니다. 에이전트가 .NET 없이 직접 실행할 때는 [커맨드렛 문서](../../Docs/save_tool_commandlet.md)를 사용하세요.
 
 ## 준비
 
-- .NET 10 SDK(소스 실행/빌드), UE 5.7, `TunaSweeper/TunaSweeper.uproject` 및 프로젝트 데이터가 필요합니다.
+- .NET 10 SDK(소스 실행/빌드), UE 5.8, `TunaSweeper/TunaSweeper.uproject` 및 프로젝트 데이터가 필요합니다.
 - 새 커맨드렛이 포함되도록 `TunaSweeperEditor Win64 Development`를 먼저 빌드합니다.
 - 저장 편집 전 게임과 PIE를 종료합니다. 실행 중 게임은 메모리의 이전 상태로 파일을 다시 저장할 수 있습니다.
 - Demo/Main, Steam/Stove 계정별 폴더는 서로 다릅니다. 도구는 계정이나 저장 파일을 임의로 선택하지 않습니다.
@@ -18,7 +18,7 @@ dotnet run --project Tools/SaveTool -- help
 
 이후 예시는 `dotnet run`으로 실행하지만, 빌드 결과 `Tools/SaveTool/bin/Release/net10.0/SaveTool.exe` 뒤에 같은 인수를 넣어도 됩니다.
 
-프로젝트는 현재 디렉터리와 프로그램 위치의 상위 폴더에서 찾습니다. 다른 위치에서는 `--project D:/github/extraction_shooter/TunaSweeper/TunaSweeper.uproject`를 지정하세요. 엔진은 `--editor`, `TUNASWEEPER_EDITOR` 환경변수, 기본 UE 5.7 설치 경로 순으로 찾습니다. `--editor`에는 **UnrealEditor-Cmd.exe 전체 경로**를 넣습니다.
+프로젝트는 현재 디렉터리와 프로그램 위치의 상위 폴더에서 찾습니다. 다른 위치에서는 `--project D:/github/extraction_shooter/TunaSweeper/TunaSweeper.uproject`를 지정하세요. 엔진은 `--editor`, `TUNASWEEPER_EDITOR` 환경변수, 기본 UE 5.8 설치 경로 순으로 찾습니다. `--editor`에는 **UnrealEditor-Cmd.exe 전체 경로**를 넣습니다.
 
 ## 먼저 조회하기
 

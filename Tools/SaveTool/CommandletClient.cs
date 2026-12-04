@@ -8,7 +8,7 @@ public static class CommandletClient
     public static string FindEditor(string? configured)
     {
         var candidates = new[] { configured, Environment.GetEnvironmentVariable("TUNASWEEPER_EDITOR"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe") };
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe") };
         foreach (var path in candidates)
             if (!string.IsNullOrWhiteSpace(path))
             {

@@ -1,6 +1,6 @@
 """Read-only structural validation of the authored boss combat test level.
 
-Run in a fresh UE 5.7 editor Python process. This script never creates or saves
+Run in a fresh UE 5.8 editor Python process. This script never creates or saves
 assets. Runtime navigation/interaction/combat still require the play test.
 """
 from pathlib import Path

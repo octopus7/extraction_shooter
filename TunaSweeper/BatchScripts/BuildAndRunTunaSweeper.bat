@@ -12,8 +12,8 @@ if "%PLATFORM%"=="" set "PLATFORM=Win64"
 set "CONFIGURATION=%~3"
 if "%CONFIGURATION%"=="" set "CONFIGURATION=Development"
 
-set "UE_ROOT=%UE_5_7_ROOT%"
-if "%UE_ROOT%"=="" set "UE_ROOT=C:\Program Files\Epic Games\UE_5.7"
+set "UE_ROOT=%UE_5_8_ROOT%"
+if "%UE_ROOT%"=="" set "UE_ROOT=C:\Program Files\Epic Games\UE_5.8"
 
 set "BUILD_BAT=%UE_ROOT%\Engine\Build\BatchFiles\Build.bat"
 if not exist "%BUILD_BAT%" set "BUILD_BAT=%UE_ROOT%\Build\BatchFiles\Build.bat"
@@ -29,7 +29,7 @@ if not exist "%PROJECT_FILE%" (
 if not exist "%BUILD_BAT%" (
     echo Unreal Build.bat not found.
     echo Checked UE root: "%UE_ROOT%"
-    echo Set UE_5_7_ROOT to your Unreal Engine 5.7 install directory and run again.
+    echo Set UE_5_8_ROOT to your Unreal Engine 5.8 install directory and run again.
     exit /b 1
 )
 
@@ -69,7 +69,7 @@ echo Build succeeded.
 if not exist "%EDITOR_EXE%" (
     echo UnrealEditor.exe not found.
     echo Checked UE root: "%UE_ROOT%"
-    echo Set UE_5_7_ROOT to your Unreal Engine 5.7 install directory and run again.
+    echo Set UE_5_8_ROOT to your Unreal Engine 5.8 install directory and run again.
     exit /b 1
 )
 

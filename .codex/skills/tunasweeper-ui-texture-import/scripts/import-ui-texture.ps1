@@ -29,8 +29,8 @@ if ([string]::IsNullOrWhiteSpace($AssetName)) {
 if ([string]::IsNullOrWhiteSpace($UnrealEditorExe)) {
     if ($env:UNREAL_EDITOR_EXE) {
         $UnrealEditorExe = $env:UNREAL_EDITOR_EXE
-    } elseif (Test-Path -LiteralPath "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe") {
-        $UnrealEditorExe = "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe"
+    } elseif (Test-Path -LiteralPath "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe") {
+        $UnrealEditorExe = "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
     } else {
         $UnrealEditorExe = "UnrealEditor.exe"
     }

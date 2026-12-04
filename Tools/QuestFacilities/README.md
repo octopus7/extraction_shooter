@@ -1,6 +1,6 @@
 # Quest facility validation
 
-`verify_assets.py` is a read-only UE 5.7 Python verifier. Use a dedicated editor after coordinating closure of the shared project editor. It loads RaidVillage and BunkerMap, refuses PIE/dirty maps, and does not save packages.
+`verify_assets.py` is a read-only UE 5.8 Python verifier. Use a dedicated editor after coordinating closure of the shared project editor. It loads RaidVillage and BunkerMap, refuses PIE/dirty maps, and does not save packages.
 
 Run it using the project editor's `-ExecutePythonScript` option with an absolute path and `/Engine/Maps/Entry` as the startup map. The script waits for map collision registration between loads and exits an unattended editor after writing the result. Do not run it in a user's unsaved session.
 

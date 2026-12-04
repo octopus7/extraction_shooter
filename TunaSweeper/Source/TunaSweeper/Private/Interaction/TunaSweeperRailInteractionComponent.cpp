@@ -234,7 +234,7 @@ bool UTunaSweeperRailInteractionComponent::ExecuteTravel(APawn* Pawn)
         return false;
     }
     auto* Character = CastChecked<ATunaSweeperTopDownCharacter>(Pawn);
-    Character->SetBase(nullptr);
+    Character->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
     Character->GetCharacterMovement()->StopMovementImmediately();
     Character->ConsumeMovementInputVector();
     if (Character->IsLocallyControlled())

@@ -1,4 +1,4 @@
-"""Read-only visual iteration capture. Run in a dedicated UE5.7 D3D12 process.
+"""Read-only visual iteration capture. Run in a dedicated UE5.8 D3D12 process.
 
 -ShorelineRun=<label> selects a label, never an output path. Every run creates
 a new directory and each view preserves an unprocessed yyyymmdd-hhmm.png.
@@ -28,7 +28,7 @@ SAVED.mkdir(parents=True, exist_ok=True)
 before = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
           for p in (ROOT / 'Content').rglob('*') if p.is_file()}
 report = {'schema_version': 2, 'status': 'running', 'label': label, 'started': datetime.now().isoformat(),
-          'renderer': 'UE5.7 D3D12 SM6 SceneCapture2D', 'captures': [],
+          'renderer': 'UE5.8 D3D12 SM6 SceneCapture2D', 'captures': [],
           'shader_hash': hashlib.sha256((ROOT / 'Resources/Shaders/CalmShoreline.hlsl').read_bytes()).hexdigest()}
 log_match = re.search(r'-abslog=(?:"([^"]+)"|(\S+))', command, re.IGNORECASE)
 if log_match:

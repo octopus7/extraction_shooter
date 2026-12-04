@@ -1,6 +1,6 @@
 """Build a new tutorial-facility map with the existing static-mesh kit.
 
-Use UE 5.7 UnrealEditor-Cmd with -run=pythonscript -script=<this file>.
+Use UE 5.8 UnrealEditor-Cmd with -run=pythonscript -script=<this file>.
 TRF_MAP is the new /Game/Maps/<name> package. TRF_SPEC is the JSON layout
 specification and defaults to the authored tutorial.json. Inputs may be shared
 by multiple runs. Each output map must have a new package name.

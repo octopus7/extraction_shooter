@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 persisted assets audit; no import, save, or editor quit.
+"""Read-only UE 5.8 persisted assets audit; no import, save, or editor quit.
 
 Can be exec'd by the one-off importer. GeometryScript copies are transient.
 The report variable and unreal_reload_validation.json contain the same result.
@@ -196,7 +196,7 @@ def run():
     m = json.loads((OUT / 'model_manifest.json').read_text(encoding='utf-8'))
     require(len(m['assets']) == 6 and {e['name'] for e in m['assets']} == EXPECTED_NAMES,
             'Expected six core loot container assets')
-    require(report['engine'].startswith('5.7.'), 'Expected UE 5.7')
+    require(report['engine'].startswith('5.8.'), 'Expected UE 5.8')
     package_paths = [DEST + '/Meshes/' + e['name'] for e in m['assets']]
     package_paths += [MATERIAL, SHARED + '/Textures/T_LSP_Atlas', BASE + '/Textures/T_MI_DirtMask']
     before = hashes(package_paths)

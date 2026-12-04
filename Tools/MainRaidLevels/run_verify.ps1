@@ -3,7 +3,7 @@ param([switch]$AllowMissingMaps)
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $taskProject = Join-Path $taskRoot 'TunaSweeper/TunaSweeper.uproject'
-$taskEditor = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$taskEditor = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $taskReport = Join-Path $taskRoot 'TunaSweeper/Saved/MainRaidLevels/verification.json'
 $taskLog = Join-Path $taskRoot 'TunaSweeper/Saved/Logs/MainRaidLevels_Verify.log'
 $taskMaps = @('RaidForest', 'RaidVillage', 'RaidPlains') | ForEach-Object {

@@ -52,7 +52,7 @@ void ATunaSweeperRepairableATVActor::BeginPlay()
     FActorSpawnParameters Spawn;
     Spawn.OverrideLevel = GetLevel();
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    Spawn.CustomPreSpawnInitalization = [this](AActor* Actor)
+    Spawn.CustomPreSpawnInitialization = [this](AActor* Actor)
     {
         CastChecked<ATunaSweeperATVActor>(Actor)->FuelSessionId = ProgressObjectId;
     };

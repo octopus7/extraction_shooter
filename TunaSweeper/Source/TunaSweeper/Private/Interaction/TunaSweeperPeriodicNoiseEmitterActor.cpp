@@ -620,12 +620,12 @@ void ATunaSweeperPeriodicNoiseEmitterActor::RebuildProceduralMesh()
 		const TSharedPtr<FJsonObject>* MaterialsObjectPtr = nullptr;
 		if (MeshObject->TryGetObjectField(TEXT("materials"), MaterialsObjectPtr) && MaterialsObjectPtr && MaterialsObjectPtr->IsValid())
 		{
-			for (const TPair<FString, TSharedPtr<FJsonValue>>& MaterialPair : (*MaterialsObjectPtr)->Values)
+			for (const auto& MaterialPair : (*MaterialsObjectPtr)->Values)
 			{
 				FLinearColor MaterialColor;
 				if (TryReadColorValue(MaterialPair.Value, MaterialColor))
 				{
-					MeshDefinition.MaterialColors.Add(MaterialPair.Key, MaterialColor);
+					MeshDefinition.MaterialColors.Add(FString(*MaterialPair.Key), MaterialColor);
 				}
 			}
 		}

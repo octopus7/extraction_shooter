@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $taskStarted = Get-Date
-& 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' `
+& 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' `
     "$taskRoot/TunaSweeper/TunaSweeper.uproject" '-unattended' '-nullrhi' '-nosound' '-nosplash' `
     '-ExecCmds=Automation RunTests TunaSweeper.Interaction.BarrierGate' '-TestExit=Automation Test Queue Empty' `
     "-ReportExportPath=$taskRoot/TunaSweeper/Saved/Automation/BarrierGate/Runtime" `

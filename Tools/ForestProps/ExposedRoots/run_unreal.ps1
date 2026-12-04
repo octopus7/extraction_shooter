@@ -4,7 +4,7 @@ $taskRoot=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $taskHost=Join-Path $taskRoot 'TunaSweeper/Saved/ExposedRootsUE'
 $taskOut=Join-Path $taskRoot 'TunaSweeper/SourceArt/Environment/ForestProps/ExposedRoots'
 New-Item -ItemType Directory -Force "$taskHost/Content/Nature" | Out-Null
-'{"FileVersion":3,"EngineAssociation":"5.7","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content "$taskHost/ExposedRootsUE.uproject"
+'{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content "$taskHost/ExposedRootsUE.uproject"
 if ($Mode -eq 'References') {
     foreach ($taskFolder in @('Bush','GrassLow','Flower','SimpleTree','Wood','RockBasic')) { Copy-Item -LiteralPath "$taskRoot/TunaSweeper/Content/Nature/$taskFolder" -Destination "$taskHost/Content/Nature" -Recurse -Force }
 }
@@ -25,7 +25,7 @@ try {
     else {$taskArgs+=@('-nullrhi','-run=pythonscript',"-script=$PSScriptRoot/$taskScript")}
     $taskLog=Join-Path $taskHost "$Mode.$(Get-Date -Format 'HHmmss').stdout.log"
     Write-Output "UE log: $taskLog"
-    & 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' @taskArgs *> $taskLog
+    & 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' @taskArgs *> $taskLog
     if ($LASTEXITCODE -ne 0) {throw "UE $Mode exited $LASTEXITCODE. See $taskLog"}
     $taskReportName=switch ($Mode) {'Import' {'unreal_import_validation.json'} 'Reload' {'unreal_reload_validation.json'} 'Preview' {'unreal_render_validation.json'} 'References' {'ue_reference_inventory.json'}}
     $taskReportFile=Join-Path $taskOut $taskReportName

@@ -10,6 +10,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "ImageUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "ProceduralMeshComponent.h"
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
 #include "RenderingThread.h"
@@ -96,6 +97,9 @@ bool FMaskWaterRenderTest::RunTest(const FString& Parameters)
                 if(Frames==0)
                 {
                     Setup();
+                    // A preset can switch the material between captures. Compile the new permutations before sampling pixels.
+                    if (UMaterialInterface* SurfaceMaterial = Scene->Water->WaterSurface->GetMaterial(0))
+                        SurfaceMaterial->EnsureIsComplete();
                     Scene->Camera->SetActorLocation(Position);
                     Scene->Camera->SetActorRotation((LookAt-Position).Rotation());
                     FAssetCompilingManager::Get().FinishAllCompilation();

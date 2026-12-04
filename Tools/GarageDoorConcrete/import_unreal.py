@@ -1,4 +1,4 @@
-"""UE 5.7 commandlet: import/verify the separate concrete garage kit.
+"""UE 5.8 commandlet: import/verify the separate concrete garage kit.
 
 UnrealEditor-Cmd TunaSweeper.uproject -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,GeometryScripting
   -run=pythonscript -script=.../import_unreal.py -unattended -nullrhi -nosplash

@@ -13,7 +13,7 @@ $railArgs = @(
     "-ExecutePythonScript=$PSScriptRoot/verify_arrival_display.py", "-abslog=$railLog"
 )
 $railQuoted = $railArgs | ForEach-Object { '"' + $_ + '"' }
-$railProcess = Start-Process 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $railQuoted -WindowStyle Hidden -Wait -PassThru
+$railProcess = Start-Process 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $railQuoted -WindowStyle Hidden -Wait -PassThru
 if (!(Test-Path -LiteralPath $railReport)) { throw 'Arrival display report missing' }
 if ((Get-Item -LiteralPath $railReport).LastWriteTime -lt $railStarted) { throw 'Arrival display report stale' }
 $railResult = Get-Content -LiteralPath $railReport -Raw | ConvertFrom-Json

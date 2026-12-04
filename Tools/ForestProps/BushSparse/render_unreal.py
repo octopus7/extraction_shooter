@@ -1,4 +1,4 @@
-"""UE 5.7 GPU review of reloaded assets in an unsaved transient level.
+"""UE 5.8 GPU review of reloaded assets in an unsaved transient level.
 
 Launch the disposable audit project with -ExecCmds="py <this script>" and
 -RenderOffscreen. Uses the documented AutomationLibrary screenshot task API:

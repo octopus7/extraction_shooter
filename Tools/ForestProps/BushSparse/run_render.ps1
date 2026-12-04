@@ -7,5 +7,5 @@ $taskArgs = @(
     '-ExecCmds="py ' + "$PSScriptRoot/render_unreal.py" + '"',
     '-abslog="' + "$taskAudit/Render.log" + '"'
 )
-$taskProcess = Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskArgs -WindowStyle Hidden -PassThru
+$taskProcess = Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskArgs -WindowStyle Hidden -PassThru
 Write-Output "BushSparse offscreen review process: $($taskProcess.Id)"

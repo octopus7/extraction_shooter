@@ -3,10 +3,10 @@ $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path "$PSScriptRoot/../../..").Path
 $taskHost=Join-Path $taskRoot 'TunaSweeper/Saved/LeafLitterHost'
 New-Item -ItemType Directory -Force $taskHost | Out-Null
-# A content-only UE 5.7 host avoids rebuilding unrelated gameplay modules in a fresh worktree.
+# A content-only UE 5.8 host avoids rebuilding unrelated gameplay modules in a fresh worktree.
 # Its /Game mount is the actual project's Content directory; scripts restrict writes to LeafLitter.
 $taskProject=Join-Path $taskHost 'LeafLitterHost.uproject'
-'{"FileVersion":3,"EngineAssociation":"5.7","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content -LiteralPath $taskProject
+'{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content -LiteralPath $taskProject
 if (-not (Test-Path "$taskHost/Content")) { New-Item -ItemType Junction -Path "$taskHost/Content" -Target "$taskRoot/TunaSweeper/Content" | Out-Null }
 $taskPrevious=$env:LEAFLITTER_VERIFY_ONLY
 $taskPreviousDDC=[Environment]::GetEnvironmentVariable('UE-LocalDataCachePath')
@@ -22,10 +22,10 @@ try {
    $taskArgs=$taskArgs | Where-Object {$_ -ne '-run=pythonscript' -and $_ -notlike '-script=*'}
    $taskArgs+=@('-RenderOffscreen',"-ExecCmds=py $PSScriptRoot/$Script",'-windowed','-ResX=1200','-ResY=900')
    $taskQuoted=$taskArgs | ForEach-Object {'"'+$_+'"'}
-   $taskProcess=Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskQuoted -WindowStyle Hidden -PassThru -Wait -RedirectStandardOutput $taskLog
+   $taskProcess=Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe' -ArgumentList $taskQuoted -WindowStyle Hidden -PassThru -Wait -RedirectStandardOutput $taskLog
    $taskExit=$taskProcess.ExitCode
  }else{
-   & 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' @taskArgs *> $taskLog
+   & 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' @taskArgs *> $taskLog
    $taskExit=$LASTEXITCODE
  }
  if($taskExit -ne 0){throw "UE exited $taskExit; see $taskLog"}

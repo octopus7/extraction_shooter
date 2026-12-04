@@ -2,10 +2,10 @@ param([switch]$VerifyOnly,[switch]$InspectReferences,[switch]$Render)
 $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $taskScratch=Join-Path $taskRoot 'TunaSweeper/Saved/BushSpreadingValidation'
-$taskEngine='C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$taskEngine='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 New-Item -ItemType Directory -Force "$taskScratch/Content/Nature" | Out-Null
 $taskProject=Join-Path $taskScratch 'BushSpreadingValidation.uproject'
-'{"FileVersion":3,"EngineAssociation":"5.7","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content $taskProject
+'{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content $taskProject
 if ($InspectReferences) {
     foreach ($taskName in @('Bush','GrassLow','Flower','SimpleTree','Wood','RockBasic')) {
         Copy-Item -LiteralPath "$taskRoot/TunaSweeper/Content/Nature/$taskName" -Destination "$taskScratch/Content/Nature" -Recurse -Force
@@ -21,7 +21,7 @@ try {
     [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath',"$taskScratch/DDC",'Process')
     $taskArgs=@($taskProject,'-run=pythonscript',"-script=$PSScriptRoot/$taskScript",'-ddc=InstalledNoZenLocalFallback','-unattended','-nosplash','-nosound','-stdout','-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0','-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.SyncToBrowser=0')
     if($Render){
-        $taskEngine='C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe'
+        $taskEngine='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
         $taskArgs=$taskArgs | Where-Object { $_ -ne '-run=pythonscript' -and $_ -notlike '-script=*' }
         $taskArgs+=@("-ExecutePythonScript=$PSScriptRoot/$taskScript",'-RenderOffscreen','-d3d12')
     }else{$taskArgs+='-nullrhi'}
@@ -37,7 +37,7 @@ try {
     if($Render){
         $taskImage=Join-Path $taskRoot 'TunaSweeper/SourceArt/ForestProps/BushSpreading/Previews/unreal_hero.png'
         if(!(Test-Path -LiteralPath $taskImage) -or (Get-Item -LiteralPath $taskImage).LastWriteTime -lt $taskStarted){throw 'Renderer produced no fresh image'}
-        @{passed=$true;exit_code=$taskExit;renderer='UE 5.7 full editor / DirectX 12 / transient world';preview='Previews/unreal_hero.png';bytes=(Get-Item -LiteralPath $taskImage).Length} | ConvertTo-Json | Set-Content (Join-Path $taskRoot 'TunaSweeper/SourceArt/ForestProps/BushSpreading/unreal_render_validation.json')
+        @{passed=$true;exit_code=$taskExit;renderer='UE 5.8 full editor / DirectX 12 / transient world';preview='Previews/unreal_hero.png';bytes=(Get-Item -LiteralPath $taskImage).Length} | ConvertTo-Json | Set-Content (Join-Path $taskRoot 'TunaSweeper/SourceArt/ForestProps/BushSpreading/unreal_render_validation.json')
     }
     if(-not $InspectReferences -and -not $Render){
         $taskReport=Join-Path $taskRoot "TunaSweeper/SourceArt/ForestProps/BushSpreading/unreal_${taskMode}_validation.json"

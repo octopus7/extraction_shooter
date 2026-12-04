@@ -8,7 +8,7 @@ $sstoReport=if($Mode -eq 'Runtime'){Join-Path $sstoSaved 'runtime.json'}else{Joi
 $sstoStarted=Get-Date
 $sstoArgs=@((Join-Path $sstoRoot 'TunaSweeper/TunaSweeper.uproject'),'-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities','-RenderOffscreen','-windowed','-ResX=1600','-ResY=900','-unattended','-nop4','-nosplash','-nosound','-NoWebBrowser','-ddc=InstalledNoZenLocalFallback','-stdout','-FullStdOutLogOutput','-ExecCmds=t.IdleWhenNotForeground 0,Slate.bAllowThrottling 0','-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:EditorStartupMap=/Engine/Maps/Entry',('-ExecutePythonScript='+$PSScriptRoot+'/'+$sstoScript),('-abslog='+$sstoSaved+'/'+$Mode+'.log'))
 $sstoQuoted=$sstoArgs|ForEach-Object{'"'+$_+'"'}
-$sstoProcess=Start-Process 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' -ArgumentList $sstoQuoted -WindowStyle Hidden -Wait -PassThru
+$sstoProcess=Start-Process 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' -ArgumentList $sstoQuoted -WindowStyle Hidden -Wait -PassThru
 if(!(Test-Path -LiteralPath $sstoReport)){throw 'Missing SSTO report'}
 if((Get-Item -LiteralPath $sstoReport).LastWriteTime -lt $sstoStarted){throw 'Stale SSTO report'}
 $sstoResult=Get-Content -LiteralPath $sstoReport -Raw|ConvertFrom-Json

@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 persisted asset audit: never imports, modifies or saves assets."""
+"""Read-only UE 5.8 persisted asset audit: never imports, modifies or saves assets."""
 from pathlib import Path
 import json
 import struct

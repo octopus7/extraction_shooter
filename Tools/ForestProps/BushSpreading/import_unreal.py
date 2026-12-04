@@ -1,4 +1,4 @@
-"""UE 5.7 asset-only import or fresh-process reload. No level/BP changes.
+"""UE 5.8 asset-only import or fresh-process reload. No level/BP changes.
 BUSH_SPREADING_VERIFY_ONLY=1 performs a read-only audit.
 """
 from pathlib import Path

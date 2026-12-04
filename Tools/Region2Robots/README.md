@@ -1,6 +1,6 @@
 # 고양이 NPC와 바퀴형 로봇 검증
 
-UE 5.7 자산 경로:
+UE 5.8 자산 경로:
 
 - `/Game/Characters/FactionCats/BP_MarineCat`, `BP_PirateCat`: 팔레트 머터리얼 하나를 공유하는 32³ 복셀 임시 NPC.
 - `/Game/Characters/Region2Robots/BP_DeliveryRobot_Marine`, `BP_DeliveryRobot_Pirate`: 공통 흰색 몸체와 좌우 바퀴. 눈은 공통 `M_RobotEyes`를 부모로 하는 파랑·빨강 MI를 사용한다.

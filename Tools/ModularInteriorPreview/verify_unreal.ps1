@@ -1,7 +1,7 @@
 param([switch]$Map)
 $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$taskEngine='C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64'
+$taskEngine='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64'
 $taskMode=if($Map){'MapReload'}else{'Reload'}
 $taskArgs=@((Join-Path $taskRoot 'TunaSweeper/TunaSweeper.uproject'),
  '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,GeometryScripting',

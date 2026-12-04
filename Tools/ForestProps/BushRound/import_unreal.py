@@ -1,4 +1,4 @@
-"""UE 5.7 isolated-folder import; BUSHROUND_VERIFY_ONLY=1 reloads without saves."""
+"""UE 5.8 isolated-folder import; BUSHROUND_VERIFY_ONLY=1 reloads without saves."""
 import unreal,json,os,itertools
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]

@@ -1,4 +1,4 @@
-"""One-off authoring of the persistent boss combat test map (UE 5.7).
+"""One-off authoring of the persistent boss combat test map (UE 5.8).
 
 Commit the saved map/materials with this generator, then remove this file in
 the immediately following commit. Gameplay never runs this generator.

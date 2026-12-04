@@ -1,6 +1,6 @@
 """Read-only verification of saved Basement assets and traversable connections.
 
-Run in UE 5.7 with -ExecutePythonScript (a rendered editor is required for
+Run in UE 5.8 with -ExecutePythonScript (a rendered editor is required for
 physics registration). This verifier never imports, generates, or saves assets.
 """
 import json,time,traceback,math,sys

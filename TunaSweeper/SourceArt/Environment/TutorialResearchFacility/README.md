@@ -52,7 +52,7 @@ S자 복도의 직선 구간에는 이동식 정비 카트와 철제 적재함�
 [조립 코드](../../../../Tools/TutorialResearchFacility/assemble_layout.py)는 2 m 바닥 칸을 채우고 외곽의 안·바깥 코너와 방의 문틀 자리를 예약한 다음 남은 벽을 2 m·1 m 모듈로 채운다. 중복 바닥, 대각선으로만 닿는 모서리, 공간이 부족한 문틀은 입력 오류로 처리한다. 다음 명령은 프로젝트 루트에서 실행한다.
 
 ```powershell
-$trfEngine = 'C:/Program Files/Epic Games/UE_5.7/Engine'
+$trfEngine = 'C:/Program Files/Epic Games/UE_5.8/Engine'
 $trfPython = "$trfEngine/Binaries/ThirdParty/Python3/Win64/python.exe"
 $trfBlender = 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe'
 & $trfPython Tools/TutorialResearchFacility/assemble_layout.py --output layout.json

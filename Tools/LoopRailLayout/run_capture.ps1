@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $taskProject = Join-Path $taskRoot 'TunaSweeper/TunaSweeper.uproject'
-$taskEditor = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe'
+$taskEditor = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
 $taskReport = Join-Path $taskRoot 'TunaSweeper/Saved/LoopRailLayout/Previews/capture.json'
 $taskLog = Join-Path $taskRoot 'TunaSweeper/Saved/Logs/LoopRailLayout_Capture.log'
 $taskStarted = Get-Date

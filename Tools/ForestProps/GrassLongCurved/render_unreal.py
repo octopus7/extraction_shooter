@@ -40,7 +40,7 @@ def set_view(view):
     capture.set_actor_rotation(unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*location),unreal.Vector(*lookat)),False)
     component.set_editor_property('ortho_width',float(width))
     component.capture_scene()
-report={'mesh':mesh.get_path_name(),'engine':unreal.SystemLibrary.get_engine_version(),'views':[],'world':'transient unsaved blank map','saved_existing_map':False,'rhi':'D3D11 SM5; hardware rendering; exported SceneCapture2D after editor ticks','project':'temporary content-only UE 5.7 project; byte-identical packages verified by runner','passed':False}
+report={'mesh':mesh.get_path_name(),'engine':unreal.SystemLibrary.get_engine_version(),'views':[],'world':'transient unsaved blank map','saved_existing_map':False,'rhi':'D3D11 SM5; hardware rendering; exported SceneCapture2D after editor ticks','project':'temporary content-only UE 5.8 project; byte-identical packages verified by runner','passed':False}
 report_path=OUT/'unreal_render_validation.json'
 report_path.write_text(json.dumps(report,indent=2),encoding='utf-8')
 unreal.EditorPythonScripting.set_keep_python_script_alive(True)

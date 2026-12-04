@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 stored asset audit; cannot import or save packages."""
+"""Read-only UE 5.8 stored asset audit; cannot import or save packages."""
 from pathlib import Path
 import unreal,json
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'TunaSweeper/SourceArt/Environment/ExtractionMarkers';DEST='/Game/Interaction/ExtractionMarkers';BASE='/Game/Environment/ModularInteriorPreview';REUSE='/Game/Environment/ModularInteriorExpansion'

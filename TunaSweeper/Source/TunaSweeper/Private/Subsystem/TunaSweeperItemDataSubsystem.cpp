@@ -1170,9 +1170,9 @@ bool UTunaSweeperItemDataSubsystem::LoadItemStackDefinitionsJson()
 	}
 
 	bool bHasValidRows = false;
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& StackDefinitionPair : JsonObject->Values)
+	for (const auto& StackDefinitionPair : JsonObject->Values)
 	{
-		const FString StackCategoryKeyString = StackDefinitionPair.Key.TrimStartAndEnd();
+		const FString StackCategoryKeyString = FString(*StackDefinitionPair.Key).TrimStartAndEnd();
 		if (StackCategoryKeyString.IsEmpty() || !StackDefinitionPair.Value.IsValid())
 		{
 			continue;

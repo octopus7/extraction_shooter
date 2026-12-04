@@ -1,4 +1,4 @@
-"""Walk the tutorial route using the possessed project character in UE 5.7 PIE.
+"""Walk the tutorial route using the possessed project character in UE 5.8 PIE.
 
 Run the editor unattended with -saveddirsuffix=TRFPlayQA and execute this file
 through the editor's Python console so Slate can continue ticking during PIE.

@@ -1,4 +1,4 @@
-"""Read-only UE5.7 validation of quest facility assets and existing level placements.
+"""Read-only UE5.8 validation of quest facility assets and existing level placements.
 Run in a clean editor; this loads maps but never saves packages.
 """
 import json, time, traceback

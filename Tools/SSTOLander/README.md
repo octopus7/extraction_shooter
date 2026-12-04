@@ -6,7 +6,7 @@
 
 왼쪽 승강 계단 아래의 `TS_Plains_SSTO_Entry`와 조종석 뒤 통로의 `TS_Plains_SSTO_Exit`를 연결한다. 도착 지점은 바닥 좌표이며 실제 플레이어 캡슐의 높이·충돌·지면 지지를 검사한다. 기존 플레이어와 컨트롤러를 유지한다. UI 문구는 `ui.interaction.ssto_enter`, `ui.interaction.ssto_exit`로 조회한다.
 
-UE 5.7에서 다음 명령으로 검사한다. 에디터는 명시된 프로젝트로 숨김 실행되며, 캐시 쓰기 권한이 필요하다.
+UE 5.8에서 다음 명령으로 검사한다. 에디터는 명시된 프로젝트로 숨김 실행되며, 캐시 쓰기 권한이 필요하다.
 
 ```powershell
 ./Tools/SSTOLander/run_verify.ps1

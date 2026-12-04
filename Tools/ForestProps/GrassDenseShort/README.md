@@ -23,7 +23,7 @@
 
 Blender 1 단위 = 1m, FBX unit scale 보존, Unreal 임포트 배율 1. `-Y forward / Z up` export와 UE scene conversion 조합은 Blender `(X,Y,Z)`를 UE `(X,-Y,Z) × 100cm`로 변환한다. 재로드에서 부호 있는 바운드로 검사한다.
 
-워크트리의 게임 DLL 빌드에 의존하지 않도록 Saved 내부의 임시 Content-only UE 5.7 프로젝트를 사용한다. Content junction은 이 워크트리의 실제 TunaSweeper Content를 가리킨다. 새 폴더의 메시·재질·텍스처만 저장하며 기존 Nature 6개 폴더의 파일 해시를 검사한다. 기존 BP·맵을 로드하거나 저장하지 않는다. 게임 실행·레벨 배치는 본 작업 범위에 포함하지 않는다.
+워크트리의 게임 DLL 빌드에 의존하지 않도록 Saved 내부의 임시 Content-only UE 5.8 프로젝트를 사용한다. Content junction은 이 워크트리의 실제 TunaSweeper Content를 가리킨다. 새 폴더의 메시·재질·텍스처만 저장하며 기존 Nature 6개 폴더의 파일 해시를 검사한다. 기존 BP·맵을 로드하거나 저장하지 않는다. 게임 실행·레벨 배치는 본 작업 범위에 포함하지 않는다.
 
 ## 배치
 

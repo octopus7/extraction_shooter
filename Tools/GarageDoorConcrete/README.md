@@ -26,6 +26,6 @@ The lamps use Custom Primitive Data index 0 for emissive strength and indices 1â
 ## Rebuilding and verifying
 
 1. For a procedural rebake, set `GARAGE_BAKE_PYTHON` to a Python executable with NumPy and Pillow. The default executable is `python`. Run Blender 4.5 in background with `--python-exit-code 1 --python Tools/GarageDoorConcrete/build_garage.py`. This regenerates the paint textures, UV guides, FBX meshes, packed blend and four pose renders from the surface swatches. Keep any manually painted PNG edits before rebaking.
-2. With UE 5.7, run `Tools/GarageDoorConcrete/run_unreal_import.ps1` to import the kit. Reimport preserves existing collision shapes. Newly created folding leaves inherit the first leaf's collision shape.
+2. With UE 5.8, run `Tools/GarageDoorConcrete/run_unreal_import.ps1` to import the kit. Reimport preserves existing collision shapes. Newly created folding leaves inherit the first leaf's collision shape.
 3. Run `Tools/GarageDoorConcrete/run_unreal_import.ps1 -VerifyOnly` for a fresh-process audit of dimensions, actual render section materials, PBR connections and serialized UV0 triangles across each complete paint set. Results are in `unreal_reload_validation.json`.
 4. The placed door in `DemoBoxRaidMap` and a newly constructed Blueprint instance were checked at closed, partially open, open and reclosed poses. See `blueprint_reload_validation.json` and `blueprint_connection_validation.json`. The native automation test `TunaSweeper.GarageDoor.MotionIndicators` covers reversal, pause/resume and the endpoint signals.

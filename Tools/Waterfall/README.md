@@ -1,6 +1,6 @@
 # UV waterfall test
 
-Open `/Game/FX/Waterfall/L_WaterfallTest` in UE 5.7 and play in the selected viewport. The review camera uses fixed exposure. The surrounding cliff is a simple blockout, not finished environment art.
+Open `/Game/FX/Waterfall/L_WaterfallTest` in UE 5.8 and play in the selected viewport. The review camera uses fixed exposure. The surrounding cliff is a simple blockout, not finished environment art.
 
 - `SM_Waterfall_UV` / `MI_Waterfall_UV`: a UV plane with the dedicated animated translucent curtain material. In the test level, roll is 90 degrees and scale is `(2.8, 4.4, 1)` (280 cm wide, 440 cm tall). Positive V points down. Two irregular generated flow-mask layers scroll down at approximately 0.49 and 0.45 curtain heights per second instead of evenly spaced procedural lines.
 - `NS_Waterfall_Stream_UV`: continuous downward droplets distributed across the curtain's top.

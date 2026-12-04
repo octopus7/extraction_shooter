@@ -236,13 +236,13 @@ bool UTunaSweeperAchievementSubsystem::LoadAchievementDefinitions(bool bForceRel
 		if (AchievementObject->TryGetObjectField(TEXT("platform_ids"), PlatformIdsObject) &&
 			PlatformIdsObject && PlatformIdsObject->IsValid())
 		{
-			for (const TPair<FString, TSharedPtr<FJsonValue>>& PlatformPair : (*PlatformIdsObject)->Values)
+			for (const auto& PlatformPair : (*PlatformIdsObject)->Values)
 			{
 				FString PlatformId;
 				if (PlatformPair.Value.IsValid() && PlatformPair.Value->TryGetString(PlatformId))
 				{
 					Definition.PlatformIds.Add(
-						FName(*PlatformPair.Key.TrimStartAndEnd()),
+						FName(*FString(*PlatformPair.Key).TrimStartAndEnd()),
 						PlatformId.TrimStartAndEnd());
 				}
 			}

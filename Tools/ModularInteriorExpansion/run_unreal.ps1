@@ -1,7 +1,7 @@
 param([ValidateSet('Assets','Map')][string]$Mode='Assets')
 $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$taskEngine='C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64'
+$taskEngine='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64'
 $taskArgs=@((Join-Path $taskRoot 'TunaSweeper/TunaSweeper.uproject'),'-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,GeometryScripting','-unattended','-nosplash','-nosound','-stdout','-FullStdOutLogOutput',"-abslog=$taskRoot/TunaSweeper/Saved/Logs/Expansion_$Mode.log")
 $taskStart=Get-Date
 if($Mode -eq 'Map'){

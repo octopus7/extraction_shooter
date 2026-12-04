@@ -1,4 +1,4 @@
-"""UE 5.7: imports only the new prop folder; never saves BP, level or memo data.
+"""UE 5.8: imports only the new prop folder; never saves BP, level or memo data.
 
 Set MEMO_VERIFY_ONLY=1 for read-only fresh-process verification after import.
 """

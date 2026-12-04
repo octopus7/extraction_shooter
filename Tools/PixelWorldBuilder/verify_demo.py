@@ -1,6 +1,6 @@
 """Read-only reload, placement/collision checks, and real GPU captures of the sample map.
 
-Run in a dedicated rendered UE 5.7 editor with -ExecutePythonScript after following
+Run in a dedicated rendered UE 5.8 editor with -ExecutePythonScript after following
 Docs/unreal_editor_coordination.md. Never run in an editor containing unsaved work.
 """
 from pathlib import Path

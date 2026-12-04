@@ -1,4 +1,4 @@
-"""UE 5.7 commandlet: import/verify only new intake assets; never touch a BP/map.
+"""UE 5.8 commandlet: import/verify only new intake assets; never touch a BP/map.
 
 UnrealEditor-Cmd TunaSweeper.uproject -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities
   -run=pythonscript -script=.../import_unreal.py -unattended -nullrhi -nosplash

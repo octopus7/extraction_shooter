@@ -1,7 +1,7 @@
 param([switch]$VerifyOnly)
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$taskEngine = 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$taskEngine = 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $taskMode = if ($VerifyOnly) { 'Reload' } else { 'Import' }
 $taskPreviousVerify = $env:INTAKE_VERIFY_ONLY
 $taskStarted = Get-Date

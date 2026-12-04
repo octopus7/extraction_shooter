@@ -67,7 +67,7 @@ bool FTunaSweeperTrainCameraTest::RunTest(const FString& Parameters)
 	// The train must change only the ridden player's distance, preserving the selected mode.
 	for (int32 Mode = 0; Mode < 3; ++Mode)
 	{
-		Character->SetBase(nullptr);
+		Character->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
 		SettleCamera();
 		const float NormalDistance = Boom->TargetArmLength;
 		const float NormalFOV = Camera->FieldOfView;
@@ -105,7 +105,7 @@ bool FTunaSweeperTrainCameraTest::RunTest(const FString& Parameters)
 		const float PausedDistance = Boom->TargetArmLength;
 		ReachCruise();
 		SettleCamera();
-		Character->SetBase(nullptr);
+		Character->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
 		Character->Tick(1.0f / 60.0f);
 		TestTrue(TEXT("Leaving a moving train blends toward normal distance"), Boom->TargetArmLength > NormalDistance && Boom->TargetArmLength < MovingModeDistance);
 		SettleCamera();

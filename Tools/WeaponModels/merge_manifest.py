@@ -13,7 +13,7 @@ for name in ("SMG", "AR", "Pistol"):
 first = families[0]
 manifest = {
     "collection": "TunaWeaponCollection",
-    "engine": "Unreal Engine 5.7",
+    "engine": "Unreal Engine 5.8",
     "additive_only": True,
     "axis_contract": first["axis_contract"],
     "unit_contract": first["unit_contract"],

@@ -1,4 +1,4 @@
-"""Read-only saved BP and placement checks; run using UE 5.7 PythonScript commandlet."""
+"""Read-only saved BP and placement checks; run using UE 5.8 PythonScript commandlet."""
 from pathlib import Path
 import json, math
 import unreal

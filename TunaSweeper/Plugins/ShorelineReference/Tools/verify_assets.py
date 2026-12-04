@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 verification. Writes reports under project Saved only."""
+"""Read-only UE 5.8 verification. Writes reports under project Saved only."""
 import hashlib
 import json
 import math

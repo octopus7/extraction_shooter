@@ -1,4 +1,4 @@
-"""UE 5.7: import into the unique folder; BUSH_SPARSE_VERIFY_ONLY=1 reloads."""
+"""UE 5.8: import into the unique folder; BUSH_SPARSE_VERIFY_ONLY=1 reloads."""
 from pathlib import Path
 import unreal,json,os,itertools
 ROOT=Path(__file__).resolve().parents[3]

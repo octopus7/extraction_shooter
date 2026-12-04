@@ -19,7 +19,7 @@
 
 ## 3. 빌드와 산출물 검증
 
-- UE 5.7로 패키징한다. `RunUAT BuildCookRun`은 AppData 로그·캐시 쓰기를 위해 처음부터 escalated 권한으로 실행한다.
+- UE 5.8로 패키징한다. Steam 배포 대상은 본편 Shipping이며 데모 패키징은 종료했다. `RunUAT BuildCookRun`은 AppData 로그·캐시 쓰기를 위해 처음부터 escalated 권한으로 실행한다.
 - 기본은 대상 스크립트의 전체 빌드·쿡·패키징이다. 코드/설정만 변경했고 동일 타겟의 유효한 쿡 결과가 있을 때만 `-skipcook`을 사용한다. 콘텐츠·맵·데이터셋 또는 쿡에 영향을 주는 설정을 변경했다면 다시 쿡한다.
 - 최종 UAT `BUILD SUCCESSFUL`과 `ExitCode=0`을 확인한다. 패키징된 실제 실행 파일이 최신 컴파일 산출물과 일치하는지 확인한다.
 - Demo는 `TunaSweeper/BuildScripts/BuildFlavorData.ps1 -Mode VerifyDemo -ArchiveDirectory <해당 아카이브 경로>`를 실행하고 통과 여부를 확인한다. 배포 대상 맵과 데이터셋이 맞는지 확인한다.

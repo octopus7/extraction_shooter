@@ -69,7 +69,7 @@ JSON 스폰에서는 `visual_mesh`, `visual_material`, `visual_scale`, `visual_r
 & Tools/MemoStorageDevice/run_unreal.ps1 -Mode Verify
 ```
 
-UE 실행에는 빌드된 TunaSweeperEditor 모듈과 UE 5.7이 필요하다. 명령행에서만 Python/EditorScripting 플러그인을 켜며 `.uproject`는 바꾸지 않는다. FBX는 legacy importer를 명시하고 크기 보정 없이 1.0으로 임포트한다. DDC는 작업트리 내 폴더와 엔진의 `InstalledNoZenLocalFallback`을 사용한다.
+UE 실행에는 빌드된 TunaSweeperEditor 모듈과 UE 5.8이 필요하다. 명령행에서만 Python/EditorScripting 플러그인을 켜며 `.uproject`는 바꾸지 않는다. FBX는 legacy importer를 명시하고 크기 보정 없이 1.0으로 임포트한다. DDC는 작업트리 내 폴더와 엔진의 `InstalledNoZenLocalFallback`을 사용한다.
 
 UE 시작 시 기존 Niagara `NE_PostProcess`의 Typed Element Registry ensure가 관찰되었다. 이 오류는 모델 생성 전 읽기 전용 조사에서도 발생했으며 명령행 종료 코드를 1로 만든다. 래퍼는 이를 성공으로 숨기지 않는다. Python 완료 표시·새 검증 JSON과 프로세스 종료 코드는 구분해서 확인한다. 실행 로그는 `TunaSweeper/Saved/MemoDevice_*.log`에 있다.
 

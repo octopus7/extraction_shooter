@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 verification of the saved game assets and assembled tutorial map."""
+"""Read-only UE 5.8 verification of the saved game assets and assembled tutorial map."""
 from collections import Counter
 import hashlib
 import json

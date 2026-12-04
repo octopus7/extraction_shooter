@@ -1,4 +1,4 @@
-"""UE 5.7 asset import / fresh-process reload. Saves only GrassSparse assets."""
+"""UE 5.8 asset import / fresh-process reload. Saves only GrassSparse assets."""
 import unreal, json, os, hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3];OUT=ROOT/'TunaSweeper/SourceArt/Environment/ForestProps/GrassSparse'

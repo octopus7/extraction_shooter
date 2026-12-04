@@ -50,9 +50,9 @@ exit $LASTEXITCODE
     Write-Fixture 'BuildScripts/BuildFlavorData.ps1' "throw 'PREPARE_REACHED'"
     Copy-Item -LiteralPath $validator -Destination (Join-Path $fixture 'BuildScripts')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'QuestValidationStrings.psd1') -Destination (Join-Path $fixture 'BuildScripts')
-    $oldEngine = $env:UE_5_7_ROOT
+    $oldEngine = $env:UE_5_8_ROOT
     try {
-        $env:UE_5_7_ROOT = Join-Path $fixture 'FakeUE'
+        $env:UE_5_8_ROOT = Join-Path $fixture 'FakeUE'
         foreach ($bat in Get-ChildItem (Join-Path $PSScriptRoot '../BatchScripts/Package*.bat')) {
             Write-Fixture ('BatchScripts/' + $bat.Name) (Get-Content -LiteralPath $bat.FullName -Raw)
             $output = & cmd.exe /d /c (Join-Path $fixture ('BatchScripts/' + $bat.Name)) 2>&1 | Out-String
@@ -68,7 +68,23 @@ exit $LASTEXITCODE
                 throw "Packaging pass-through failed for $($bat.Name): $output"
             }
         }
-    } finally { $env:UE_5_7_ROOT = $oldEngine }
+        Write-Fixture 'FakeUE/Engine/Build/BatchFiles/RunUAT.bat' "@exit /b 0`n"
+        Write-Fixture 'FakeUE/Engine/Binaries/Win64/UnrealPak.exe' ''
+        Write-Fixture 'BuildScripts/ValidateSteamFullLootClasses.ps1' @'
+param($PackageRoot, $UnrealPak)
+if (-not (Test-Path -LiteralPath $UnrealPak -PathType Leaf)) { throw "Missing UnrealPak: $UnrealPak" }
+Write-Output 'UNREALPAK_FOUND'
+'@
+        Write-Fixture 'BuildScripts/ValidateMovementCheatPackage.ps1' 'param($PackageRoot)'
+        $steamFull = Join-Path $fixture 'BatchScripts/PackageTunaSweeperSteamFullWin64.bat'
+        foreach ($root in @('FakeUE', 'FakeUE/Engine')) {
+            $env:UE_5_8_ROOT = Join-Path $fixture $root
+            $output = & cmd.exe /d /c $steamFull 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0 -or -not $output.Contains('UNREALPAK_FOUND')) {
+                throw "Steam Full UnrealPak lookup failed for ${root}: $output"
+            }
+        }
+    } finally { $env:UE_5_8_ROOT = $oldEngine }
     Write-Output 'PASS: translation validation, missing Import-PowerShellDataFile compatibility, and all four BAT preflight guards.'
 } finally {
     $resolved = [IO.Path]::GetFullPath($fixture)

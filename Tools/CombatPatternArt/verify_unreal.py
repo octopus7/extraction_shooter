@@ -1,6 +1,6 @@
 """Read-only reload verification for the reusable combat-pattern art pack.
 
-Run with UE 5.7 -run=pythonscript -script=<absolute path to this file>.
+Run with UE 5.8 -run=pythonscript -script=<absolute path to this file>.
 No Unreal assets, actors, classes, or material graphs are created, edited, or
 saved. The only write is Art/CombatPatterns/Validation/unreal_verify.json.
 This verifier remains useful after the one-off import/generation code is removed.

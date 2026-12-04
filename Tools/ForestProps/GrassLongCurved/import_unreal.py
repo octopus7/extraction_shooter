@@ -1,4 +1,4 @@
-"""Import/reload only /Game/Nature/ForestProps/GrassLongCurved in UE 5.7.
+"""Import/reload only /Game/Nature/ForestProps/GrassLongCurved in UE 5.8.
 Set GRASS_LONG_VERIFY_ONLY=1 to check saved assets in a fresh process.
 """
 import unreal, json, os, hashlib, itertools

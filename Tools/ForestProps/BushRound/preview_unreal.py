@@ -1,4 +1,4 @@
-"""Reload uassets in UE 5.7 with an RHI; capture an unsaved review world."""
+"""Reload uassets in UE 5.8 with an RHI; capture an unsaved review world."""
 import unreal,time,json,traceback
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]

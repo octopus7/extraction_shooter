@@ -52,7 +52,7 @@ ATunaSweeperATVActor* ATunaSweeperSpecialVehicleSpawner::SpawnVehicle()
 	Params.Owner = this;
 	Params.OverrideLevel = GetLevel();
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-	Params.CustomPreSpawnInitalization = [this](AActor* Actor)
+	Params.CustomPreSpawnInitialization = [this](AActor* Actor)
 	{
 		CastChecked<ATunaSweeperATVActor>(Actor)->FuelSessionId = GetFName();
 	};

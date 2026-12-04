@@ -1,6 +1,6 @@
 # 마을 철로 검증
 
-저장된 `/Game/MainRaid/RaidVillage`를 새 UE 5.7 에디터 프로세스에서 읽기 전용으로 검사한다. 맵이나 에셋을 저장하지 않으며 전후 맵 SHA-256을 비교한다.
+저장된 `/Game/MainRaid/RaidVillage`를 새 UE 5.8 에디터 프로세스에서 읽기 전용으로 검사한다. 맵이나 에셋을 저장하지 않으며 전후 맵 SHA-256을 비교한다.
 
 ```powershell
 ./Tools/LoopRailLayout/run_verify.ps1

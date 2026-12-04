@@ -23,13 +23,13 @@ if($Render){
     }
     $taskHashes | ConvertTo-Json | Set-Content "$taskRoot/TunaSweeper/SourceArt/Environment/ForestProps/GrassLongCurved/unreal_preview_package_hashes.json" -Encoding utf8
     $taskProject="$taskPreview/GrassLongCurvedPreview.uproject"
-    '{"FileVersion":3,"EngineAssociation":"5.7","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content $taskProject -Encoding utf8
+    '{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content $taskProject -Encoding utf8
 }
 $taskStart=Get-Date
 try {
     $env:GRASS_LONG_VERIFY_ONLY=if($VerifyOnly){'1'}else{'0'}
     [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath',"$taskRoot/TunaSweeper/DerivedDataCache/GrassLongCurved")
-    & 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' $taskProject `
+    & 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' $taskProject `
       '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities' `
       '-unattended' @taskRhi '-nosplash' '-nosound' '-stdout' '-NoZenAutoLaunch' `
       '-DDC=InstalledNoZenLocalFallback' "-LocalDataCachePath=$taskRoot/TunaSweeper/DerivedDataCache/GrassLongCurved" `

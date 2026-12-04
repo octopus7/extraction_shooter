@@ -4,7 +4,7 @@
 
 ## 실행 계약
 
-UE 5.7의 빌드된 TunaSweeperEditor 모듈과 프로젝트 데이터가 필요합니다. 일반 패키징 게임에 포함되는 기능은 아닙니다. 읽기는 게임 실행 상태와 무관하게 가능하지만, 수정은 게임/PIE 종료 상태에서 수행합니다. 커맨드렛은 gameplay GameInstance를 초기화하지 않습니다.
+UE 5.8의 빌드된 TunaSweeperEditor 모듈과 프로젝트 데이터가 필요합니다. 일반 패키징 게임에 포함되는 기능은 아닙니다. 읽기는 게임 실행 상태와 무관하게 가능하지만, 수정은 게임/PIE 종료 상태에서 수행합니다. 커맨드렛은 gameplay GameInstance를 초기화하지 않습니다.
 
 `-run=TunaSweeperEditor.TunaSweeperSaveTool`처럼 모듈명을 반드시 포함합니다. 이 프로젝트의 Editor 모듈은 PostEngineInit에 로드되므로 짧은 `-run=TunaSweeperSaveTool`만으로는 클래스를 찾지 못합니다.
 
@@ -13,7 +13,7 @@ UE 5.7의 빌드된 TunaSweeperEditor 모듈과 프로젝트 데이터가 필요
 3. 종료 코드와 응답 JSON의 `ok`를 함께 검사합니다. stdout은 Unreal 로그이므로 JSON으로 해석하지 않습니다.
 
 ```powershell
-$engine = 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$engine = 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $project = 'D:/github/extraction_shooter/TunaSweeper/TunaSweeper.uproject'
 & $engine $project -run=TunaSweeperEditor.TunaSweeperSaveTool `
   '-Request=D:/temp/save-request.json' '-Response=D:/temp/save-response-new.json' `

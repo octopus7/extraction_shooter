@@ -1,7 +1,7 @@
 param([ValidateSet('Audit','Import','Verify')][string]$Mode='Import', [switch]$LowPoly)
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$taskEngine = 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$taskEngine = 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $taskScript = if ($Mode -eq 'Audit') { 'audit_existing.py' } else { 'import_unreal.py' }
 $taskPreviousVerify = $env:MEMO_VERIFY_ONLY
 $taskPreviousLow = $env:MEMO_LOW_POLY

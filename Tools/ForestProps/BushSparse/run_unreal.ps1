@@ -6,7 +6,7 @@ $taskProject = Join-Path $taskAudit 'BushSparseAudit.uproject'
 $taskSourceContent = Join-Path $taskAudit 'Content/Nature/ForestProps/BushSparse'
 $taskDestination = Join-Path $taskRoot 'TunaSweeper/Content/Nature/ForestProps/BushSparse'
 New-Item -ItemType Directory -Force -Path $taskAudit, $taskSourceContent | Out-Null
-'{"FileVersion":3,"EngineAssociation":"5.7","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content -LiteralPath $taskProject -Encoding UTF8
+'{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]}' | Set-Content -LiteralPath $taskProject -Encoding UTF8
 $taskNames = @('SM_BushSparse.uasset','M_BushSparse.uasset','T_BushSparse_Palette.uasset')
 if ($VerifyOnly) {
     foreach ($taskName in $taskNames) { Copy-Item -LiteralPath (Join-Path $taskDestination $taskName) -Destination (Join-Path $taskSourceContent $taskName) -Force }
@@ -16,7 +16,7 @@ $taskPrevious = $env:BUSH_SPARSE_VERIFY_ONLY
 $taskStarted = Get-Date
 try {
     $env:BUSH_SPARSE_VERIFY_ONLY = if ($VerifyOnly) { '1' } else { '0' }
-    & 'C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' $taskProject `
+    & 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' $taskProject `
       '-run=pythonscript' "-script=$PSScriptRoot/import_unreal.py" '-unattended' '-nullrhi' '-nosplash' '-nosound' '-stdout' `
       '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.SyncToBrowser=0' `
       '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0' `

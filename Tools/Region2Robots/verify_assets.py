@@ -1,4 +1,4 @@
-"""UE5.7 read-only asset/map verification for faction cats and Region2 robots.
+"""UE5.8 read-only asset/map verification for faction cats and Region2 robots.
 
 Run in a coordinated fresh normal editor with -ExecutePythonScript. Only writes
 Saved/Region2Work/asset_validation.json. Temporary actor instances in a new unsaved

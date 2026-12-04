@@ -1,4 +1,4 @@
-"""UE 5.7 D3D12 review capture. Changes transient objects only; never saves assets.
+"""UE 5.8 D3D12 review capture. Changes transient objects only; never saves assets.
 
 Run with -ExecutePythonScript, -RenderOffscreen, -dx12 and -sm6.
 Outputs go to Saved/ShorelineReferenceWork/Review; fixed shader time is deliberate.
@@ -34,7 +34,7 @@ def export_frame(world, render_target, name):
 
 before = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
           for p in (ROOT / 'Content').rglob('*') if p.is_file()}
-report = {'status': 'running', 'renderer': 'UE5.7 D3D12 SM6 SceneCapture2D',
+report = {'status': 'running', 'renderer': 'UE5.8 D3D12 SM6 SceneCapture2D',
           'sequence_seconds': 20, 'sequence_fps': 12, 'captures': []}
 try:
     world = u.EditorLoadingAndSavingUtils.load_map(BASE + '/Maps/L_ShorelineReferenceIsland')

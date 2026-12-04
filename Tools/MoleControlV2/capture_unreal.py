@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 rendered-viewport QA in a dedicated editor process.
+"""Read-only UE 5.8 rendered-viewport QA in a dedicated editor process.
 
 Launch only after importing the MoleControlV2 assets. Example arguments for a
 new UnrealEditor.exe process (not a commandlet and never with -NullRHI):

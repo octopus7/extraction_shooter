@@ -40,7 +40,7 @@ Blender 실행 예:
 & 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe' -b --factory-startup -t 4 --python-exit-code 1 --python 'Tools/InteriorAdditions/build_kitchen.py'
 ```
 
-`verify_fbx.py`는 새 Blender 프로세스에서 FBX를 다시 열어 치수·피벗·UV·재질·삼각형·충돌을 확인한다. `verify_unreal.py`는 새 UE 5.7 프로세스에서 저장된 에셋과 기존 Agit/맵 해시를 읽기 전용으로 검사한다. 검증 JSON은 SourceArt 루트에 보존한다. UE 실행은 AppData DDC 쓰기 권한이 필요하다.
+`verify_fbx.py`는 새 Blender 프로세스에서 FBX를 다시 열어 치수·피벗·UV·재질·삼각형·충돌을 확인한다. `verify_unreal.py`는 새 UE 5.8 프로세스에서 저장된 에셋과 기존 Agit/맵 해시를 읽기 전용으로 검사한다. 검증 JSON은 SourceArt 루트에 보존한다. UE 실행은 AppData DDC 쓰기 권한이 필요하다.
 
 UE 에디터용 일회성 임포터와 실행 래퍼는 에셋과 함께 검증·커밋한 다음 즉시 제거하고 다음 커밋에 기록한다. 이후에는 저장된 `.uasset`/`.umap`을 사용한다. 해당 임포터는 Git 이력으로만 확인한다.
 

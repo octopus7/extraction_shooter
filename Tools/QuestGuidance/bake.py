@@ -1,4 +1,4 @@
-"""Rebake authored quest guidance coordinates using UE 5.7 -run=pythonscript -script=<this file>.
+"""Rebake authored quest guidance coordinates using UE 5.8 -run=pythonscript -script=<this file>.
 
 This only reads map packages. Raid anchors and loot contents are resolved against the
 active gameplay dataset at runtime so the bake contains no quest definitions.

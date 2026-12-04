@@ -1,4 +1,4 @@
-"""Read-only UE 5.7 asset/configuration/placement validation. Never saves packages."""
+"""Read-only UE 5.8 asset/configuration/placement validation. Never saves packages."""
 import json
 import time
 import traceback

@@ -1,4 +1,4 @@
-"""Read-only fresh-process UE 5.7 validation; retained after importer removal."""
+"""Read-only fresh-process UE 5.8 validation; retained after importer removal."""
 from pathlib import Path
 import hashlib
 import json
