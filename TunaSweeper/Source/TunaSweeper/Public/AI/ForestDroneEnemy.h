@@ -7,6 +7,7 @@ class AForestDroneLaserPod;
 class UBoxComponent;
 class UChildActorComponent;
 class UParticleSystemComponent;
+class UProceduralMeshComponent;
 class UStaticMesh;
 
 UCLASS(Blueprintable)
@@ -35,6 +36,8 @@ protected:
 	TObjectPtr<UChildActorComponent> WeaponPodMount;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Drone|Crash")
 	TObjectPtr<UParticleSystemComponent> CrashSparks;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Drone|Crash")
+	TObjectPtr<UProceduralMeshComponent> CrashDischarge;
 
 	/** Replacing the class also replaces the visual, muzzle, and firing behavior. */
 	UPROPERTY(EditDefaultsOnly, Category = "Drone")
@@ -47,6 +50,7 @@ protected:
 private:
 	void UpdateFlight(float DeltaSeconds);
 	void UpdateCrash(float DeltaSeconds);
+	void UpdateCrashDischarge();
 	void EmitCrashSmoke();
 	void FinishCrash(const FHitResult* GroundHit);
 	bool CanEngage(const AActor* Target, const AForestDroneLaserPod& Pod) const;
@@ -61,5 +65,6 @@ private:
 	float CrashHeading = 0.f;
 	float CrashSeconds = 0.f;
 	float NextSmokeTime = 0.f;
+	int32 LastDischargeStrike = INDEX_NONE;
 	bool bCrashing = false;
 };

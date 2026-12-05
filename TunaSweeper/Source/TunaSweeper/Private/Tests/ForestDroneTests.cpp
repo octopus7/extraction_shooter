@@ -18,6 +18,7 @@
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "ProceduralMeshComponent.h"
 #include "Weapon/TunaSweeperProjectile.h"
 #include "Weapon/TunaSweeperWeapon.h"
 
@@ -179,8 +180,12 @@ bool FForestDroneCrashTest::RunTest(const FString& Parameters)
 		return Count;
 	};
 	FVector ImpactLocation = FVector::ZeroVector;
+	auto* Discharge = FindObjectFast<UProceduralMeshComponent>(Drone, TEXT("CrashDischarge"));
+	if (!TestNotNull(TEXT("The airframe owns the discharge mesh"), Discharge)) return false;
+	TestEqual(TEXT("A healthy drone has no electrical arcs"), Discharge->GetNumSections(), 0);
 	Drone->TakeDamage(1.f, FDamageEvent(), nullptr, nullptr);
 	TestFalse(TEXT("A nonlethal hit leaves the drone in flight"), Drone->IsDead());
+	TestEqual(TEXT("A nonlethal hit does not start the discharge"), Discharge->GetNumSections(), 0);
 	Drone->TakeDamage(1000.f, FDamageEvent(), nullptr, nullptr);
 	if (!TestTrue(TEXT("The wreck remains in flight after a lethal hit"), IsValid(Drone))) return false;
 	TestTrue(TEXT("Death is already registered during the fall"),
@@ -192,6 +197,33 @@ bool FForestDroneCrashTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Electrical sparks are assigned to the falling airframe"), Sparks && Sparks->Template);
 	TActorIterator<AForestDroneSmokePuff> FirstSmoke(World);
 	if (!TestTrue(TEXT("The damaged motor immediately releases smoke"), bool(FirstSmoke))) return false;
+	const FProcMeshSection* FirstStrike = Discharge->GetProcMeshSection(0);
+	if (!TestNotNull(TEXT("Blue arcs appear with the first smoke before the next tick"), FirstStrike)) return false;
+	auto* ArcGlow = Cast<UMaterialInstanceDynamic>(Discharge->GetMaterial(0));
+	TestTrue(TEXT("The discharge uses a bright additive render material"),
+		ArcGlow && ArcGlow->GetBlendMode() == BLEND_Additive && ArcGlow->K2_GetScalarParameterValue(TEXT("Intensity")) > 2.f);
+	FBox BlueBounds(ForceInit);
+	int32 FirstBrightVertices = 0;
+	for (const FProcMeshVertex& Vertex : FirstStrike->ProcVertexBuffer)
+		if (Vertex.Color.A >= 120 && Vertex.Color.B > 2 * Vertex.Color.G && Vertex.Color.G > Vertex.Color.R)
+		{
+			BlueBounds += Vertex.Position;
+			++FirstBrightVertices;
+		}
+	TestTrue(TEXT("Bright blue arcs span both motors, the upper deck and the lower chassis"),
+		BlueBounds.IsValid && BlueBounds.Min.X <= -48 && BlueBounds.Max.X >= 48 &&
+		BlueBounds.Min.Y <= -52 && BlueBounds.Max.Y >= 52 && BlueBounds.Min.Z <= -12 && BlueBounds.Max.Z >= 24);
+	TestTrue(TEXT("The discharge is collisionless and fixed directly to the body"),
+		!FirstStrike->bEnableCollision && Discharge->GetCollisionEnabled() == ECollisionEnabled::NoCollision &&
+		Discharge->GetAttachParent() && Discharge->GetAttachParent()->GetFName() == TEXT("DroneBody"));
+	auto GeometryHash = [](const FProcMeshSection& Section)
+	{
+		uint32 Hash = 0;
+		for (const FProcMeshVertex& Vertex : Section.ProcVertexBuffer)
+			Hash = HashCombineFast(Hash, GetTypeHash(Vertex.Position));
+		return Hash;
+	};
+	const uint32 FirstStrikeHash = GeometryHash(*FirstStrike);
 	AForestDroneSmokePuff* FirstPuff = *FirstSmoke;
 	const FVector FirstOrigin = FirstPuff->GetActorLocation();
 	const auto* Billboard = FirstPuff->FindComponentByClass<UMaterialBillboardComponent>();
@@ -212,6 +244,19 @@ bool FForestDroneCrashTest::RunTest(const FString& Parameters)
 		AdvanceSmoke(1.f / 60.f);
 		static_cast<AActor*>(Drone)->Tick(1.f / 60.f);
 		if (!IsValid(Drone)) break;
+		if (Frame == 8)
+		{
+			const FProcMeshSection* NextStrike = Discharge->GetProcMeshSection(0);
+			TestTrue(TEXT("The electrical paths change while following the banking airframe"),
+				NextStrike && GeometryHash(*NextStrike) != FirstStrikeHash &&
+				Discharge->GetComponentQuat().Equals(Drone->GetActorQuat(), 0.001f));
+			int32 NextBrightVertices = 0;
+			if (NextStrike)
+				for (const FProcMeshVertex& Vertex : NextStrike->ProcVertexBuffer)
+					NextBrightVertices += Vertex.Color.A >= 120;
+			TestTrue(TEXT("After the first discharge some routes go dark while others still spark"),
+				NextBrightVertices > 0 && NextBrightVertices < FirstBrightVertices * .65f);
+		}
 		if (Frame == 35)
 		{
 			int32 PuffCount = 0;
@@ -238,6 +283,7 @@ bool FForestDroneCrashTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("The damaged airframe banks then dives nose-first"), bBanked && bDived);
 	TestFalse(TEXT("Ground contact removes the drone"), IsValid(Drone));
+	TestTrue(TEXT("Ground contact ends the electrical discharge"), !IsValid(Discharge) || Discharge->GetNumSections() == 0);
 	TestEqual(TEXT("Exactly one barrel presentation appears"), CountExplosions(ImpactLocation), 1);
 	TestTrue(TEXT("The explosion is on the actual raised floor"), FMath::IsNearlyEqual(ImpactLocation.Z, 420.0, 2.0));
 	TestEqual(TEXT("The crash explosion is visual and does not damage bystanders"), Nearby->GetHealth(), NearbyHealth);

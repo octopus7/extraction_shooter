@@ -13,11 +13,14 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "ProceduralMeshComponent.h"
 #include "Sound/SoundBase.h"
 #include "Subsystem/TunaSweeperFactionSubsystem.h"
 #include "TunaSweeperCollisionChannels.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Weapon/ForestDroneLaserPod.h"
 
 namespace
@@ -114,6 +117,17 @@ AForestDroneEnemy::AForestDroneEnemy()
 	CrashSparks->SetRelativeScale3D(FVector(1.f));
 	CrashSparks->SetAutoActivate(false);
 	CrashSparks->SetCanEverAffectNavigation(false);
+
+	CrashDischarge = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("CrashDischarge"));
+	CrashDischarge->SetupAttachment(DroneBody);
+	CrashDischarge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CrashDischarge->SetGenerateOverlapEvents(false);
+	CrashDischarge->SetCanEverAffectNavigation(false);
+	CrashDischarge->SetCastShadow(false);
+	CrashDischarge->SetReceivesDecals(false);
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> ArcGlow(
+		TEXT("/Game/Characters/CombatPatterns/Materials/M_CP_Glow.M_CP_Glow"));
+	CrashDischarge->SetMaterial(0, ArcGlow.Object);
 }
 
 void AForestDroneEnemy::OnConstruction(const FTransform& Transform)
@@ -295,6 +309,7 @@ void AForestDroneEnemy::StartDeathSequence()
 	CrashVelocity = GetCharacterMovement()->GetLastUpdateVelocity() * 0.5f + GetActorForwardVector() * 80.f;
 	CrashVelocity.Z = 18.f;
 	EmitCrashSmoke();
+	UpdateCrashDischarge();
 	NextSmokeTime = CrashSmokeInterval;
 	CrashSparks->ActivateSystem(true);
 }
@@ -354,11 +369,13 @@ void AForestDroneEnemy::UpdateCrash(float DeltaSeconds)
 		else if (CrashSeconds >= 8.f)
 			FinishCrash(nullptr); // Falling out of the level has no impact effect.
 	}
+	if (bCrashing) UpdateCrashDischarge();
 }
 
 void AForestDroneEnemy::FinishCrash(const FHitResult* GroundHit)
 {
 	bCrashing = false;
+	CrashDischarge->ClearAllMeshSections();
 	CrashSparks->DeactivateSystem();
 	if (GroundHit)
 	{
