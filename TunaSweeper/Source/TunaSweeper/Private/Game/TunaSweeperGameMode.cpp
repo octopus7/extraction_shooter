@@ -4,6 +4,9 @@
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Player/TunaSweeperPlayerController.h"
 #include "Subsystem/TunaSweeperRaidArrivalSubsystem.h"
+#if WITH_EDITOR
+#include "Subsystem/TunaSweeperRaidPlacementSubsystem.h"
+#endif
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
@@ -14,6 +17,22 @@ ATunaSweeperGameMode::ATunaSweeperGameMode()
 	DefaultPawnClass = ATunaSweeperTopDownCharacter::StaticClass();
 	PlayerControllerClass = ATunaSweeperPlayerController::StaticClass();
 }
+
+#if WITH_EDITOR
+void ATunaSweeperGameMode::StartPlay()
+{
+	Super::StartPlay();
+	// Direct PIE duplicates the open map without broadcasting PostLoadMapWithWorld.
+	UWorld* World = GetWorld();
+	if (World->WorldType == EWorldType::PIE)
+	{
+		if (auto* Placement = UGameInstance::GetSubsystem<UTunaSweeperRaidPlacementSubsystem>(GetGameInstance()))
+		{
+			Placement->EnsureRaidPlacementActorsSpawnedForWorld(World);
+		}
+	}
+}
+#endif
 
 AActor* ATunaSweeperGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {

@@ -32,8 +32,10 @@ void ATunaSweeperTopDownCharacter::SetAimWorldHit(const FVector& WorldPoint, con
 	}
 
 	const auto* Hopper = Cast<ATunaSweeperHopperEnemyCharacter>(HitActor);
+	const auto* Enemy = Cast<ATunaSweeperEnemyCharacter>(HitActor);
 	if ((Hopper && !Hopper->IsDead() && Hopper->GetMechHealth() > 0 && HitComponent->ComponentHasTag(TEXT("HopperMechHitBox"))) ||
-		ACompactVRTutorialRabbitEnemy::IsChassisCursorHit(HitActor, HitComponent))
+		ACompactVRTutorialRabbitEnemy::IsChassisCursorHit(HitActor, HitComponent) ||
+		(Enemy && !Enemy->IsDead() && Enemy->UsesElevatedCursorAim()))
 	{
 		SetAimWorldPoint(AimHit.ImpactPoint);
 	}

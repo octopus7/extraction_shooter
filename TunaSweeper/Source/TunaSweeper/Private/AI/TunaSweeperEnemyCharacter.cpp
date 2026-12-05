@@ -418,7 +418,7 @@ void ATunaSweeperEnemyCharacter::ApplyVoxelVisualMeshes()
 
 void ATunaSweeperEnemyCharacter::InitializeEnemyWeaponRuntime()
 {
-	if (bEnemyWeaponRuntimeInitialized || UsesMeleeAttack())
+	if (!bUsesItemWeapon || bEnemyWeaponRuntimeInitialized || UsesMeleeAttack())
 	{
 		return;
 	}
@@ -1340,6 +1340,11 @@ void ATunaSweeperEnemyCharacter::HandleDeath(AController* KillerController, AAct
 	}
 
 	PendingDeathDamageCauser = DamageCauser;
+	StartDeathSequence();
+}
+
+void ATunaSweeperEnemyCharacter::StartDeathSequence()
+{
 	// Start the death Niagara in the same frame as the ragdoll/dissolve presentation.
 	SpawnDeathNiagaraEffect();
 	if (!TryStartDeathRagdoll())

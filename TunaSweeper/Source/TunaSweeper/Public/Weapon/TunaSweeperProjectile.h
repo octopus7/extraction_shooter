@@ -112,6 +112,8 @@ protected:
 	FVector PreviousNearMissCheckLocation = FVector::ZeroVector;
 	bool bHasAimIntentWorldPoint = false;
 	bool bNearMissReported = false;
+	/** Solid energy pulses dissipate on friendly and invulnerable actors without dealing damage. */
+	bool bStopsOnProtectedActors = false;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projectile")
 	float LifeSeconds = 3.0f;

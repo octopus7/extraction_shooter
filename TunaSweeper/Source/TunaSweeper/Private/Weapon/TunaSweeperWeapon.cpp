@@ -199,7 +199,9 @@ namespace
 	{
 		const auto* Hopper = Cast<ATunaSweeperHopperEnemyCharacter>(AimTarget);
 		const auto* Compact = Cast<ACompactVRTutorialRabbitEnemy>(AimTarget);
-		if (bHasAimWorldPoint && ((Hopper && !Hopper->IsDead() && Hopper->GetMechHealth() > 0) || (Compact && !Compact->IsDead())))
+		const auto* Enemy = Cast<ATunaSweeperEnemyCharacter>(AimTarget);
+		if (bHasAimWorldPoint && ((Hopper && !Hopper->IsDead() && Hopper->GetMechHealth() > 0) ||
+			(Compact && !Compact->IsDead()) || (Enemy && !Enemy->IsDead() && Enemy->UsesElevatedCursorAim())))
 		{
 			const FVector ToImpact = (AimWorldPoint - MuzzleWorldLocation).GetSafeNormal();
 			if (!ToImpact.IsNearlyZero()) return ToImpact;
@@ -707,9 +709,12 @@ bool ATunaSweeperWeapon::FireWithAimIntent(
     const bool bMechAim=Mech && !Mech->IsDead() && Mech->GetMechHealth()>0 && bHasAimIntentWorldPoint &&
         AimIntentComponent && AimIntentComponent->GetOwner()==Mech && AimIntentComponent->ComponentHasTag(TEXT("HopperMechHitBox"));
 	const bool bCompactAim = bHasAimIntentWorldPoint && ACompactVRTutorialRabbitEnemy::IsChassisCursorHit(AimIntentActor, AimIntentComponent);
-	const bool bAimAtImpact = bMechAim || bCompactAim;
+	const auto* Enemy = Cast<ATunaSweeperEnemyCharacter>(AimIntentActor);
+	const bool bElevatedAim = bHasAimIntentWorldPoint && Enemy && !Enemy->IsDead() && Enemy->UsesElevatedCursorAim() &&
+		AimIntentComponent && AimIntentComponent->GetOwner() == Enemy;
+	const bool bAimAtImpact = bMechAim || bCompactAim || bElevatedAim;
 	const FVector ShotDirection = ResolveWeaponAimDirection(
-		bCompactAim ? GetProjectileSpawnLocation() : SpawnLocation,
+		bCompactAim || bElevatedAim ? GetProjectileSpawnLocation() : SpawnLocation,
 		bAimAtImpact ? AimIntentWorldPoint : AimWorldPoint,
 		bAimAtImpact || bHasAimWorldPoint,
 		AimDirection,

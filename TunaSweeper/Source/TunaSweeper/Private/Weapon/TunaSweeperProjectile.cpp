@@ -125,7 +125,7 @@ void ATunaSweeperProjectile::BeginPlay()
 	ApplyProjectileCollisionDefaults();
 	IgnoreActor(GetOwner());
 	IgnoreActor(GetInstigator());
-	if (UWorld* World = GetWorld())
+	if (UWorld* World = GetWorld(); World && !bStopsOnProtectedActors)
 	{
 		if (UTunaSweeperFactionSubsystem* FactionSubsystem =
 			World->GetSubsystem<UTunaSweeperFactionSubsystem>())
@@ -517,7 +517,8 @@ void ATunaSweeperProjectile::HandleHit(
 			World->GetSubsystem<UTunaSweeperFactionSubsystem>();
 			FactionSubsystem && !FactionSubsystem->CanApplyCombatEffect(this, OtherActor))
 		{
-			IgnoreActor(OtherActor);
+			if (bStopsOnProtectedActors) Destroy();
+			else IgnoreActor(OtherActor);
 			return;
 		}
 	}
@@ -525,6 +526,12 @@ void ATunaSweeperProjectile::HandleHit(
 	if (const ATunaSweeperTopDownCharacter* TunaCharacter = Cast<ATunaSweeperTopDownCharacter>(OtherActor);
 		TunaCharacter && TunaCharacter->IsDamageInvulnerable())
 	{
+		if (bStopsOnProtectedActors)
+		{
+			if (!bNearMissReported) CheckPlayerNearMiss(PreviousNearMissCheckLocation, Hit.Location);
+			Destroy();
+			return;
+		}
 		if (GetWorld()->GetAuthGameMode<ATrailerGameMode>())
 		{
 			SpawnHitEffect(Hit, OtherActor, OtherComp);

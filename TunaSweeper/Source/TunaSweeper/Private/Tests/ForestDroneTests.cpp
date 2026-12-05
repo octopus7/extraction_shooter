@@ -1,0 +1,259 @@
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "AI/ForestDroneSmokePuff.h"
+#include "AI/TunaSweeperEnemyCharacter.h"
+#include "Component/TunaSweeperFactionComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/MaterialBillboardComponent.h"
+#include "Effect/TunaSweeperLocalExplosionEffectActor.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/ProjectileMovementComponent.h"
+#include "GameFramework/WorldSettings.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Particles/ParticleSystemComponent.h"
+#include "Weapon/TunaSweeperProjectile.h"
+#include "Weapon/TunaSweeperWeapon.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForestDroneCombatTest, "TunaSweeper.Enemy.ForestDrone.FlightAndPulse",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FForestDroneCombatTest::RunTest(const FString& Parameters)
+{
+	UClass* DroneClass = FindObject<UClass>(nullptr, TEXT("/Script/TunaSweeper.ForestDroneEnemy"));
+	if (!TestNotNull(TEXT("Raid profile resolves its native drone class"), DroneClass)) return false;
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	World->GetWorldSettings()->NotifyBeginPlay();
+	World->BeginPlay();
+	ON_SCOPE_EXIT
+	{
+		World->EndPlay(EEndPlayReason::Quit);
+		World->DestroyWorld(false);
+		GEngine->DestroyWorldContext(World);
+		World->RemoveFromRoot();
+	};
+	auto SpawnEnemy = [World](UClass* Class, FVector Location, uint8 Faction)
+	{
+		const FTransform Transform(Location);
+		auto* Enemy = World->SpawnActorDeferred<ATunaSweeperEnemyCharacter>(
+			Class, Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		Enemy->AutoPossessAI = EAutoPossessAI::Disabled;
+		Enemy->GetFactionComponent()->SetFactionId(Faction);
+		Enemy->FinishSpawning(Transform);
+		return Enemy;
+	};
+	auto MakeObstacle = [World](FVector Center, FVector Extent)
+	{
+		AActor* Actor = World->SpawnActor<AActor>();
+		auto* Box = NewObject<UBoxComponent>(Actor);
+		Actor->SetRootComponent(Box);
+		Box->SetBoxExtent(Extent);
+		Box->SetCollisionProfileName(TEXT("BlockAll"));
+		Box->SetWorldLocation(Center);
+		Box->RegisterComponent();
+		return Actor;
+	};
+	auto FindBolt = [World](AActor* Owner) -> ATunaSweeperProjectile*
+	{
+		for (TActorIterator<ATunaSweeperProjectile> It(World); It; ++It)
+			if (It->GetOwner() == Owner) return *It;
+		return nullptr;
+	};
+	auto FlyBolt = [this](ATunaSweeperProjectile* Bolt)
+	{
+		auto* Movement = Bolt->FindComponentByClass<UProjectileMovementComponent>();
+		const FVector Start = Bolt->GetActorLocation();
+		const FVector LaunchVelocity = Movement->Velocity;
+		TestTrue(TEXT("Projectile movement activates through the normal actor lifecycle"), Movement->IsActive());
+		for (int32 Frame = 0; Frame < 180 && IsValid(Bolt) && Movement->UpdatedComponent; ++Frame)
+			Movement->TickComponent(1.f / 60.f, LEVELTICK_All, nullptr);
+		if (IsValid(Bolt))
+			AddInfo(FString::Printf(TEXT("Remaining projectile %s launched at %s with velocity %s; finished at %s"),
+				*GetNameSafe(Bolt), *Start.ToString(), *LaunchVelocity.ToString(), *Bolt->GetActorLocation().ToString()));
+	};
+
+	MakeObstacle(FVector(0, 0, -50), FVector(2000, 2000, 50));
+	auto* Drone = SpawnEnemy(DroneClass, FVector(0, 0, 210), 10);
+	auto* Friend = SpawnEnemy(ATunaSweeperEnemyCharacter::StaticClass(), FVector(600, -500, 88), 10);
+	auto* Target = SpawnEnemy(ATunaSweeperEnemyCharacter::StaticClass(), FVector(800, 0, 88), 1);
+	TestEqual(TEXT("Drone flies independently of a ground navigation path"),
+		Drone->GetCharacterMovement()->MovementMode.GetValue(), MOVE_Flying);
+	TestFalse(TEXT("Friendly cannot trigger a shot"), Drone->FireProjectileAt(Friend));
+	Target->SetActorLocation(FVector(5000, 0, 88));
+	TestFalse(TEXT("Out-of-range hostile cannot trigger a shot"), Drone->FireProjectileAt(Target));
+	Target->SetActorLocation(FVector(800, 0, 88));
+	AActor* Wall = MakeObstacle(FVector(400, 0, 170), FVector(15, 120, 170));
+	TestFalse(TEXT("No shot through a blocking surface"), Drone->FireProjectileAt(Target));
+	Wall->SetActorEnableCollision(false);
+	const float InitialHealth = Target->GetHealth();
+	TestTrue(TEXT("Clear hostile in front triggers a shot"), Drone->FireProjectileAt(Target));
+	TestEqual(TEXT("Shot does not deal hitscan damage"), Target->GetHealth(), InitialHealth);
+	TestFalse(TEXT("Weapon cannot fire twice in the same instant"), Drone->FireProjectileAt(Target));
+	auto* FirstBolt = FindBolt(Drone);
+	if (!TestNotNull(TEXT("The shot has a traveling projectile"), FirstBolt)) return false;
+	Wall->SetActorEnableCollision(true);
+	FlyBolt(FirstBolt);
+	TestFalse(TEXT("A surface entering the shot's path consumes the bolt"), IsValid(FirstBolt));
+	TestEqual(TEXT("The wall shields the target"), Target->GetHealth(), InitialHealth);
+
+	auto* SecondDrone = SpawnEnemy(DroneClass, FVector(0, 500, 210), 10);
+	Target->SetActorLocation(FVector(800, 500, 88));
+	TestTrue(TEXT("Second drone fires toward the lower target"), SecondDrone->FireProjectileAt(Target));
+	auto* SecondBolt = FindBolt(SecondDrone);
+	if (!TestNotNull(TEXT("Unobstructed shot spawned"), SecondBolt)) return false;
+	FlyBolt(SecondBolt);
+	TestTrue(TEXT("The traveling bolt damages a hostile on impact"), Target->GetHealth() < InitialHealth);
+	TestFalse(TEXT("The hostile consumes the bolt"), IsValid(SecondBolt));
+
+	// The normal weapon aim plane is below the drone. A real cursor hit must elevate the shot.
+	const FVector Chassis = SecondDrone->GetActorLocation();
+	FHitResult Cursor;
+	if (!TestTrue(TEXT("The flying chassis receives the cursor trace"),
+		World->LineTraceSingleByChannel(Cursor, Chassis + FVector(0, 0, 300), Chassis - FVector(0, 0, 100),
+			ECC_Visibility) && Cursor.GetActor() == SecondDrone)) return false;
+	auto* Gun = World->SpawnActor<ATunaSweeperWeapon>(FVector(-500, 500, 80), FRotator::ZeroRotator);
+	const FVector PlaneAim(Chassis.X, Chassis.Y, 80);
+	TestTrue(TEXT("A firearm can target a hovering drone"), Gun->FireWithAimIntent(
+		FVector::ForwardVector, Target, NAME_None, NAME_None, NAME_None, 1.f, 0, 0.f, PlaneAim, true,
+		SecondDrone, Cursor.GetComponent(), Cursor.ImpactPoint, true));
+	auto* ReturnShot = FindBolt(Gun);
+	if (!TestNotNull(TEXT("The firearm spawned its projectile"), ReturnShot)) return false;
+	const float DroneHealth = SecondDrone->GetHealth();
+	FlyBolt(ReturnShot);
+	TestTrue(TEXT("The return shot reaches and damages the airborne chassis"), SecondDrone->GetHealth() < DroneHealth);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForestDroneCrashTest, "TunaSweeper.Enemy.ForestDrone.GroundImpact",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FForestDroneCrashTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	World->GetWorldSettings()->NotifyBeginPlay();
+	World->BeginPlay();
+	ON_SCOPE_EXIT
+	{
+		World->EndPlay(EEndPlayReason::Quit);
+		World->DestroyWorld(false);
+		GEngine->DestroyWorldContext(World);
+		World->RemoveFromRoot();
+	};
+	auto AddSurface = [World](FVector Center, FVector Extent)
+	{
+		AActor* Actor = World->SpawnActor<AActor>();
+		UBoxComponent* Surface = NewObject<UBoxComponent>(Actor);
+		Actor->SetRootComponent(Surface);
+		Surface->InitBoxExtent(Extent);
+		Surface->SetCollisionProfileName(TEXT("BlockAll"));
+		Surface->RegisterComponent();
+		Actor->SetActorLocation(Center);
+	};
+	AddSurface(FVector(0, 0, 380), FVector(1500, 1500, 40)); // floor at Z=420
+	AddSurface(FVector(116, 0, 650), FVector(12, 500, 230));
+	auto* Class = FindObject<UClass>(nullptr, TEXT("/Script/TunaSweeper.ForestDroneEnemy"));
+	if (!TestNotNull(TEXT("Drone class"), Class)) return false;
+	auto* Drone = World->SpawnActor<ATunaSweeperEnemyCharacter>(Class, FVector(0, 0, 630), FRotator::ZeroRotator);
+	auto* Nearby = World->SpawnActor<ATunaSweeperEnemyCharacter>(FVector(0, 100, 508), FRotator::ZeroRotator);
+	Nearby->GetFactionComponent()->SetFactionId(1);
+	const float NearbyHealth = Nearby->GetHealth();
+	auto CountExplosions = [World](FVector& LastLocation)
+	{
+		int32 Count = 0;
+		for (TActorIterator<ATunaSweeperLocalExplosionEffectActor> It(World); It; ++It)
+		{
+			LastLocation = It->GetActorLocation();
+			++Count;
+		}
+		return Count;
+	};
+	FVector ImpactLocation = FVector::ZeroVector;
+	Drone->TakeDamage(1.f, FDamageEvent(), nullptr, nullptr);
+	TestFalse(TEXT("A nonlethal hit leaves the drone in flight"), Drone->IsDead());
+	Drone->TakeDamage(1000.f, FDamageEvent(), nullptr, nullptr);
+	if (!TestTrue(TEXT("The wreck remains in flight after a lethal hit"), IsValid(Drone))) return false;
+	TestTrue(TEXT("Death is already registered during the fall"),
+		Drone->IsDead() && !Drone->GetFactionComponent()->CanBeCombatTarget());
+	TestFalse(TEXT("The falling drone cannot fire"), Drone->FireProjectileAt(Nearby));
+	TestEqual(TEXT("A second hit cannot process another kill"), Drone->TakeDamage(50.f, FDamageEvent(), nullptr, nullptr), 0.f);
+	TestEqual(TEXT("No barrel explosion at the lethal shot"), CountExplosions(ImpactLocation), 0);
+	const auto* Sparks = FindObjectFast<UParticleSystemComponent>(Drone, TEXT("CrashSparks"));
+	TestTrue(TEXT("Electrical sparks are assigned to the falling airframe"), Sparks && Sparks->Template);
+	TActorIterator<AForestDroneSmokePuff> FirstSmoke(World);
+	if (!TestTrue(TEXT("The damaged motor immediately releases smoke"), bool(FirstSmoke))) return false;
+	AForestDroneSmokePuff* FirstPuff = *FirstSmoke;
+	const FVector FirstOrigin = FirstPuff->GetActorLocation();
+	const auto* Billboard = FirstPuff->FindComponentByClass<UMaterialBillboardComponent>();
+	UMaterialInstanceDynamic* RenderMaterial = Billboard ? Cast<UMaterialInstanceDynamic>(Billboard->GetMaterial(0)) : nullptr;
+	if (!TestNotNull(TEXT("The world-space smoke billboard has its render material"), RenderMaterial)) return false;
+	TestTrue(TEXT("The smoke renderer uses the translucent project soot material"),
+		RenderMaterial->GetBlendMode() == BLEND_Translucent && RenderMaterial->GetMaterial()->GetFName() == TEXT("M_ForestDrone_CrashSmoke"));
+	auto AdvanceSmoke = [World](float DeltaSeconds)
+	{
+		for (TActorIterator<AForestDroneSmokePuff> It(World); It; ++It)
+			It->Tick(DeltaSeconds);
+	};
+
+	bool bBanked = false;
+	bool bDived = false;
+	for (int32 Frame = 0; Frame < 300 && IsValid(Drone); ++Frame)
+	{
+		AdvanceSmoke(1.f / 60.f);
+		static_cast<AActor*>(Drone)->Tick(1.f / 60.f);
+		if (!IsValid(Drone)) break;
+		if (Frame == 35)
+		{
+			int32 PuffCount = 0;
+			float Farthest = 0.f;
+			for (TActorIterator<AForestDroneSmokePuff> It(World); It; ++It)
+			{
+				++PuffCount;
+				Farthest = FMath::Max(Farthest, float(FVector::Dist2D(FirstOrigin, It->GetActorLocation())));
+			}
+			TestTrue(TEXT("Puffs mark several positions along the uncontrolled flight"), PuffCount >= 5 && Farthest > 35.f);
+			TestTrue(TEXT("The oldest smoke stays over its release point and rises independently"),
+				FVector::Dist2D(FirstOrigin, FirstPuff->GetActorLocation()) < 8.f && FirstPuff->GetActorLocation().Z > FirstOrigin.Z);
+			const float PuffAge = RenderMaterial->K2_GetScalarParameterValue(TEXT("PuffAge"));
+			TestTrue(TEXT("The renderer receives the growing puff's normalized age"),
+				PuffAge > 0.4f && PuffAge < 0.7f);
+		}
+		bBanked |= FMath::Abs(Drone->GetActorRotation().Roll) > 16.f;
+		bDived |= Drone->GetActorRotation().Pitch < -45.f;
+		if (Drone->GetActorLocation().X > 105 || Drone->GetActorLocation().Z < 418)
+		{
+			AddError(TEXT("The wreck passed through solid scenery"));
+			return false;
+		}
+	}
+	TestTrue(TEXT("The damaged airframe banks then dives nose-first"), bBanked && bDived);
+	TestFalse(TEXT("Ground contact removes the drone"), IsValid(Drone));
+	TestEqual(TEXT("Exactly one barrel presentation appears"), CountExplosions(ImpactLocation), 1);
+	TestTrue(TEXT("The explosion is on the actual raised floor"), FMath::IsNearlyEqual(ImpactLocation.Z, 420.0, 2.0));
+	TestEqual(TEXT("The crash explosion is visual and does not damage bystanders"), Nearby->GetHealth(), NearbyHealth);
+	TestTrue(TEXT("Fresh smoke survives the wreck's impact"), bool(TActorIterator<AForestDroneSmokePuff>(World)));
+	AdvanceSmoke(1.2f);
+	TestFalse(TEXT("The remaining wisps expire"), bool(TActorIterator<AForestDroneSmokePuff>(World)));
+	auto* OverVoid = World->SpawnActor<ATunaSweeperEnemyCharacter>(Class, FVector(6000, 0, 650), FRotator::ZeroRotator);
+	OverVoid->TakeDamage(1000.f, FDamageEvent(), nullptr, nullptr);
+	for (int32 Frame = 0; Frame < 100 && IsValid(OverVoid); ++Frame)
+	{
+		AdvanceSmoke(0.1f);
+		static_cast<AActor*>(OverVoid)->Tick(0.1f);
+	}
+	TestFalse(TEXT("A wreck falling out of the level is cleaned up"), IsValid(OverVoid));
+	TestEqual(TEXT("A fall with no surface cannot create another explosion"), CountExplosions(ImpactLocation), 1);
+	return true;
+}
+
+#endif

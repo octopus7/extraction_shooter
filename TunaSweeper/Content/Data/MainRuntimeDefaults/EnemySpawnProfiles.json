@@ -67,6 +67,15 @@
     "max_health": 60.0
   },
   {
+    "profile_id": "enemy.forest_drone",
+    "enemy_class": "/Script/TunaSweeper.ForestDroneEnemy",
+    "enemy_id": "enemy.forest_drone",
+    "combat_profile_id": "enemy.rifle_anchor",
+    "faction_id": 10,
+    "experience_value": 30,
+    "max_health": 36.0
+  },
+  {
     "profile_id": "enemy.marine_delivery",
     "enemy_class": "/Game/Characters/Region2Robots/BP_DeliveryRobot_Marine.BP_DeliveryRobot_Marine_C",
     "enemy_id": "enemy.marine_delivery",

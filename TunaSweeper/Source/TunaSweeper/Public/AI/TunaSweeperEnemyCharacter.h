@@ -92,6 +92,8 @@ public:
 		AActor* DamageCauser) override;
 
 	virtual FVector ResolveProjectileHitEffectLocation(const FHitResult& Hit) const;
+	/** Airborne targets can opt into aiming player shots at the cursor's actual 3D hit. */
+	virtual bool UsesElevatedCursorAim() const { return false; }
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Combat")
 	bool FireProjectileAt(AActor* TargetActor);
@@ -162,7 +164,12 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void OnDeathPresentationStarted();
+	/** Called once after kill credit is recorded. Delayed presentations call FinalizeDeath when done. */
+	virtual void StartDeathSequence();
+	void FinalizeDeath();
 	virtual bool ShouldKeepDefeatedBody() const { return false; }
+	/** Enemies with a built-in weapon can omit the inventory firearm and its magazine. */
+	bool bUsesItemWeapon = true;
 	void HandleDeath(AController* KillerController, AActor* DamageCauser, bool bByVehicleCollision);
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -349,7 +356,6 @@ private:
 		TArray<FGuid>& OutRuntimeItemUids) const;
 	int32 ResolveLootLoadedAmmoCount(int32& OutSourceLoadedAmmoCount, int32& OutDeductedLoadedAmmoCount) const;
 	bool TryStartDeathRagdoll();
-	void FinalizeDeath();
 	void InitializeDeathDissolveMaterials();
 	void TickDeathDissolve(float DeltaSeconds);
 	void SpawnDeathNiagaraEffect();
