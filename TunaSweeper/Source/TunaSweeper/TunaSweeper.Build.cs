@@ -21,6 +21,13 @@ public class TunaSweeper : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] { "DLSSBlueprint", "DeveloperSettings", "ImageWrapper", "Json", "NavigationSystem", "OnlineSubsystem", "OnlineSubsystemUtils", "RenderCore", "RHI", "CanopyRim", "HTTP", "EngineSettings", "SocketSubsystemEOS", "CoreOnline", "LoopRail" });
 
+		bool bWorkshop = Target.Platform == UnrealTargetPlatform.Win64 && (Target.Name == "TunaSweeper" || Target.bBuildEditor);
+		PrivateDefinitions.Add("WITH_TUNASWEEPER_WORKSHOP=" + (bWorkshop ? "1" : "0"));
+		if (bWorkshop)
+		{
+			AddEngineThirdPartyPrivateStaticDependencies(Target, "Steamworks");
+		}
+
 		bool bStove = Target.Platform == UnrealTargetPlatform.Win64 && Target.Type == TargetType.Game
 			&& (Target.Name == "TunaSweeperStove" || Target.Name == "TunaSweeperStoveDemo");
 		PrivateDefinitions.Add("WITH_TUNASWEEPER_STOVE=" + (bStove ? "1" : "0"));

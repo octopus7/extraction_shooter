@@ -171,6 +171,8 @@ Interface language persists independently of gameplay slots in `GGameUserSetting
 
 A local translation stores `pack:<CSV filename without extension>` in the same preference. The interface language selector discovers UTF-8 CSV files in the current edition’s `Saved/LanguagePacks/Main/` or `Saved/LanguagePacks/Demo/`. Reopen the Interface tab to discover new files, select the filename and confirm. A missing file on the next launch selects English. Empty or omitted translations use that key’s English text. Trailer language overrides take precedence.
 
+The Steam full game also reads subscribed Workshop translations in place. Publish one UTF-8 language CSV at the root of each item's content folder (up to 16 MiB, using the template header). The filename supplies the language label. Steam manages the item title, description and preview separately. Once the subscription is installed, the open Interface tab refreshes within two seconds. The selector shows the filename and item ID, and saves `pack:workshop:<PublishedFileId>` so a renamed CSV or a moved Steam library can be resolved on the next launch. An unavailable selection uses English at startup. Re-selecting the pack reads its current installed contents.
+
 To author a pack, launch the game once with `-ExportLanguageTemplate`. Copy `Saved/LanguagePackTemplates/<edition>/template.csv` to the corresponding language pack folder and rename it to the language’s display name. Keep the five columns and the string keys, fill in `translation`, preserve format placeholders and save as UTF-8 CSV. The template contains only the active edition’s sources. A fresh export writes the template separately from installed packs.
 
 

@@ -487,6 +487,27 @@ void UTunaSweeperIntroMenuWidget::NativeTick(const FGeometry& MyGeometry, float 
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	TickMenuTransitions(InDeltaTime);
+	if (bShowingInterfaceSettingsTab && SettingsPanel && SettingsPanel->IsVisible())
+	{
+		PackRefreshElapsed += InDeltaTime;
+		if (PackRefreshElapsed >= 2.f)
+		{
+			PackRefreshElapsed = 0.f;
+			TMap<FString, FString> Labels;
+			auto Packs = UTunaSweeperGameInstance::GetLocalLanguagePacks(&Labels);
+			if (!Labels.OrderIndependentCompareEqual(LanguagePackLabels))
+			{
+				AvailableLocalPacks = MoveTemp(Packs);
+				LanguagePackLabels = MoveTemp(Labels);
+				if (PendingInterfaceLanguage == ETunaSweeperItemTextLanguage::LocalPack && !LanguagePackLabels.Contains(PendingLocalPack))
+				{
+					PendingInterfaceLanguage = ETunaSweeperItemTextLanguage::English;
+					PendingLocalPack.Reset();
+				}
+				RefreshInterfaceSettingsPanel();
+			}
+		}
+	}
 
 	if (!IsSaveSlotSelectionVisible())
 	{

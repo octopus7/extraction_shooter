@@ -206,7 +206,7 @@ void UTunaSweeperIntroMenuWidget::ShowSettingsPanel()
 	{
 		PendingInterfaceLanguage = TunaGameInstance->GetCurrentTextLanguage();
 		PendingLocalPack = TunaGameInstance->GetLocalLanguagePack();
-		AvailableLocalPacks = TunaGameInstance->GetLocalLanguagePacks();
+		AvailableLocalPacks = TunaGameInstance->GetLocalLanguagePacks(&LanguagePackLabels);
 	}
 	ShowGraphicsSettingsTab();
 	BeginSettingsEntry();
@@ -281,7 +281,7 @@ void UTunaSweeperIntroMenuWidget::ShowInterfaceSettingsTab()
 	{
 		PendingInterfaceLanguage = TunaGameInstance->GetCurrentTextLanguage();
 		PendingLocalPack = TunaGameInstance->GetLocalLanguagePack();
-		AvailableLocalPacks = TunaGameInstance->GetLocalLanguagePacks();
+		AvailableLocalPacks = TunaGameInstance->GetLocalLanguagePacks(&LanguagePackLabels);
 	}
 	if (GraphicsSettingsPanel)
 	{

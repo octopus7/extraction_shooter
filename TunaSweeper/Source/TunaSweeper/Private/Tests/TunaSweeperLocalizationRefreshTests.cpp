@@ -24,6 +24,7 @@
 #include "Internationalization/Internationalization.h"
 #include "Internationalization/Culture.h"
 #include "Settings/TunaSweeperLanguage.h"
+#include "Settings/TunaSweeperWorkshopLanguagePacks.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
 #include "Settings/TunaSweeperBuildTargetSettings.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
@@ -204,6 +205,8 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Title action label follows the selected language"), Label->GetText().ToString(), Expected.Value);
 	}
 
+	TMap<uint64, FString> Installed;
+	TGuardValue<const TMap<uint64, FString>*> SubscriptionGuard(TunaSweeperWorkshopLanguagePacks::InstalledForTesting, &Installed);
 	const FString FixtureName = FGuid::NewGuid().ToString();
 	const FString PackFolder = FPaths::ProjectSavedDir() / TEXT("LanguagePacks") / TunaSweeperBuildFlavor::GetName().ToString();
 	IFileManager::Get().MakeDirectory(*PackFolder, true);
@@ -230,13 +233,28 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 	}
 	UButton* Next = Cast<UButton>(FindNestedWidget(LanguageRow, TEXT("NextButton")));
 	if (!TestNotNull(TEXT("Language next button exists"), Next)) return false;
-	const auto LocalPacks = Instance->GetLocalLanguagePacks();
+	const FString InstalledFolder = FPaths::ProjectIntermediateDir() / TEXT("WorkshopTest") / FixtureName;
+	IFileManager::Get().MakeDirectory(*InstalledFolder, true);
+	const FString InstalledCsv = InstalledFolder / (FixtureName + TEXT(".csv"));
+	ON_SCOPE_EXIT { IFileManager::Get().Delete(*InstalledCsv); IFileManager::Get().DeleteDirectory(*InstalledFolder); };
+	const FString WorkshopId = TEXT("workshop:12345678901");
+	Installed.Add(12345678901ULL, InstalledFolder);
+	TestFalse(TEXT("An unfinished installation has no language option"), Instance->GetLocalLanguagePacks().Contains(WorkshopId));
+	if (!TestTrue(TEXT("Install external CSV"), FFileHelper::SaveStringToFile(
+		TEXT("string_key,ko,en,context,translation\nui.common.back,,Back,UI,Workshop Back\n"), *InstalledCsv,
+		FFileHelper::EEncodingOptions::ForceUTF8))) return false;
+	IntroSlate->Tick(Intro->GetCachedGeometry(), FPlatformTime::Seconds(), 2.1f);
+	TMap<FString, FString> PackLabels;
+	const auto LocalPacks = Instance->GetLocalLanguagePacks(&PackLabels);
+	if (!TestTrue(TEXT("Installed subscription found alongside same-name local CSV"),
+		LocalPacks.Contains(WorkshopId) && LocalPacks.Contains(FixtureName))) return false;
+	TestEqual(TEXT("Workshop item label identifies its source"), PackLabels.FindRef(WorkshopId), FixtureName + TEXT(" (#12345678901)"));
 	for (const FString& Pack : LocalPacks)
 	{
 		TestTrue(TEXT("A local pack can be reached after Russian"), Next->GetIsEnabled());
 		LanguageRow->OnStepRequested.Broadcast(1);
 		auto* Value = CastChecked<UTextBlock>(FindNestedWidget(LanguageRow, TEXT("OptionValueText")));
-		TestEqual(TEXT("Selector displays pack name"), Value->GetText().ToString(), Pack);
+		TestEqual(TEXT("Selector displays pack name"), Value->GetText().ToString(), PackLabels.FindRef(Pack));
 	}
 	TestFalse(TEXT("Last language disables next"), Next->GetIsEnabled());
 	for (int32 Index = 0; Index < LocalPacks.Num(); ++Index) LanguageRow->OnStepRequested.Broadcast(-1);
@@ -253,12 +271,20 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 		GConfig->Add(TestIni, FConfigFile());
 		TGuardValue<FString> IniGuard(GGameUserSettingsIni, TestIni);
 		ON_SCOPE_EXIT { GConfig->UnloadFile(TestIni); IFileManager::Get().Delete(*TestIni); };
-		for (int32 Index = 0; Index < UE_ARRAY_COUNT(LanguageNames) + LocalPacks.IndexOfByKey(FixtureName); ++Index)
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(LanguageNames) + LocalPacks.IndexOfByKey(WorkshopId); ++Index)
 			LanguageRow->OnStepRequested.Broadcast(1);
 		auto* Apply = CastChecked<UButton>(FindNestedWidget(Intro.Get(), TEXT("ConfirmInterfaceSettingsButton")));
 		Apply->OnClicked.Broadcast();
-		TestEqual(TEXT("Settings confirmation applies the local CSV"), Instance->ResolveLocalizedText(
-			TEXT("ui.common.back"), FText::GetEmpty()).ToString(), FString(TEXT("Custom Back")));
+		TestEqual(TEXT("Settings confirmation reads the subscribed CSV in place"), Instance->ResolveLocalizedText(
+			TEXT("ui.common.back"), FText::GetEmpty()).ToString(), FString(TEXT("Workshop Back")));
+		FConfigFile SavedConfig;
+		SavedConfig.Read(TestIni);
+		FString SavedCode;
+		SavedConfig.GetString(TunaSweeperLanguage::SectionName, TunaSweeperLanguage::LanguageKey, SavedCode);
+		TestEqual(TEXT("Persist stable Workshop item ID"), SavedCode, TEXT("pack:") + WorkshopId);
+		Installed.Reset();
+		TestFalse(TEXT("Unsubscribed content cannot be selected even with files still present"),
+			Instance->SelectLocalLanguagePack(WorkshopId, false));
 	}
 	Instance->SetCurrentTextLanguage(ETunaSweeperItemTextLanguage::Korean, false);
 	TStrongObjectPtr<UTunaSweeperGraphicsSettingsWidget> Graphics(

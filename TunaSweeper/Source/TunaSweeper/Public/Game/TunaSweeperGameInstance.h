@@ -438,7 +438,7 @@ public:
 
 	const FString& GetLocalLanguagePack() const { return ActiveLocalPack; }
 	static bool ExportLocalLanguageTemplate();
-	static TArray<FString> GetLocalLanguagePacks();
+	static TArray<FString> GetLocalLanguagePacks(TMap<FString, FString>* OutLabels = nullptr);
 	bool SelectLocalLanguagePack(const FString& Name, bool bSaveImmediately);
 	FText ResolveLocalPackText(FName Key, const FText& English) const;
 

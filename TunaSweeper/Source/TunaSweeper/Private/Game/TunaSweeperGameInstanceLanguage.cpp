@@ -2,6 +2,7 @@
 #include "Settings/TunaSweeperBuildFlavor.h"
 #include "Misc/CommandLine.h"
 #include "Serialization/Csv/CsvParser.h"
+#include "Settings/TunaSweeperWorkshopLanguagePacks.h"
 
 namespace
 {
@@ -53,23 +54,50 @@ bool UTunaSweeperGameInstance::ExportLocalLanguageTemplate()
 	return FFileHelper::SaveStringToFile(Output, *FPaths::Combine(Directory, TEXT("template.csv")), FFileHelper::EEncodingOptions::ForceUTF8);
 }
 
-TArray<FString> UTunaSweeperGameInstance::GetLocalLanguagePacks()
+namespace
 {
-	TArray<FString> Names;
-	IFileManager::Get().FindFiles(Names, *FPaths::Combine(LocalPackDirectory(), TEXT("*.csv")), true, false);
-	for (FString& Name : Names)
+	TMap<FString, FString> DiscoverPackPaths()
 	{
-		Name = FPaths::GetBaseFilename(Name);
+		TMap<FString, FString> Paths;
+		const FString Local = LocalPackDirectory();
+		TArray<FString> Files;
+		IFileManager::Get().FindFiles(Files, *FPaths::Combine(Local, TEXT("*.csv")), true, false);
+		for (const FString& File : Files)
+		{
+			Paths.Add(FPaths::GetBaseFilename(File), FPaths::Combine(Local, File));
+		}
+		TunaSweeperWorkshopLanguagePacks::AppendInstalled(Paths);
+		return Paths;
 	}
-	Names.Sort();
-	return Names;
+}
+
+TArray<FString> UTunaSweeperGameInstance::GetLocalLanguagePacks(TMap<FString, FString>* OutLabels)
+{
+	const auto Paths = DiscoverPackPaths();
+	TArray<FString> Ids;
+	Paths.GetKeys(Ids);
+	Ids.Sort();
+	if (OutLabels)
+	{
+		OutLabels->Reset();
+		for (const auto& Pack : Paths)
+		{
+			FString ItemId;
+			const FString Label = Pack.Key.Split(TEXT(":"), nullptr, &ItemId)
+				? FString::Printf(TEXT("%s (#%s)"), *FPaths::GetBaseFilename(Pack.Value), *ItemId)
+				: Pack.Key;
+			OutLabels->Add(Pack.Key, Label);
+		}
+	}
+	return Ids;
 }
 
 bool UTunaSweeperGameInstance::SelectLocalLanguagePack(const FString& Name, bool bSaveImmediately)
 {
-	if (!GetLocalLanguagePacks().Contains(Name)) return false;
+	const auto Paths = DiscoverPackPaths();
+	const FString* Path = Paths.Find(Name);
 	FString Contents;
-	if (!FFileHelper::LoadFileToString(Contents, *FPaths::Combine(LocalPackDirectory(), Name + TEXT(".csv")))) return false;
+	if (!Path || !FFileHelper::LoadFileToString(Contents, **Path)) return false;
 	FCsvParser Csv(Contents);
 	const auto& Rows = Csv.GetRows();
 	if (Rows.IsEmpty() || Rows[0].Num() != 5 || FCString::Strcmp(Rows[0][0], TEXT("string_key")) ||
