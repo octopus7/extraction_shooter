@@ -37,6 +37,7 @@ public:
 	void InitializeForCurrentHardware();
 	ETunaSweeperGraphicsPreset RefreshAutoDetection();
 	void ApplyCustomGraphicsOverrides() const;
+	static void ApplyScreenPercentageWithoutDLSS();
 
 	FTunaSweeperGraphicsSettingsState CaptureGraphicsState() const;
 	void ApplyGraphicsState(const FTunaSweeperGraphicsSettingsState& State, bool bSaveSettings);

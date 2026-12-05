@@ -43,8 +43,16 @@ bool FTunaSweeperGraphicsPresetMappingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Low post process quality"), Low.PostProcessQuality, 0);
 	TestEqual(TEXT("Low foliage quality"), Low.FoliageQuality, 0);
 	TestEqual(TEXT("Low shadow quality"), Low.ShadowQuality, 1);
+	TestEqual(TEXT("Low GI quality"), Low.GlobalIlluminationQuality, 1);
+	TestEqual(TEXT("Low effects quality"), Low.EffectsQuality, 1);
 	TestEqual(TEXT("Resolution quality is preserved"), Low.ResolutionQuality, 73.0f);
 	TestEqual(TEXT("Low profile is recognized"), UTunaSweeperGameUserSettings::MatchNamedPreset(Low), ETunaSweeperGraphicsPreset::Low);
+
+	const Scalability::FQualityLevels VeryLow = UTunaSweeperGameUserSettings::BuildQualityLevelsForPreset(ETunaSweeperGraphicsPreset::VeryLow, 73.0f);
+	TestEqual(TEXT("Very Low shadow quality"), VeryLow.ShadowQuality, 0);
+	TestEqual(TEXT("Very Low GI quality"), VeryLow.GlobalIlluminationQuality, 0);
+	TestEqual(TEXT("Very Low effects quality"), VeryLow.EffectsQuality, 0);
+	TestEqual(TEXT("Very Low profile is recognized"), UTunaSweeperGameUserSettings::MatchNamedPreset(VeryLow), ETunaSweeperGraphicsPreset::VeryLow);
 
 	const Scalability::FQualityLevels Medium = UTunaSweeperGameUserSettings::BuildQualityLevelsForPreset(ETunaSweeperGraphicsPreset::Medium, 100.0f);
 	TestEqual(TEXT("Medium anti-aliasing quality"), Medium.AntiAliasingQuality, 2);

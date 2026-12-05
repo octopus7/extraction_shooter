@@ -326,6 +326,7 @@ ui.common.apply,적용,Apply,適用,应用,應用,Применить
 ui.common.keep,유지,Keep,維持,保留,保留,Сохранить
 ui.common.revert,되돌리기,Revert,元に戻す,恢复原设置,恢復原設置,Вернуть прежние настройки
 ui.settings.preset.auto,자동,Auto,自動,自动,自動,Авто
+ui.settings.preset.very_low,매우 낮음,Very Low,最低,极低,極低,Очень низкое
 ui.settings.preset.low,낮음,Low,低,低,低,Низкое
 ui.settings.preset.medium,중간,Medium,中,中,中,Среднее
 ui.settings.preset.high,높음,High,高,高,高,Высокое

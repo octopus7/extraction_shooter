@@ -128,6 +128,10 @@ void UTunaSweeperGameUserSettings::InitializeForCurrentHardware()
 			LastDetectedDedicatedVideoMemoryMB,
 			ResolvedAutoGraphicsPreset == ETunaSweeperGraphicsPreset::Epic ? TEXT("Epic") : TEXT("Low"));
 	}
+	else if (SelectedGraphicsPreset == ETunaSweeperGraphicsPreset::Low)
+	{
+		ApplyQualityPreset(SelectedGraphicsPreset);
+	}
 
 	ApplyNonResolutionSettings();
 	ApplyCustomGraphicsOverrides();
@@ -142,6 +146,16 @@ ETunaSweeperGraphicsPreset UTunaSweeperGameUserSettings::RefreshAutoDetection()
 		: 0;
 	ResolvedAutoGraphicsPreset = ResolveAutoPresetForDedicatedVideoMemory(DedicatedVideoMemoryBytes);
 	return ResolvedAutoGraphicsPreset;
+}
+
+void UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS()
+{
+	const UTunaSweeperGameUserSettings* Settings = Get();
+	const bool bVeryLow = Settings && Settings->SelectedGraphicsPreset == ETunaSweeperGraphicsPreset::VeryLow;
+	if (IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+	{
+		ScreenPercentage->Set(bVeryLow ? 50.0f : 100.0f, ECVF_SetByGameSetting);
+	}
 }
 
 void UTunaSweeperGameUserSettings::ApplyCustomGraphicsOverrides() const
@@ -306,25 +320,24 @@ Scalability::FQualityLevels UTunaSweeperGameUserSettings::BuildQualityLevelsForP
 	float ResolutionQualityToPreserve)
 {
 	Scalability::FQualityLevels Levels;
-	const int32 UniformQuality = Preset == ETunaSweeperGraphicsPreset::Medium
-		? 1
-		: (Preset == ETunaSweeperGraphicsPreset::High ? 2 : 3);
+	int32 UniformQuality = 3;
+	switch (Preset)
+	{
+	case ETunaSweeperGraphicsPreset::VeryLow: UniformQuality = 0; break;
+	case ETunaSweeperGraphicsPreset::Low:
+	case ETunaSweeperGraphicsPreset::Medium: UniformQuality = 1; break;
+	case ETunaSweeperGraphicsPreset::High: UniformQuality = 2; break;
+	default: break;
+	}
 	Levels.SetFromSingleQualityLevel(UniformQuality);
 	Levels.ResolutionQuality = ResolutionQualityToPreserve;
 
 	if (Preset == ETunaSweeperGraphicsPreset::Low)
 	{
 		Levels.TextureQuality = 0;
-		Levels.ShadowQuality = 1;
-		Levels.GlobalIlluminationQuality = 1;
 		Levels.ReflectionQuality = 0;
-		Levels.ViewDistanceQuality = 1;
-		Levels.EffectsQuality = 1;
 		Levels.PostProcessQuality = 0;
 		Levels.FoliageQuality = 0;
-		Levels.ShadingQuality = 1;
-		Levels.LandscapeQuality = 1;
-		Levels.AntiAliasingQuality = 1;
 	}
 	else if (Preset == ETunaSweeperGraphicsPreset::Medium)
 	{
@@ -338,6 +351,7 @@ ETunaSweeperGraphicsPreset UTunaSweeperGameUserSettings::MatchNamedPreset(
 	const Scalability::FQualityLevels& QualityLevels)
 {
 	for (const ETunaSweeperGraphicsPreset Preset : {
+			ETunaSweeperGraphicsPreset::VeryLow,
 			ETunaSweeperGraphicsPreset::Low,
 			ETunaSweeperGraphicsPreset::Medium,
 			ETunaSweeperGraphicsPreset::High,

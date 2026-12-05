@@ -44,10 +44,7 @@ void UTunaSweeperIntroMenuWidget::ApplyDLSSModeToRuntime(ETunaSweeperTitleDLSSMo
 	if (DLSSMode == ETunaSweeperTitleDLSSMode::Off || !IsDLSSModeAvailable(DLSSMode))
 	{
 		UDLSSLibrary::SetDLSSMode(GetWorld(), UDLSSMode::Off);
-		if (IConsoleVariable* ScreenPercentageCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
-		{
-			ScreenPercentageCVar->Set(100.0f, ECVF_SetByGameSetting);
-		}
+		UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS();
 		return;
 	}
 

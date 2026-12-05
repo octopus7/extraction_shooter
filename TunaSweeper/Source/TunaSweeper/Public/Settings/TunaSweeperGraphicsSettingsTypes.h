@@ -11,7 +11,8 @@ enum class ETunaSweeperGraphicsPreset : uint8
 	Medium,
 	High,
 	Epic,
-	Custom
+	Custom,
+	VeryLow
 };
 
 UENUM(BlueprintType)

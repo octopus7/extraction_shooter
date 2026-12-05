@@ -23,6 +23,15 @@
 
 namespace TunaSweeperGraphicsSettingsWidget
 {
+	const TArray<ETunaSweeperGraphicsPreset> PresetOrder = {
+		ETunaSweeperGraphicsPreset::Auto,
+		ETunaSweeperGraphicsPreset::VeryLow,
+		ETunaSweeperGraphicsPreset::Low,
+		ETunaSweeperGraphicsPreset::Medium,
+		ETunaSweeperGraphicsPreset::High,
+		ETunaSweeperGraphicsPreset::Epic
+	};
+
 	constexpr float ResolutionConfirmationDuration = 15.0f;
 
 	int32& GetQuality(Scalability::FQualityLevels& Levels, ETunaSweeperScalabilityOption Option)
@@ -611,8 +620,8 @@ void UTunaSweeperGraphicsSettingsWidget::RefreshOptionRows()
 		}
 		else
 		{
-			const int32 Index = static_cast<int32>(PendingState.Preset);
-			PresetOptionRow->SetStepEnabled(Index > 0, Index < static_cast<int32>(ETunaSweeperGraphicsPreset::Epic));
+			const int32 Index = TunaSweeperGraphicsSettingsWidget::PresetOrder.IndexOfByKey(PendingState.Preset);
+			PresetOptionRow->SetStepEnabled(Index > 0, Index < (TunaSweeperGraphicsSettingsWidget::PresetOrder.Num() - 1));
 		}
 	}
 
@@ -755,10 +764,7 @@ void UTunaSweeperGraphicsSettingsWidget::ApplyDLSSModeToRuntime(ETunaSweeperTitl
 	UDLSSLibrary::SetDLSSMode(GetWorld(), TunaSweeperGraphicsSettingsWidget::ToRuntimeDLSSMode(Mode));
 	if (Mode == ETunaSweeperTitleDLSSMode::Off)
 	{
-		if (IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
-		{
-			ScreenPercentage->Set(100.0f, ECVF_SetByGameSetting);
-		}
+		UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS();
 	}
 }
 
@@ -782,6 +788,7 @@ FText UTunaSweeperGraphicsSettingsWidget::BuildPresetText(ETunaSweeperGraphicsPr
 	switch (Preset)
 	{
 	case ETunaSweeperGraphicsPreset::Auto: return ResolveUiText(FName(TEXT("ui.settings.preset.auto")));
+	case ETunaSweeperGraphicsPreset::VeryLow: return ResolveUiText(FName(TEXT("ui.settings.preset.very_low")));
 	case ETunaSweeperGraphicsPreset::Low: return ResolveUiText(FName(TEXT("ui.settings.preset.low")));
 	case ETunaSweeperGraphicsPreset::Medium: return ResolveUiText(FName(TEXT("ui.settings.preset.medium")));
 	case ETunaSweeperGraphicsPreset::High: return ResolveUiText(FName(TEXT("ui.settings.preset.high")));
@@ -912,10 +919,10 @@ void UTunaSweeperGraphicsSettingsWidget::HandlePresetStepRequested(int32 Delta)
 		return;
 	}
 	const int32 NextIndex = FMath::Clamp(
-		static_cast<int32>(PendingState.Preset) + FMath::Sign(Delta),
-		static_cast<int32>(ETunaSweeperGraphicsPreset::Auto),
-		static_cast<int32>(ETunaSweeperGraphicsPreset::Epic));
-	SelectPreset(static_cast<ETunaSweeperGraphicsPreset>(NextIndex));
+		TunaSweeperGraphicsSettingsWidget::PresetOrder.IndexOfByKey(PendingState.Preset) + FMath::Sign(Delta),
+		0,
+		(TunaSweeperGraphicsSettingsWidget::PresetOrder.Num() - 1));
+	SelectPreset(TunaSweeperGraphicsSettingsWidget::PresetOrder[NextIndex]);
 }
 
 void UTunaSweeperGraphicsSettingsWidget::HandleWindowModeStepRequested(int32 Delta)
