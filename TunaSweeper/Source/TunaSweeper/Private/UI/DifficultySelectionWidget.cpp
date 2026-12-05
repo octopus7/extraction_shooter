@@ -33,6 +33,7 @@ void UDifficultySelectionWidget::Present(int32 Stage, bool bBusy, bool bAdjustme
 {
     const auto* GI = Cast<UTunaSweeperGameInstance>(GetGameInstance());
     const FString Culture = GI ? TunaSweeperLanguage::ToLanguageCode(GI->GetCurrentTextLanguage()) : TEXT("ko");
+    const bool bLocalPack = GI && GI->GetCurrentTextLanguage() == ETunaSweeperItemTextLanguage::LocalPack;
     const TCHAR* Names[] = {TEXT("Story"), TEXT("Normal"), TEXT("Hard")};
     const TCHAR* Legacy[] = {TEXT("Farming"), TEXT("Normal"), TEXT("Hard")};
     for (int32 Index = 0; Index < 3; ++Index)
@@ -46,10 +47,17 @@ void UDifficultySelectionWidget::Present(int32 Stage, bool bBusy, bool bAdjustme
             Check->SetVisibility(Selected ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
         if (auto* Button = Cast<UButton>(GetWidgetFromName(*FString::Printf(TEXT("Difficulty%sButton"), Legacy[Index]))))
             Button->SetIsEnabled(!bBusy);
+        if (auto* Label = GetWidgetFromName(*FString::Printf(TEXT("%sLabel"), Names[Index])))
+            Label->SetVisibility(bLocalPack ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
         if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(*FString::Printf(TEXT("Description%d"), Index))))
         {
-            if (GI) Text->SetText(GI->ResolveLocalizedText(
-                FName(*FString::Printf(TEXT("difficulty.stage.%d.description"), Index + 1)), FText::GetEmpty()));
+            if (GI)
+            {
+                const FString Prefix = FString::Printf(TEXT("difficulty.stage.%d."), Index + 1);
+                const FText Description = GI->ResolveLocalizedText(FName(Prefix + TEXT("description")), FText::GetEmpty());
+                const FText Title = GI->ResolveLocalizedText(FName(Prefix + TEXT("title")), FText::GetEmpty());
+                Text->SetText(bLocalPack ? FText::Format(INVTEXT("{0}\n{1}"), Title, Description) : Description);
+            }
             Text->SetAutoWrapText(false);
             Text->SetWrapTextAt(440.f);
             TunaSweeperUIFont::ApplyFont(Text, Culture == TEXT("ru") ? 22.f : 24.f);
@@ -62,13 +70,15 @@ void UDifficultySelectionWidget::Present(int32 Stage, bool bBusy, bool bAdjustme
     const TCHAR* Images[] = {TEXT("TitleLabel"), TEXT("BackLabel"), TEXT("StartLabel")};
     const TCHAR* Texts[] = {TEXT("AdjustmentTitle"), TEXT("AdjustmentBack"), TEXT("AdjustmentStart")};
     const FName Keys[] = {TEXT("ui.difficulty.adjust_title"), TEXT("ui.common.cancel"), TEXT("ui.common.apply")};
+    const FName NewGameKeys[] = {TEXT("ui.difficulty.select_title"), TEXT("ui.common.back"), TEXT("ui.difficulty.start")};
+    const bool bUseTextLabels = bAdjustment || bLocalPack;
     for (int32 Index = 0; Index < 3; ++Index)
     {
-        if (auto* Image = GetWidgetFromName(Images[Index])) Image->SetVisibility(bAdjustment ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
+        if (auto* Image = GetWidgetFromName(Images[Index])) Image->SetVisibility(bUseTextLabels ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
         if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(Texts[Index])))
         {
-            Text->SetVisibility(bAdjustment ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
-            if (GI) Text->SetText(GI->ResolveLocalizedText(Keys[Index], FText::GetEmpty()));
+            Text->SetVisibility(bUseTextLabels ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+            if (GI) Text->SetText(GI->ResolveLocalizedText(bAdjustment ? Keys[Index] : NewGameKeys[Index], FText::GetEmpty()));
         }
     }
     if (auto* Start = Cast<UButton>(GetWidgetFromName(TEXT("DifficultyStartButton")))) Start->SetIsEnabled(Stage >= 1 && Stage <= 3 && !bBusy);

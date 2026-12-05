@@ -240,10 +240,14 @@ void UTunaSweeperIntroMenuWidget::HandleInterfaceLanguageStepRequested(int32 Del
 			break;
 		}
 	}
-	PendingInterfaceLanguage = Languages[FMath::Clamp(
-		CurrentIndex + FMath::Sign(Delta),
-		0,
-		UE_ARRAY_COUNT(Languages) - 1)];
+	const int32 OfficialCount = UE_ARRAY_COUNT(Languages);
+	if (PendingInterfaceLanguage == ETunaSweeperItemTextLanguage::LocalPack)
+	{
+		CurrentIndex = OfficialCount + AvailableLocalPacks.IndexOfByKey(PendingLocalPack);
+	}
+	const int32 Next = FMath::Clamp(CurrentIndex + FMath::Sign(Delta), 0, OfficialCount + AvailableLocalPacks.Num() - 1);
+	PendingInterfaceLanguage = Next < OfficialCount ? Languages[Next] : ETunaSweeperItemTextLanguage::LocalPack;
+	PendingLocalPack = Next < OfficialCount ? FString() : AvailableLocalPacks[Next - OfficialCount];
 	RefreshInterfaceSettingsPanel();
 }
 
@@ -413,7 +417,14 @@ void UTunaSweeperIntroMenuWidget::HandleConfirmInterfaceSettingsClicked()
 {
 	if (UTunaSweeperGameInstance* TunaGameInstance = Cast<UTunaSweeperGameInstance>(GetGameInstance()))
 	{
-		TunaGameInstance->SetCurrentTextLanguage(PendingInterfaceLanguage, true);
+		if (PendingInterfaceLanguage == ETunaSweeperItemTextLanguage::LocalPack)
+		{
+			if (!TunaGameInstance->SelectLocalLanguagePack(PendingLocalPack, true)) return;
+		}
+		else
+		{
+			TunaGameInstance->SetCurrentTextLanguage(PendingInterfaceLanguage, true);
+		}
 	}
 
 	ShowMainMenu();

@@ -58,7 +58,9 @@ bool UTunaSweeperTextSubsystem::TryGetTextByKey(
 		return false;
 	}
 
-	OutText = TunaSweeperLanguage::Resolve(*TextString, Language);
+	OutText = Language == ETunaSweeperItemTextLanguage::LocalPack
+		? TunaSweeperLanguage::ResolveLocal(GetGameInstance(), StringKey, TextString->English)
+		: TunaSweeperLanguage::Resolve(*TextString, Language);
 
 	return !OutText.IsEmpty();
 }

@@ -13,7 +13,8 @@ enum class ETunaSweeperItemTextLanguage : uint8
 	Japanese UMETA(DisplayName = "Japanese"),
 	SimplifiedChinese UMETA(DisplayName = "Simplified Chinese"),
 	TraditionalChinese UMETA(DisplayName = "Traditional Chinese"),
-	Russian UMETA(DisplayName = "Russian")
+	Russian UMETA(DisplayName = "Russian"),
+	LocalPack UMETA(Hidden)
 };
 
 UENUM(BlueprintType)

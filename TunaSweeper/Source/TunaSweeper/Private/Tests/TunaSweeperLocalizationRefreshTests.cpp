@@ -26,6 +26,7 @@
 #include "Settings/TunaSweeperLanguage.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
 #include "Settings/TunaSweeperBuildTargetSettings.h"
+#include "Settings/TunaSweeperBuildFlavor.h"
 #include "Subsystem/TunaSweeperQuestSubsystem.h"
 #include "Subsystem/TunaSweeperScenarioSubsystem.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
@@ -203,6 +204,18 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Title action label follows the selected language"), Label->GetText().ToString(), Expected.Value);
 	}
 
+	const FString FixtureName = FGuid::NewGuid().ToString();
+	const FString PackFolder = FPaths::ProjectSavedDir() / TEXT("LanguagePacks") / TunaSweeperBuildFlavor::GetName().ToString();
+	IFileManager::Get().MakeDirectory(*PackFolder, true);
+	const FString FixturePath = PackFolder / (FixtureName + TEXT(".csv"));
+	ON_SCOPE_EXIT { IFileManager::Get().Delete(*FixturePath, false); };
+	if (!TestTrue(TEXT("Create menu test pack"), FFileHelper::SaveStringToFile(
+		TEXT("string_key,ko,en,context,translation\nui.common.back,,Back,UI,Custom Back\n"), *FixturePath))) return false;
+	auto* InterfaceTab = Cast<UButton>(FindNestedWidget(Intro.Get(), TEXT("SettingsInterfaceTabButton")));
+	if (!TestNotNull(TEXT("Interface settings tab exists"), InterfaceTab)) return false;
+	IntroSlate->Tick(Intro->GetCachedGeometry(), FPlatformTime::Seconds(), 1.0f);
+	InterfaceTab->OnClicked.Broadcast();
+	IntroSlate->Tick(Intro->GetCachedGeometry(), FPlatformTime::Seconds(), 1.0f);
 	UTunaSweeperOptionRowWidget* LanguageRow = Cast<UTunaSweeperOptionRowWidget>(
 		FindNestedWidget(Intro.Get(), TEXT("InterfaceLanguageOptionRow")));
 	if (!TestNotNull(TEXT("Language selector exists"), LanguageRow)) return false;
@@ -217,7 +230,16 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 	}
 	UButton* Next = Cast<UButton>(FindNestedWidget(LanguageRow, TEXT("NextButton")));
 	if (!TestNotNull(TEXT("Language next button exists"), Next)) return false;
+	const auto LocalPacks = Instance->GetLocalLanguagePacks();
+	for (const FString& Pack : LocalPacks)
+	{
+		TestTrue(TEXT("A local pack can be reached after Russian"), Next->GetIsEnabled());
+		LanguageRow->OnStepRequested.Broadcast(1);
+		auto* Value = CastChecked<UTextBlock>(FindNestedWidget(LanguageRow, TEXT("OptionValueText")));
+		TestEqual(TEXT("Selector displays pack name"), Value->GetText().ToString(), Pack);
+	}
 	TestFalse(TEXT("Last language disables next"), Next->GetIsEnabled());
+	for (int32 Index = 0; Index < LocalPacks.Num(); ++Index) LanguageRow->OnStepRequested.Broadcast(-1);
 	for (int32 Index = UE_ARRAY_COUNT(LanguageNames) - 2; Index >= 0; --Index)
 	{
 		LanguageRow->OnStepRequested.Broadcast(-1);
@@ -225,6 +247,19 @@ bool FTunaSweeperLocalizationRefreshTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Selector steps backward"), Value->GetText().ToString(), FString(LanguageNames[Index]));
 	}
 
+	{
+		const FString TestIni = FConfigCacheIni::NormalizeConfigIniPath(
+			FPaths::CreateTempFilename(*FPaths::ProjectSavedDir(), TEXT("PackMenuTest"), TEXT(".ini")));
+		GConfig->Add(TestIni, FConfigFile());
+		TGuardValue<FString> IniGuard(GGameUserSettingsIni, TestIni);
+		ON_SCOPE_EXIT { GConfig->UnloadFile(TestIni); IFileManager::Get().Delete(*TestIni); };
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(LanguageNames) + LocalPacks.IndexOfByKey(FixtureName); ++Index)
+			LanguageRow->OnStepRequested.Broadcast(1);
+		auto* Apply = CastChecked<UButton>(FindNestedWidget(Intro.Get(), TEXT("ConfirmInterfaceSettingsButton")));
+		Apply->OnClicked.Broadcast();
+		TestEqual(TEXT("Settings confirmation applies the local CSV"), Instance->ResolveLocalizedText(
+			TEXT("ui.common.back"), FText::GetEmpty()).ToString(), FString(TEXT("Custom Back")));
+	}
 	Instance->SetCurrentTextLanguage(ETunaSweeperItemTextLanguage::Korean, false);
 	TStrongObjectPtr<UTunaSweeperGraphicsSettingsWidget> Graphics(
 		CreateWidget<UTunaSweeperGraphicsSettingsWidget>(Controller, UTunaSweeperGraphicsSettingsWidget::StaticClass()));
@@ -366,6 +401,34 @@ bool FTunaSweeperLanguageCodesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Trailer preserves the saved preference"), StoredLanguage, FString(TEXT("ko")));
 	Instance->SetTextLanguageOverride({});
 	TestTrue(TEXT("Leaving the trailer restores Korean"), Instance->GetCurrentTextLanguage() == ETunaSweeperItemTextLanguage::Korean);
+	const auto PackName = FGuid::NewGuid().ToString();
+	const auto PackDir = FPaths::ProjectSavedDir() / TEXT("LanguagePacks") / TunaSweeperBuildFlavor::GetName().ToString();
+	const auto PackPath = PackDir / (PackName + TEXT(".csv"));
+	IFileManager::Get().MakeDirectory(*PackDir, true);
+	ON_SCOPE_EXIT { IFileManager::Get().Delete(*PackPath, false); };
+	const FString PackCsv = TEXT("string_key,ko,en,context,translation\nui.vehicle.dismount,,Dismount,UI,Custom text\nui.common.back,,Back,UI,\n");
+	if (!TestTrue(TEXT("Write temporary pack"), FFileHelper::SaveStringToFile(PackCsv, *PackPath))) return false;
+	TestTrue(TEXT("Settings can discover pack"), Instance->GetLocalLanguagePacks().Contains(PackName));
+	TestTrue(TEXT("Apply pack and persist"), Instance->SelectLocalLanguagePack(PackName, true));
+	ReopenedInstance->InitializeGlobalLanguageSetting();
+	TestEqual(TEXT("Restore pack by name"), ReopenedInstance->GetLocalLanguagePack(), PackName);
+	auto* PackStrings = NewObject<UTunaSweeperTextSubsystem>(ReopenedInstance);
+	FText Value;
+	PackStrings->TryGetTextByKey(TEXT("ui.vehicle.dismount"), ReopenedInstance->GetCurrentTextLanguage(), Value);
+	TestEqual(TEXT("Selected pack resolves through normal UI lookup"), Value.ToString(), FString(TEXT("Custom text")));
+	FText English;
+	for (const FName Key : {FName(TEXT("ui.common.back")), FName(TEXT("ui.common.confirm"))})
+	{
+		PackStrings->TryGetTextByKey(Key, ETunaSweeperItemTextLanguage::English, English);
+		PackStrings->TryGetTextByKey(Key, ReopenedInstance->GetCurrentTextLanguage(), Value);
+		TestTrue(TEXT("Empty or missing cells resolve in English"), !English.IsEmpty() && Value.EqualTo(English));
+	}
+	ReopenedInstance->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::English);
+	PackStrings->TryGetTextByKey(TEXT("ui.vehicle.dismount"), ReopenedInstance->GetCurrentTextLanguage(), Value);
+	TestEqual(TEXT("Trailer masks local pack"), Value.ToString(), FString(TEXT("Dismount")));
+	IFileManager::Get().Delete(*PackPath);
+	Instance->InitializeGlobalLanguageSetting();
+	TestTrue(TEXT("Removed pack restores English"), Instance->GetCurrentTextLanguage() == ETunaSweeperItemTextLanguage::English);
 	FTunaSweeperLocalizedTextString MissingTranslation;
 	MissingTranslation.English = FText::FromString(TEXT("English fallback"));
 	for (const auto Language : SupportedLanguages)
@@ -398,7 +461,7 @@ bool FTunaSweeperLanguageDatasetsTest::RunTest(const FString& Parameters)
 	const TCHAR* ItemExpected[] = {TEXT("手枪"), TEXT("手槍"), TEXT("Пистолет")};
 	const TCHAR* QuestExpected[] = {TEXT("任务"), TEXT("任務"), TEXT("Задания")};
 	const TCHAR* MemoExpected[] = {TEXT("灰色的家伙最弱。"), TEXT("灰色的傢伙最弱。"), TEXT("Серые — самые слабые.")};
-	const TCHAR* DifficultyExpected[] = {TEXT("搜集"), TEXT("蒐集"), TEXT("Сбор ресурсов")};
+	const TCHAR* DifficultyExpected[] = {TEXT("故事"), TEXT("故事"), TEXT("Сюжет")};
 	const TCHAR* SpeakerExpected[] = {TEXT("露娜"), TEXT("露娜"), TEXT("Луна")};
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(ItemExpected); ++Index)
 	{

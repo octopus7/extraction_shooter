@@ -228,7 +228,8 @@ void UTunaSweeperIntroMenuWidget::RefreshInterfaceSettingsPanel()
 			ResolveUiText(
 				FName(TEXT("ui.settings.current_language")),
 				FText::FromString(TEXT("\uD604\uC7AC \uC5B8\uC5B4: {0}"))),
-			BuildLanguageNameText(CurrentLanguage)));
+			CurrentLanguage == ETunaSweeperItemTextLanguage::LocalPack
+				? FText::FromString(TunaGameInstance->GetLocalLanguagePack()) : BuildLanguageNameText(CurrentLanguage)));
 	}
 
 	EnsureLanguageOptionRows();
@@ -237,10 +238,12 @@ void UTunaSweeperIntroMenuWidget::RefreshInterfaceSettingsPanel()
 		InterfaceLanguageOptionRow->Configure(ResolveUiText(
 			FName(TEXT("ui.settings.language")),
 			FText::GetEmpty()));
-		InterfaceLanguageOptionRow->SetValue(BuildLanguageNameText(PendingInterfaceLanguage));
+		InterfaceLanguageOptionRow->SetValue(PendingInterfaceLanguage == ETunaSweeperItemTextLanguage::LocalPack
+			? FText::FromString(PendingLocalPack) : BuildLanguageNameText(PendingInterfaceLanguage));
 		InterfaceLanguageOptionRow->SetStepEnabled(
 			PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::English,
-			PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::Russian);
+			AvailableLocalPacks.IsEmpty() ? PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::Russian
+				: PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::LocalPack || PendingLocalPack != AvailableLocalPacks.Last());
 	}
 	if (DailyCombatIntroButton)
 	{

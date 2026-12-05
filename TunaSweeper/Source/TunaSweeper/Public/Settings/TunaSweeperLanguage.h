@@ -18,6 +18,8 @@ namespace TunaSweeperLanguage
 	TUNASWEEPER_API const TCHAR* ToLanguageCode(ETunaSweeperItemTextLanguage Language);
 	TUNASWEEPER_API bool TryParseLanguageCode(const FString& Code, ETunaSweeperItemTextLanguage& OutLanguage);
 
+	TUNASWEEPER_API FText ResolveLocal(const UGameInstance* Game, FName Key, const FText& English);
+
 	template <typename T>
 	FText Resolve(const T& Text, ETunaSweeperItemTextLanguage Language)
 	{

@@ -1,4 +1,11 @@
 #include "Settings/TunaSweeperLanguage.h"
+#include "Game/TunaSweeperGameInstance.h"
+
+FText TunaSweeperLanguage::ResolveLocal(const UGameInstance* Game, FName Key, const FText& English)
+{
+	const auto* Instance = Cast<UTunaSweeperGameInstance>(Game);
+	return Instance ? Instance->ResolveLocalPackText(Key, English) : English;
+}
 
 const TCHAR* TunaSweeperLanguage::ToLanguageCode(ETunaSweeperItemTextLanguage Language)
 {

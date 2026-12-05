@@ -365,7 +365,9 @@ bool UTunaSweeperItemDataSubsystem::TryGetItemTextByKey(
 		return false;
 	}
 
-	OutText = TunaSweeperLanguage::Resolve(NameString, Language);
+	OutText = Language == ETunaSweeperItemTextLanguage::LocalPack
+		? TunaSweeperLanguage::ResolveLocal(GetGameInstance(), StringKey, NameString.English)
+		: TunaSweeperLanguage::Resolve(NameString, Language);
 
 	return !OutText.IsEmpty();
 }

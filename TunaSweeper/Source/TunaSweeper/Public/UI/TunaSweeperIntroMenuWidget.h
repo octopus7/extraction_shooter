@@ -609,6 +609,8 @@ private:
 	bool bPauseSettingsMode = false;
 	bool bClosingDifficultyAdjustment = false;
 	ETunaSweeperTitleDLSSMode PreferredDLSSMode = ETunaSweeperTitleDLSSMode::Performance;
+	TArray<FString> AvailableLocalPacks;
+	FString PendingLocalPack;
 	ETunaSweeperItemTextLanguage PendingInterfaceLanguage = ETunaSweeperItemTextLanguage::English;
 	FName PendingStartTargetLevelName = NAME_None;
 	FString PendingTravelOptions;

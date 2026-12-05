@@ -476,5 +476,7 @@ FText UTunaSweeperScenarioSubsystem::ResolveScenarioText(FName StringKey) const
 		return FText::GetEmpty();
 	}
 
-	return TunaSweeperLanguage::Resolve(*Text, TunaGameInstance->GetCurrentTextLanguage());
+	return TunaGameInstance->GetCurrentTextLanguage() == ETunaSweeperItemTextLanguage::LocalPack
+		? TunaGameInstance->ResolveLocalPackText(StringKey, Text->English)
+		: TunaSweeperLanguage::Resolve(*Text, TunaGameInstance->GetCurrentTextLanguage());
 }

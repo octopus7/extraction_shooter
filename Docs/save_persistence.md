@@ -169,6 +169,11 @@ Presentation timings live in `[/Script/TunaSweeper.TunaSweeperStartupLogoWidget]
 
 Interface language persists independently of gameplay slots in `GGameUserSettingsIni`, under `TunaSweeper.InterfaceSettings/Language`. Supported saved codes are `ko`, `en`, `ja`, `zh-Hans`, `zh-Hant`, and `ru`. Existing enum values 0–5 retain their meaning. A valid saved value goes straight to the title after startup logo handling. A missing or unsupported value, including legacy `pt-BR`, brings up the language picker after the logo and before the title. Startup uses English before confirmation. OS locale detection remains available, including Chinese script and region resolution. The first click highlights a language, and the player confirms by clicking that language again or pressing OK. Confirmation writes the global setting and verifies it against the resolved config branch’s on-disk file before fading to the title. Manual language selection uses the same global setting. The setting remains shared across stores and requires no gameplay save-version change.
 
+A local translation stores `pack:<CSV filename without extension>` in the same preference. The interface language selector discovers UTF-8 CSV files in the current edition’s `Saved/LanguagePacks/Main/` or `Saved/LanguagePacks/Demo/`. Reopen the Interface tab to discover new files, select the filename and confirm. A missing file on the next launch selects English. Empty or omitted translations use that key’s English text. Trailer language overrides take precedence.
+
+To author a pack, launch the game once with `-ExportLanguageTemplate`. Copy `Saved/LanguagePackTemplates/<edition>/template.csv` to the corresponding language pack folder and rename it to the language’s display name. Keep the five columns and the string keys, fill in `translation`, preserve format placeholders and save as UTF-8 CSV. The template contains only the active edition’s sources. A fresh export writes the template separately from installed packs.
+
+
 - Save object: `UTunaSweeperSaveGame`
 - Current save version: `22` (versions `20` and `21` remain readable)
 - Runtime owner: `UTunaSweeperGameInstance`

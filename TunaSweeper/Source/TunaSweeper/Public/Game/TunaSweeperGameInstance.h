@@ -436,6 +436,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Interface")
 	void SetCurrentTextLanguage(ETunaSweeperItemTextLanguage Language, bool bSaveImmediately = true);
 
+	const FString& GetLocalLanguagePack() const { return ActiveLocalPack; }
+	static bool ExportLocalLanguageTemplate();
+	static TArray<FString> GetLocalLanguagePacks();
+	bool SelectLocalLanguagePack(const FString& Name, bool bSaveImmediately);
+	FText ResolveLocalPackText(FName Key, const FText& English) const;
+
 	bool HasConfirmedTextLanguage() const;
 	bool ConfirmInitialTextLanguage(ETunaSweeperItemTextLanguage Language);
 
@@ -1388,6 +1394,8 @@ private:
 	UPROPERTY(Transient)
 	ETunaSweeperItemTextLanguage CurrentTextLanguage = ETunaSweeperItemTextLanguage::English;
 
+	FString ActiveLocalPack;
+	TMap<FName, FText> LocalPackText;
 	TOptional<ETunaSweeperItemTextLanguage> TextLanguageOverride;
 
 	UPROPERTY(Transient)

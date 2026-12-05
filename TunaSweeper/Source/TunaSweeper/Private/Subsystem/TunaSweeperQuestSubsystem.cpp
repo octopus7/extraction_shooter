@@ -520,7 +520,9 @@ bool UTunaSweeperQuestSubsystem::TryGetQuestTextByKey(
 		return false;
 	}
 
-	OutText = TunaSweeperLanguage::Resolve(*QuestTextString, Language);
+	OutText = Language == ETunaSweeperItemTextLanguage::LocalPack
+		? TunaSweeperLanguage::ResolveLocal(GetGameInstance(), StringKey, QuestTextString->English)
+		: TunaSweeperLanguage::Resolve(*QuestTextString, Language);
 #if WITH_EDITOR
 	const bool bKoreanOnly = !QuestTextString->Korean.IsEmpty() &&
 		QuestTextString->English.IsEmpty() && QuestTextString->Japanese.IsEmpty() &&
