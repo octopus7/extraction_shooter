@@ -2,6 +2,6 @@
 
 UTunaSweeperVersionSettings::UTunaSweeperVersionSettings()
 {
-	InternalBuildNumber = 1100;
+	InternalBuildNumber = 1200;
 	VersionCheckUrl = TEXT("https://tuna-sweeper-ver.pages.dev/version.json");
 }
