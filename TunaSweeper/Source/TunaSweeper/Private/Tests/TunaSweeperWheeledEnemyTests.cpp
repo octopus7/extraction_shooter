@@ -224,6 +224,26 @@ bool FTunaSweeperTrikeDrivingTest::RunTest(const FString& Parameters)
     Controller->RotateTowardLocation(NoiseLocation, 0.1f);
     TestTrue(TEXT("Stopped wandering trike can face its alerted target"),
         FMath::FindDeltaAngleDegrees(90.0f, Rabbit->GetActorRotation().Yaw) < -1.0f);
+
+    Controller->EnterCombat();
+    const FVector Origin = Rabbit->GetActorLocation();
+    Target->SetActorLocation(Origin + FVector(300, 0, 0));
+    TestFalse(TEXT("A nearby target does not trigger a pass"), Controller->TickTrikePass(Rabbit, Target));
+    Target->SetActorLocation(Origin + FVector(1000, 0, 0));
+    TestTrue(TEXT("A distant target triggers a pass"), Controller->TickTrikePass(Rabbit, Target));
+    const FVector Charge = Rabbit->ConsumeMovementInputVector();
+    TestTrue(TEXT("The pass accelerates toward the target"), Charge.X > 0.95 && Movement->MaxWalkSpeed > 1000);
+    Target->AddActorWorldOffset(FVector(0, 200, 0));
+    Controller->TickTrikePass(Rabbit, Target);
+    TestTrue(TEXT("Dodging does not redirect the charge"), Charge.Equals(Rabbit->ConsumeMovementInputVector()));
+    Rabbit->SetActorLocation(Origin + Charge * 2100);
+    Controller->TickTrikePass(Rabbit, Target);
+    TestTrue(TEXT("After passing, the trike turns back slowly"),
+        Rabbit->ConsumeMovementInputVector().X < -0.9 && Movement->MaxWalkSpeed < Profile.MovementSpeed);
+    Rabbit->SetActorLocation(Target->GetActorLocation() + FVector(670, 0, 0));
+    Controller->TickTrikePass(Rabbit, Target);
+    TestEqual(TEXT("Returning to firing range restores normal speed"), Movement->MaxWalkSpeed, Profile.MovementSpeed);
+    TestFalse(TEXT("The trike pauses between passes"), Controller->TickTrikePass(Rabbit, Target));
     return true;
 }
 

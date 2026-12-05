@@ -198,6 +198,14 @@ private:
 		class ATunaSweeperEnemyCharacter* EnemyCharacter,
 		float DeltaSeconds);
 	void MoveTowardCurrentTarget(float DeltaSeconds);
+	enum class ETrikePassPhase : uint8 { Ready, Charging, Returning };
+	ETrikePassPhase TrikePassPhase = ETrikePassPhase::Ready;
+	FVector TrikePassGoal = FVector::ZeroVector;
+	FVector TrikePassDirection = FVector::ZeroVector;
+	double TrikePhaseDeadline = 0.0;
+	double NextTrikePassTime = 0.0;
+	bool TickTrikePass(ATunaSweeperEnemyCharacter* Enemy, AActor* Target);
+	void EndTrikePass();
 	void TickRangedCombat(float DeltaSeconds, class ATunaSweeperEnemyCharacter* EnemyCharacter, AActor* TargetActor);
 	void EnterRangedState(ETunaSweeperRangedCombatState NewState, float DurationSeconds);
 	void StartAim(bool bFromReposition = false);

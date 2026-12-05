@@ -237,6 +237,7 @@ void ATunaSweeperEnemyAIController::EndPlay(const EEndPlayReason::Type EndPlayRe
 void ATunaSweeperEnemyAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+	NextTrikePassTime = 0.0;
 	bWasStandardCombatSuppressed = false;
 	InitializeFromControlledCharacter();
 	StartNonCombatIdle();
@@ -245,6 +246,7 @@ void ATunaSweeperEnemyAIController::OnPossess(APawn* InPawn)
 
 void ATunaSweeperEnemyAIController::OnUnPossess()
 {
+	EndTrikePass();
 	UnregisterFromSquad();
 	bWasStandardCombatSuppressed = false;
 	Super::OnUnPossess();
@@ -290,6 +292,7 @@ bool ATunaSweeperEnemyAIController::CanStartCombatPattern() const
 
 void ATunaSweeperEnemyAIController::NotifyCombatPatternStarted()
 {
+	EndTrikePass();
 	bWasStandardCombatSuppressed = true;
 	// A summoned attack has its own rhythm. Free the partner immediately instead of holding a lease.
 	UnregisterFromSquad();
@@ -377,7 +380,7 @@ void ATunaSweeperEnemyAIController::Tick(float DeltaSeconds)
 				MoveTowardCurrentTarget(DeltaSeconds);
 			}
 		}
-		else
+		else if (!TickTrikePass(EnemyCharacter, TargetActor))
 		{
 			TickRangedCombat(DeltaSeconds, EnemyCharacter, TargetActor);
 		}
@@ -654,6 +657,7 @@ void ATunaSweeperEnemyAIController::StartSuspicion(
 	}
 
 	const bool bEnteredFromUnaware = AwarenessState == ETunaSweeperEnemyAwarenessState::Unaware;
+	EndTrikePass();
 	AwarenessState = ETunaSweeperEnemyAwarenessState::Suspicious;
 	AwarenessStateStartTimeSeconds = GetWorldTimeSeconds(this);
 	AwarenessStateEndTimeSeconds = AwarenessStateStartTimeSeconds +
@@ -690,6 +694,7 @@ void ATunaSweeperEnemyAIController::StartAlerted(AActor* TargetActor, const TCHA
 		return;
 	}
 
+	EndTrikePass();
 	AwarenessState = ETunaSweeperEnemyAwarenessState::Alerted;
 	AwarenessStateStartTimeSeconds = World->GetTimeSeconds();
 	// TEMP_VIDEO_BULLET_STORM: The capture pattern always fires exactly one second after the ! bubble.
@@ -779,6 +784,7 @@ void ATunaSweeperEnemyAIController::EnterCombat()
 
 void ATunaSweeperEnemyAIController::ClearCombatTarget()
 {
+	EndTrikePass();
 	if (ATunaSweeperEnemyCharacter* Enemy = Cast<ATunaSweeperEnemyCharacter>(GetPawn()))
 	{
 		Enemy->HideAlertSpeechBubble();
@@ -948,6 +954,66 @@ void ATunaSweeperEnemyAIController::MoveTowardCurrentTarget(float DeltaSeconds)
 	{
 		ControlledPawn->AddMovementInput(Direction, 1.0f, true);
 	}
+}
+
+void ATunaSweeperEnemyAIController::EndTrikePass()
+{
+	if (TrikePassPhase == ETrikePassPhase::Ready) return;
+	TrikePassPhase = ETrikePassPhase::Ready;
+	NextTrikePassTime = GetWorldTimeSeconds(this) + 4.0;
+	if (auto* Robot = Cast<ATunaSweeperWheeledEnemyCharacter>(GetPawn()))
+	{
+		Robot->GetCharacterMovement()->MaxWalkSpeed = CombatProfile.MovementSpeed;
+		Robot->ConsumeMovementInputVector();
+	}
+}
+
+bool ATunaSweeperEnemyAIController::TickTrikePass(ATunaSweeperEnemyCharacter* Enemy, AActor* Target)
+{
+	const auto* Robot = Cast<ATunaSweeperWheeledEnemyCharacter>(Enemy);
+	if (!Robot || !Robot->bTricycle) return false;
+
+	const double Now = GetWorldTimeSeconds(this);
+	const FVector Location = Enemy->GetActorLocation();
+	const FVector TargetLocation = Target->GetActorLocation();
+	const double Distance = FVector::Dist2D(Location, TargetLocation);
+	if (TrikePassPhase == ETrikePassPhase::Ready)
+	{
+		if (!bHasDirectTargetSight || Now < NextTrikePassTime || Distance < 650.0 ||
+			CombatProfile.MovementSpeed <= 0.0f || bMoveRequestActive ||
+			(RangedCombatState != ETunaSweeperRangedCombatState::Aim &&
+			 RangedCombatState != ETunaSweeperRangedCombatState::Observe)) return false;
+
+		const FVector Approach = GetPlanarDirection(Location, TargetLocation);
+		const FVector Side = FVector::CrossProduct(FVector::UpVector, Approach);
+		// Pass beside the target capsule and hold that heading even if the target dodges.
+		const float SideSign = FVector::DotProduct(Enemy->GetActorForwardVector(), Side) < 0 ? -1.f : 1.f;
+		TrikePassDirection = GetPlanarDirection(Location, TargetLocation + Side * (150.f * SideSign));
+		TrikePassGoal = Location + TrikePassDirection * (Distance + 1050.0);
+		TrikePassPhase = ETrikePassPhase::Charging;
+		Enemy->GetCharacterMovement()->MaxWalkSpeed = CombatProfile.MovementSpeed * 3.f;
+		TrikePhaseDeadline = Now + 2.0 + (Distance + 1050.0) / Enemy->GetCharacterMovement()->MaxWalkSpeed;
+	}
+
+	if (TrikePassPhase == ETrikePassPhase::Charging)
+	{
+		if (FVector::DotProduct(TrikePassGoal - Location, TrikePassDirection) > 0 && Now < TrikePhaseDeadline)
+		{
+			Enemy->AddMovementInput(TrikePassDirection, 1.f, true);
+			return true;
+		}
+		TrikePassPhase = ETrikePassPhase::Returning;
+		TrikePhaseDeadline = Now + 6.0;
+		Enemy->GetCharacterMovement()->MaxWalkSpeed = CombatProfile.MovementSpeed * 0.55f;
+	}
+	if (bHasDirectTargetSight && Distance > 680.0 && Now < TrikePhaseDeadline)
+	{
+		Enemy->AddMovementInput(GetPlanarDirection(Location, TargetLocation), 1.f, true);
+		return true;
+	}
+	EndTrikePass();
+	StartAim();
+	return true;
 }
 
 void ATunaSweeperEnemyAIController::TickRangedCombat(
@@ -1233,6 +1299,7 @@ void ATunaSweeperEnemyAIController::EnterRangedState(
 	ETunaSweeperRangedCombatState NewState,
 	float DurationSeconds)
 {
+	EndTrikePass();
 	RangedCombatState = NewState;
 	RangedCombatStateStartTimeSeconds = GetWorldTimeSeconds(this);
 	RangedCombatStateEndTimeSeconds = RangedCombatStateStartTimeSeconds + FMath::Max(0.0f, DurationSeconds);
