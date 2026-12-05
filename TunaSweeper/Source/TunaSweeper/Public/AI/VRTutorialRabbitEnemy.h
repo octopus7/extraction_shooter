@@ -48,5 +48,6 @@ class TUNASWEEPER_API ACompactVRTutorialRabbitEnemy : public AVRTutorialRabbitEn
 
 public:
 	ACompactVRTutorialRabbitEnemy();
+	virtual bool UsesElevatedCursorAim() const override { return false; }
 	static bool IsChassisCursorHit(const AActor* Target, const UPrimitiveComponent* Component);
 };

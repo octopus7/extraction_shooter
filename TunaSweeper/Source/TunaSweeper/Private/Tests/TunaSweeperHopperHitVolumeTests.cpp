@@ -63,7 +63,7 @@ bool FHopperHitVolumeTest::RunTest(const FString& Parameters)
  if(TestNotNull(TEXT("Mech-directed projectile spawned"),Shot))
  {
   const FVector Expected=(TargetPoint-Shot->GetActorLocation()).GetSafeNormal();
-  TestTrue(TEXT("Only mech target uses the cursor hit height and XY"),Shot->FindComponentByClass<UProjectileMovementComponent>()->Velocity.GetSafeNormal().Equals(Expected,.001f));
+  TestTrue(TEXT("Mech shot uses the cursor hit height and XY"),Shot->FindComponentByClass<UProjectileMovementComponent>()->Velocity.GetSafeNormal().Equals(Expected,.001f));
   if(ArmBox)
   {
    FHitResult Hit;
@@ -78,9 +78,15 @@ bool FHopperHitVolumeTest::RunTest(const FString& Parameters)
   }
  }
  auto* Normal=W->SpawnActor<ATunaSweeperEnemyCharacter>(FVector(600,400,88),FRotator::ZeroRotator,Spawn);
- auto* NormalShot=Fire(Normal,Normal->GetCapsuleComponent(),FVector(600,400,160));
+ FHitResult CursorHit;
+ const FVector Center=Normal->GetActorLocation();
+ TestTrue(TEXT("Cursor trace hits ordinary enemy"),W->LineTraceSingleByChannel(CursorHit,Center+FVector(0,0,300),Center,ECC_Visibility) && CursorHit.GetActor()==Normal);
+ auto* NormalShot=Fire(Normal,CursorHit.GetComponent(),CursorHit.ImpactPoint);
  if(TestNotNull(TEXT("Ordinary projectile spawned"),NormalShot))
-  TestTrue(TEXT("Ordinary targets retain horizontal shots"),FMath::IsNearlyZero(NormalShot->FindComponentByClass<UProjectileMovementComponent>()->Velocity.Z));
+ {
+  const FVector Expected=(CursorHit.ImpactPoint-NormalShot->GetActorLocation()).GetSafeNormal();
+  TestTrue(TEXT("Ordinary shot travels toward the cursor hit"),NormalShot->FindComponentByClass<UProjectileMovementComponent>()->Velocity.GetSafeNormal().Equals(Expected,.001f));
+ }
  H->TakeDamage(10000,FDamageEvent(),nullptr,nullptr);
  for(auto* Box:Boxes) TestEqual(TEXT("Wreck hit volumes are disabled"),Box->GetCollisionEnabled(),ECollisionEnabled::NoCollision);
  return true;

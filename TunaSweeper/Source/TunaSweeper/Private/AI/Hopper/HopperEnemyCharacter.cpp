@@ -45,6 +45,7 @@ ATunaSweeperHopperEnemyCharacter::ATunaSweeperHopperEnemyCharacter()
 {
     GetCapsuleComponent()->InitCapsuleSize(65.f,105.f);
     GetCapsuleComponent()->SetCollisionResponseToChannel(TunaSweeperCollisionChannels::Projectile,ECR_Ignore);
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
     // The Hopper must never carve navigation around its own movement capsule.
     GetCapsuleComponent()->SetCanEverAffectNavigation(false);
     Presentation = CreateDefaultSubobject<UHopperPresentationComponent>(TEXT("HopperPresentation"));

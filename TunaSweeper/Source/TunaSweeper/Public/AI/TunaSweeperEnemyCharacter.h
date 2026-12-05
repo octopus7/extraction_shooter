@@ -92,8 +92,8 @@ public:
 		AActor* DamageCauser) override;
 
 	virtual FVector ResolveProjectileHitEffectLocation(const FHitResult& Hit) const;
-	/** Airborne targets can opt into aiming player shots at the cursor's actual 3D hit. */
-	virtual bool UsesElevatedCursorAim() const { return false; }
+	/** Aim at the cursor's 3D hit unless this enemy selects specific hit volumes. */
+	virtual bool UsesElevatedCursorAim() const { return true; }
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Combat")
 	bool FireProjectileAt(AActor* TargetActor);

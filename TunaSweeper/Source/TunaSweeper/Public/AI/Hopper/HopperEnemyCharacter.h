@@ -24,6 +24,7 @@ class TUNASWEEPER_API ATunaSweeperHopperEnemyCharacter : public ATunaSweeperEnem
     GENERATED_BODY()
 public:
     ATunaSweeperHopperEnemyCharacter();
+    virtual bool UsesElevatedCursorAim() const override { return false; }
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void PossessedBy(AController* NewController) override;
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
