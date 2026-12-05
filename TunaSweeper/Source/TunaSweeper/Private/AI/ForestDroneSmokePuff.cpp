@@ -7,6 +7,8 @@
 namespace
 {
 	constexpr float PuffLifetime = 1.15f;
+	constexpr float SmokeFlashSeconds = .105f;
+	constexpr float SmokeFlashOpacity = .23f;
 }
 
 AForestDroneSmokePuff::AForestDroneSmokePuff()
@@ -21,6 +23,9 @@ AForestDroneSmokePuff::AForestDroneSmokePuff()
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Material(
 		TEXT("/Game/Characters/ForestDrone/M_ForestDrone_CrashSmoke.M_ForestDrone_CrashSmoke"));
 	SmokeBillboard->AddElement(Material.Object, nullptr, false, 51.f, 48.f, nullptr);
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> SmokeScatter(
+		TEXT("/Game/Characters/Hopper/Materials/M_HopperEscapeSmoke.M_HopperEscapeSmoke"));
+	EdgeMaterial = SmokeScatter.Object;
 }
 
 void AForestDroneSmokePuff::BeginPlay()
@@ -40,6 +45,27 @@ void AForestDroneSmokePuff::BeginPlay()
 	SmokeBillboard->SetMaterial(0, SmokeMaterial);
 }
 
+void AForestDroneSmokePuff::IlluminateEdge(const FVector& LightLocation)
+{
+	if (!EdgeMaterial || ArcLitSmokeEdge) return;
+	// The main soot material is unlit. A small wisp on the light-facing edge receives
+	// the momentary blue scatter; the black center and the later exhaust stay intact.
+	ArcLitSmokeEdge = NewObject<UMaterialBillboardComponent>(this, TEXT("ArcLitSmokeEdge"), RF_Transient);
+	ArcLitSmokeEdge->SetupAttachment(SmokeBillboard);
+	ArcLitSmokeEdge->SetRelativeLocation((LightLocation - GetActorLocation()).GetSafeNormal() * 13.f);
+	ArcLitSmokeEdge->SetCanEverAffectNavigation(false);
+	ArcLitSmokeEdge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ArcLitSmokeEdge->SetGenerateOverlapEvents(false);
+	ArcLitSmokeEdge->SetCastShadow(false);
+	ArcLitSmokeEdge->SetTranslucentSortPriority(1);
+	EdgeInstance = UMaterialInstanceDynamic::Create(EdgeMaterial, ArcLitSmokeEdge);
+	EdgeInstance->SetVectorParameterValue(TEXT("TintColor"), FLinearColor(.07f, .28f, .88f));
+	EdgeInstance->SetScalarParameterValue(TEXT("EmissiveStrength"), .85f);
+	EdgeInstance->SetScalarParameterValue(TEXT("Opacity"), SmokeFlashOpacity);
+	ArcLitSmokeEdge->AddElement(EdgeInstance, nullptr, false, 13.f, 10.f, nullptr);
+	ArcLitSmokeEdge->RegisterComponent();
+}
+
 void AForestDroneSmokePuff::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -51,4 +77,18 @@ void AForestDroneSmokePuff::Tick(float DeltaSeconds)
 	}
 	AddActorWorldOffset(Drift * DeltaSeconds);
 	SmokeMaterial->SetScalarParameterValue(TEXT("PuffAge"), Age / PuffLifetime);
+	if (ArcLitSmokeEdge)
+	{
+		if (Age >= SmokeFlashSeconds)
+		{
+			ArcLitSmokeEdge->DestroyComponent();
+			ArcLitSmokeEdge = nullptr;
+			EdgeInstance = nullptr;
+		}
+		else
+		{
+			const float Fade = 1.f - Age / SmokeFlashSeconds;
+			EdgeInstance->SetScalarParameterValue(TEXT("Opacity"), SmokeFlashOpacity * Fade * Fade);
+		}
+	}
 }

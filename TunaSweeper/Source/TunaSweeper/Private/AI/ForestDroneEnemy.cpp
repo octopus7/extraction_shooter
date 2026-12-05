@@ -7,6 +7,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/ChildActorComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Effect/TunaSweeperLocalExplosionEffectActor.h"
 #include "Engine/StaticMesh.h"
@@ -308,17 +309,19 @@ void AForestDroneEnemy::StartDeathSequence()
 	CrashHeading = GetActorRotation().Yaw;
 	CrashVelocity = GetCharacterMovement()->GetLastUpdateVelocity() * 0.5f + GetActorForwardVector() * 80.f;
 	CrashVelocity.Z = 18.f;
-	EmitCrashSmoke();
 	UpdateCrashDischarge();
+	EmitCrashSmoke(true);
 	NextSmokeTime = CrashSmokeInterval;
 	CrashSparks->ActivateSystem(true);
 }
 
-void AForestDroneEnemy::EmitCrashSmoke()
+void AForestDroneEnemy::EmitCrashSmoke(bool bIgnition)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 	const FVector Motor = DroneBody->GetComponentTransform().TransformPosition(FVector(-34.f, -19.f, 8.f));
-	GetWorld()->SpawnActor<AForestDroneSmokePuff>(Motor, FRotator::ZeroRotator);
+	auto* Puff = GetWorld()->SpawnActor<AForestDroneSmokePuff>(Motor, FRotator::ZeroRotator);
+	if (bIgnition && Puff && CrashArcLight)
+		Puff->IlluminateEdge(CrashArcLight->GetComponentLocation());
 }
 
 void AForestDroneEnemy::UpdateCrash(float DeltaSeconds)
@@ -376,6 +379,11 @@ void AForestDroneEnemy::FinishCrash(const FHitResult* GroundHit)
 {
 	bCrashing = false;
 	CrashDischarge->ClearAllMeshSections();
+	if (CrashArcLight)
+	{
+		CrashArcLight->DestroyComponent();
+		CrashArcLight = nullptr;
+	}
 	CrashSparks->DeactivateSystem();
 	if (GroundHit)
 	{
