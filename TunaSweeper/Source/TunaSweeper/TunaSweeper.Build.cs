@@ -14,6 +14,7 @@ public class TunaSweeper : ModuleRules
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("JsonUtilities");
 		PublicDependencyModuleNames.Add("ChaosVehicles");
 		PublicDependencyModuleNames.Add("AnimGraphRuntime");
+		PrivateDependencyModuleNames.Add("ForestScatter");
 		PrivateDependencyModuleNames.Add("FoldingCanopyGarageDoor");
 		PrivateDependencyModuleNames.Add("AudioMixer"); // Startup developer movie audio (UMediaSoundComponent).
 	
