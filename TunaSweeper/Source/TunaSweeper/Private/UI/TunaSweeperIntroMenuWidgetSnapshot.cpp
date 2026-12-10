@@ -82,10 +82,17 @@ void UTunaSweeperIntroMenuWidget::BeginTitleSnapshot()
 	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
 	{
 		const UStaticMesh* Mesh = It->GetStaticMeshComponent()->GetStaticMesh();
-		if (Mesh && Mesh->GetPathName().StartsWith(TEXT("/Game/TitleScene/Character/")) && !Player->HiddenActors.Contains(*It))
+		if (!Mesh || !Mesh->GetPathName().StartsWith(TEXT("/Game/TitleScene/Character/"))) continue;
+
+		// The blinking face is a separate skeletal actor attached to the title body.
+		TArray<AActor*> Parts;
+		It->GetAttachedActors(Parts);
+		Parts.Add(*It);
+		for (AActor* Part : Parts)
 		{
-			SnapshotHiddenActors.Add(*It);
-			Player->HiddenActors.Add(*It);
+			if (!Part || Player->HiddenActors.Contains(Part)) continue;
+			SnapshotHiddenActors.Add(Part);
+			Player->HiddenActors.Add(Part);
 		}
 	}
 	// The next scene draw includes the visibility change and precedes Slate composition.

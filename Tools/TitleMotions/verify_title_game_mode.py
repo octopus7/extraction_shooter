@@ -1,4 +1,4 @@
-"""Read-only IntroMap PIE regression: no gameplay pawn, menu and camera retained.
+"""Read-only IntroMap PIE regression: fixed camera, looping blink, menu and no gameplay pawn.
 
 Run in a separate UnrealEditor process with -ExecutePythonScript=<this file>.
 Never saves assets or alters the user's editor session.
@@ -55,8 +55,18 @@ def tick(delta):
         assert view.get_actor_location() == base_location, 'Title camera drifted from its authored location'
         assert view.get_actor_rotation() == base_rotation, 'Title camera rotated away from its authored view'
         report['fixed_camera_frames'] = report.get('fixed_camera_frames', 0) + 1
-        if report['fixed_camera_frames'] < 180:
+        face, = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.SkeletalMeshActor)
+        component = face.skeletal_mesh_component
+        position = component.get_position()
+        blink = component.get_anim_instance().get_curve_value('Blink')
+        report['max_blink'] = max(report.get('max_blink', 0.0), blink)
+        report['min_blink'] = min(report.get('min_blink', 1.0), blink)
+        if position < report.get('previous_position', 0.0):
+            report['looped'] = True
+        report['previous_position'] = position
+        if report['fixed_camera_frames'] < 180 or not report.get('looped'):
             return
+        assert report['min_blink'] < 0.05 and report['max_blink'] > 0.9, 'Blink did not open and close'
         menus = unreal.WidgetLibrary.get_all_widgets_of_class(world, menu_class, False)
         # The developer logo can still be playing on a first launch.
         if not any(w.is_in_viewport() for w in menus):

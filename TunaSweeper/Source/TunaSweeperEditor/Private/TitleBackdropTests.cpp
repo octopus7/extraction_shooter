@@ -6,6 +6,9 @@
 #include "Editor.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
+#include "Animation/SkeletalMeshActor.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "FileHelpers.h"
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
@@ -51,6 +54,16 @@ namespace
 			TArray<UUserWidget*> Menus;
 			UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, Menus, UTunaSweeperIntroMenuWidget::StaticClass(), true);
 			if (!Client || Menus.IsEmpty()) return false;
+			TActorIterator<ASkeletalMeshActor> Face(World);
+			auto* Player = World->GetFirstPlayerController();
+			if (!Test.TestTrue(TEXT("Title face and controller present"), Face && Player)) return true;
+			auto CheckCharacter = [&](bool bHidden)
+			{
+				auto* Body = Face->GetAttachParentActor();
+				Test.TestNotNull(TEXT("Face attached to title body"), Body);
+				Test.TestEqual(TEXT("Body hidden only during capture"), Player->HiddenActors.Contains(Body), bHidden);
+				Test.TestEqual(TEXT("Face hidden only during capture"), Player->HiddenActors.Contains(*Face), bHidden);
+			};
 			auto* Tree = Menus[0]->WidgetTree.Get();
 			auto Find = [Tree](FName Name)
 			{
@@ -74,6 +87,7 @@ namespace
 			};
 			auto CheckLive = [&]()
 			{
+				CheckCharacter(false);
 				Test.TestEqual(TEXT("Title DOF median filter"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.PostfilterMethod"))->GetInt(), 1);
 				Test.TestEqual(TEXT("Title DOF accumulation"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.AccumulatorQuality"))->GetInt(), 1);
 				Test.TestEqual(TEXT("Title DOF rings"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.RingCount"))->GetInt(), 5);
@@ -87,6 +101,7 @@ namespace
 			case 1:
 				Capture(Client, TEXT("TitleEdges.png"));
 				Click(TEXT("SettingsButton"));
+				CheckCharacter(true);
 				break;
 			case 2:
 				CheckFrozen();
@@ -103,6 +118,7 @@ namespace
 				CheckLive();
 				if (TunaSweeperBuildFlavor::IsDemo()) return true;
 				Click(TEXT("SlotSelectButton"));
+				CheckCharacter(true);
 				Click(TEXT("SaveSlot1Button"));
 				break;
 			case 5:

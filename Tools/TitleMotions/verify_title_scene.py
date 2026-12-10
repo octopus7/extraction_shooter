@@ -14,8 +14,19 @@ settings = motion.get_editor_property('playback_settings')
 assert not settings.auto_play, 'The title must keep the authored camera transform'
 meshes = [a.static_mesh_component for a in actors if isinstance(a, ue.StaticMeshActor)]
 assert len(meshes) == 10
-character, = [c for c in meshes if c.static_mesh.get_name() == 'SM_Low_VC']
-assert character.get_material(0).get_name() == 'M_VertexToon'
+character, = [c for c in meshes if c.static_mesh.get_name() == 'SM_Body_50pct']
+assert character.get_material(0).get_name() == 'M_TitleBody'
+face, = [a for a in actors if isinstance(a, ue.SkeletalMeshActor)]
+assert face.get_attach_parent_actor() == character.get_owner()
+component = face.skeletal_mesh_component
+assert component.get_relative_transform() == ue.Transform()
+skin = component.get_skeletal_mesh_asset()
+assert skin.get_name() == 'SK_FaceBlink' and component.get_material(0).get_name() == 'M_BlinkToon'
+data = component.get_editor_property('animation_data')
+assert data.saved_playing and data.saved_looping and data.saved_play_rate == 1
+assert data.anim_to_play.get_name() == 'A_FaceBlink' and data.anim_to_play.get_play_length() == 12
+assert 'Blink' in map(str, skin.get_all_morph_target_names())
+assert 'Blink' in map(str, ue.AnimationLibrary.get_animation_curve_names(data.anim_to_play, ue.RawCurveTrackTypes.RCT_FLOAT))
 # The renderer may expose the Nanite fallback. Read the authored mesh instead.
 mesh = ue.DynamicMesh()
 copy_options = ue.GeometryScriptCopyMeshFromAssetOptions()
@@ -24,7 +35,7 @@ copy_options.set_editor_property('request_tangents', False)
 _, status = ue.GeometryScript_AssetUtils.copy_mesh_from_static_mesh(
     character.static_mesh, mesh, copy_options, ue.GeometryScriptMeshReadLOD())
 assert status == ue.GeometryScriptOutcomePins.SUCCESS
-assert mesh.get_triangle_count() == 459021 and mesh.get_mesh_per_vertex_colors()[2]
+assert mesh.get_triangle_count() == 904325 and mesh.get_num_uv_sets() > 0
 assert all(c.static_mesh.get_name() != 'SM_LilyOfTheValley' for c in meshes)
 card, = [c for c in meshes if c.static_mesh.get_name() == 'SM_LilySoftCard']
 assert card.get_material(0).get_editor_property('blend_mode') == ue.BlendMode.BLEND_TRANSLUCENT
@@ -63,5 +74,7 @@ while pending:
     pending.extend(str(p) for p in registry.get_dependencies(package, options)
                    if str(p).startswith('/Game/'))
 assert root + 'Character/NewToonProfile' in visited
+assert root + 'Character/Body/T_TitleBody' in visited
+assert root + 'Character/Face/T_FaceRetopo' in visited
 assert root + 'Nature/T_LilySoft' in visited
 ue.log('TITLE_SCENE_VERIFIED packages={} camera={}'.format(len(visited), camera.get_path_name()))
