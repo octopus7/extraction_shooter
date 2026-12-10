@@ -41,26 +41,12 @@ void UTunaSweeperIntroMenuWidget::ApplyDLSSSetting(ETunaSweeperTitleDLSSMode DLS
 
 void UTunaSweeperIntroMenuWidget::ApplyDLSSModeToRuntime(ETunaSweeperTitleDLSSMode DLSSMode) const
 {
-	if (DLSSMode == ETunaSweeperTitleDLSSMode::Off || !IsDLSSModeAvailable(DLSSMode))
-	{
-		UDLSSLibrary::SetDLSSMode(GetWorld(), UDLSSMode::Off);
-		UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS();
-		return;
-	}
-
-	const UDLSSMode RuntimeDLSSMode = TunaSweeperTitleGraphicsSettings::ToDLSSMode(DLSSMode);
-	UDLSSLibrary::SetDLSSMode(GetWorld(), RuntimeDLSSMode);
+	UTunaSweeperGameUserSettings::ApplyWorldUpscaling(GetWorld(), DLSSMode);
 }
 
 bool UTunaSweeperIntroMenuWidget::IsDLSSModeAvailable(ETunaSweeperTitleDLSSMode DLSSMode) const
 {
-	if (DLSSMode == ETunaSweeperTitleDLSSMode::Off)
-	{
-		return true;
-	}
-
-	return UDLSSLibrary::IsDLSSSupported() &&
-		UDLSSLibrary::IsDLSSModeSupported(TunaSweeperTitleGraphicsSettings::ToDLSSMode(DLSSMode));
+	return UTunaSweeperGameUserSettings::SupportsDLSSMode(DLSSMode);
 }
 
 FText UTunaSweeperIntroMenuWidget::BuildWindowModeText(EWindowMode::Type WindowMode) const

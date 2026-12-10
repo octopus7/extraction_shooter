@@ -12,7 +12,7 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/Widget.h"
-#include "DLSSLibrary.h"
+#include "Settings/TunaSweeperGameUserSettings.h"
 #include "Engine/Engine.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "HAL/IConsoleManager.h"
@@ -87,17 +87,6 @@ namespace TunaSweeperGraphicsSettingsWidget
 			Left.bHardwareRayTracingEnabled == Right.bHardwareRayTracingEnabled;
 	}
 
-	UDLSSMode ToRuntimeDLSSMode(ETunaSweeperTitleDLSSMode Mode)
-	{
-		switch (Mode)
-		{
-		case ETunaSweeperTitleDLSSMode::Quality: return UDLSSMode::Quality;
-		case ETunaSweeperTitleDLSSMode::Balanced: return UDLSSMode::Balanced;
-		case ETunaSweeperTitleDLSSMode::Performance: return UDLSSMode::Performance;
-		case ETunaSweeperTitleDLSSMode::Off:
-		default: return UDLSSMode::Off;
-		}
-	}
 }
 
 TArray<FIntPoint> TunaSweeperGraphicsSettingsOptions::BuildResolutionCandidates(
@@ -757,21 +746,12 @@ void UTunaSweeperGraphicsSettingsWidget::SetFrameRateLimit(float FrameRateLimit)
 
 void UTunaSweeperGraphicsSettingsWidget::ApplyDLSSModeToRuntime(ETunaSweeperTitleDLSSMode Mode) const
 {
-	if (!IsDLSSModeAvailable(Mode))
-	{
-		Mode = ETunaSweeperTitleDLSSMode::Off;
-	}
-	UDLSSLibrary::SetDLSSMode(GetWorld(), TunaSweeperGraphicsSettingsWidget::ToRuntimeDLSSMode(Mode));
-	if (Mode == ETunaSweeperTitleDLSSMode::Off)
-	{
-		UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS();
-	}
+	UTunaSweeperGameUserSettings::ApplyWorldUpscaling(GetWorld(), Mode);
 }
 
 bool UTunaSweeperGraphicsSettingsWidget::IsDLSSModeAvailable(ETunaSweeperTitleDLSSMode Mode) const
 {
-	return Mode == ETunaSweeperTitleDLSSMode::Off ||
-		(UDLSSLibrary::IsDLSSSupported() && UDLSSLibrary::IsDLSSModeSupported(TunaSweeperGraphicsSettingsWidget::ToRuntimeDLSSMode(Mode)));
+	return UTunaSweeperGameUserSettings::SupportsDLSSMode(Mode);
 }
 
 FText UTunaSweeperGraphicsSettingsWidget::ResolveUiText(FName StringKey) const
