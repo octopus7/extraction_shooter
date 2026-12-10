@@ -27,7 +27,10 @@ assert data.saved_playing and data.saved_looping and data.saved_play_rate == 1
 assert data.anim_to_play.get_name() == 'A_FaceBlink' and data.anim_to_play.get_play_length() == 12
 assert 'Blink' in map(str, skin.get_all_morph_target_names())
 assert 'Blink' in map(str, ue.AnimationLibrary.get_animation_curve_names(data.anim_to_play, ue.RawCurveTrackTypes.RCT_FLOAT))
-# The renderer may expose the Nanite fallback. Read the authored mesh instead.
+# The title body should render the full authored LOD, not the reduced Nanite fallback.
+assert not character.static_mesh.get_editor_property('nanite_settings').enabled, 'Title body uses Nanite'
+# UE skips 26 degenerate triangles when building the regular vertex/index buffers.
+assert character.static_mesh.get_num_triangles(0) == 904299, 'Unexpected title body render LOD'
 mesh = ue.DynamicMesh()
 copy_options = ue.GeometryScriptCopyMeshFromAssetOptions()
 copy_options.set_editor_property('apply_build_settings', False)
