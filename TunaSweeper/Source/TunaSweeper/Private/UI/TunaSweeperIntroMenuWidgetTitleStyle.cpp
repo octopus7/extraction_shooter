@@ -1,4 +1,6 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
+#include "UI/TunaSweeperGraphicsSettingsWidget.h"
+#include "Components/ButtonSlot.h"
 
 namespace TunaSweeperTitleStyle
 {
@@ -29,6 +31,77 @@ void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 {
 	using namespace TunaSweeperTitleStyle;
 	if (!MainMenuPanel || !TitleFishCursor || !TitleGoldLine || !TitleGlint) return;
+
+	// Reuse the localized serif authored on the title. Keep small data labels in the UI face.
+	const auto Ivory = FLinearColor::FromSRGBColor(FColor(255, 247, 226));
+	const auto Gold = FLinearColor::FromSRGBColor(FColor(255, 219, 142));
+	auto Heading = [this](FName Name, int32 Size, FLinearColor Color)
+	{
+		UWidget* Widget = FindIntroWidget(Name);
+		if (!Widget && TitleGraphicsSettingsWidget && TitleGraphicsSettingsWidget->WidgetTree)
+			Widget = TitleGraphicsSettingsWidget->WidgetTree->FindWidget(Name);
+		if (auto* Label = Cast<UTextBlock>(Widget); Label && StartButtonText)
+		{
+			auto Font = StartButtonText->GetFont();
+			Font.Size = Size;
+			Label->SetFont(Font);
+			Label->SetColorAndOpacity(Color);
+		}
+	};
+	Heading(TEXT("SaveSlotPanelTitleText"), 41, Gold);
+	Heading(TEXT("SettingsTitleText"), 28, Gold);
+	Heading(TEXT("GraphicsSectionTitleText"), 28, Gold);
+	Heading(TEXT("ApplyGraphicsSettingsButtonText"), 17, Ivory);
+	Heading(TEXT("CancelGraphicsSettingsButtonText"), 17, Ivory);
+	for (const TCHAR* Name : {TEXT("SettingsGraphicsTabButtonText"), TEXT("SettingsInterfaceTabButtonText"), TEXT("SettingsDevelopmentTabButtonText")})
+		Heading(Name, 22, Ivory);
+	for (int32 Index = 1; Index <= 3; ++Index)
+	{
+		Heading(*FString::Printf(TEXT("SaveSlot%dNumber"), Index), 34, Gold);
+		Heading(*FString::Printf(TEXT("SaveSlot%dText"), Index), 27, Ivory);
+	}
+	Heading(TEXT("PrimarySaveSlotButtonText"), 23, Gold);
+	Heading(TEXT("BackToMainMenuButtonText"), 22, Ivory);
+	Heading(TEXT("DeleteSaveSlotButtonText"), 20, Ivory);
+	auto ActionStyle = [](UButton* Button, FLinearColor Base, FLinearColor Line)
+	{
+		if (!Button) return;
+		auto Brush = [Line](FLinearColor Tint)
+		{
+			FSlateBrush B;
+			B.DrawAs = ESlateBrushDrawType::RoundedBox;
+			B.TintColor = Tint;
+			B.OutlineSettings = FSlateBrushOutlineSettings(2.f, Line, 1.f);
+			return B;
+		};
+		FButtonStyle Style = Button->GetStyle();
+		Style.SetNormal(Brush(Base)).SetHovered(Brush(FMath::Lerp(Base, Line, .17f)))
+			.SetPressed(Brush(Base)).SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0));
+		Button->SetStyle(Style);
+		Button->SetBackgroundColor(FLinearColor::White);
+	};
+	ActionStyle(PrimarySaveSlotButton, FLinearColor(.085f,.072f,.034f,.94f), Gold);
+	ActionStyle(BackToMainMenuButton, FLinearColor(.009f,.025f,.025f,.65f), FLinearColor(.41f,.35f,.21f,.65f));
+	ActionStyle(DeleteSaveSlotButton, FLinearColor(.095f,.015f,.016f,.9f), FLinearColor(.73f,.20f,.15f,.9f));
+
+	if (TitleGraphicsSettingsWidget && TitleGraphicsSettingsWidget->WidgetTree)
+	{
+		auto* GraphicsTree = TitleGraphicsSettingsWidget->WidgetTree.Get();
+		for (const TCHAR* Name : {TEXT("ApplyGraphicsSettingsButton"), TEXT("CancelGraphicsSettingsButton")})
+		{
+			auto* Button = Cast<UButton>(GraphicsTree->FindWidget(Name));
+			if (!Button || !Button->GetContent()) continue;
+			if (auto* ContentSlot = Cast<UButtonSlot>(Button->GetContent()->Slot))
+			{
+				ContentSlot->SetHorizontalAlignment(HAlign_Center);
+				ContentSlot->SetVerticalAlignment(VAlign_Center);
+			}
+		}
+		ActionStyle(Cast<UButton>(GraphicsTree->FindWidget(TEXT("ApplyGraphicsSettingsButton"))),
+			FLinearColor(.085f,.072f,.034f,.94f), Gold);
+		ActionStyle(Cast<UButton>(GraphicsTree->FindWidget(TEXT("CancelGraphicsSettingsButton"))),
+			FLinearColor(.009f,.025f,.025f,.65f), FLinearColor(.41f,.35f,.21f,.65f));
+	}
 
 	TitleActions = { StartButton, SlotSelectButton, SettingsButton, QuitButton, TrailerModeButton };
 	TitleLabels.Reset();

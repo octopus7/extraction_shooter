@@ -109,11 +109,13 @@ void UTunaSweeperIntroMenuWidget::ReloadIntroLevel()
 	bStartTravelPending = true;
 	PendingStartTargetLevelName = NAME_None;
 	SetStartTravelControlsEnabled(false);
+	ReleaseTitleSnapshot();
 	UGameplayStatics::OpenLevel(this, FName(TEXT("IntroMap")));
 }
 
 void UTunaSweeperIntroMenuWidget::OpenPendingStartTargetLevel()
 {
+	ReleaseTitleSnapshot();
 	if (!bStartTravelPending || PendingStartTargetLevelName.IsNone())
 	{
 		return;

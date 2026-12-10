@@ -411,6 +411,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 
 void UTunaSweeperIntroMenuWidget::NativeDestruct()
 {
+	ReleaseTitleSnapshot();
 	if (DailyCombatIntroButton)
 	{
 		DailyCombatIntroButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleDailyCombatIntroClicked);

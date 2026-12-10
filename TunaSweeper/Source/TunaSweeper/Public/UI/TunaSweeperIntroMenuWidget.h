@@ -313,6 +313,16 @@ protected:
 
 private:
 	friend class FTitleScreenAssetTest;
+	void BeginTitleSnapshot();
+	void CaptureTitleSnapshot();
+	void ReleaseTitleSnapshot();
+	void RestoreSnapshotActors();
+	TWeakObjectPtr<class UGameViewportClient> SnapshotViewport;
+	TWeakObjectPtr<APlayerController> SnapshotPlayer;
+	TArray<TWeakObjectPtr<AActor>> SnapshotHiddenActors;
+	FDelegateHandle SnapshotDrawHandle;
+	bool bOwnsRenderSuppression = false;
+	UPROPERTY(Transient, meta = (BindWidgetOptional)) TObjectPtr<UImage> TitleSnapshot;
 	friend class FDifficultySelectionVisualTest;
 	friend class FDifficultyCandlestickAdjustmentTest;
 	friend class FSaveSlotPresentationTest;

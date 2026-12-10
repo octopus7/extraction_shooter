@@ -65,6 +65,7 @@ void UTunaSweeperIntroMenuWidget::ShowMainMenu()
 		BeginSettingsExit();
 		return;
 	}
+	ReleaseTitleSnapshot();
 	if (MainMenuPanel) MainMenuPanel->SetRenderOpacity(1.0f);
 	if (UWidget* Logo = FindIntroWidget(TEXT("LogoImage"))) Logo->SetRenderOpacity(1.0f);
 	bDifficultyAdjustmentMode = false;
@@ -89,6 +90,7 @@ void UTunaSweeperIntroMenuWidget::ShowMainMenu()
 
 void UTunaSweeperIntroMenuWidget::ShowDifficultySelection()
 {
+	ReleaseTitleSnapshot();
 	const bool bDemoNotice = TunaSweeperBuildFlavor::IsDemo() && !bDifficultyAdjustmentMode;
 	EnsureDifficultySelectionPanel();
 	HideDeleteConfirmDialog();
@@ -156,7 +158,8 @@ void UTunaSweeperIntroMenuWidget::ShowSaveSlotSelection()
 	{
 		MainMenuPanel->SetVisibility(ESlateVisibility::Collapsed);
 	}
-	SetTitleLogoVisible(true);
+	SetTitleLogoVisible(false);
+	BeginTitleSnapshot();
 	if (SaveSlotPanel)
 	{
 		SaveSlotPanel->SetVisibility(ESlateVisibility::Visible);
@@ -170,6 +173,7 @@ void UTunaSweeperIntroMenuWidget::ShowSaveSlotSelection()
 
 void UTunaSweeperIntroMenuWidget::ShowSettingsPanel()
 {
+	BeginTitleSnapshot();
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
 

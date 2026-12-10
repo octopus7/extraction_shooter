@@ -126,7 +126,7 @@ void UTunaSweeperIntroMenuWidget::RefreshSaveSlotMenu()
 		DeleteSaveSlotButtonText->SetJustification(ETextJustify::Center);
 		DeleteSaveSlotButtonText->SetMargin(FMargin(0.0f));
 		DeleteSaveSlotButtonText->SetColorAndOpacity(FSlateColor(Summary.bHasData
-			? FLinearColor(0.78f, 0.43f, 0.36f, 1.f)
+			? FLinearColor::FromSRGBColor(FColor(255, 234, 221))
 			: FLinearColor(0.55f, 0.60f, 0.62f, 1.0f)));
 	}
 
@@ -561,7 +561,7 @@ void UTunaSweeperIntroMenuWidget::ApplySettingsTabButtonStyle(
 		Brush.DrawAs = ESlateBrushDrawType::Image;
 		Brush.ImageSize = FVector2D(256.0f, 1.0f);
 		Brush.SetResourceObject(SettingsTabFadeTexture);
-		Brush.TintColor = FLinearColor(0.26f, 0.48f, 0.50f, Opacity);
+		Brush.TintColor = FLinearColor(.29f, .18f, .059f, Opacity);
 		return Brush;
 	};
 	FButtonStyle Style = Button->GetStyle();
@@ -713,7 +713,7 @@ void UTunaSweeperIntroMenuWidget::ApplySaveSlotButtonStyle(UButton* SlotButton)
     auto Brush = [](float Alpha) {
         FSlateBrush B;
         B.DrawAs = ESlateBrushDrawType::RoundedBox;
-        B.TintColor = FSlateColor(FLinearColor(0.42f, 0.76f, 0.72f, Alpha));
+        B.TintColor = FSlateColor(FLinearColor(1.f, .70f, .30f, Alpha));
         B.OutlineSettings = FSlateBrushOutlineSettings(16.f);
         return B;
     };

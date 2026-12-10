@@ -41,8 +41,7 @@ void UTunaSweeperIntroMenuWidget::ResetDeleteHoldProgress()
 
 void UTunaSweeperIntroMenuWidget::SetDeleteHoldProgress(float Progress)
 {
-	EnsureDeleteSaveSlotHoldProgressWidget();
-	HideLegacyDeleteHoldGaugeWidgets();
+	if (!DeleteSaveSlotHoldProgressFill) EnsureDeleteSaveSlotHoldProgressWidget();
 
 	const float ClampedProgress = FMath::Clamp(Progress, 0.0f, 1.0f);
 	if (!DeleteSaveSlotHoldProgressFill)
@@ -128,9 +127,10 @@ void UTunaSweeperIntroMenuWidget::ConfigureDeleteSaveSlotHoldProgressFill()
 	}
 
 	FSlateBrush ProgressFillBrush;
-	ProgressFillBrush.DrawAs = ESlateBrushDrawType::Box;
-	ProgressFillBrush.TintColor = FSlateColor(FLinearColor(0.86f, 0.26f, 0.18f, 0.50f));
+	ProgressFillBrush.DrawAs = ESlateBrushDrawType::Image;
+	ProgressFillBrush.TintColor = FSlateColor(FLinearColor::FromSRGBColor(FColor(178, 39, 46)));
 	DeleteSaveSlotHoldProgressFill->SetBrush(ProgressFillBrush);
+	DeleteSaveSlotHoldProgressFill->SetColorAndOpacity(FLinearColor::White);
 	DeleteSaveSlotHoldProgressFill->SetVisibility(ESlateVisibility::Collapsed);
 	DeleteSaveSlotHoldProgressFill->SetRenderOpacity(0.0f);
 	DeleteSaveSlotHoldProgressFill->SetRenderTransformPivot(FVector2D(0.0f, 0.5f));

@@ -30,7 +30,12 @@ void UTunaSweeperIntroMenuWidget::BindScreenWidgets()
 	const auto* TitleView = Cast<UUserWidget>(FindIntroWidget(TEXT("MainMenuPanelView")));
 	if (WidgetTree) WidgetTree->ForEachWidgetAndDescendants([TitleView](UWidget* Widget) {
 		if (TitleView && Widget->GetTypedOuter<UWidgetTree>() == TitleView->WidgetTree) return;
-		if (UTextBlock* Text = Cast<UTextBlock>(Widget)) TunaSweeperUIFont::ApplyFont(Text, Text->GetFont().Size);
+		if (UTextBlock* Text = Cast<UTextBlock>(Widget))
+		{
+			const auto& Font = Text->GetFont();
+			if (!Font.FontObject || Font.FontObject->GetFName() != TEXT("F_TitleSerif"))
+				TunaSweeperUIFont::ApplyFont(Text, Font.Size);
+		}
 	});
 	// Keep gameplay handlers in the controller; resolve authored child-WBP widgets by name.
 	for (TFieldIterator<FObjectPropertyBase> It(StaticClass()); It; ++It)
@@ -122,7 +127,6 @@ void UTunaSweeperIntroMenuWidget::TickMenuTransitions(float DeltaSeconds)
 		const float Alpha = Smooth(SettingsTransitionTime / Duration);
 		const float SettingsAlpha = bSettingsExiting ? 1.0f - Alpha : Alpha;
 		Opacity(TEXT("SettingsDimImage"), SettingsAlpha);
-		Opacity(TEXT("SettingsBotanicalImage"), SettingsAlpha * 0.48f);
 		Opacity(TEXT("BackFromSettingsButtonBox"), SettingsAlpha);
 		if (MainMenuPanel) MainMenuPanel->SetRenderOpacity(1.0f - SettingsAlpha);
 		Opacity(TEXT("LogoImage"), 1.0f - SettingsAlpha);

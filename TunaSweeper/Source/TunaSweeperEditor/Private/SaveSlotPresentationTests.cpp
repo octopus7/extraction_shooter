@@ -48,8 +48,15 @@ bool FSaveSlotPresentationTest::RunTest(const FString&)
         B->OnClicked.Broadcast(); TestEqual(TEXT("Card selection"),Menu->SelectedSaveSlotIndex,I);
         auto* G=CastChecked<UImage>(Menu->FindIntroWidget(*FString::Printf(TEXT("SaveSlot%dGlow"),I)));
         float Selected=0;G->GetDynamicMaterial()->GetScalarParameterValue(TEXT("Selected"),Selected);TestEqual(TEXT("Selection controls inner glow"),Selected,1.f);
-        auto* S=CastChecked<UCanvasPanelSlot>(B->GetParent()->Slot);TestTrue(TEXT("Cards occupy right half"),S->GetPosition().X>=960);
+        auto* S=CastChecked<UCanvasPanelSlot>(B->GetParent()->Slot);TestTrue(TEXT("Full-width centered comparison rows"),S->GetSize().X>=1200 && FMath::IsNearlyEqual(S->GetPosition().X+S->GetSize().X/2,960.0));
     }
+    TestTrue(TEXT("Slot backdrop replaces the logo"),Menu->TitleSnapshot && Menu->TitleSnapshot->IsVisible() && !Menu->FindIntroWidget(TEXT("LogoImage"))->IsVisible());
+    auto* Fill=Menu->DeleteSaveSlotHoldProgressFill.Get();
+    TestTrue(TEXT("Fill sits inside the delete button"),Fill->GetParent()==Menu->DeleteSaveSlotButton->GetContent());
+    TestEqual(TEXT("Fill covers entire button"),CastChecked<UCanvasPanelSlot>(Fill->Slot)->GetSize(),CastChecked<UCanvasPanelSlot>(Menu->DeleteSaveSlotButton->Slot)->GetSize());
+    const FLinearColor Tint=Fill->GetBrush().TintColor.GetSpecifiedColor();
+    TestTrue(TEXT("Opaque red hold feedback"), Tint.R > 4*Tint.G && Tint.R > 4*Tint.B && Tint.A == 1.f);
+    TestFalse(TEXT("Legacy line hidden"), Menu->FindIntroWidget(TEXT("DeleteHoldTrack"))->IsVisible());
     Menu->SetDeleteHoldProgress(.5f);TestEqual(TEXT("Half hold progress"),Menu->DeleteSaveSlotHoldProgressFill->GetRenderTransform().Scale.X,.5);
     TestEqual(TEXT("Hold fills from left edge"), Menu->DeleteSaveSlotHoldProgressFill->GetRenderTransformPivot().X,0.0);
     Menu->ResetDeleteHoldProgress();TestEqual(TEXT("Release clears hold progress"),Menu->DeleteSaveSlotHoldProgressFill->GetVisibility(),ESlateVisibility::Collapsed);
@@ -72,7 +79,7 @@ bool FSaveSlotPresentationTest::RunTest(const FString&)
             Menu->SetNamedText(TEXT("BackToMainMenuButtonText"),Resolve(TEXT("ui.common.back")));
             Menu->SetNamedText(TEXT("DeleteSaveSlotButtonText"),Resolve(TEXT("ui.title.delete_hold")));
             Menu->DeleteSaveSlotButton->SetIsEnabled(true);
-            Menu->DeleteSaveSlotButtonText->SetColorAndOpacity(FLinearColor(.78,.43,.36,1));
+            Menu->SetDeleteHoldProgress(.55f);
             for(int32 I=1;I<=3;++I)
             {
                 FTunaSweeperSaveSlotSummary Summary; Summary.SaveSlotIndex=I;Summary.bHasData=I<3;Summary.bDifficultySelected=true;Summary.DifficultyStage=I;Summary.TotalPlaySeconds=7560;
