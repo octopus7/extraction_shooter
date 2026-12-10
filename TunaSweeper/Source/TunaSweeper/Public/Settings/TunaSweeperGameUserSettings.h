@@ -37,9 +37,7 @@ public:
 	void InitializeForCurrentHardware();
 	ETunaSweeperGraphicsPreset RefreshAutoDetection();
 	void ApplyCustomGraphicsOverrides() const;
-	static bool SupportsDLSSMode(ETunaSweeperTitleDLSSMode Mode);
-	static void ApplyWorldUpscaling(UWorld* World, ETunaSweeperTitleDLSSMode Mode);
-	static void ApplyGameplayUpscaling(UWorld* World, ETunaSweeperTitleDLSSMode Mode);
+	static void ApplyScreenPercentageWithoutDLSS();
 
 	FTunaSweeperGraphicsSettingsState CaptureGraphicsState() const;
 	void ApplyGraphicsState(const FTunaSweeperGraphicsSettingsState& State, bool bSaveSettings);

@@ -27,7 +27,6 @@
 #include "Game/TunaSweeperGameInstance.h"
 #include "Subsystem/TunaSweeperProgressTelemetrySubsystem.h"
 #include "GameFramework/GameUserSettings.h"
-#include "Settings/TunaSweeperGameUserSettings.h"
 #include "GameFramework/Pawn.h"
 #include "Housing/TunaSweeperHousingAreaActor.h"
 #include "Interaction/TunaSweeperPickupItemActor.h"
@@ -546,11 +545,6 @@ void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayRea
 	}
 
 	EndHousingCameraMode(0.0f);
-	if (IsLocalController() && IsIntroMap())
-	{
-		if (const auto* Settings = UTunaSweeperGameUserSettings::Get())
-			UTunaSweeperGameUserSettings::ApplyGameplayUpscaling(GetWorld(), Settings->GetPreferredDLSSMode());
-	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -590,8 +584,6 @@ void ATunaSweeperPlayerController::ApplyInitialTitleDisplaySettings()
 	}
 
 	GameUserSettings->ApplySettings(false);
-	if (const auto* Settings = UTunaSweeperGameUserSettings::Get())
-		UTunaSweeperGameUserSettings::ApplyWorldUpscaling(GetWorld(), Settings->GetPreferredDLSSMode());
 }
 
 void ATunaSweeperPlayerController::ApplyLevelBgmState()

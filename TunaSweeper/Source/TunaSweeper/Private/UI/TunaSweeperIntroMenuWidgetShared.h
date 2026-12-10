@@ -51,6 +51,60 @@
 #include "UI/TunaSweeperUIFont.h"
 #include "UI/TunaSweeperUIStyle.h"
 
+namespace TunaSweeperTitleGraphicsSettings
+{
+	inline const TCHAR* SectionName = TEXT("TunaSweeper.GraphicsSettings");
+	inline const TCHAR* DLSSModeKey = TEXT("DLSSMode");
+
+	inline UDLSSMode ToDLSSMode(ETunaSweeperTitleDLSSMode Mode)
+	{
+		switch (Mode)
+		{
+		case ETunaSweeperTitleDLSSMode::Quality:
+			return UDLSSMode::Quality;
+		case ETunaSweeperTitleDLSSMode::Balanced:
+			return UDLSSMode::Balanced;
+		case ETunaSweeperTitleDLSSMode::Performance:
+			return UDLSSMode::Performance;
+		case ETunaSweeperTitleDLSSMode::Off:
+		default:
+			return UDLSSMode::Off;
+		}
+	}
+
+	inline ETunaSweeperTitleDLSSMode ToTitleDLSSMode(int32 ConfigValue)
+	{
+		switch (ConfigValue)
+		{
+		case 1:
+			return ETunaSweeperTitleDLSSMode::Quality;
+		case 2:
+			return ETunaSweeperTitleDLSSMode::Balanced;
+		case 3:
+			return ETunaSweeperTitleDLSSMode::Performance;
+		case 0:
+		default:
+			return ETunaSweeperTitleDLSSMode::Off;
+		}
+	}
+
+	inline int32 ToConfigValue(ETunaSweeperTitleDLSSMode Mode)
+	{
+		switch (Mode)
+		{
+		case ETunaSweeperTitleDLSSMode::Quality:
+			return 1;
+		case ETunaSweeperTitleDLSSMode::Balanced:
+			return 2;
+		case ETunaSweeperTitleDLSSMode::Performance:
+			return 3;
+		case ETunaSweeperTitleDLSSMode::Off:
+		default:
+			return 0;
+		}
+	}
+}
+
 namespace TunaSweeperDifficultySelect
 {
 	inline const TCHAR* DefinitionsJsonRelativePath = TEXT("Data/DifficultyDefinitions.json");

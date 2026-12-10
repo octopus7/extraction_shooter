@@ -1,8 +1,6 @@
 #include "Settings/TunaSweeperGameUserSettings.h"
 
-#include "DLSSLibrary.h"
 #include "DynamicRHI.h"
-#include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/FileManager.h"
@@ -16,18 +14,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperGraphicsSettings, Log, All);
 
 namespace TunaSweeperGraphicsSettings
 {
-	UDLSSMode ToRuntimeDLSSMode(ETunaSweeperTitleDLSSMode Mode)
-	{
-		switch (Mode)
-		{
-		case ETunaSweeperTitleDLSSMode::Quality: return UDLSSMode::Quality;
-		case ETunaSweeperTitleDLSSMode::Balanced: return UDLSSMode::Balanced;
-		case ETunaSweeperTitleDLSSMode::Performance: return UDLSSMode::Performance;
-		case ETunaSweeperTitleDLSSMode::Off:
-		default: return UDLSSMode::Off;
-		}
-	}
-
 	constexpr int32 CurrentSchemaVersion = 1;
 	constexpr int64 AutoLowThresholdBytes = 4ll * 1024ll * 1024ll * 1024ll;
 	const TCHAR* LegacySectionName = TEXT("TunaSweeper.GraphicsSettings");
@@ -162,38 +148,13 @@ ETunaSweeperGraphicsPreset UTunaSweeperGameUserSettings::RefreshAutoDetection()
 	return ResolvedAutoGraphicsPreset;
 }
 
-bool UTunaSweeperGameUserSettings::SupportsDLSSMode(ETunaSweeperTitleDLSSMode Mode)
+void UTunaSweeperGameUserSettings::ApplyScreenPercentageWithoutDLSS()
 {
-	return Mode == ETunaSweeperTitleDLSSMode::Off ||
-		(UDLSSLibrary::IsDLSSSupported() && UDLSSLibrary::IsDLSSModeSupported(TunaSweeperGraphicsSettings::ToRuntimeDLSSMode(Mode)));
-}
-
-void UTunaSweeperGameUserSettings::ApplyWorldUpscaling(UWorld* World, ETunaSweeperTitleDLSSMode Mode)
-{
-	if (!World || !World->IsGameWorld()) return;
-	if (World->GetMapName().EndsWith(TEXT("IntroMap")))
-	{
-		// Only override the renderer. The settings screen still edits the gameplay preference.
-		UDLSSLibrary::SetDLSSMode(World, UDLSSMode::Off);
-		if (GEngine) GEngine->SetDynamicResolutionUserSetting(false);
-		if (auto* Percentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
-			Percentage->SetWithCurrentPriority(100.f);
-		return;
-	}
-	ApplyGameplayUpscaling(World, Mode);
-}
-
-void UTunaSweeperGameUserSettings::ApplyGameplayUpscaling(UWorld* World, ETunaSweeperTitleDLSSMode Mode)
-{
-	if (!SupportsDLSSMode(Mode)) Mode = ETunaSweeperTitleDLSSMode::Off;
-	UDLSSLibrary::SetDLSSMode(World, TunaSweeperGraphicsSettings::ToRuntimeDLSSMode(Mode));
-	const auto* Settings = Get();
-	if (GEngine && Settings) GEngine->SetDynamicResolutionUserSetting(Settings->IsDynamicResolutionEnabled());
-	if (Mode != ETunaSweeperTitleDLSSMode::Off) return;
+	const UTunaSweeperGameUserSettings* Settings = Get();
 	const bool bVeryLow = Settings && Settings->SelectedGraphicsPreset == ETunaSweeperGraphicsPreset::VeryLow;
 	if (IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
 	{
-		ScreenPercentage->SetWithCurrentPriority(bVeryLow ? 50.0f : 100.0f);
+		ScreenPercentage->Set(bVeryLow ? 50.0f : 100.0f, ECVF_SetByGameSetting);
 	}
 }
 

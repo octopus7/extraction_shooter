@@ -9,8 +9,6 @@
 #include "FileHelpers.h"
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
-#include "HAL/IConsoleManager.h"
-#include "Settings/TunaSweeperGameUserSettings.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
@@ -75,32 +73,14 @@ namespace
 			};
 			auto CheckLive = [&]()
 			{
-				const auto* Percentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-				const auto* DLSS = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Enable"));
-				Test.TestTrue(TEXT("Title uses native resolution"), Percentage && Percentage->GetFloat() == 100.f);
-				Test.TestFalse(TEXT("Title disables DLSS"), DLSS && DLSS->GetInt() != 0);
-				Test.TestFalse(TEXT("Title does not dynamically reduce resolution"), GEngine->GetDynamicResolutionUserSetting());
 				Test.TestFalse(TEXT("World draw restored"), Client->bDisableWorldRendering);
 				Test.TestFalse(TEXT("Snapshot released"), Image->IsVisible() || Image->GetBrush().GetResourceObject());
 			};
 			Next = Now + 1.2;
 			switch (Step++)
 			{
-			case 0:
-			{
-				CheckLive();
-				const auto* Settings = UTunaSweeperGameUserSettings::Get();
-				if (!Test.TestNotNull(TEXT("Game settings"), Settings)) return true;
-				const auto SavedMode = Settings->GetPreferredDLSSMode();
-				UTunaSweeperGameUserSettings::ApplyWorldUpscaling(World, ETunaSweeperTitleDLSSMode::Performance);
-				CheckLive();
-				Test.TestTrue(TEXT("Title override preserves the preference"), Settings->GetPreferredDLSSMode() == SavedMode);
-				break;
-			}
-			case 1:
-				Capture(Client, TEXT("TitleNativePIE.png"));
-				Click(TEXT("SettingsButton"));
-				break;
+			case 0: CheckLive(); break;
+			case 1: Click(TEXT("SettingsButton")); break;
 			case 2:
 				CheckFrozen();
 				Capture(Client, TEXT("TitleSettingsPIE.png"));
@@ -141,38 +121,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitleBackdropTest, "TunaSweeper.UI.Title.Snaps
 bool FTitleBackdropTest::RunTest(const FString&)
 {
 	if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir() / TEXT("Maps/IntroMap.umap"), false, true)) return false;
-	const auto Handle = MakeShared<FDelegateHandle>();
-	*Handle = FWorldDelegates::OnWorldCleanup.AddLambda([this, Handle](UWorld* World, bool, bool)
-	{
-		if (World->WorldType != EWorldType::PIE || !World->GetMapName().EndsWith(TEXT("IntroMap"))) return;
-		FWorldDelegates::OnWorldCleanup.Remove(*Handle);
-		Handle->Reset();
-		const auto* Settings = UTunaSweeperGameUserSettings::Get();
-		if (!TestNotNull(TEXT("Settings at title exit"), Settings)) return;
-		const auto Mode = Settings->GetPreferredDLSSMode();
-		const bool bExpectedDLSS = Mode != ETunaSweeperTitleDLSSMode::Off && Settings->SupportsDLSSMode(Mode);
-		const auto* DLSS = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Enable"));
-		TestEqual(TEXT("Title exit restores gameplay DLSS"), DLSS && DLSS->GetInt() != 0, bExpectedDLSS);
-		const auto* Percentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-		if (bExpectedDLSS)
-			TestTrue(TEXT("Gameplay restores DLSS input scale"), Percentage && Percentage->GetFloat() < 100.f);
-		else
-			TestTrue(TEXT("Gameplay restores preset input scale"), Percentage && Percentage->GetFloat() ==
-				(Settings->GetSelectedGraphicsPreset() == ETunaSweeperGraphicsPreset::VeryLow ? 50.f : 100.f));
-		TestEqual(TEXT("Title exit restores dynamic resolution"), GEngine->GetDynamicResolutionUserSetting(), Settings->IsDynamicResolutionEnabled());
-	});
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	ADD_LATENT_AUTOMATION_COMMAND(FCheckTitleBackdrop(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
-	// EndPlay is queued. Require a real cleanup callback before declaring success.
-	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, Handle]()
-	{
-		if (Handle->IsValid())
-		{
-			FWorldDelegates::OnWorldCleanup.Remove(*Handle);
-			AddError(TEXT("PIE ended without observing title world cleanup"));
-		}
-	}, .5f));
 	return true;
 }
 #endif
