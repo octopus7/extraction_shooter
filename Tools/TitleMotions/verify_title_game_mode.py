@@ -14,6 +14,10 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 report = {'status': 'running'}
 OUT.write_text(json.dumps(report), encoding='utf-8')
 unreal.EditorLoadingAndSavingUtils.load_map('/Game/Maps/IntroMap')
+camera, = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+           if isinstance(a, unreal.CameraActor)]
+base_location = camera.get_actor_location()
+base_rotation = camera.get_actor_rotation()
 menu_class = unreal.EditorAssetLibrary.load_blueprint_class('/Game/UI/WBP_IntroMenu')
 gameplay_class = unreal.EditorAssetLibrary.load_blueprint_class('/Game/Core/BP_TunaSweeperGameMode')
 assert menu_class and gameplay_class, 'Required gameplay/menu assets must load before PIE'
@@ -47,13 +51,12 @@ def tick(delta):
         assert not pawns, 'IntroMap must not spawn gameplay or spectator pawns: ' + str(report['pawns'])
         assert pc.get_controlled_pawn() is None, 'Title controller must not possess a pawn'
         assert isinstance(pc.get_view_target(), unreal.CameraActor), 'Title camera must remain active'
-        y = pc.get_view_target().get_actor_location().y
-        if 'initial_camera_y' not in report:
-            report['initial_camera_y'] = y
+        view = pc.get_view_target()
+        assert view.get_actor_location() == base_location, 'Title camera drifted from its authored location'
+        assert view.get_actor_rotation() == base_rotation, 'Title camera rotated away from its authored view'
+        report['fixed_camera_frames'] = report.get('fixed_camera_frames', 0) + 1
+        if report['fixed_camera_frames'] < 180:
             return
-        if abs(y - report['initial_camera_y']) < 0.05:
-            return
-        report['camera_y'] = y
         menus = unreal.WidgetLibrary.get_all_widgets_of_class(world, menu_class, False)
         # The developer logo can still be playing on a first launch.
         if not any(w.is_in_viewport() for w in menus):

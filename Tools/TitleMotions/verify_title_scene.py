@@ -11,11 +11,7 @@ motion, = [a for a in actors if isinstance(a, ue.LevelSequenceActor)]
 sequence = motion.get_sequence()
 assert sequence.get_path_name() == root + 'Sequences/LS_Title.LS_Title'
 settings = motion.get_editor_property('playback_settings')
-assert settings.auto_play and settings.loop_count.value == -1
-assert sequence.get_playback_end() == 600 and sequence.get_display_rate().numerator == 30
-binding, = sequence.get_bindings()
-keys = binding.get_tracks()[0].get_sections()[0].get_all_channels()[1].get_keys()
-assert [round(keys[i].get_value(), 2) for i in (0, 15, 30, 45, 60)] == [0, 4.5, 0, -4.5, 0]
+assert not settings.auto_play, 'The title must keep the authored camera transform'
 meshes = [a.static_mesh_component for a in actors if isinstance(a, ue.StaticMeshActor)]
 assert len(meshes) == 10
 character, = [c for c in meshes if c.static_mesh.get_name() == 'SM_Low_VC']
