@@ -9,6 +9,7 @@
 #include "FileHelpers.h"
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
@@ -73,6 +74,9 @@ namespace
 			};
 			auto CheckLive = [&]()
 			{
+				Test.TestEqual(TEXT("Title DOF median filter"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.PostfilterMethod"))->GetInt(), 1);
+				Test.TestEqual(TEXT("Title DOF accumulation"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.AccumulatorQuality"))->GetInt(), 1);
+				Test.TestEqual(TEXT("Title DOF rings"), IConsoleManager::Get().FindConsoleVariable(TEXT("r.DOF.Gather.RingCount"))->GetInt(), 5);
 				Test.TestFalse(TEXT("World draw restored"), Client->bDisableWorldRendering);
 				Test.TestFalse(TEXT("Snapshot released"), Image->IsVisible() || Image->GetBrush().GetResourceObject());
 			};
@@ -124,6 +128,15 @@ bool FTitleBackdropTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	ADD_LATENT_AUTOMATION_COMMAND(FCheckTitleBackdrop(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this]()
+	{
+		TestFalse(TEXT("Title PIE ended"), GEditor->PlayWorld != nullptr);
+		for (const TCHAR* Name : { TEXT("r.DOF.Gather.PostfilterMethod"), TEXT("r.DOF.Gather.AccumulatorQuality"), TEXT("r.DOF.Gather.RingCount") })
+		{
+			const auto* Variable = IConsoleManager::Get().FindConsoleVariable(Name);
+			TestFalse(Name, (Variable->GetFlags() & ECVF_SetByMask) == ECVF_SetByTemp);
+		}
+	}, 0.5f));
 	return true;
 }
 #endif

@@ -5,6 +5,7 @@
 #include "UI/Astra/EncyclopediaGPT6Astra.h"
 
 #include "Blueprint/UserWidget.h"
+#include "HAL/IConsoleManager.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
@@ -270,6 +271,20 @@ namespace TunaSweeperHoveredItemInteraction
 
 namespace TunaSweeperIntroMap
 {
+	void ApplyDepthOfField(FName Tag)
+	{
+		// Keep scalability changes underneath this temporary layer, including changes made in the menu.
+		auto SetGather = [Tag](const TCHAR* Name, int32 Value)
+		{
+			if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name))
+			{
+				Variable->Set(Value, ECVF_SetByTemp, Tag);
+			}
+		};
+		SetGather(TEXT("r.DOF.Gather.PostfilterMethod"), 1); // Median 3x3
+		SetGather(TEXT("r.DOF.Gather.AccumulatorQuality"), 1);
+		SetGather(TEXT("r.DOF.Gather.RingCount"), 5);
+	}
 }
 
 namespace TunaSweeperEnemyCombatDebugSettings
@@ -500,6 +515,11 @@ void ATunaSweeperPlayerController::BeginPlay()
 
 void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (!TitleDofTag.IsNone())
+	{
+		IConsoleManager::Get().UnsetAllConsoleVariablesWithTag(TitleDofTag, ECVF_SetByTemp);
+		TitleDofTag = NAME_None;
+	}
 	EndVRTrainingCombatInput();
 	if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>()) Game->OnConsumableUsed.RemoveAll(this);
 	EndHopperShot(false);
@@ -584,6 +604,8 @@ void ATunaSweeperPlayerController::ApplyInitialTitleDisplaySettings()
 	}
 
 	GameUserSettings->ApplySettings(false);
+	TitleDofTag = FName(TEXT("IntroMapDOF"), GetUniqueID());
+	TunaSweeperIntroMap::ApplyDepthOfField(TitleDofTag);
 }
 
 void ATunaSweeperPlayerController::ApplyLevelBgmState()

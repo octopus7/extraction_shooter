@@ -384,6 +384,7 @@ private:
 	void HandleHousingStateChanged();
 	void HandleDifficultyAdjustmentWidgetClosed();
 	void ApplyInitialTitleDisplaySettings();
+	FName TitleDofTag;
 	void ApplyLevelBgmState();
 	bool ShowBunkerEntryFadeIfNeeded();
 	void QueueScenarioTrigger(FName TriggerName);
