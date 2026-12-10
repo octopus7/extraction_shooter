@@ -84,7 +84,10 @@ namespace
 			switch (Step++)
 			{
 			case 0: CheckLive(); break;
-			case 1: Click(TEXT("SettingsButton")); break;
+			case 1:
+				Capture(Client, TEXT("TitleEdges.png"));
+				Click(TEXT("SettingsButton"));
+				break;
 			case 2:
 				CheckFrozen();
 				Capture(Client, TEXT("TitleSettingsPIE.png"));

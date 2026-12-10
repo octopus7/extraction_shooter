@@ -1,6 +1,39 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
 #include "UI/TunaSweeperGraphicsSettingsWidget.h"
 #include "Components/ButtonSlot.h"
+#include "Rendering/DrawElements.h"
+
+int32 UTunaSweeperIntroMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Cull,
+	FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+{
+	const auto Root = GetCachedWidget();
+	if (!bPauseSettingsMode && !bDifficultyAdjustmentMode && MainMenuPanel && MainMenuPanel->IsVisible() && Root)
+	{
+		// NativePaint receives the last child layer. Use the root's starting layer beneath the logo and controls.
+		const int32 Background = Root->GetPersistentState().LayerId;
+		const FVector2f Size(Geometry.GetLocalSize());
+		const float Depth = Size.Y * .10f;
+		const float Alpha = .40f * Style.GetColorAndOpacityTint().A;
+		auto Edge = [&](FVector2f Origin, FVector2f Extent, EOrientation Orientation, bool bReverse)
+		{
+			TArray<FSlateGradientStop> Stops;
+			Stops.Reserve(9);
+			for (int32 Index = 0; Index <= 8; ++Index)
+			{
+				const float T = Index / 8.f;
+				const float Weight = FMath::SmoothStep(0.f, 1.f, bReverse ? T : 1.f - T);
+				Stops.Emplace(Extent * T, FLinearColor(0, 0, 0, Alpha * Weight));
+			}
+			FSlateDrawElement::MakeGradient(Elements, Background, Geometry.ToPaintGeometry(Extent, FSlateLayoutTransform(Origin)),
+				MoveTemp(Stops), Orientation);
+		};
+		Edge({0, 0}, {Size.X, Depth}, Orient_Horizontal, false);
+		Edge({0, Size.Y - Depth}, {Size.X, Depth}, Orient_Horizontal, true);
+		Edge({0, 0}, {Depth, Size.Y}, Orient_Vertical, false);
+		Edge({Size.X - Depth, 0}, {Depth, Size.Y}, Orient_Vertical, true);
+	}
+	return Super::NativePaint(Args, Geometry, Cull, Elements, Layer, Style, bParentEnabled);
+}
 
 namespace TunaSweeperTitleStyle
 {
