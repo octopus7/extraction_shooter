@@ -32,7 +32,6 @@ void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 	using namespace TunaSweeperTitleStyle;
 	if (!MainMenuPanel || !TitleFishCursor || !TitleGoldLine || !TitleGlint) return;
 
-	// Reuse the localized serif authored on the title. Keep small data labels in the UI face.
 	const auto Ivory = FLinearColor::FromSRGBColor(FColor(255, 247, 226));
 	const auto Gold = FLinearColor::FromSRGBColor(FColor(255, 219, 142));
 	auto Heading = [this](FName Name, int32 Size, FLinearColor Color)
@@ -40,11 +39,9 @@ void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 		UWidget* Widget = FindIntroWidget(Name);
 		if (!Widget && TitleGraphicsSettingsWidget && TitleGraphicsSettingsWidget->WidgetTree)
 			Widget = TitleGraphicsSettingsWidget->WidgetTree->FindWidget(Name);
-		if (auto* Label = Cast<UTextBlock>(Widget); Label && StartButtonText)
+		if (auto* Label = Cast<UTextBlock>(Widget))
 		{
-			auto Font = StartButtonText->GetFont();
-			Font.Size = Size;
-			Label->SetFont(Font);
+			TunaSweeperUIFont::ApplyFont(Label, Size);
 			Label->SetColorAndOpacity(Color);
 		}
 	};

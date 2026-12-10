@@ -26,7 +26,6 @@
 #include "Engine/GameInstance.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 #include "Framework/Application/SlateApplication.h"
-#include "Fonts/FontCache.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitleScreenAssetTest,
 	"TunaSweeper.UI.Title.ScreenAssetsAndTransitions",
@@ -58,15 +57,13 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Slot and start label share a row"), Menu->CurrentSaveSlotBox && Menu->StartButtonText &&
 		Cast<UHorizontalBox>(Menu->StartButtonText->GetParent()) &&
 		Menu->CurrentSaveSlotBox->GetParent() == Menu->StartButtonText->GetParent());
-	TestTrue(TEXT("Title font survives binding"), Menu->StartButtonText &&
-		GetNameSafe(Menu->StartButtonText->GetFont().FontObject) == TEXT("F_TitleSerif"));
-	if (Menu->StartButtonText)
+	for (const TCHAR* Name : { TEXT("StartButtonText"), TEXT("CurrentSaveSlotText"), TEXT("SettingsButtonText"),
+		TEXT("SaveSlotPanelTitleText"), TEXT("SaveSlot1Text"), TEXT("DeleteSaveSlotButtonText"),
+		TEXT("SettingsTitleText"), TEXT("SettingsGraphicsTabButtonText") })
 	{
-		const auto Cache = FSlateApplication::Get().GetRenderer()->GetFontCache();
-		const auto& Glyph = Cache->GetCharacterList(Menu->StartButtonText->GetFont(), 1.f)
-			.GetCharacter(TEXT('\xACC4'), EFontFallback::FF_NoFallback);
-		TestTrue(TEXT("Hangul uses the title serif even when the editor language differs"), Glyph.GlyphIndex &&
-			Glyph.FontData && GetNameSafe(Glyph.FontData->GetFontFaceAsset()) == TEXT("FF_NanumMyeongjo_Bold"));
+		const auto* Label = Cast<UTextBlock>(Menu->FindIntroWidget(Name));
+		TestTrue(FString::Printf(TEXT("%s uses the localized UI font"), Name),
+			Label && GetNameSafe(Label->GetFont().FontObject) == TEXT("F_TunaSweeperUI"));
 	}
 	for (auto* Action : { Menu->StartButton.Get(), Menu->SlotSelectButton.Get(), Menu->SettingsButton.Get(), Menu->QuitButton.Get(), Trailer })
 	{

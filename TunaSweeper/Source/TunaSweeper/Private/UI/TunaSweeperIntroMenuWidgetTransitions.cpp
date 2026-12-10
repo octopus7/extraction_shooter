@@ -26,16 +26,9 @@ UWidget* UTunaSweeperIntroMenuWidget::FindIntroWidget(FName Name) const
 
 void UTunaSweeperIntroMenuWidget::BindScreenWidgets()
 {
-	// Preserve the main menu's authored serif face and its localized fallback fonts.
-	const auto* TitleView = Cast<UUserWidget>(FindIntroWidget(TEXT("MainMenuPanelView")));
-	if (WidgetTree) WidgetTree->ForEachWidgetAndDescendants([TitleView](UWidget* Widget) {
-		if (TitleView && Widget->GetTypedOuter<UWidgetTree>() == TitleView->WidgetTree) return;
+	if (WidgetTree) WidgetTree->ForEachWidgetAndDescendants([](UWidget* Widget) {
 		if (UTextBlock* Text = Cast<UTextBlock>(Widget))
-		{
-			const auto& Font = Text->GetFont();
-			if (!Font.FontObject || Font.FontObject->GetFName() != TEXT("F_TitleSerif"))
-				TunaSweeperUIFont::ApplyFont(Text, Font.Size);
-		}
+			TunaSweeperUIFont::ApplyFont(Text, Text->GetFont().Size);
 	});
 	// Keep gameplay handlers in the controller; resolve authored child-WBP widgets by name.
 	for (TFieldIterator<FObjectPropertyBase> It(StaticClass()); It; ++It)
