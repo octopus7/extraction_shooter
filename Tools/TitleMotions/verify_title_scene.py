@@ -38,7 +38,8 @@ assert card.get_world_location().x < flowers.get_world_location().x < focus
 assert abs(focus - character.get_world_location().x) < 35
 assert not card.get_editor_property('cast_shadow')
 surface, = [c for c in meshes if c.static_mesh.get_name() == 'Surface0']
-for component, vertices, triangles in [(card, 4, 2), (surface, 536936, 826815)]:
+shore, = [c for c in meshes if c.static_mesh.get_name() == 'Backing1']
+for component, vertices, triangles in [(card, 4, 2), (surface, 536936, 826815), (shore, 75375, 110276)]:
     geometry = ue.DynamicMesh()
     _, status = ue.GeometryScript_AssetUtils.copy_mesh_from_static_mesh(
         component.static_mesh, geometry, copy_options, ue.GeometryScriptMeshReadLOD())
