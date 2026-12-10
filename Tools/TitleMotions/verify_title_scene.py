@@ -32,6 +32,14 @@ assert mesh.get_triangle_count() == 459021 and mesh.get_mesh_per_vertex_colors()
 assert all(c.static_mesh.get_name() != 'SM_LilyOfTheValley' for c in meshes)
 card, = [c for c in meshes if c.static_mesh.get_name() == 'SM_LilySoftCard']
 assert card.get_material(0).get_editor_property('blend_mode') == ue.BlendMode.BLEND_TRANSLUCENT
+assert card.get_material(0).get_editor_property('translucency_pass') == ue.MaterialTranslucencyPass.MTP_BEFORE_DOF
+pp = camera.camera_component.get_editor_property('post_process_settings')
+assert pp.override_depth_of_field_enabled and pp.depth_of_field_enabled
+assert pp.override_depth_of_field_focal_distance and pp.override_depth_of_field_fstop
+flowers, = [c for c in meshes if c.static_mesh.get_name() == 'SM_ForgetMeNots']
+focus = pp.depth_of_field_focal_distance
+assert card.get_world_location().x < flowers.get_world_location().x < focus
+assert abs(focus - character.get_world_location().x) < 35
 assert not card.get_editor_property('cast_shadow')
 surface, = [c for c in meshes if c.static_mesh.get_name() == 'Surface0']
 for component, vertices, triangles in [(card, 4, 2), (surface, 536936, 826815)]:
