@@ -263,25 +263,6 @@ void UTunaSweeperIntroMenuWidget::ApplyUnifiedControlStyles()
 		Button->SetContent(LabelScaleBox);
 	};
 
-	// Keep only the localized action label, removing the authored number and slash ornaments.
-	for (UButton* Button : {StartButton.Get(), SlotSelectButton.Get(), SettingsButton.Get(), QuitButton.Get()})
-	{
-		UTextBlock* Label = Button ? Cast<UTextBlock>(FindIntroWidget(FName(*(Button->GetName() + TEXT("Text"))))) : nullptr;
-		if (!Label) continue;
-		if (Button->GetContent() != Label && !Cast<UScaleBox>(Button->GetContent()))
-		{
-			Label->RemoveFromParent();
-			Button->SetContent(Label);
-		}
-		Label->SetJustification(ETextJustify::Center);
-		Label->SetMargin(FMargin(0.0f));
-	}
-
-	StyleButton(StartButton, EButtonRole::Primary);
-	StyleButton(SlotSelectButton, EButtonRole::Secondary);
-	StyleButton(SettingsButton, EButtonRole::Secondary);
-	StyleButton(QuitButton, EButtonRole::Secondary);
-
 	// Save-slot cards retain their comparison presentation; only their actions adopt the shared language.
 	// Save-slot actions keep their authored primary and quiet text-button styles.
 	StyleButton(ConfirmDeleteButton, EButtonRole::Danger);

@@ -516,6 +516,22 @@ private:
 	void SelectSaveSlot(int32 SaveSlotIndex);
 	void RefreshMainMenu();
 	void ApplyReferenceTitleStyle();
+	void TickTitleSelection(float DeltaSeconds);
+	void AnimateTitleSelection(UButton* Selected, float DeltaSeconds);
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> TitleFishCursor;
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> TitleGoldLine;
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> TitleGlint;
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> TrailerModeButton;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UButton>> TitleActions;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTextBlock>> TitleLabels;
+	float TitleCursorY = 50.f;
+	float TitleLightTime = 0.f;
 	UPROPERTY(Transient)
 	TMap<FName, TObjectPtr<UTexture2D>> TitleMenuStyleTextures;
 	void RefreshDifficultySelectionPanel();

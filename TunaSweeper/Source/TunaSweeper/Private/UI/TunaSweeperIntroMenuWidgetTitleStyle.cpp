@@ -1,225 +1,126 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
-#include "Components/ButtonSlot.h"
 
 namespace TunaSweeperTitleStyle
 {
-	// UI artwork is drawn at twice the layout resolution, with straight alpha and no font glyph icons.
-	// These transient resources are owned by the menu and reused across refreshes and language changes.
-	struct FArtwork
+	// Alpha-only profiles for the two highlights and the soft shadow under the menu.
+	UTexture2D* Gradient(int32 Width, int32 Height, TFunctionRef<float(float, float)> Opacity)
 	{
-		int32 Width, Height;
-		TArray<FLinearColor> Pixels;
-		FArtwork(int32 W, int32 H) : Width(W * 2), Height(H * 2) { Pixels.Init(FLinearColor::Transparent, Width * Height); }
-		void Paint(FVector2D Min, FVector2D Max, FLinearColor Color, TFunctionRef<float(FVector2D)> Coverage)
+		TArray<uint8> Bytes;
+		Bytes.Init(255, Width * Height * 4);
+		for (int32 Y = 0; Y < Height; ++Y)
+		for (int32 X = 0; X < Width; ++X)
 		{
-			for (int32 Y = FMath::Max(0, FMath::FloorToInt(Min.Y * 2)); Y < FMath::Min(Height, FMath::CeilToInt(Max.Y * 2)); ++Y)
-			for (int32 X = FMath::Max(0, FMath::FloorToInt(Min.X * 2)); X < FMath::Min(Width, FMath::CeilToInt(Max.X * 2)); ++X)
-			{
-				const float Alpha = Color.A * FMath::Clamp(Coverage(FVector2D(X + 0.5f, Y + 0.5f) * 0.5f), 0.0f, 1.0f);
-				FLinearColor& Dest = Pixels[Y * Width + X];
-				const float OutAlpha = Alpha + Dest.A * (1.0f - Alpha);
-				if (OutAlpha > SMALL_NUMBER)
-				{
-					Dest = (Color * Alpha + Dest * (Dest.A * (1.0f - Alpha))) / OutAlpha;
-					Dest.A = OutAlpha;
-				}
-			}
+			const float Alpha = Opacity((X + .5f) / Width, (Y + .5f) / Height);
+			Bytes[(Y * Width + X) * 4 + 3] = FMath::RoundToInt(255.f * FMath::Clamp(Alpha, 0.f, 1.f));
 		}
-		void Line(FVector2D A, FVector2D B, float Thickness, FLinearColor Color)
+		UTexture2D* Texture = UTexture2D::CreateTransient(Width, Height, PF_B8G8R8A8, NAME_None, Bytes);
+		if (Texture)
 		{
-			const FVector2D Pad(Thickness + 1.0f);
-			Paint(FVector2D(FMath::Min(A.X, B.X), FMath::Min(A.Y, B.Y)) - Pad,
-				FVector2D(FMath::Max(A.X, B.X), FMath::Max(A.Y, B.Y)) + Pad, Color, [=](FVector2D P)
-			{
-				const FVector2D AB = B - A;
-				const float T = FMath::Clamp(float(FVector2D::DotProduct(P - A, AB) / FMath::Max(AB.SizeSquared(), 0.001)), 0.0f, 1.0f);
-				return (Thickness * 0.5f - (P - A - AB * T).Size()) * 2.0f + 0.5f;
-			});
+			Texture->LODGroup = TEXTUREGROUP_UI;
+			Texture->Filter = TF_Bilinear;
+			Texture->AddressX = Texture->AddressY = TA_Clamp;
+			Texture->UpdateResource();
 		}
-		void Ellipse(FVector2D C, FVector2D R, FLinearColor Color)
-		{
-			Paint(C - R - FVector2D(1), C + R + FVector2D(1), Color, [=](FVector2D P)
-			{
-				return (1.0f - ((P - C) / R).Size()) * FMath::Min(R.X, R.Y) * 2.0f + 0.5f;
-			});
-		}
-		void Fish(FVector2D C, float S, FLinearColor Color)
-		{
-			Ellipse(C, FVector2D(13, 6) * S, Color);
-			Line(C + FVector2D(-9, 0) * S, C + FVector2D(-19, -6) * S, 3 * S, Color);
-			Line(C + FVector2D(-9, 0) * S, C + FVector2D(-19, 6) * S, 3 * S, Color);
-			Line(C + FVector2D(-19, -6) * S, C + FVector2D(-19, 6) * S, 2 * S, Color);
-			Line(C + FVector2D(-3, -5) * S, C + FVector2D(1, -9) * S, 2 * S, Color);
-			Ellipse(C + FVector2D(8, -1) * S, FVector2D(1.2f) * S, FLinearColor(0.02f, 0.07f, 0.08f, Color.A));
-		}
-		UTexture2D* Texture()
-		{
-			TArray<uint8> Bytes;
-			Bytes.SetNumUninitialized(Width * Height * 4);
-			for (int32 I = 0; I < Pixels.Num(); ++I)
-			{
-				const FColor C = Pixels[I].ToFColorSRGB();
-				Bytes[I * 4] = C.B; Bytes[I * 4 + 1] = C.G; Bytes[I * 4 + 2] = C.R; Bytes[I * 4 + 3] = C.A;
-			}
-			UTexture2D* Result = UTexture2D::CreateTransient(Width, Height, PF_B8G8R8A8, NAME_None, Bytes);
-			if (Result)
-			{
-				Result->LODGroup = TEXTUREGROUP_UI; Result->SRGB = true; Result->NeverStream = true;
-				Result->Filter = TF_Bilinear; Result->AddressX = TA_Clamp; Result->AddressY = TA_Clamp;
-				Result->UpdateResource();
-			}
-			return Result;
-		}
-	};
-
-	enum class EArtwork { Play, Settings, Quit, Save, Laboratory };
-	UTexture2D* ButtonArtwork(EArtwork Kind, int32 W, int32 H)
-	{
-		FArtwork Art(W, H);
-		const bool Primary = Kind == EArtwork::Play;
-		const FLinearColor Fill = Primary ? FLinearColor(0.018f, 0.37f, 0.43f) : FLinearColor(0.065f, 0.095f, 0.12f);
-		const FLinearColor Edge = Primary ? FLinearColor(0.04f, 0.9f, 0.94f, 0.95f) : FLinearColor(0.34f, 0.45f, 0.50f, 0.6f);
-		auto Distance = [=](FVector2D P)
-		{
-			const FVector2D Q = (P - FVector2D(W, H) * 0.5f).GetAbs() - (FVector2D(W, H) * 0.5f - FVector2D(28));
-			return FVector2D(FMath::Max(Q.X, 0.0), FMath::Max(Q.Y, 0.0)).Size() + FMath::Min(FMath::Max(Q.X, Q.Y), 0.0) - 16.0;
-		};
-		if (Primary)
-			Art.Paint(FVector2D::ZeroVector, FVector2D(W, H), FLinearColor(0.0f, 0.65f, 0.76f, 0.32f), [=](FVector2D P)
-				{ return FMath::Exp(-FMath::Square(float(FMath::Max(Distance(P), 0.0) / 5.5))); });
-		Art.Paint(FVector2D::ZeroVector, FVector2D(W, H), Fill, [=](FVector2D P)
-			{ return FMath::Clamp(float(0.5 - Distance(P) * 2), 0.0f, 1.0f) * FMath::Lerp(0.86f, 0.49f, float(P.X / W)); });
-		Art.Paint(FVector2D::ZeroVector, FVector2D(W, H), Edge, [=](FVector2D P)
-			{ return FMath::Clamp(float((0.75 - FMath::Abs(Distance(P))) * 2), 0.0f, 1.0f); });
-		const FVector2D C(Primary ? 80 : 70, H * 0.5f);
-		const FLinearColor Ink = FLinearColor(0.82f, 0.92f, 0.93f, Primary ? 1.0f : 0.72f);
-		if (Primary)
-		{
-			for (int32 I = 0; I < 14; ++I) Art.Line(C + FVector2D(I - 6, -10 + I * 0.75f), C + FVector2D(I - 6, 10 - I * 0.75f), 1.5f, Ink);
-			Art.Fish(FVector2D(W - 80, H * 0.5f), 1.15f, FLinearColor(0.36f, 0.85f, 0.87f, 0.28f));
-			FLinearColor Ornament(0.44f, 0.94f, 0.92f, 0.48f);
-			for (float Y : { 19.0f, float(H - 19) }) Art.Line(FVector2D(48, Y), FVector2D(W - 48, Y), 0.7f, Ornament);
-			for (float X : { 26.0f, float(W - 26) }) for (float Y : { 28.0f, float(H - 28) })
-			{
-				const float SX = X < W / 2 ? 1 : -1, SY = Y < H / 2 ? 1 : -1;
-				Art.Line(FVector2D(X, Y + SY * 10), FVector2D(X, Y), 0.8f, Ornament);
-				Art.Line(FVector2D(X, Y), FVector2D(X + SX * 10, Y), 0.8f, Ornament);
-				Art.Ellipse(FVector2D(X + SX * 4, Y + SY * 5), FVector2D(1.5f, 3), Ornament);
-				Art.Ellipse(FVector2D(X + SX * 8, Y + SY * 2), FVector2D(3, 1.5f), Ornament);
-			}
-		}
-		else if (Kind == EArtwork::Settings)
-		{
-			for (int32 I = 0; I < 8; ++I)
-			{
-				const FVector2D D(FMath::Cos(I * PI / 4), FMath::Sin(I * PI / 4));
-				Art.Line(C + D * 9, C + D * 14, 5, Ink);
-			}
-			Art.Paint(C - FVector2D(12), C + FVector2D(12), Ink, [=](FVector2D P)
-				{ return FMath::Min(float(((P - C).Size() - 5.0) * 2), float((11.0 - (P - C).Size()) * 2)); });
-		}
-		else if (Kind == EArtwork::Laboratory)
-		{
-			Art.Line(C + FVector2D(-6, -15), C + FVector2D(6, -15), 2, Ink);
-			Art.Line(C + FVector2D(-4, -15), C + FVector2D(-4, -4), 2, Ink);
-			Art.Line(C + FVector2D(4, -15), C + FVector2D(4, -4), 2, Ink);
-			Art.Line(C + FVector2D(-4, -4), C + FVector2D(-14, 13), 2, Ink);
-			Art.Line(C + FVector2D(4, -4), C + FVector2D(14, 13), 2, Ink);
-			Art.Line(C + FVector2D(-14, 13), C + FVector2D(14, 13), 2, Ink);
-			Art.Line(C + FVector2D(-9, 5), C + FVector2D(9, 5), 2, Ink);
-		}
-		else
-		{
-			Art.Line(C + FVector2D(-3, -13), C + FVector2D(12, -13), 2, Ink);
-			Art.Line(C + FVector2D(12, -13), C + FVector2D(12, 13), 2, Ink);
-			Art.Line(C + FVector2D(12, 13), C + FVector2D(-3, 13), 2, Ink);
-			Art.Line(C + FVector2D(-3, 13), C + FVector2D(-3, 7), 2, Ink);
-			Art.Line(C + FVector2D(-13, 0), C + FVector2D(5, 0), 2, Ink);
-			Art.Line(C + FVector2D(-1, -6), C + FVector2D(5, 0), 2, Ink);
-			Art.Line(C + FVector2D(-1, 6), C + FVector2D(5, 0), 2, Ink);
-		}
-		return Art.Texture();
+		return Texture;
 	}
 }
 
 void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 {
 	using namespace TunaSweeperTitleStyle;
-	UVerticalBox* Stack = Cast<UVerticalBox>(FindIntroWidget(TEXT("MainMenuPanel")));
-	if (!Stack || !WidgetTree) return;
-	// The authored stack is the nested WBP root, without a canvas slot of its own.
-	Stack->SetRenderTranslation(FVector2D(-26, 18));
-	auto Apply = [&](UButton* Button, const TCHAR* BoxName, EArtwork Kind, int32 W, int32 H, float Left, float Bottom)
-	{
-		USizeBox* Box = Cast<USizeBox>(FindIntroWidget(BoxName));
-		if (!Button || !Box) return;
-		Box->SetWidthOverride(W); Box->SetHeightOverride(H);
-		if (UVerticalBoxSlot* Slot = Cast<UVerticalBoxSlot>(Box->Slot))
-		{
-			Slot->SetHorizontalAlignment(HAlign_Left); Slot->SetPadding(FMargin(Left, 0, 0, Bottom));
-		}
-		const FName Key(BoxName);
-		TObjectPtr<UTexture2D>& Texture = TitleMenuStyleTextures.FindOrAdd(Key);
-		if (!Texture) Texture = ButtonArtwork(Kind, W, H);
-		FSlateBrush Brush;
-		Brush.DrawAs = ESlateBrushDrawType::Image; Brush.ImageSize = FVector2D(W, H); Brush.SetResourceObject(Texture);
-		FButtonStyle Style = Button->GetStyle();
-		Style.SetNormal(Brush);
-		Brush.TintColor = FLinearColor(1.24f, 1.24f, 1.24f, 1.0f); Style.SetHovered(Brush);
-		Brush.TintColor = FLinearColor(0.78f, 0.78f, 0.78f, 1.0f); Style.SetPressed(Brush);
-		Brush.TintColor = FLinearColor(0.6f, 0.6f, 0.6f, 0.5f); Style.SetDisabled(Brush);
-		// Reserve both the action icon and the right-hand ornament, including in longer translations.
-		const FMargin Padding(Kind == EArtwork::Play ? 110 : 104, 16, Kind == EArtwork::Play ? 94 : 30, 16);
-		Style.SetNormalPadding(Padding); Style.SetPressedPadding(Padding + FMargin(0, 1, 0, -1));
-		Button->SetStyle(Style); Button->SetBackgroundColor(FLinearColor::White);
-		UTextBlock* Label = Cast<UTextBlock>(FindIntroWidget(FName(*(Button->GetName() + TEXT("Text")))));
-		if (Label)
-		{
-			TunaSweeperUIFont::ApplyFont(Label, Kind == EArtwork::Play ? 28 : 22);
-			Label->SetColorAndOpacity(FLinearColor(0.97f, 0.95f, 0.89f));
-			Label->SetAutoWrapText(false);
-			if (!Cast<UScaleBox>(Button->GetContent()))
-			{
-				UWidgetTree* Tree = Button->GetTypedOuter<UWidgetTree>();
-				UScaleBox* Fit = Tree->ConstructWidget<UScaleBox>();
-				Label->RemoveFromParent(); Fit->SetStretch(EStretch::ScaleToFit); Fit->SetStretchDirection(EStretchDirection::DownOnly);
-				Fit->SetContent(Label); Button->SetContent(Fit);
-			}
-			if (UScaleBoxSlot* TextSlot = Cast<UScaleBoxSlot>(Label->Slot))
-			{
-				TextSlot->SetHorizontalAlignment(Kind == EArtwork::Settings || Kind == EArtwork::Quit || Kind == EArtwork::Save || Kind == EArtwork::Laboratory ? HAlign_Left : HAlign_Center);
-				TextSlot->SetVerticalAlignment(VAlign_Center);
-			}
-			if (UButtonSlot* Slot = Cast<UButtonSlot>(Button->GetContent()->Slot))
-			{
-				Slot->SetHorizontalAlignment(HAlign_Fill); Slot->SetVerticalAlignment(VAlign_Fill);
-			}
-		}
-	};
-	Apply(StartButton, TEXT("StartButtonBox"), EArtwork::Play, 454, 112, 0, 4);
-	Apply(SlotSelectButton, TEXT("SlotSelectButtonBox"), EArtwork::Save, 418, 98, 12, -4);
-	Apply(LaboratoryButton, TEXT("LaboratoryButtonBox"), EArtwork::Laboratory, 418, 98, 12, -4);
-	Apply(OnlineCoopButton, TEXT("OnlineCoopButtonBox"), EArtwork::Play, 418, 98, 12, -4);
-	Apply(SettingsButton, TEXT("SettingsButtonBox"), EArtwork::Settings, 418, 98, 12, -4);
-	Apply(QuitButton, TEXT("QuitButtonBox"), EArtwork::Quit, 418, 98, 12, 0);
+	if (!MainMenuPanel || !TitleFishCursor || !TitleGoldLine || !TitleGlint) return;
 
-	// The scrim is part of the menu: dissolve its right edge instead of dividing the scene with a panel.
-	if (UWidget* Scrim = FindIntroWidget(TEXT("LeftScrim")))
+	TitleActions = { StartButton, SlotSelectButton, SettingsButton, QuitButton, TrailerModeButton };
+	TitleLabels.Reset();
+	for (UButton* Action : TitleActions)
 	{
-		TObjectPtr<UTexture2D>& Texture = TitleMenuStyleTextures.FindOrAdd(TEXT("Scrim"));
-		if (!Texture)
+		TitleLabels.Add(Action ? Cast<UTextBlock>(FindIntroWidget(*(Action->GetName() + TEXT("Text")))) : nullptr);
+	}
+	if (TitleMenuStyleTextures.IsEmpty())
+	{
+		TitleMenuStyleTextures.Add(TEXT("Line"), Gradient(512, 1, [](float X, float)
 		{
-			FArtwork Art(512, 1);
-			Art.Paint(FVector2D::ZeroVector, FVector2D(512, 1), FLinearColor(0.009f, 0.016f, 0.019f, 0.66f), [](FVector2D P)
-				{ return 1.0f - FMath::SmoothStep(0.1f, 1.0f, float(P.X / 512)); });
-			Texture = Art.Texture();
-		}
-		FSlateBrush Brush; Brush.DrawAs = ESlateBrushDrawType::Image; Brush.SetResourceObject(Texture);
-		if (UImage* Image = Cast<UImage>(Scrim)) { Image->SetBrush(Brush); Image->SetColorAndOpacity(FLinearColor::White); }
-		if (UBorder* Border = Cast<UBorder>(Scrim)) { Border->SetBrush(Brush); Border->SetBrushColor(FLinearColor::White); }
-		if (UCanvasPanelSlot* ScrimSlot = Cast<UCanvasPanelSlot>(Scrim->Slot))
+			return .93f * FMath::SmoothStep(0.f, .12f, X) * (1.f - FMath::SmoothStep(.35f, 1.f, X));
+		}));
+		TitleMenuStyleTextures.Add(TEXT("Glint"), Gradient(160, 40, [](float U, float V)
 		{
-			ScrimSlot->SetAnchors(FAnchors(0, 0, 0, 1)); ScrimSlot->SetOffsets(FMargin(0, 0, 720, 0));
+			const float X = U * 2 - 1, Y = V * 2 - 1;
+			return .48f * FMath::Exp(-5*X*X - 7*Y*Y) + FMath::Exp(-100*X*X - 20*Y*Y)
+				+ .75f * FMath::Exp(-9*X*X - 140*Y*Y);
+		}));
+		TitleMenuStyleTextures.Add(TEXT("Scrim"), Gradient(256, 1, [](float X, float)
+		{
+			return 1.f - FMath::SmoothStep(.08f, 1.f, X);
+		}));
+	}
+	TitleGoldLine->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(TEXT("Line")));
+	TitleGoldLine->SetRenderTransformPivot(FVector2D(0, .5f));
+	TitleGlint->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(TEXT("Glint")));
+	if (auto* Scrim = Cast<UBorder>(FindIntroWidget(TEXT("LeftScrim"))))
+	{
+		Scrim->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(TEXT("Scrim")));
+		Scrim->SetBrushColor(FLinearColor(.003f, .014f, .014f, .61f));
+		if (auto* ScrimSlot = Cast<UCanvasPanelSlot>(Scrim->Slot))
+		{
+			ScrimSlot->SetAnchors(FAnchors(0, 0, 0, 1));
+			ScrimSlot->SetOffsets(FMargin(0, 0, 825, 0));
 		}
 	}
+}
+
+void UTunaSweeperIntroMenuWidget::TickTitleSelection(float DeltaSeconds)
+{
+	if (!MainMenuPanel || !MainMenuPanel->IsVisible() || TitleActions.IsEmpty()) return;
+	UButton* Selected = StartButton;
+	for (UButton* Action : TitleActions)
+	{
+		if (!Action || !Action->IsVisible() || !Action->GetIsEnabled() ||
+			!Action->GetParent() || !Action->GetParent()->IsVisible()) continue;
+		if (Action->HasAnyUserFocus()) Selected = Action;
+		if (Action->IsHovered())
+		{
+			Selected = Action;
+			break;
+		}
+	}
+	if (Selected) AnimateTitleSelection(Selected, DeltaSeconds);
+}
+
+void UTunaSweeperIntroMenuWidget::AnimateTitleSelection(UButton* Selected, float DeltaSeconds)
+{
+	const FGeometry& Panel = MainMenuPanel->GetCachedGeometry();
+	if (Panel.GetLocalSize().Y <= 0) return;
+	const FGeometry& Row = Selected->GetCachedGeometry();
+	if (Row.GetLocalSize().Y <= 0) return;
+	const FVector2D Center = Panel.AbsoluteToLocal(Row.LocalToAbsolute(Row.GetLocalSize() * .5f));
+	const bool bFooter = Selected == TrailerModeButton;
+	const float Blend = 1.f - FMath::Exp(-16.f * DeltaSeconds);
+	TitleCursorY = FMath::Lerp(TitleCursorY, float(Center.Y), Blend);
+	TitleLightTime = FMath::Fmod(TitleLightTime + DeltaSeconds, 4.8f);
+	const float Phase = TitleLightTime / 4.8f;
+	const float Wave = FMath::Sin(Phase * 2.f * PI);
+	const FLinearColor Gold = FLinearColor::FromSRGBColor(FColor(255, 219, 142));
+	const FLinearColor Ivory = FLinearColor::FromSRGBColor(FColor(255, 247, 226));
+	for (int32 I = 0; I < TitleActions.Num(); ++I)
+	{
+		UButton* Action = TitleActions[I];
+		UTextBlock* Label = TitleLabels[I];
+		if (!Action || !Label) continue;
+		const bool bActive = Action == Selected;
+		const bool bSmall = Action == TrailerModeButton;
+		UWidget* Content = Action->GetContent();
+		const float X = FMath::Lerp(float(Content->GetRenderTransform().Translation.X),
+			bActive ? (bSmall ? 10.f : 26.f) : 0.f, Blend);
+		Content->SetRenderTranslation(FVector2D(X, 0));
+		Label->SetColorAndOpacity(bActive ? Gold : Ivory);
+		Label->SetRenderOpacity(Action->IsPressed() ? .65f : bSmall && !bActive ? .8f : 1.f);
+	}
+	TitleFishCursor->SetRenderTranslation({(bFooter ? -32.f : 0.f) + 4.f * Wave, TitleCursorY - 50.f + 1.5f * Wave});
+	TitleFishCursor->SetRenderScale(FVector2D(bFooter ? .54f : 1.f));
+	const float LineY = TitleCursorY + (bFooter ? 25.f : 44.f) - 97.f;
+	TitleGoldLine->SetRenderScale({bFooter ? .46f : 1.f, 1.f});
+	TitleGoldLine->SetRenderTranslation({bFooter ? -35.f : 0.f, LineY});
+	TitleGlint->SetRenderTranslation({(bFooter ? 180.f : 390.f) * Phase - (bFooter ? 210.f : 170.f), LineY});
+	TitleGlint->SetRenderOpacity(FMath::Sin(PI * Phase));
+	TitleFishCursor->SetRenderOpacity(.91f + .09f * Wave);
 }

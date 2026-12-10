@@ -487,6 +487,7 @@ void UTunaSweeperIntroMenuWidget::NativeTick(const FGeometry& MyGeometry, float 
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	TickMenuTransitions(InDeltaTime);
+	TickTitleSelection(InDeltaTime);
 	if (bShowingInterfaceSettingsTab && SettingsPanel && SettingsPanel->IsVisible())
 	{
 		PackRefreshElapsed += InDeltaTime;

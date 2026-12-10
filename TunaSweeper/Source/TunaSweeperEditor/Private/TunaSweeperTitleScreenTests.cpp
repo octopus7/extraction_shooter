@@ -9,6 +9,8 @@
 #include "Components/PanelWidget.h"
 #include "Components/SizeBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Components/TextBlock.h"
+#include "Components/HorizontalBox.h"
 #include "Editor.h"
 #include "Engine/Texture2D.h"
 #include "UI/TunaSweeperIntroMenuWidget.h"
@@ -24,6 +26,7 @@
 #include "Engine/GameInstance.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Fonts/FontCache.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitleScreenAssetTest,
 	"TunaSweeper.UI.Title.ScreenAssetsAndTransitions",
@@ -47,9 +50,32 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("Demo version ribbon has no attached widget"), Menu->FindIntroWidget(TEXT("DemoBuildImage")));
 	TestNull(TEXT("Wishlist button is absent from the title menu"), Menu->FindIntroWidget(TEXT("SteamDemoWishlistButton")));
 	TestNull(TEXT("Wishlist row is absent from the title menu"), Menu->FindIntroWidget(TEXT("SteamDemoWishlistButtonBox")));
+	for (const TCHAR* Name : { TEXT("TitleFishCursor"), TEXT("TitleGoldLine"), TEXT("TitleGlint") })
+	{
+		const auto* Image = Cast<UImage>(Menu->FindIntroWidget(Name));
+		TestTrue(Name, Image && Image->GetBrush().GetResourceObject() && Image->GetVisibility() == ESlateVisibility::HitTestInvisible);
+	}
+	TestTrue(TEXT("Slot and start label share a row"), Menu->CurrentSaveSlotBox && Menu->StartButtonText &&
+		Cast<UHorizontalBox>(Menu->StartButtonText->GetParent()) &&
+		Menu->CurrentSaveSlotBox->GetParent() == Menu->StartButtonText->GetParent());
+	TestTrue(TEXT("Title font survives binding"), Menu->StartButtonText &&
+		GetNameSafe(Menu->StartButtonText->GetFont().FontObject) == TEXT("F_TitleSerif"));
+	if (Menu->StartButtonText)
+	{
+		const auto Cache = FSlateApplication::Get().GetRenderer()->GetFontCache();
+		const auto& Glyph = Cache->GetCharacterList(Menu->StartButtonText->GetFont(), 1.f)
+			.GetCharacter(TEXT('\xACC4'), EFontFallback::FF_NoFallback);
+		TestTrue(TEXT("Hangul uses the title serif even when the editor language differs"), Glyph.GlyphIndex &&
+			Glyph.FontData && GetNameSafe(Glyph.FontData->GetFontFaceAsset()) == TEXT("FF_NanumMyeongjo_Bold"));
+	}
+	for (auto* Action : { Menu->StartButton.Get(), Menu->SlotSelectButton.Get(), Menu->SettingsButton.Get(), Menu->QuitButton.Get(), Trailer })
+	{
+		TestTrue(TEXT("Title actions have no background"), Action && Action->GetStyle().Normal.DrawAs == ESlateBrushDrawType::NoDrawType
+			&& Action->GetStyle().Hovered.DrawAs == ESlateBrushDrawType::NoDrawType);
+	}
 	for (const TPair<const TCHAR*, float>& Spacing : {
-		TPair<const TCHAR*, float>(TEXT("StartButtonBox"), 4.0f),
-		TPair<const TCHAR*, float>(TEXT("SettingsButtonBox"), -4.0f)})
+		TPair<const TCHAR*, float>(TEXT("StartButtonBox"), 14.0f),
+		TPair<const TCHAR*, float>(TEXT("SettingsButtonBox"), 0.0f)})
 	{
 		const USizeBox* ButtonBox = Cast<USizeBox>(Menu->FindIntroWidget(Spacing.Key));
 		const UVerticalBoxSlot* ButtonSlot = ButtonBox ? Cast<UVerticalBoxSlot>(ButtonBox->Slot) : nullptr;
@@ -179,6 +205,18 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	if (Target)
 	{
 		SaveCapture(Target, TEXT("TitleMain.png"));
+		Menu->AnimateTitleSelection(Menu->SettingsButton, 1.f);
+		const float FullY = Menu->TitleCursorY;
+		TestTrue(TEXT("Cursor moves to the settings row"), FullY > 200.f);
+		Menu->SlotSelectButtonBox->SetVisibility(ESlateVisibility::Collapsed);
+		Menu->CurrentSaveSlotBox->SetVisibility(ESlateVisibility::Collapsed);
+		Menu->ForceLayoutPrepass();
+		Renderer.DrawWidget(Target, Slate, FVector2D(1920, 1080), 0.f);
+		FlushRenderingCommands();
+		Menu->AnimateTitleSelection(Menu->SettingsButton, 1.f);
+		TestTrue(TEXT("Cursor follows settings when demo hides the slot row"),
+			FMath::IsNearlyEqual(FullY - Menu->TitleCursorY, 90.f, 1.f));
+		Menu->RefreshMainMenu();
 	}
 	Menu->ShowSettingsPanel();
 	Menu->TickMenuTransitions(1.0f);
