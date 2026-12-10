@@ -137,7 +137,7 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
         TestEqual(TEXT("Failed change preserves the current body"), Body->GetSkeletalMeshAsset(), AppliedBody);
         // Leader-pose followers have no local bone array. Their roll ghosts must copy the leader's actual pose.
         auto* Pose = LoadObject<UAnimSequence>(nullptr,
-            TEXT("/Game/Characters/Player/LunaMk2/Animations/Title/AS_LunaMk2_Title_B.AS_LunaMk2_Title_B"));
+            TEXT("/Game/Characters/Player/LunaMk2/Animations/AS_Luna_Catwalk-loop.AS_Luna_Catwalk-loop"));
         if (TestNotNull(TEXT("Non-reference pose for afterimage regression"), Pose))
         {
             Body->PlayAnimation(Pose, false);

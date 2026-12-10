@@ -46,9 +46,20 @@ def tick(delta):
         report['view_target'] = pc.get_view_target().get_class().get_name()
         assert not pawns, 'IntroMap must not spawn gameplay or spectator pawns: ' + str(report['pawns'])
         assert pc.get_controlled_pawn() is None, 'Title controller must not possess a pawn'
-        assert isinstance(pc.get_view_target(), unreal.TunaSweeperTitlePresentationActor), 'Title camera must remain active'
+        assert isinstance(pc.get_view_target(), unreal.CameraActor), 'Title camera must remain active'
+        y = pc.get_view_target().get_actor_location().y
+        if 'initial_camera_y' not in report:
+            report['initial_camera_y'] = y
+            return
+        if abs(y - report['initial_camera_y']) < 0.05:
+            return
+        report['camera_y'] = y
         menus = unreal.WidgetLibrary.get_all_widgets_of_class(world, menu_class, False)
-        assert any(w.is_in_viewport() for w in menus), 'Title menu must be in viewport without a pawn'
+        # The developer logo can still be playing on a first launch.
+        if not any(w.is_in_viewport() for w in menus):
+            assert time.monotonic() - started < 60, 'Title menu did not appear after startup'
+            return
+        report['menu_visible'] = True
         gameplay = unreal.get_default_object(gameplay_class)
         assert gameplay.get_editor_property('default_pawn_class'), 'Gameplay must retain its default pawn'
         report['gameplay_pawn'] = gameplay.get_editor_property('default_pawn_class').get_name()

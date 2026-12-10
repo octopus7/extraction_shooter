@@ -146,7 +146,6 @@ void UTunaSweeperIntroMenuWidget::HandleLaboratoryClicked()
 	HideOverlayPanels();
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
-	SetTitlePresentationMainMenuActive(false);
 	SetTitleLogoVisible(false);
 	if (MainMenuPanel) MainMenuPanel->SetVisibility(ESlateVisibility::Collapsed);
 	if (SaveSlotPanel) SaveSlotPanel->SetVisibility(ESlateVisibility::Collapsed);

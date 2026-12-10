@@ -12,6 +12,5 @@ public class TunaSweeperEditorTarget : TargetRules
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		ExtraModuleNames.Add("TunaSweeper");
 		ExtraModuleNames.Add("TunaSweeperEditor");
-		ExtraModuleNames.Add("TunaSweeperAnimGraph");
 	}
 }

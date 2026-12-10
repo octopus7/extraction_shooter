@@ -44,11 +44,22 @@ bool FWristTwistTest::RunTest(const FString& Parameters)
     for (int32 I=0;I<FMath::Min(RestBefore.Num(),RestAfter.Num());++I)
         TestTrue(TEXT("Reference pose is unchanged"),RestBefore[I].Equals(RestAfter[I],.001));
     double MaxChange=0.;
-    for (const TCHAR* ClipName : {TEXT("MF_Rifle_Idle_Hipfire1"),TEXT("Title/AS_LunaMk2_Title_A"),TEXT("Title/AS_LunaMk2_Title_C")})
+    for (const TCHAR* ClipName : {TEXT("MF_Rifle_Idle_Hipfire1"),TEXT("Unarmed/AS_Luna_Unarmed_Idle"),TEXT("Unarmed/AS_Luna_Unarmed_Walk_Forward")})
     {
         auto* Clip=LoadObject<UAnimSequence>(nullptr,*(FString(TEXT("/Game/Characters/Player/LunaMk2/Animations/"))+ClipName));
         if (!TestNotNull(TEXT("Input clip loads"),Clip)) continue;
         Before->PlayAnimation(Clip,false);After->PlayAnimation(Clip,false);
+        // Allow the post-process instance to initialize and refresh its cached pose after a clip change.
+        for (int32 Warmup = 0; Warmup < 2; ++Warmup)
+        {
+            ++GFrameCounter;
+            for (auto* C : {Before, After})
+            {
+                C->SetPosition(0.f, false);
+                C->TickAnimation(0.f, false);
+                C->RefreshBoneTransforms();
+            }
+        }
         const int32 Samples=FMath::Max(1,FMath::CeilToInt(Clip->GetPlayLength()*30.f));
         for (int32 Sample=0;Sample<=Samples;++Sample)
         {
@@ -66,8 +77,9 @@ bool FWristTwistTest::RunTest(const FString& Parameters)
             for (int32 I=0;I<Ref.GetNum();++I)
             {
                 TestFalse(TEXT("Pose remains finite"),B[I].ContainsNaN());
-                if (!Driven.Contains(Ref.GetBoneName(I)))
-                    TestTrue(*FString::Printf(TEXT("Input pose preserved: %s"),*Ref.GetBoneName(I).ToString()),A[I].Equals(B[I],.001));
+                if (Driven.Contains(Ref.GetBoneName(I))) continue;
+                TestTrue(*FString::Printf(TEXT("%s sample %d preserves %s"), ClipName, Sample,
+                    *Ref.GetBoneName(I).ToString()), A[I].Equals(B[I], .001));
             }
             for (const TCHAR* Side : {TEXT("l"),TEXT("r")})
             {

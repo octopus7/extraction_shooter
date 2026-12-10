@@ -1,11 +1,9 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
 
-#include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/PanelWidget.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
-#include "Title/TunaSweeperTitlePresentationActor.h"
 #include "UI/TunaSweeperGraphicsSettingsWidget.h"
 
 namespace TunaSweeperDistribution
@@ -69,7 +67,6 @@ void UTunaSweeperIntroMenuWidget::ShowMainMenu()
 	}
 	if (MainMenuPanel) MainMenuPanel->SetRenderOpacity(1.0f);
 	if (UWidget* Logo = FindIntroWidget(TEXT("LogoImage"))) Logo->SetRenderOpacity(1.0f);
-	SetTitlePresentationMainMenuActive(true);
 	bDifficultyAdjustmentMode = false;
 	HideOverlayPanels();
 	HideDeleteConfirmDialog();
@@ -93,7 +90,6 @@ void UTunaSweeperIntroMenuWidget::ShowMainMenu()
 void UTunaSweeperIntroMenuWidget::ShowDifficultySelection()
 {
 	const bool bDemoNotice = TunaSweeperBuildFlavor::IsDemo() && !bDifficultyAdjustmentMode;
-	SetTitlePresentationMainMenuActive(false);
 	EnsureDifficultySelectionPanel();
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
@@ -152,8 +148,6 @@ void UTunaSweeperIntroMenuWidget::ShowSaveSlotSelection()
 		ShowMainMenu();
 		return;
 	}
-
-	SetTitlePresentationMainMenuActive(false);
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
 	HideOverlayPanels();
@@ -176,7 +170,6 @@ void UTunaSweeperIntroMenuWidget::ShowSaveSlotSelection()
 
 void UTunaSweeperIntroMenuWidget::ShowSettingsPanel()
 {
-	SetTitlePresentationMainMenuActive(false);
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
 
@@ -355,21 +348,6 @@ void UTunaSweeperIntroMenuWidget::ShowDevelopmentSettingsTab()
 
 	RefreshDevelopmentSettingsPanel();
 #endif
-}
-
-void UTunaSweeperIntroMenuWidget::SetTitlePresentationMainMenuActive(bool bActive)
-{
-	UWorld* World = GetWorld();
-	if (!World)
-	{
-		return;
-	}
-
-	for (TActorIterator<ATunaSweeperTitlePresentationActor> ActorIt(World); ActorIt; ++ActorIt)
-	{
-		ActorIt->SetMainMenuPresentationActive(bActive);
-		break;
-	}
 }
 
 void UTunaSweeperIntroMenuWidget::HideOverlayPanels()
