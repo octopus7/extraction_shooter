@@ -14929,3 +14929,7 @@ Quinn 검토본을 5a7de987, 기존 걷기 속도 조정을 e64cce0b로 먼저 �
 ## 2026-12-10 19:01:30 (소요시간: 00:03:22)
 
 - TunaTitle에서 분리한 SM_Title_Face와 M_Title_FaceToon, T_Title_Face를 /Game/TitleScene/Character로 이전했다. 기존 NewToonProfile을 재사용하고 UE 5.8에서 삼각형 27,433개, UV 한 세트와 독립 참조를 확인했다. 기존 저용량 본체의 얼굴과 겹치지 않도록 배치는 유지했다.
+
+## 2026-12-10 19:02:52 (소요시간: 00:10:55)
+
+- IntroMap에서 SM_LilyOfTheValley 액터를 제거하고 Surface0의 방울꽃 영역 버텍스 58,598개와 뒤쪽 레이어의 잔여 조각을 삭제했다. Backing1으로 물가를 보완하고 원본을 참고해 재작화한 흐린 방울꽃을 투명 카드 SM_LilySoftCard로 배치했다. 카드 표시·숨김 렌더와 UE 5.8의 메시 및 32개 패키지 참조 검증을 완료했다.
