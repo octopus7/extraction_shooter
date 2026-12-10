@@ -7,6 +7,16 @@ world = ue.EditorLoadingAndSavingUtils.load_map(level)
 assert world and not world.get_world_settings().get_editor_property('default_game_mode')
 actors = ue.get_editor_subsystem(ue.EditorActorSubsystem).get_all_level_actors()
 camera, = [a for a in actors if isinstance(a, ue.CameraActor)]
+canopy, = [a for a in actors if isinstance(a, ue.SpotLight) and a.get_actor_label() == 'Canopy Dapple']
+assert canopy.get_actor_location().z > camera.get_actor_location().z
+light = canopy.get_component_by_class(ue.SpotLightComponent)
+assert light.get_editor_property('intensity') > 0
+mask = light.get_editor_property('light_function_material')
+assert mask.get_path_name() == root + 'Effects/M_CanopyDapple.M_CanopyDapple'
+assert mask.get_editor_property('material_domain') == ue.MaterialDomain.MD_LIGHT_FUNCTION
+scalar = ue.MaterialEditingLibrary.get_material_default_scalar_parameter_value
+assert scalar(mask, 'Period') >= 20 and 0 < scalar(mask, 'Travel') < 0.25
+assert scalar(mask, 'Softness') > 0 and scalar(mask, 'Density') > 0
 motion, = [a for a in actors if isinstance(a, ue.LevelSequenceActor)]
 sequence = motion.get_sequence()
 assert sequence.get_path_name() == root + 'Sequences/LS_Title.LS_Title'
