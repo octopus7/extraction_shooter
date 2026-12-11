@@ -618,6 +618,8 @@ ui.quest_cheat.selection_invalid,현재 선택된 세이브 슬롯을 읽을 수
 ui.quest_cheat.selection_changed,선택된 슬롯이 바뀌었습니다. 표시된 슬롯을 확인하고 다시 실행하세요.,The selected slot changed. Check the displayed slot and try again.,スロットが変更されました。表示を確認して再実行してください。,所选存档已更改。请确认显示的存档后重试。,所選存檔已變更。請確認顯示的存檔後重試。,Выбран другой слот сохранения. Проверьте выбранный слот и повторите попытку.
 ui.quest_cheat.success,{0}개 퀘스트 완료 상태를 저장했습니다. 원본 세이브 백업도 보관했습니다.,Saved completion for {0} quests. A backup of the original save was kept.,{0}件の完了状態を保存しました。元のセーブもバックアップしました。,已保存 {0} 个任务的完成状态，并保留原存档备份。,已儲存 {0} 個任務的完成狀態，並保留原存檔備份。,Сохранён статус завершения заданий: {0}. Создана резервная копия исходного сохранения.
 ui.quest_cheat.error,변경하지 못했습니다. 오류 코드: {0},Changes could not be saved. Error code: {0},変更を保存できませんでした。エラーコード: {0},无法保存更改。错误代码：{0},無法儲存變更。錯誤代碼：{0},Не удалось сохранить изменения. Код ошибки: {0}
+ui.editor.open_level.forest_intro,인트로 - 숲 근경,Intro - Forest Foreground,イントロ - 森の前景,开场 - 森林前景,開場 - 森林前景,Вступление — лес на переднем плане
+ui.editor.open_level.glade_intro,인트로 - 숲 전체,Intro - Full Forest,イントロ - 森全体,开场 - 完整森林,開場 - 完整森林,Вступление — весь лес
 ui.editor.open_level.raid_test,레이드 (Test),Raid (Test),レイド (Test),突袭 (Test),突襲 (Test),Рейд (Test)
 ui.editor.open_level.raid_forest,레이드 - 숲,Raid Forest,レイド - 森,突袭 - 森林,突襲 - 森林,Рейд — лес
 ui.editor.open_level.raid_village,레이드 - 마을,Raid Village,レイド - 村,突袭 - 村庄,突襲 - 村莊,Рейд — деревня

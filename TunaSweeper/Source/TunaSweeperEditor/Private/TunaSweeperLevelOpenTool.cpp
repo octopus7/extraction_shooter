@@ -110,6 +110,8 @@ void FTunaSweeperLevelOpenTool::PopulateOpenLevelMenu(UToolMenu* Menu)
 			FText::Format(TunaSweeperLevelOpenTool::MenuText(TEXT("ui.editor.open_level.tooltip")), Label),
 			FSlateIcon(), FUIAction(FExecuteAction::CreateRaw(this, &FTunaSweeperLevelOpenTool::OpenLevel, PackagePath)));
 	};
+	AddLevelEntry(TEXT("OpenForestIntroLevel"), TEXT("ui.editor.open_level.forest_intro"), TEXT("/Game/EditorOnly/TitleForest/ForestIntroMap"));
+	AddLevelEntry(TEXT("OpenGladeIntroLevel"), TEXT("ui.editor.open_level.glade_intro"), TEXT("/Game/EditorOnly/TitleForest/Woodland/GladeIntroMap"));
 	AddLevelEntry(TEXT("OpenRaidLevel"), TEXT("ui.editor.open_level.raid_test"), TunaSweeperLevelOpenTool::GetRaidMapPackagePath());
 	AddLevelEntry(TEXT("OpenRaidForestLevel"), TEXT("ui.editor.open_level.raid_forest"), TEXT("/Game/MainRaid/RaidForest"));
 	AddLevelEntry(TEXT("OpenRaidVillageLevel"), TEXT("ui.editor.open_level.raid_village"), TEXT("/Game/MainRaid/RaidVillage"));
