@@ -1,0 +1,793 @@
+{
+  "version": "5.8.4-58902052+++UE5+Release-5.8",
+  "assets": {
+    "FrameTop": {
+      "mesh": "SM_Tidegate_FrameTop",
+      "size_error_cm": 0.0,
+      "tris": 3180,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "0e4260e2566b3084a48f713559e96c89d4d9de22f0fdda820181fe713e806aea",
+      "original_collision": "0e4260e2566b3084a48f713559e96c89d4d9de22f0fdda820181fe713e806aea",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_FrameTop",
+        "type": "render",
+        "triangles": 3180,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "FrameLeft": {
+      "mesh": "SM_Tidegate_FrameLeft",
+      "size_error_cm": 2e-06,
+      "tris": 3284,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "00a7fd14c58f22e7304420924e5e686ec9f1e6a90cb549cb85b8ae430e05fe87",
+      "original_collision": "00a7fd14c58f22e7304420924e5e686ec9f1e6a90cb549cb85b8ae430e05fe87",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_FrameLeft",
+        "type": "render",
+        "triangles": 3284,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "CanopyRailLeft": {
+      "mesh": "SM_Tidegate_CanopyRailLeft",
+      "size_error_cm": 0.0,
+      "tris": 1364,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "8251bc26a249ba99ec00f89e0de951ea2c75799e09281b3bb785472cc3fc835b",
+      "original_collision": "8251bc26a249ba99ec00f89e0de951ea2c75799e09281b3bb785472cc3fc835b",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_CanopyRailLeft",
+        "type": "render",
+        "triangles": 1364,
+        "invalid": [],
+        "min_length": 0.9967708100136747
+      }
+    },
+    "FrameRight": {
+      "mesh": "SM_Tidegate_FrameRight",
+      "size_error_cm": 2e-06,
+      "tris": 2640,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "9a82e239061271406a4b780403fd5d2271ea8f48d2c30ab95a3152babbd9d5bd",
+      "original_collision": "9a82e239061271406a4b780403fd5d2271ea8f48d2c30ab95a3152babbd9d5bd",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_FrameRight",
+        "type": "render",
+        "triangles": 2640,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "CanopyRailRight": {
+      "mesh": "SM_Tidegate_CanopyRailRight",
+      "size_error_cm": 0.0,
+      "tris": 1364,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "8251bc26a249ba99ec00f89e0de951ea2c75799e09281b3bb785472cc3fc835b",
+      "original_collision": "8251bc26a249ba99ec00f89e0de951ea2c75799e09281b3bb785472cc3fc835b",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_CanopyRailRight",
+        "type": "render",
+        "triangles": 1364,
+        "invalid": [],
+        "min_length": 0.9967708100136747
+      }
+    },
+    "UpperPanel": {
+      "mesh": "SM_Tidegate_UpperPanel",
+      "size_error_cm": 8e-06,
+      "tris": 3448,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "original_collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_UpperPanel",
+        "type": "render",
+        "triangles": 3448,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "UpperPanel02": {
+      "mesh": "SM_Tidegate_UpperPanel02",
+      "size_error_cm": 8e-06,
+      "tris": 4140,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "original_collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_UpperPanel02",
+        "type": "render",
+        "triangles": 4140,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "UpperPanel03": {
+      "mesh": "SM_Tidegate_UpperPanel03",
+      "size_error_cm": 8e-06,
+      "tris": 4140,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "original_collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_UpperPanel03",
+        "type": "render",
+        "triangles": 4140,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "UpperPanel04": {
+      "mesh": "SM_Tidegate_UpperPanel04",
+      "size_error_cm": 8e-06,
+      "tris": 3816,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "original_collision": "bc993a41eaf1c8f8e6702953540ed7b291d0d2c2e80e1a19b0cf230c3aabd983",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_UpperPanel04",
+        "type": "render",
+        "triangles": 3816,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "LowerEmbeddedPanel": {
+      "mesh": "SM_Tidegate_LowerEmbeddedPanel",
+      "size_error_cm": 1e-06,
+      "tris": 1116,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "collision": "cecdae3e41fcb6c303e269fbfa7a0d98d2e7a624dda0715f506805e3c0119a38",
+      "original_collision": "cecdae3e41fcb6c303e269fbfa7a0d98d2e7a624dda0715f506805e3c0119a38",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_LowerEmbeddedPanel",
+        "type": "render",
+        "triangles": 1116,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "LEDBar": {
+      "mesh": "SM_Tidegate_LEDBar",
+      "size_error_cm": 2e-06,
+      "tris": 1200,
+      "materials": [
+        "M_Tidegate_Frame",
+        "M_Tidegate_Guide"
+      ],
+      "collision": "49aba6cbf13165305bf606e4c55dbe623fcc6eceb740c99196c9cbe9342d2f85",
+      "original_collision": "49aba6cbf13165305bf606e4c55dbe623fcc6eceb740c99196c9cbe9342d2f85",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_LEDBar",
+        "type": "render",
+        "triangles": 1200,
+        "invalid": [],
+        "min_length": 0.9952768423686822
+      }
+    },
+    "MotionIndicator": {
+      "mesh": "SM_Tidegate_MotionIndicator",
+      "size_error_cm": 0.0,
+      "tris": 808,
+      "materials": [
+        "M_Tidegate_Frame",
+        "M_Tidegate_Signal"
+      ],
+      "collision": "7692a8cc52970de33b084e5cba39d9701fc782c28083a845b526216aea39b5ef",
+      "original_collision": "7692a8cc52970de33b084e5cba39d9701fc782c28083a845b526216aea39b5ef",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_MotionIndicator",
+        "type": "render",
+        "triangles": 808,
+        "invalid": [],
+        "min_length": 0.99661527014367
+      }
+    },
+    "SignalBackplate": {
+      "mesh": "SM_Tidegate_SignalBackplate",
+      "size_error_cm": 0.0,
+      "tris": 676,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "collision": "a1da7021885d857a5ad633420618d1e91d08907aa4005f13533cebb0fd6d5843",
+      "original_collision": "a1da7021885d857a5ad633420618d1e91d08907aa4005f13533cebb0fd6d5843",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_SignalBackplate",
+        "type": "render",
+        "triangles": 676,
+        "invalid": [],
+        "min_length": 0.9967708100136747
+      }
+    },
+    "TemporaryWallLeft": {
+      "mesh": "SM_Tidegate_TemporaryWallLeft",
+      "size_error_cm": 2e-06,
+      "tris": 2760,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "collision": "d26dac4c02706aa4b4873adc6d5e43c21384374367e74bb634b09e128b616ec1",
+      "original_collision": "d26dac4c02706aa4b4873adc6d5e43c21384374367e74bb634b09e128b616ec1",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_TemporaryWallLeft",
+        "type": "render",
+        "triangles": 2760,
+        "invalid": [],
+        "min_length": 0.9973925848272397
+      }
+    },
+    "TemporaryWallRight": {
+      "mesh": "SM_Tidegate_TemporaryWallRight",
+      "size_error_cm": 2e-06,
+      "tris": 2760,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "collision": "d26dac4c02706aa4b4873adc6d5e43c21384374367e74bb634b09e128b616ec1",
+      "original_collision": "d26dac4c02706aa4b4873adc6d5e43c21384374367e74bb634b09e128b616ec1",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_TemporaryWallRight",
+        "type": "render",
+        "triangles": 2760,
+        "invalid": [],
+        "min_length": 0.9973925848272397
+      }
+    },
+    "TemporaryRoof": {
+      "mesh": "SM_Tidegate_TemporaryRoof",
+      "size_error_cm": 0.0,
+      "tris": 2392,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "collision": "e56f4c11b57cad5d20f3c1793bf867aee3198cdbeda21ee2ac703a68ecc066e5",
+      "original_collision": "e56f4c11b57cad5d20f3c1793bf867aee3198cdbeda21ee2ac703a68ecc066e5",
+      "convex_count": 1,
+      "source_convex_count": 1,
+      "source_uv_channels": 1,
+      "simple_primitives_except_convex": 0,
+      "lightmap_channel": 1,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_TemporaryRoof",
+        "type": "render",
+        "triangles": 2392,
+        "invalid": [],
+        "min_length": 0.9973925848272397
+      }
+    }
+  },
+  "maps": {
+    "/Game/MainRaid/RaidForest": {
+      "label": "Forest_StartGarageDoor",
+      "original_settings": {
+        "door_width": 200.0,
+        "door_thickness": 16.0,
+        "open_duration": 4.0,
+        "ground_drop_end_alpha": 0.11999999731779099,
+        "auto_open_depth": 260.0,
+        "auto_close_delay_seconds": 0.4000000059604645,
+        "passage_blocker_open_alpha": 0.1599999964237213,
+        "indicator_diameter": 12.0,
+        "led_bar_width": 110.0,
+        "use_authored_mesh_materials": true,
+        "auto_fit_meshes": true,
+        "indicator_height_ratio": 0.6499999761581421
+      },
+      "original_location": [
+        -7959.15873015873,
+        -8541.126984126984,
+        -4.76837158203125e-05
+      ],
+      "original_rotation": [
+        0.0,
+        0.0,
+        -88.10758209228516
+      ],
+      "components": {
+        "FrameTop": "SM_Tidegate_FrameTop",
+        "FrameLeft": "SM_Tidegate_FrameLeft",
+        "FrameRight": "SM_Tidegate_FrameRight",
+        "OpeningIndicator": "SM_Tidegate_MotionIndicator",
+        "ClosingIndicator": "SM_Tidegate_MotionIndicator",
+        "CanopyRailLeft": "SM_Tidegate_CanopyRailLeft",
+        "CanopyRailRight": "SM_Tidegate_CanopyRailRight",
+        "TemporaryWallLeft": null,
+        "TemporaryWallRight": null,
+        "TemporaryRoof": null,
+        "UpperPanel01": "SM_Tidegate_UpperPanel",
+        "LedBar": "SM_Tidegate_LEDBar",
+        "UpperPanel02": "SM_Tidegate_UpperPanel02",
+        "UpperPanel03": "SM_Tidegate_UpperPanel03",
+        "UpperPanel04": "SM_Tidegate_UpperPanel04",
+        "LowerEmbeddedPanel": "SM_Tidegate_LowerEmbeddedPanel",
+        "SignalBackplate": "SM_Tidegate_SignalBackplate"
+      },
+      "motion": [
+        {
+          "alpha": 0,
+          "roll": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bottom_z": 2.5,
+          "rail": -90.0,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.12,
+          "roll": [
+            42.3014,
+            21.1507,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -132.3014,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.159,
+          "roll": [
+            62.9072,
+            31.4536,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -152.9072,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.16,
+          "roll": [
+            63.4061,
+            31.703,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -153.4061,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.46,
+          "roll": [
+            90.0,
+            86.9126,
+            41.9126,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 1,
+          "roll": [
+            90.0,
+            90.0,
+            90.0,
+            90.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.46,
+          "roll": [
+            90.0,
+            86.9126,
+            41.9126,
+            -0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.12,
+          "roll": [
+            42.3014,
+            21.1507,
+            -0.0,
+            -0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -132.3014,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0,
+          "roll": [
+            -0.0,
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "bottom_z": 2.5,
+          "rail": -90.0,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        }
+      ]
+    },
+    "/Game/Maps/DemoBoxRaidMap": {
+      "label": "BP_RaidBunkerGarageDoor",
+      "original_settings": {
+        "door_width": 200.0,
+        "door_thickness": 16.0,
+        "open_duration": 4.0,
+        "ground_drop_end_alpha": 0.11999999731779099,
+        "auto_open_depth": 260.0,
+        "auto_close_delay_seconds": 0.4000000059604645,
+        "passage_blocker_open_alpha": 0.1599999964237213,
+        "indicator_diameter": 12.0,
+        "led_bar_width": 110.0,
+        "use_authored_mesh_materials": true,
+        "auto_fit_meshes": true,
+        "indicator_height_ratio": 0.6499999761581421
+      },
+      "original_location": [
+        440.0,
+        -90.0,
+        0.0
+      ],
+      "original_rotation": [
+        0.0,
+        0.0,
+        -119.53964233398438
+      ],
+      "components": {
+        "FrameTop": "SM_Tidegate_FrameTop",
+        "FrameLeft": "SM_Tidegate_FrameLeft",
+        "FrameRight": "SM_Tidegate_FrameRight",
+        "OpeningIndicator": "SM_Tidegate_MotionIndicator",
+        "ClosingIndicator": "SM_Tidegate_MotionIndicator",
+        "CanopyRailLeft": "SM_Tidegate_CanopyRailLeft",
+        "CanopyRailRight": "SM_Tidegate_CanopyRailRight",
+        "TemporaryWallLeft": "SM_Tidegate_TemporaryWallLeft",
+        "TemporaryWallRight": "SM_Tidegate_TemporaryWallRight",
+        "TemporaryRoof": "SM_Tidegate_TemporaryRoof",
+        "UpperPanel01": "SM_Tidegate_UpperPanel",
+        "LedBar": "SM_Tidegate_LEDBar",
+        "UpperPanel02": "SM_Tidegate_UpperPanel02",
+        "UpperPanel03": "SM_Tidegate_UpperPanel03",
+        "UpperPanel04": "SM_Tidegate_UpperPanel04",
+        "LowerEmbeddedPanel": "SM_Tidegate_LowerEmbeddedPanel",
+        "SignalBackplate": "SM_Tidegate_SignalBackplate"
+      },
+      "motion": [
+        {
+          "alpha": 0,
+          "roll": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bottom_z": 2.5,
+          "rail": -90.0,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.12,
+          "roll": [
+            42.3014,
+            21.1507,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -132.3014,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.159,
+          "roll": [
+            62.9072,
+            31.4536,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -152.9072,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.16,
+          "roll": [
+            63.4061,
+            31.703,
+            0.0,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -153.4061,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.46,
+          "roll": [
+            90.0,
+            86.9126,
+            41.9126,
+            0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 1,
+          "roll": [
+            90.0,
+            90.0,
+            90.0,
+            90.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.46,
+          "roll": [
+            90.0,
+            86.9126,
+            41.9126,
+            -0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -180.0,
+          "passage_blocked": false,
+          "passage_hit": false,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0.12,
+          "roll": [
+            42.3014,
+            21.1507,
+            -0.0,
+            -0.0
+          ],
+          "bottom_z": -15.0,
+          "rail": -132.3014,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        },
+        {
+          "alpha": 0,
+          "roll": [
+            -0.0,
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "bottom_z": 2.5,
+          "rail": -90.0,
+          "passage_blocked": true,
+          "passage_hit": true,
+          "jamb_left_hit": true,
+          "jamb_right_hit": true,
+          "top_hit": true
+        }
+      ]
+    }
+  },
+  "textures": {
+    "T_Tidegate_Frame_BaseColor": [
+      true,
+      "<TextureCompressionSettings.TC_DEFAULT: 0>"
+    ],
+    "T_Tidegate_Frame_Normal": [
+      false,
+      "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+    ],
+    "T_Tidegate_Frame_ORM": [
+      false,
+      "<TextureCompressionSettings.TC_MASKS: 2>"
+    ],
+    "T_Tidegate_Leaves_BaseColor": [
+      true,
+      "<TextureCompressionSettings.TC_DEFAULT: 0>"
+    ],
+    "T_Tidegate_Leaves_Normal": [
+      false,
+      "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+    ],
+    "T_Tidegate_Leaves_ORM": [
+      false,
+      "<TextureCompressionSettings.TC_MASKS: 2>"
+    ],
+    "T_Tidegate_Shell_BaseColor": [
+      true,
+      "<TextureCompressionSettings.TC_DEFAULT: 0>"
+    ],
+    "T_Tidegate_Shell_Normal": [
+      false,
+      "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+    ],
+    "T_Tidegate_Shell_ORM": [
+      false,
+      "<TextureCompressionSettings.TC_MASKS: 2>"
+    ]
+  },
+  "blueprint": "/Game/Environment/Bunker/GarageDoor/BP_RaidBunkerGarageDoor",
+  "passed": true,
+  "automation": {
+    "fullTestPath": "TunaSweeper.GarageDoor.MotionIndicators",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation_method": "UE 5.8 saved assets reloaded. Bounds, collision, tangent frames and component settings checked. Each pose sampled with SetOpenAlpha and visibility traces. See Surround/unreal_validation.json for the surrounding static meshes and the open passage.",
+  "demo_level_unchanged": true
+}

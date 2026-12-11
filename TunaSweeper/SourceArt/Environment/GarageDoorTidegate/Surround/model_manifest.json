@@ -1,0 +1,344 @@
+{
+  "kit": "Tidegate forest surround",
+  "units": "cm",
+  "source": "ForestSurround.blend",
+  "layout": {
+    "Scarp": {
+      "size": 4096,
+      "margin": 5,
+      "charts": 1538,
+      "base_texels_per_cm": 2.569,
+      "fill": 0.952
+    },
+    "Portal": {
+      "size": 2048,
+      "margin": 4,
+      "charts": 2760,
+      "base_texels_per_cm": 1.652,
+      "fill": 0.928
+    }
+  },
+  "assets": [
+    {
+      "part": "Scarp01",
+      "size_cm": [
+        256.6974018165221,
+        261.55590355232454,
+        237.16390214787464
+      ],
+      "center_cm": [
+        213.10622365779918,
+        29.978949920103872,
+        -12.0
+      ],
+      "triangles": 5356,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_01",
+      "bounds_min_cm": [
+        -156.5448526899167,
+        -136.81355651903638,
+        -38.33439137472041
+      ],
+      "bounds_max_cm": [
+        100.1525491266054,
+        124.74234703328814,
+        198.82951077315423
+      ],
+      "solid_count": 7
+    },
+    {
+      "part": "Scarp02",
+      "size_cm": [
+        280.78107031461974,
+        245.6832567675374,
+        214.7527671593474
+      ],
+      "center_cm": [
+        341.41515633585,
+        97.7787861663621,
+        3.0
+      ],
+      "triangles": 4650,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_02",
+      "bounds_min_cm": [
+        -143.12219531267883,
+        -121.01496196685767,
+        -32.9073293160173
+      ],
+      "bounds_max_cm": [
+        137.6588750019409,
+        124.6682948006797,
+        181.8454378433301
+      ],
+      "solid_count": 6
+    },
+    {
+      "part": "Scarp03",
+      "size_cm": [
+        271.3402749161461,
+        241.86159905304788,
+        243.88285351445296
+      ],
+      "center_cm": [
+        453.64251205100516,
+        133.09196542261185,
+        7.0
+      ],
+      "triangles": 2928,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_03",
+      "bounds_min_cm": [
+        -143.78061036210042,
+        -120.71167734472172,
+        -51.33007263066547
+      ],
+      "bounds_max_cm": [
+        127.55966455404565,
+        121.14992170832615,
+        192.5527808837875
+      ],
+      "solid_count": 7
+    },
+    {
+      "part": "Scarp04",
+      "size_cm": [
+        293.94970833109153,
+        265.54691043881206,
+        235.71827464372802
+      ],
+      "center_cm": [
+        187.91091677863307,
+        175.89055504891004,
+        65.0
+      ],
+      "triangles": 6736,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_04",
+      "bounds_min_cm": [
+        -149.21171422411672,
+        -133.8778437649669,
+        -47.12346209848961
+      ],
+      "bounds_max_cm": [
+        144.73799410697478,
+        131.66906667384515,
+        188.5948125452384
+      ],
+      "solid_count": 6
+    },
+    {
+      "part": "Scarp05",
+      "size_cm": [
+        288.9348350312142,
+        245.1448833524667,
+        221.2508657791344
+      ],
+      "center_cm": [
+        70.95719852672579,
+        239.7875642672882,
+        98.0
+      ],
+      "triangles": 4094,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_05",
+      "bounds_min_cm": [
+        -153.62270561943583,
+        -125.06488827423013,
+        -39.75256999055271
+      ],
+      "bounds_max_cm": [
+        135.3121294117784,
+        120.07999507823658,
+        181.4982957885817
+      ],
+      "solid_count": 6
+    },
+    {
+      "part": "Scarp06",
+      "size_cm": [
+        284.5536602400732,
+        241.21727309541612,
+        260.89650550570167
+      ],
+      "center_cm": [
+        -74.31820469878205,
+        203.56523389407621,
+        75.0
+      ],
+      "triangles": 5218,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_06",
+      "bounds_min_cm": [
+        -154.58065596663957,
+        -133.15446156559258,
+        -53.938311331954196
+      ],
+      "bounds_max_cm": [
+        129.97300427343367,
+        108.06281152982353,
+        206.95819417374747
+      ],
+      "solid_count": 7
+    },
+    {
+      "part": "Scarp07",
+      "size_cm": [
+        244.02774076930575,
+        232.9779771758308,
+        200.0391859452832
+      ],
+      "center_cm": [
+        -199.01682922713684,
+        93.62318988571514,
+        -5.0
+      ],
+      "triangles": 4140,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_07",
+      "bounds_min_cm": [
+        -104.20377923103878,
+        -129.54819668835864,
+        -17.148654871219918
+      ],
+      "bounds_max_cm": [
+        139.82396153826696,
+        103.42978048747217,
+        182.8905310740633
+      ],
+      "solid_count": 6
+    },
+    {
+      "part": "Scarp08",
+      "size_cm": [
+        281.1544810513998,
+        264.4829184279747,
+        193.38389998351494
+      ],
+      "center_cm": [
+        -313.17032153095545,
+        151.42440263114156,
+        0.0
+      ],
+      "triangles": 4774,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_08",
+      "bounds_min_cm": [
+        -147.65274974680767,
+        -136.89400566045128,
+        -20.561611921195503
+      ],
+      "bounds_max_cm": [
+        133.50173130459208,
+        127.58891276752344,
+        172.82228806231944
+      ],
+      "solid_count": 7
+    },
+    {
+      "part": "Scarp09",
+      "size_cm": [
+        280.99972977780646,
+        235.7598825109861,
+        257.53857108151135
+      ],
+      "center_cm": [
+        -428.45536031484664,
+        205.26081997662163,
+        1.0
+      ],
+      "triangles": 3394,
+      "materials": [
+        "M_Tidegate_Scarp"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_PowerHill_GarageRock_09",
+      "bounds_min_cm": [
+        -150.65214701501904,
+        -120.44719306919275,
+        -66.3486461983376
+      ],
+      "bounds_max_cm": [
+        130.34758276278745,
+        115.31268944179335,
+        191.18992488317372
+      ],
+      "solid_count": 6
+    },
+    {
+      "part": "RockPortal",
+      "size_cm": [
+        431.827463266167,
+        255.0000000000223,
+        290.242860545963
+      ],
+      "center_cm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 5278,
+      "materials": [
+        "M_Tidegate_Portal"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0,
+      "level_actor": "Forest_StartGarageConcretePortal",
+      "bounds_min_cm": [
+        -228.8274632660746,
+        -42.00000000004502,
+        -18.0
+      ],
+      "bounds_max_cm": [
+        203.00000000009243,
+        212.9999999999773,
+        272.242860545963
+      ],
+      "solid_count": 324
+    }
+  ],
+  "total_triangles": 46568
+}

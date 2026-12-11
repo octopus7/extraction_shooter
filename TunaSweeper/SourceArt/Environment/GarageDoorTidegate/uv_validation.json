@@ -1,0 +1,24 @@
+{
+  "triangles": 39088,
+  "textures": 9,
+  "sheets": {
+    "Frame": {
+      "triangles": 14516,
+      "interior_overlap_pairs": 0,
+      "collapsed": 0,
+      "uv_fill_pct": 71.89
+    },
+    "Leaves": {
+      "triangles": 16660,
+      "interior_overlap_pairs": 0,
+      "collapsed": 0,
+      "uv_fill_pct": 74.29
+    },
+    "Shell": {
+      "triangles": 7912,
+      "interior_overlap_pairs": 0,
+      "collapsed": 0,
+      "uv_fill_pct": 77.78
+    }
+  }
+}

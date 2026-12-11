@@ -1,0 +1,137 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "map": "/Game/MainRaid/RaidForest",
+  "actor": "Forest_StartGarageDoor",
+  "size": [
+    1600,
+    900
+  ],
+  "pictures": [
+    {
+      "file": "RaidForest_Approach.png",
+      "requested_alpha": 0,
+      "actual_alpha": 0.0,
+      "camera_local": [
+        -165,
+        -625,
+        580
+      ],
+      "aim_local": [
+        -10,
+        50,
+        126
+      ],
+      "fov": 53
+    },
+    {
+      "file": "RaidForest_Closed.png",
+      "requested_alpha": 0,
+      "actual_alpha": 0.0,
+      "camera_local": [
+        -101,
+        -514,
+        286
+      ],
+      "aim_local": [
+        -19,
+        4,
+        111
+      ],
+      "fov": 49
+    },
+    {
+      "file": "RaidForest_Opening.png",
+      "requested_alpha": 0.46,
+      "actual_alpha": 0.46000000834465027,
+      "camera_local": [
+        -101,
+        -514,
+        286
+      ],
+      "aim_local": [
+        -19,
+        4,
+        111
+      ],
+      "fov": 49
+    },
+    {
+      "file": "RaidForest_Open.png",
+      "requested_alpha": 1,
+      "actual_alpha": 1.0,
+      "camera_local": [
+        -101,
+        -514,
+        286
+      ],
+      "aim_local": [
+        -19,
+        4,
+        111
+      ],
+      "fov": 49
+    },
+    {
+      "file": "RaidForest_Closing.png",
+      "requested_alpha": 0.3,
+      "actual_alpha": 0.30000001192092896,
+      "camera_local": [
+        -101,
+        -514,
+        286
+      ],
+      "aim_local": [
+        -19,
+        4,
+        111
+      ],
+      "fov": 49
+    },
+    {
+      "file": "RaidForest_Wide.png",
+      "requested_alpha": 0,
+      "actual_alpha": 0.0,
+      "camera_local": [
+        -250,
+        -909,
+        595
+      ],
+      "aim_local": [
+        4,
+        77,
+        119
+      ],
+      "fov": 61
+    },
+    {
+      "file": "RaidForest_Vent.png",
+      "requested_alpha": 0,
+      "actual_alpha": 0.0,
+      "camera_local": [
+        -320,
+        -335,
+        347
+      ],
+      "aim_local": [
+        -168,
+        8,
+        154
+      ],
+      "fov": 38
+    }
+  ],
+  "motion": {
+    "file": "RaidForest_Tidegate.mp4",
+    "frame_count": 240,
+    "fps": 24,
+    "size": [
+      1280,
+      720
+    ],
+    "capture": "UE 5.8 SceneCapture2D LDR from RaidForest, SetOpenAlpha in 1/96 steps with OpenDoor and CloseDoor state changes. Camera as in Closed.",
+    "open_start": 12,
+    "fully_open": 108,
+    "close_start": 132,
+    "closed": 228
+  }
+}

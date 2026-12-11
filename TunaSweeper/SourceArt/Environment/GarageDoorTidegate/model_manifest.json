@@ -1,0 +1,357 @@
+{
+  "kit": "Tidegate",
+  "units": "cm",
+  "source": "Tidegate.blend",
+  "export": "FBX, local Y pre-mirrored for UE import",
+  "layout": {
+    "Leaves": {
+      "px": 4096,
+      "islands": 741,
+      "padding_px": 8,
+      "nominal_front_px_m": 809,
+      "rect_occupancy": 0.9347399473190308,
+      "min_gap_px": 16
+    },
+    "Frame": {
+      "px": 2048,
+      "islands": 609,
+      "padding_px": 5,
+      "nominal_front_px_m": 526,
+      "rect_occupancy": 0.9421224594116211,
+      "min_gap_px": 10
+    },
+    "Shell": {
+      "px": 2048,
+      "islands": 258,
+      "padding_px": 5,
+      "nominal_front_px_m": 287,
+      "rect_occupancy": 0.9366872310638428,
+      "min_gap_px": 10
+    }
+  },
+  "assets": [
+    {
+      "part": "FrameTop",
+      "size_cm": [
+        270,
+        45,
+        35
+      ],
+      "center_cm": [
+        0,
+        0,
+        212.5
+      ],
+      "triangles": 3180,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "FrameLeft",
+      "size_cm": [
+        35,
+        45,
+        195
+      ],
+      "center_cm": [
+        -117.5,
+        0,
+        97.5
+      ],
+      "triangles": 3284,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "CanopyRailLeft",
+      "size_cm": [
+        19.25,
+        74,
+        12.3125
+      ],
+      "center_cm": [
+        -109.625,
+        -16.34375,
+        158
+      ],
+      "triangles": 1364,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "FrameRight",
+      "size_cm": [
+        35,
+        45,
+        195
+      ],
+      "center_cm": [
+        117.5,
+        0,
+        97.5
+      ],
+      "triangles": 2640,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "CanopyRailRight",
+      "size_cm": [
+        19.25,
+        74,
+        12.3125
+      ],
+      "center_cm": [
+        109.625,
+        -16.34375,
+        158
+      ],
+      "triangles": 1364,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "UpperPanel",
+      "size_cm": [
+        200,
+        16,
+        45
+      ],
+      "center_cm": [
+        0,
+        0,
+        172.5
+      ],
+      "triangles": 3448,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "UpperPanel02",
+      "size_cm": [
+        200,
+        16,
+        45
+      ],
+      "center_cm": [
+        0,
+        0,
+        127.5
+      ],
+      "triangles": 4140,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "UpperPanel03",
+      "size_cm": [
+        200,
+        16,
+        45
+      ],
+      "center_cm": [
+        0,
+        0,
+        82.5
+      ],
+      "triangles": 4140,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "UpperPanel04",
+      "size_cm": [
+        200,
+        16,
+        45
+      ],
+      "center_cm": [
+        0,
+        0,
+        37.5
+      ],
+      "triangles": 3816,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "LowerEmbeddedPanel",
+      "size_cm": [
+        200,
+        16,
+        25
+      ],
+      "center_cm": [
+        0,
+        0,
+        2.5
+      ],
+      "triangles": 1116,
+      "materials": [
+        "M_Tidegate_Leaves"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "LEDBar",
+      "size_cm": [
+        110,
+        6,
+        10
+      ],
+      "center_cm": [
+        0,
+        -11,
+        150
+      ],
+      "triangles": 1200,
+      "materials": [
+        "M_Tidegate_Frame",
+        "M_Tidegate_Guide"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "MotionIndicator",
+      "size_cm": [
+        12,
+        4,
+        12
+      ],
+      "center_cm": [
+        128,
+        -24.5,
+        117.75
+      ],
+      "triangles": 808,
+      "materials": [
+        "M_Tidegate_Frame",
+        "M_Tidegate_Signal"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "SignalBackplate",
+      "size_cm": [
+        13.4,
+        7,
+        37
+      ],
+      "center_cm": [
+        128,
+        -26,
+        126.75
+      ],
+      "triangles": 676,
+      "materials": [
+        "M_Tidegate_Frame"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "TemporaryWallLeft",
+      "size_cm": [
+        200,
+        45,
+        230
+      ],
+      "center_cm": [
+        -235,
+        0,
+        115
+      ],
+      "triangles": 2760,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "TemporaryWallRight",
+      "size_cm": [
+        200,
+        45,
+        230
+      ],
+      "center_cm": [
+        235,
+        0,
+        115
+      ],
+      "triangles": 2760,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    },
+    {
+      "part": "TemporaryRoof",
+      "size_cm": [
+        670,
+        200,
+        45
+      ],
+      "center_cm": [
+        0,
+        100,
+        252.5
+      ],
+      "triangles": 2392,
+      "materials": [
+        "M_Tidegate_Shell"
+      ],
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "collapsed_uv_triangles": 0
+    }
+  ],
+  "total_triangles": 39088
+}

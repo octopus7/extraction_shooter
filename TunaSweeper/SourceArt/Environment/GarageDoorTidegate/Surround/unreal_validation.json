@@ -1,0 +1,224 @@
+{
+  "actors": {
+    "Forest_PowerHill_GarageRock_01": {
+      "mesh": "SM_Tidegate_Scarp01",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 5356,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 7,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp01",
+        "type": "render",
+        "triangles": 5356,
+        "invalid": [],
+        "min_length": 0.9904788411617755
+      }
+    },
+    "Forest_PowerHill_GarageRock_02": {
+      "mesh": "SM_Tidegate_Scarp02",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 4650,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 6,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp02",
+        "type": "render",
+        "triangles": 4650,
+        "invalid": [],
+        "min_length": 0.9900176286289498
+      }
+    },
+    "Forest_PowerHill_GarageRock_03": {
+      "mesh": "SM_Tidegate_Scarp03",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 2928,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 7,
+      "bounds_error_cm": 0.0,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp03",
+        "type": "render",
+        "triangles": 2928,
+        "invalid": [],
+        "min_length": 0.9901413330327066
+      }
+    },
+    "Forest_PowerHill_GarageRock_04": {
+      "mesh": "SM_Tidegate_Scarp04",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 6736,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 6,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp04",
+        "type": "render",
+        "triangles": 6736,
+        "invalid": [],
+        "min_length": 0.9897365188223223
+      }
+    },
+    "Forest_PowerHill_GarageRock_05": {
+      "mesh": "SM_Tidegate_Scarp05",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 4094,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 6,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp05",
+        "type": "render",
+        "triangles": 4094,
+        "invalid": [],
+        "min_length": 0.9906954147380641
+      }
+    },
+    "Forest_PowerHill_GarageRock_06": {
+      "mesh": "SM_Tidegate_Scarp06",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 5218,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 7,
+      "bounds_error_cm": 0.0,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp06",
+        "type": "render",
+        "triangles": 5218,
+        "invalid": [],
+        "min_length": 0.9893026247887877
+      }
+    },
+    "Forest_PowerHill_GarageRock_07": {
+      "mesh": "SM_Tidegate_Scarp07",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 4140,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 6,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp07",
+        "type": "render",
+        "triangles": 4140,
+        "invalid": [],
+        "min_length": 0.9897691071757989
+      }
+    },
+    "Forest_PowerHill_GarageRock_08": {
+      "mesh": "SM_Tidegate_Scarp08",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 4774,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 7,
+      "bounds_error_cm": 1e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp08",
+        "type": "render",
+        "triangles": 4774,
+        "invalid": [],
+        "min_length": 0.9901108514962831
+      }
+    },
+    "Forest_PowerHill_GarageRock_09": {
+      "mesh": "SM_Tidegate_Scarp09",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Scarp",
+      "triangles": 3394,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      "convex_count": 6,
+      "bounds_error_cm": 0.0,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_Scarp09",
+        "type": "render",
+        "triangles": 3394,
+        "invalid": [],
+        "min_length": 0.9907241810584999
+      }
+    },
+    "Forest_StartGarageConcretePortal": {
+      "mesh": "SM_Tidegate_RockPortal",
+      "actor_transform_unchanged": true,
+      "material": "M_Tidegate_Portal",
+      "triangles": 5278,
+      "collision_profile": "BlockAll",
+      "collision_mode": "<CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE: 3>",
+      "convex_count": 0,
+      "bounds_error_cm": 2e-05,
+      "tangent_check": {
+        "mesh": "SM_Tidegate_RockPortal",
+        "type": "render",
+        "triangles": 5278,
+        "invalid": [],
+        "min_length": 0.9908464662411094
+      }
+    }
+  },
+  "map": "/Game/MainRaid/RaidForest",
+  "passed": true,
+  "roof": {
+    "(-92, 26)": "Forest_StartGarageConcretePortal",
+    "(-92, 80)": "Forest_StartGarageConcretePortal",
+    "(-92, 150)": "Forest_StartGarageConcretePortal",
+    "(-92, 185)": "Forest_StartGarageConcretePortal",
+    "(0, 26)": "Forest_StartGarageConcretePortal",
+    "(0, 80)": "Forest_StartGarageConcretePortal",
+    "(0, 150)": "Forest_StartGarageConcretePortal",
+    "(0, 185)": "Forest_StartGarageConcretePortal",
+    "(92, 26)": "Forest_StartGarageConcretePortal",
+    "(92, 80)": "Forest_StartGarageConcretePortal",
+    "(92, 150)": "Forest_StartGarageConcretePortal",
+    "(92, 185)": "Forest_StartGarageConcretePortal"
+  },
+  "side_walls_and_vent_block": true,
+  "rock_contacts": 9,
+  "clear_open_passage_samples": 25,
+  "version": "5.8.4-58902052+++UE5+Release-5.8",
+  "textures": {
+    "T_Tidegate_Portal_BaseColor": [
+      true,
+      "<TextureCompressionSettings.TC_DEFAULT: 0>"
+    ],
+    "T_Tidegate_Portal_Normal": [
+      false,
+      "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+    ],
+    "T_Tidegate_Portal_ORM": [
+      false,
+      "<TextureCompressionSettings.TC_MASKS: 2>"
+    ],
+    "T_Tidegate_Scarp_BaseColor": [
+      true,
+      "<TextureCompressionSettings.TC_DEFAULT: 0>"
+    ],
+    "T_Tidegate_Scarp_Normal": [
+      false,
+      "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+    ],
+    "T_Tidegate_Scarp_ORM": [
+      false,
+      "<TextureCompressionSettings.TC_MASKS: 2>"
+    ]
+  },
+  "materials": [
+    "M_Tidegate_Scarp",
+    "M_Tidegate_Portal"
+  ]
+}

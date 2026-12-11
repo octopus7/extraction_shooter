@@ -1,0 +1,18 @@
+{
+  "triangles": 46568,
+  "textures": 6,
+  "sheets": {
+    "Scarp": {
+      "triangles": 41290,
+      "interior_overlap_pairs": 0,
+      "collapsed": 0,
+      "uv_fill_pct": 58.87
+    },
+    "Portal": {
+      "triangles": 5278,
+      "interior_overlap_pairs": 0,
+      "collapsed": 0,
+      "uv_fill_pct": 64.01
+    }
+  }
+}
