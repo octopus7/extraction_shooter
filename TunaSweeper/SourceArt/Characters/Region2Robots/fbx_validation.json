@@ -38,15 +38,15 @@
   },
   {
     "file": "SM_RabbitTrike_Body.fbx",
-    "triangles": 3184,
+    "triangles": 23124,
     "material_slots": [
       "BodyAtlas",
       "Eyes"
     ],
     "dimensions_m": [
-      1.1399999856948853,
-      1.9800000190734863,
-      1.2494986057281494
+      1.2242000102996826,
+      2.1710000038146973,
+      1.353900671005249
     ],
     "origin": [
       0.0,
@@ -57,14 +57,14 @@
   },
   {
     "file": "SM_RabbitTrike_Wheel.fbx",
-    "triangles": 3956,
+    "triangles": 5772,
     "material_slots": [
       "BodyAtlas"
     ],
     "dimensions_m": [
       0.25,
-      0.6000000238418579,
-      0.6000000238418579
+      0.5999999642372131,
+      0.5999999642372131
     ],
     "origin": [
       0.0,

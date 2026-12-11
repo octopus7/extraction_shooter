@@ -36,33 +36,35 @@
     {
       "mesh": "/Game/Characters/Region2Robots/Meshes/SM_RabbitTrike_Body.SM_RabbitTrike_Body",
       "bounds_cm": [
-        -101.0,
-        -56.999996185302734,
-        26.66911506652832,
-        97.0,
-        57.00000762939453,
-        151.6189727783203
+        -113.79998779296875,
+        -61.20999526977539,
+        19.999998092651367,
+        103.30000305175781,
+        61.21000671386719,
+        155.39007568359375
       ],
       "slots": [
         "BodyAtlas",
         "Eyes"
       ],
-      "uv_channels": 1
+      "uv_channels": 1,
+      "engine": "5.8"
     },
     {
       "mesh": "/Game/Characters/Region2Robots/Meshes/SM_RabbitTrike_Wheel.SM_RabbitTrike_Wheel",
       "bounds_cm": [
-        -30.000001907348633,
-        -12.500000953674316,
-        -30.000001907348633,
-        30.000001907348633,
-        12.500000953674316,
-        30.000001907348633
+        -29.999998092651367,
+        -12.5,
+        -29.999998092651367,
+        29.999998092651367,
+        12.5,
+        29.999998092651367
       ],
       "slots": [
         "BodyAtlas"
       ],
-      "uv_channels": 1
+      "uv_channels": 1,
+      "engine": "5.8"
     }
   ],
   "blueprints": [
