@@ -141,7 +141,16 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Leaves start at the pointer"), !Wind->Leaves.IsEmpty() && Wind->Leaves[0].Origin.Equals(FVector2f(.45f, .6f)));
 		for (int32 Step = 0; Step < 180; ++Step)
 			Wind->UpdateLeaves(FVector2f(.55f, .5f), 1.f / 60.f);
-		TestTrue(TEXT("Leaf population remains bounded"), Wind->Leaves.Num() >= 10 && Wind->Leaves.Num() <= 24);
+		TestTrue(TEXT("Idle emission settles to 20 percent"), Wind->Leaves.Num() >= 2 && Wind->Leaves.Num() <= 5);
+		TestEqual(TEXT("Normal motion"), Wind->EmissionRate(.6f), 1.f);
+		TestEqual(TEXT("Fast motion caps at 150 percent"), Wind->EmissionRate(5.f), 1.5f);
+		TestTrue(TEXT("Rate interpolates"), Wind->EmissionRate(.3f) > .2f && Wind->EmissionRate(.3f) < 1.f);
+		const int32 Before = Wind->Leaves.Num();
+		Wind->Burst(FVector2f(.3f, .4f));
+		TestEqual(TEXT("Click emits one normal second immediately"), Wind->Leaves.Num(), Before + 6);
+		for (int32 Step = 0; Step < 180; ++Step)
+			Wind->UpdateLeaves(FVector2f(.3f + .2f * FMath::Sin(Step * .2f), .5f), 1.f / 60.f);
+		TestTrue(TEXT("Fast movement emits more leaves"), Wind->Leaves.Num() >= 16 && Wind->Leaves.Num() <= 32);
 		bool bWide = false, bSteep = false, bClockwise = false, bCounterClockwise = false;
 		for (const auto& Leaf : Wind->Leaves)
 		{

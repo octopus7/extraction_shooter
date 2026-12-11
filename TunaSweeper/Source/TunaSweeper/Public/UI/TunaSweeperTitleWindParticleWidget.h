@@ -17,6 +17,7 @@ public:
 
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual int32 NativePaint(
 		const FPaintArgs& Args,
@@ -29,6 +30,8 @@ protected:
 
 private:
 	friend class FTitleScreenAssetTest;
+	friend class FTitleLeafInput;
+	TSharedPtr<class IInputProcessor> LeafInput;
 	struct FLeaf
 	{
 		FVector2f Origin;
@@ -40,7 +43,12 @@ private:
 		float RollRate;
 		float PitchRate;
 	};
-	void UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit = true);
+	static float EmissionRate(float Speed);
+	void Burst(FVector2f Position);
+	void SpawnLeaf(FVector2f Position);
+	void UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit = true, float Aspect = 1.f);
+	TOptional<FVector2f> PreviousPointer;
+	float PointerSpeed = 0.f;
 	int32 PaintLeaves(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32 Layer) const;
 	TWeakObjectPtr<UWidget> CursorSurface;
 	TArray<FLeaf> Leaves;

@@ -1,8 +1,64 @@
 #include "UI/TunaSweeperTitleWindParticleWidget.h"
 
 #include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
+#include "UI/TitleMouseRecorder.h"
+
+class FTitleLeafInput final : public IInputProcessor
+{
+public:
+	explicit FTitleLeafInput(UTunaSweeperTitleWindParticleWidget* Widget) : Owner(Widget) {}
+	virtual void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override
+	{
+#if WITH_EDITOR
+		if (Recorder.IsRecording() && !FTitleMouseRecorder::Enabled()) Recorder.Stop();
+#endif
+	}
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication& App, const FPointerEvent& Event) override
+	{
+		Observe(App, Event, true, false);
+		return false;
+	}
+	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication& App, const FPointerEvent& Event) override
+	{
+		return HandleMouseButtonDownEvent(App, Event);
+	}
+#if WITH_EDITOR
+	virtual bool HandleMouseButtonUpEvent(FSlateApplication& App, const FPointerEvent& Event) override
+	{
+		if (FTitleMouseRecorder::Enabled()) Observe(App, Event, false, true);
+		return false;
+	}
+	virtual bool HandleMouseMoveEvent(FSlateApplication& App, const FPointerEvent& Event) override
+	{
+		if (FTitleMouseRecorder::Enabled() && !Event.GetCursorDelta().IsNearlyZero()) Observe(App, Event, false, false);
+		return false;
+	}
+	FTitleMouseRecorder Recorder;
+#endif
+private:
+	void Observe(FSlateApplication& App, const FPointerEvent& Event, bool bDown, bool bUp)
+	{
+		auto* Widget = Owner.Get();
+		if (!Widget || !Widget->CursorSurface.IsValid() || !Widget->CursorSurface->IsVisible()
+			|| !Widget->IsVisible() || !App.IsActive() || Event.IsTouchEvent()) return;
+		const FGeometry& Geometry = Widget->GetCachedGeometry();
+		const FVector2f Size(Geometry.GetLocalSize());
+		if (Size.X <= 0 || Size.Y <= 0 || !Geometry.IsUnderLocation(Event.GetScreenSpacePosition())) return;
+		const auto Slate = Widget->GetCachedWidget();
+		if (!Slate || App.FindWidgetWindow(Slate.ToSharedRef()) != App.GetActiveTopLevelWindow()) return;
+		const FVector2f Position = FVector2f(Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition())) / Size;
+#if WITH_EDITOR
+		if (Widget->GetWorld() && Widget->GetWorld()->WorldType == EWorldType::PIE && FTitleMouseRecorder::Enabled()
+			&& Recorder.Sample(Position, Event.GetEffectingButton(), bDown, bUp)) return;
+#endif
+		if (bDown) Widget->Burst(Position);
+	}
+	TWeakObjectPtr<UTunaSweeperTitleWindParticleWidget> Owner;
+};
 
 namespace TunaSweeperTitleWindParticles
 {
@@ -31,8 +87,23 @@ void UTunaSweeperTitleWindParticleWidget::NativeConstruct()
 	LeafBrush.SetResourceObject(LeafTexture);
 	LeafBrush.DrawAs = ESlateBrushDrawType::Image;
 	LeafBrush.ImageSize = FVector2D(135, 45);
-	Leaves.Reset(24);
+	Leaves.Reset(48);
+	PreviousPointer.Reset();
+	PointerSpeed = 0.f;
 	NextLeaf = 0.f;
+	if (!LeafInput && FSlateApplication::IsInitialized())
+	{
+		LeafInput = MakeShared<FTitleLeafInput>(this);
+		FSlateApplication::Get().RegisterInputPreProcessor(LeafInput, 0);
+	}
+}
+
+void UTunaSweeperTitleWindParticleWidget::NativeDestruct()
+{
+	if (LeafInput && FSlateApplication::IsInitialized())
+		FSlateApplication::Get().UnregisterInputPreProcessor(LeafInput);
+	LeafInput.Reset();
+	Super::NativeDestruct();
 }
 
 void UTunaSweeperTitleWindParticleWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -46,11 +117,13 @@ void UTunaSweeperTitleWindParticleWidget::NativeTick(const FGeometry& MyGeometry
 	{
 		const FVector2f PointerPosition(MyGeometry.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
 		const bool bInside = PointerPosition.X >= 0 && PointerPosition.Y >= 0 && PointerPosition.X < Size.X && PointerPosition.Y < Size.Y;
-		UpdateLeaves(PointerPosition / Size, InDeltaTime, bInside && FSlateApplication::Get().IsActive());
+		UpdateLeaves(PointerPosition / Size, InDeltaTime, bInside && FSlateApplication::Get().IsActive(), Size.X / Size.Y);
 	}
 	else
 	{
 		Leaves.Reset();
+		PreviousPointer.Reset();
+		PointerSpeed = 0.f;
 		NextLeaf = 0.f;
 	}
 	Invalidate(EInvalidateWidgetReason::Paint);
@@ -175,22 +248,48 @@ int32 UTunaSweeperTitleWindParticleWidget::NativePaint(
 	return PaintLeaves(AllottedGeometry, OutDrawElements, BaseLayerId + 1);
 }
 
-void UTunaSweeperTitleWindParticleWidget::UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit)
+float UTunaSweeperTitleWindParticleWidget::EmissionRate(float Speed)
+{
+	// Speed in viewport heights per second.
+	return .2f + .8f * FMath::SmoothStep(0.f, .6f, Speed) + .5f * FMath::SmoothStep(.6f, 2.f, Speed);
+}
+
+void UTunaSweeperTitleWindParticleWidget::UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit, float Aspect)
 {
 	for (FLeaf& Leaf : Leaves)
 		Leaf.Age += DeltaSeconds;
 	Leaves.RemoveAll([](const FLeaf& Leaf) { return Leaf.Age >= Leaf.Lifetime; });
 	if (!bEmit)
 	{
+		PreviousPointer.Reset();
+		PointerSpeed = 0.f;
 		NextLeaf = 0.f;
 		return;
 	}
 
-	// Skip missed emissions after a stall instead of stacking leaves at the pointer.
-	NextLeaf -= FMath::Min(DeltaSeconds, .1f);
+	if (PreviousPointer && DeltaSeconds > 0.f)
+	{
+		const FVector2f Delta = (PointerPosition - PreviousPointer.GetValue()) * FVector2f(Aspect, 1.f);
+		const float Speed = FMath::Min(Delta.Size() / DeltaSeconds, 3.f);
+		PointerSpeed = FMath::Lerp(PointerSpeed, Speed, 1.f - FMath::Exp(-DeltaSeconds / .075f));
+	}
+	PreviousPointer = PointerPosition;
+	NextLeaf -= FMath::Min(DeltaSeconds, .1f) * EmissionRate(PointerSpeed);
 	if (NextLeaf > 0.f) return;
+	NextLeaf = FMath::Max(0.f, NextLeaf + float(LeafRandom.FRandRange(.125f, .185f)));
+	SpawnLeaf(PointerPosition);
+}
+
+void UTunaSweeperTitleWindParticleWidget::Burst(FVector2f Position)
+{
+	// One second at the normal mean interval (155 ms), rounded to whole leaves.
+	for (int32 Index = 0; Index < 6; ++Index) SpawnLeaf(Position);
+}
+
+void UTunaSweeperTitleWindParticleWidget::SpawnLeaf(FVector2f PointerPosition)
+{
+	if (Leaves.Num() >= 96) Leaves.RemoveAt(0, 1, EAllowShrinking::No);
 	const auto SampleRange = [this](float MinValue, float MaxValue) { return float(LeafRandom.FRandRange(MinValue, MaxValue)); };
-	NextLeaf += SampleRange(.125f, .185f);
 	// Step around the fan by a golden-angle fraction to separate successive launches.
 	FanPosition = FMath::Frac(FanPosition + .381966f);
 	const float Angle = FMath::DegreesToRadians(13.f + 63.f * FanPosition + SampleRange(-4.f, 4.f));
