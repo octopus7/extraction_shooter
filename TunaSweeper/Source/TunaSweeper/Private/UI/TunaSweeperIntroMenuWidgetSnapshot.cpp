@@ -3,6 +3,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "EngineUtils.h"
 #include "Components/StaticMeshComponent.h"
+#include "Title/TitleTransfer.h"
 #include "UnrealClient.h"
 
 namespace
@@ -79,6 +80,9 @@ void UTunaSweeperIntroMenuWidget::BeginTitleSnapshot()
 
 	SnapshotViewport = Client;
 	SnapshotPlayer = Player;
+	// The forest itself receives transfer light, even when the body is hidden.
+	if (auto* Transfer = Player->FindComponentByClass<UTitleTransfer>())
+		Transfer->SetCapturingBackdrop(true);
 	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
 	{
 		const UStaticMesh* Mesh = It->GetStaticMeshComponent()->GetStaticMesh();
@@ -102,8 +106,12 @@ void UTunaSweeperIntroMenuWidget::BeginTitleSnapshot()
 void UTunaSweeperIntroMenuWidget::RestoreSnapshotActors()
 {
 	if (APlayerController* Player = SnapshotPlayer.Get())
+	{
+		if (auto* Transfer = Player->FindComponentByClass<UTitleTransfer>())
+			Transfer->SetCapturingBackdrop(false);
 		for (const auto& Actor : SnapshotHiddenActors)
 			if (Actor.IsValid()) Player->HiddenActors.RemoveSingle(Actor.Get());
+	}
 	SnapshotHiddenActors.Reset();
 	SnapshotPlayer.Reset();
 }

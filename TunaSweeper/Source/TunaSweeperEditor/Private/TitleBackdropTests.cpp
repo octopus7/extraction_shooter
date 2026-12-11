@@ -3,6 +3,11 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Editor.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
@@ -30,6 +35,16 @@ namespace
 		double Next = 0;
 		int32 Step = 0;
 		TWeakObjectPtr<UObject> FirstTexture;
+		TWeakObjectPtr<UMaterialParameterCollectionInstance> TransferLight;
+		TWeakObjectPtr<UMeshComponent> TransferTrail;
+
+		float TransferSeconds() const
+		{
+			float Value = -1.f;
+			if (TransferLight.IsValid())
+				TransferLight->GetScalarParameterValue(FName(TEXT("TransferSeconds")), Value);
+			return Value;
+		}
 
 		void Capture(UGameViewportClient* Client, const TCHAR* Name)
 		{
@@ -94,22 +109,65 @@ namespace
 				Test.TestFalse(TEXT("World draw restored"), Client->bDisableWorldRendering);
 				Test.TestFalse(TEXT("Snapshot released"), Image->IsVisible() || Image->GetBrush().GetResourceObject());
 			};
+			if (Step == 1 && TransferSeconds() < .45f)
+			{
+				if (Now - Started < 15.) return false;
+				Test.AddError(TEXT("Title transfer light did not start"));
+				return true;
+			}
 			Next = Now + 1.2;
 			switch (Step++)
 			{
 			case 0:
+			{
 				CheckLive();
+				auto* Collection = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Effects/TitleTransfer/MPC_TitleTransfer.MPC_TitleTransfer"));
+				if (!Test.TestNotNull(TEXT("Title transfer lighting collection"), Collection)) return true;
+				TransferLight = World->GetParameterCollectionInstance(Collection);
+				Next = Now;
+				if (auto* Material = Face->GetSkeletalMeshComponent()->GetMaterial(0))
+				{
+					Test.TestEqual(TEXT("Face starts with transfer material"), Material->GetMaterial()->GetName(), FString(TEXT("M_TransferFace")));
+					Test.TestTrue(TEXT("Face reveals through its material mask"), Material->GetBlendMode() == BLEND_Masked);
+				}
+				else Test.AddError(TEXT("Missing title face material"));
 				Test.TestTrue(TEXT("Title leaf cursor is installed"), Client->GetIsUsingSoftwareCursorWidgets() &&
 					Client->HasSoftwareCursor(EMouseCursor::Default) &&
 					Client->GetSoftwareCursorWidget(EMouseCursor::Hand) == Client->GetSoftwareCursorWidget(EMouseCursor::Default));
 				break;
+			}
 			case 1:
-				Capture(Client, TEXT("TitleEdges.png"));
+			{
+				auto* Body = Face->GetAttachParentActor();
+				if (!Body) return true;
+				auto* Cubes = Body->FindComponentByClass<UInstancedStaticMeshComponent>();
+				if (!Test.TestNotNull(TEXT("Title cubes present mid-transfer"), Cubes)) return true;
+				// The snapshot hides the body actor, so the trail must belong to it too.
+				for (UMeshComponent* Mesh : TInlineComponentArray<UMeshComponent*>(Body))
+				{
+					const auto* Material = Mesh->GetMaterial(0);
+					if (Material && Material->GetFName() == TEXT("M_TransferTrail"))
+					{
+						TransferTrail = Mesh;
+						break;
+					}
+				}
+				Test.TestTrue(TEXT("Transfer trail is visible on the body actor"), TransferTrail.IsValid() && TransferTrail->IsVisible());
+				Test.TestTrue(TEXT("Surface and cubes render together"), Face->GetSkeletalMeshComponent()->IsVisible() && Cubes->IsVisible());
+				if (!Test.TestTrue(TEXT("Per-cube opacity data"), Cubes->NumCustomDataFloats > 0)) return true;
+				int32 Visible = 0;
+				for (int32 I = 0; I < Cubes->PerInstanceSMCustomData.Num(); I += Cubes->NumCustomDataFloats)
+					if (Cubes->PerInstanceSMCustomData[I] > .01f) ++Visible;
+				Test.TestTrue(TEXT("Only the assembling region contains cubes"), Visible > 0 && Visible < Cubes->GetInstanceCount() / 2);
+				Capture(Client, TEXT("TitleTransferPIE.png"));
 				Click(TEXT("SettingsButton"));
 				CheckCharacter(true);
+				Test.TestTrue(TEXT("Transfer light excluded from snapshot"), TransferSeconds() < 0.f);
 				break;
+			}
 			case 2:
 				CheckFrozen();
+				Test.TestTrue(TEXT("Light restored after snapshot"), TransferSeconds() > 0.f);
 				Capture(Client, TEXT("TitleSettingsPIE.png"));
 				FirstTexture = Image->GetBrush().GetResourceObject();
 				Click(TEXT("SettingsInterfaceTabButton"));
@@ -133,6 +191,14 @@ namespace
 				break;
 			default:
 				CheckLive();
+				Test.TestFalse(TEXT("Spark mesh released after transfer"), TransferTrail.IsValid());
+				Test.TestTrue(TEXT("Transfer light retired after cooling"), TransferSeconds() < 0.f);
+				Capture(Client, TEXT("TitleEdges.png"));
+				if (auto* Material = Face->GetSkeletalMeshComponent()->GetMaterial(0))
+				{
+					Test.TestEqual(TEXT("Transfer restores the blinking face"), Material->GetMaterial()->GetName(), FString(TEXT("M_BlinkToon")));
+				}
+				else Test.AddError(TEXT("Missing restored face material"));
 				// A back action before the next scene draw must cancel the pending capture.
 				Click(TEXT("SlotSelectButton"));
 				Click(TEXT("BackToMainMenuButton"));

@@ -44,6 +44,7 @@
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 #include "UI/TunaSweeperGameHudWidget.h"
 #include "UI/TunaSweeperIntroMenuWidget.h"
+#include "Title/TitleTransfer.h"
 #include "Scenario/TrailerGameMode.h"
 #include "UI/TunaSweeperStartupLogoWidget.h"
 #include "UI/Sol62/StartupLanguageGPT62Sol.h"
@@ -482,6 +483,7 @@ void ATunaSweeperPlayerController::BeginPlay()
 	if (IsIntroMap())
 	{
 		ApplyInitialTitleDisplaySettings();
+		UTitleTransfer::Prepare(*this);
 		if (TryStartDeveloperLogo())
 		{
 			// The logo owns the black startup frame and releases the title only after completion.
@@ -878,6 +880,11 @@ void ATunaSweeperPlayerController::EnsureIntroMenuWidget()
 		{
 			ScreenFadeWidget->AddToViewport(1000);
 			ScreenFadeWidget->StartFadeFromBlack(TunaSweeperStartupLogo::TitleEntryFadeSeconds(bDeveloperLogoSkippedByDailyLimit));
+		}
+
+		if (auto* Transfer = FindComponentByClass<UTitleTransfer>())
+		{
+			Transfer->Start(ScreenFadeWidget ? TunaSweeperStartupLogo::TitleEntryFadeSeconds(bDeveloperLogoSkippedByDailyLimit) : 0.f);
 		}
 
 		if (UGameInstance* GameInstance = GetGameInstance())
