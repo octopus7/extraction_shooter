@@ -1,12 +1,5 @@
 {
   "unit": "metres",
-  "source": "FloorHardware.blend. Named part vertex groups permit selection of individual components. Gallery placement is independent of the exported placement datum.",
-  "export": "Source X north, Y east, Z up. FBX uses mirrored local Y, reversed winding, -Y forward and +Z up at identity. Collision hulls are included only when listed.",
-  "paint": "Original built-in ImageGen powder-coated steel and brushed stainless stocks. Dedicated opaque 1024 px color, tangent-space OpenGL normal and linear roughness maps per asset. Hatch tread embossing is authored in calibrated relief; the drain apertures are mesh geometry.",
-  "paint_prompts": {
-    "FloorHatch": "Use case: product-mockup. Create a square 1024 \u00d7 1024 seamless full-frame material scan, a physically based game texture source, with a flat orthographic macro view of one .75m sheet of pressed cold-rolled steel. Its original dark graphite, faintly petrol-blue grey powder coating is rubbed smooth and slightly lighter at sporadic scuffs. Satin low sheen steel, subtle irregular mill streaks run left to right, short fine soft scratches clustered occasionally. Tactile microscopic hammered surface, restrained, cared for but used. Uniform diffuse ambient illumination, gentle variation in albedo, with no directional specular stripe, no highlight, vignette or cast shadow. Fill every pixel with this single uninterrupted material. No seams, panels, borders, bolts, fittings, parallel grooves, holes, stripes, raised lozenges, stains, images, lettering or marks. Technical photographic sample, medium-dark charcoal grey, aligned with horizontal axis, cool neutral lighting.",
-    "LinearDrain2": "Use case: product-mockup. A full-frame flat orthographic square 1024 \u00d7 1024 seamless PBR base color MATERIAL SCAN of a 0.60-meter piece of lightly used satin-finished stainless steel rolled stock in laboratory service. Fine horizontal linear brush finish and subdued irregular scuffing from years of cleaning. Low-contrast diffuse medium pewter, just a trace of neutral cool grey. Surface is all one sheet and genuinely subdued without mirror reflections or shiny gradients. A few long fine rubbed streaks, broad extremely subtle variation and faint differently brushed zones, no repeated geometric patterns. Uniform broad cross-polarized diffuse ambient light; no subject, edges, panels, shapes, puddles, pitting, holes, labels, screws, black lines, objects, text, border, vignette or cast shadows. Visually continuous across all four edges. Fill all pixels with the metal, normal lens pointing straight down."
-  },
   "assets": [
     {
       "key": "FloorHatch",
@@ -21,9 +14,9 @@
         1024,
         1024
       ],
-      "texture_sha256": "a9584e8a0a07ca3b65c21637f65c2d94c4f573348c7189667d43d81fd3680198",
-      "normal_texture_sha256": "74ef80b8d01a667ad77fc5fea3471491cb5e44e6e67b3c7ad6b944e8933c1e40",
-      "roughness_texture_sha256": "79b83cd1bbcee136587a016d10ba73591f18938933c5e81eae484efdf5b23f57",
+      "texture_sha256": "a7035c18f0f725af7b351a7ccd5a0e80b2566103e5d9d0d6e6f2ebf63cdc7241",
+      "normal_texture_sha256": "decc6a72218c6418ce3422e3bd5e27848328d83b90386f99978814c158580c4b",
+      "roughness_texture_sha256": "ea9ac80f7e27bd5cc0f4b313823ee3b218eead807162d4404ec00f9c7e7f2d4f",
       "material": "M_TRF_FloorHatch",
       "materials": [
         "M_TRF_FloorHatch"
@@ -59,22 +52,24 @@
         0.6,
         0.007345
       ],
-      "triangles": 1414,
-      "vertices": 914,
+      "triangles": 600,
+      "vertices": 328,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 2854,
-      "triangle_uv_count": 4242,
-      "minimum_triangle_uv_area": 4.030231935e-07,
+      "uv_loops": 1800,
+      "triangle_uv_count": 1800,
+      "minimum_triangle_uv_area": 5.1573942982940935e-06,
       "collision_count": 0,
       "collision_boxes": [],
       "collision": [],
       "collision_profile": "NoCollision",
       "auto_generate_collision": false,
       "can_affect_navigation": false,
-      "construction": "Graphite steel safety tread with two pressed handle cups, folding flush bails and six recessed socket fixings. The cover overlays an existing solid floor."
+      "construction": "Rebated die-cast frame, removable tread plate with two low lift bails and six socket heads.",
+      "uv_coordinates": 1800,
+      "components": 14
     },
     {
       "key": "LinearDrain2",
@@ -89,9 +84,9 @@
         1024,
         1024
       ],
-      "texture_sha256": "a92bc85c0dfd843ab8e0583db7bcbdbbdeee553155d2e269bd73941a36eeb984",
-      "normal_texture_sha256": "9dd51f9b9ff1e15ee67f1ea525298b8f09ab83d63d7191da6887565e49dbdded",
-      "roughness_texture_sha256": "d1a741de24960cedca82045f3e0d998ac9d0eede4dec91b41a606ab75e89a1c0",
+      "texture_sha256": "535cdf98ab9e243cca9cf96a7a358a1f69b3bee16f6282e8c10f8b57941e38cd",
+      "normal_texture_sha256": "5e96571aa0c1e412529a0a0dcea4d23ced689f70135ba5e5818f36c98c724e52",
+      "roughness_texture_sha256": "2c23d58f0e3709c688a5127b8507ae0d299764a7dea201f797f37094b5aea8dd",
       "material": "M_TRF_LinearDrain2",
       "materials": [
         "M_TRF_LinearDrain2"
@@ -127,22 +122,28 @@
         0.16,
         0.0078
       ],
-      "triangles": 3436,
-      "vertices": 2859,
+      "triangles": 1396,
+      "vertices": 848,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 8064,
-      "triangle_uv_count": 10308,
-      "minimum_triangle_uv_area": 2.028471135e-05,
+      "uv_loops": 4188,
+      "triangle_uv_count": 4188,
+      "minimum_triangle_uv_area": 0.0003996178857050836,
       "collision_count": 0,
       "collision_boxes": [],
       "collision": [],
       "collision_profile": "NoCollision",
       "auto_generate_collision": false,
       "can_affect_navigation": false,
-      "construction": "Four individually removable brushed stainless grates, 88 punched heel-safe slots over a dark inset drain pan, rolled side rails and eight socket retaining screws. Ends butt on local X at +/-1 m."
+      "construction": "Four perforated grate bays with angled heel-safe bars between two nested rails.",
+      "uv_coordinates": 4188,
+      "components": 75
     }
-  ]
+  ],
+  "source": "FloorHardware.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Fresh four-swatch art generated for the 1970s research facility. Per-asset calibrated colour atlases, tangent-space normal maps and finish-specific linear roughness.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

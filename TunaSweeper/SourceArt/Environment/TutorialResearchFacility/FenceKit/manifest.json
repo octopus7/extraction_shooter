@@ -1,6 +1,9 @@
 {
   "axis_contract": "Source and placement coordinates are metres in UE X north, Y east, Z up. FBX identity exports mirror Y and reverse winding, with -Y forward and +Z up. Each source object keeps the documented local mesh origin independent of its gallery transform.",
-  "paint": "Three original ImageGen diffuse material scans (security-partition hardware, workshop trolley, and strapped steel cargo) are composed into five dedicated 1024 px UV sheets. The pegboard perforations, hazard stripe, and orientation marks are authored per asset.",
+  "paint": "Purpose-painted equipment panels take the main atlas area. Narrow UV regions hold common enamel, satin metal, rubber and safety webbing.",
+  "paint_prompts": {
+    "materials": "A straight-on opaque four-part paint study of restrained petrol enamel, olive industrial linen, brushed oxidized metal and ivory instrument lacquer in an underground 1970s research station."
+  },
   "assets": [
     {
       "key": "Fence2",
@@ -18,18 +21,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 1154,
-      "vertices": 998,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 2258,
-      "minimum_triangle_uv_area": 1.1307653e-05,
-      "texture_size": [
-        1024,
-        1024
-      ],
       "bounds_m": [
         -0.1,
         -0.1,
@@ -43,7 +34,6 @@
         0,
         0
       ],
-      "components": 99,
       "collision_count": 2,
       "ucx_count": 2,
       "collision": [
@@ -112,7 +102,39 @@
         ]
       ],
       "module_span_m": 2.0,
-      "sight": "Open diamond fields are real mesh apertures. Simple collision closes the partition for movement."
+      "sight": "Open diamond fields are real mesh apertures. Simple collision closes the partition for movement.",
+      "triangles": 1536,
+      "vertices": 872,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 4608,
+      "uv_loops": 4608,
+      "uv_min_triangle_area": {
+        "UVMap": 1.010079631669214e-05,
+        "LightmapUV": 1.8449341609994008e-07
+      },
+      "minimum_triangle_uv_area": 1.010079631669214e-05,
+      "features": "A woven diamond screen in a deep pressed channel, with a double-edged kick rail, clamping shoes and a capped paint-marked post.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "717a7f94906055426e2a999447616683c347d2c907d66624c20eb6af4ba80d58",
+      "fbx_sha256": "bfdcbfbc4522b8f8f68b14b1638310d85256ae4f747420059195e02810385efa",
+      "dimensions_m": [
+        2.064,
+        0.2,
+        2.7
+      ],
+      "components": [
+        "Plinth and compression shoe",
+        "Pressed security upright",
+        "Screen perimeter extrusion",
+        "Woven lozenge screen",
+        "Toe plate and latch"
+      ]
     },
     {
       "key": "FenceEndPost",
@@ -130,18 +152,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 340,
-      "vertices": 244,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 644,
-      "minimum_triangle_uv_area": 0.0007674616645,
-      "texture_size": [
-        1024,
-        1024
-      ],
       "bounds_m": [
         -0.1,
         -0.1,
@@ -155,7 +165,6 @@
         0,
         0
       ],
-      "components": 23,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -193,6 +202,35 @@
           0,
           0
         ]
+      ],
+      "triangles": 540,
+      "vertices": 288,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 1620,
+      "uv_loops": 1620,
+      "uv_min_triangle_area": {
+        "UVMap": 1.010079631669214e-05,
+        "LightmapUV": 9.735781532071996e-07
+      },
+      "minimum_triangle_uv_area": 1.010079631669214e-05,
+      "features": "A stepped upright and broad footplate secure the end of the screen. A pale registration face sits below two compression collars.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "f3c9b9eb4a92e0a7bbe3c4fa6c61c9888c97c84e935ea97dc48756e9eca2f616",
+      "fbx_sha256": "ab7848c296ccd53cc44832936efd887e2bb3fedd5ef5d503d2615b9a385cb259",
+      "dimensions_m": [
+        0.2,
+        0.2,
+        2.7
+      ],
+      "components": [
+        "Plinth and compression shoe",
+        "Pressed security upright"
       ]
     },
     {
@@ -211,18 +249,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 1074,
-      "vertices": 884,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 2048,
-      "minimum_triangle_uv_area": 1.00224279e-05,
-      "texture_size": [
-        1024,
-        1024
-      ],
       "bounds_m": [
         -0.020923,
         -0.098114,
@@ -236,7 +262,6 @@
         0,
         0
       ],
-      "components": 79,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -275,7 +300,37 @@
         0,
         0
       ],
-      "fixed_posts": "FenceEndPost or the start post of Fence2"
+      "fixed_posts": "FenceEndPost or the start post of Fence2",
+      "triangles": 1312,
+      "vertices": 762,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 3936,
+      "uv_loops": 3936,
+      "uv_min_triangle_area": {
+        "UVMap": 0.0002988146443385631,
+        "LightmapUV": 1.4485724477708573e-06
+      },
+      "minimum_triangle_uv_area": 0.0002988146443385631,
+      "features": "Woven screen, two bronze hinge drums, a returned tubular pull, wordless latch plate and a lower edge guard.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "3d6359e4c70f3ea8eb2bd6d632d40e5744a11566ac7ea219e511f5a19cc50902",
+      "fbx_sha256": "8ed9350b6853632bba7f5223adb63f54d25f78b2bb239131ad712e14b971d106",
+      "dimensions_m": [
+        1.899923,
+        0.196228,
+        2.548
+      ],
+      "components": [
+        "Screen perimeter extrusion",
+        "Woven lozenge screen",
+        "Toe plate and latch"
+      ]
     },
     {
       "key": "MaintenanceCart",
@@ -293,18 +348,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 2980,
-      "vertices": 1815,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 5580,
-      "minimum_triangle_uv_area": 6.6334032e-06,
-      "texture_size": [
-        1024,
-        1024
-      ],
       "bounds_m": [
         -0.871,
         -0.425,
@@ -318,7 +361,6 @@
         0,
         0
       ],
-      "components": 98,
       "collision_count": 2,
       "ucx_count": 2,
       "collision": [
@@ -375,7 +417,36 @@
       ],
       "pivot": "Centre of the base footprint at floor level. Drawer fronts face -Y.",
       "long_axis": "+X",
-      "opaque_sections": "Lower drawer cabinet and upper steel tool board."
+      "triangles": 1892,
+      "vertices": 1024,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 5676,
+      "uv_loops": 5676,
+      "uv_min_triangle_area": {
+        "UVMap": 0.00019659989629872143,
+        "LightmapUV": 1.679298691215081e-07
+      },
+      "minimum_triangle_uv_area": 0.00019659989629872143,
+      "features": "A stepped rolling tool cabinet, individually drawn drawers, formed side handles, a split worktop and instrument pegs on the high backsplash.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "44efad769c21dd1cb114aaef464484b7d8c0c0964a53e19496ec63096668ed4d",
+      "fbx_sha256": "67734e8a84c91ed0781ca7a1b8c482d9cd0b090cfce7b55d0c9cff863023399e",
+      "dimensions_m": [
+        1.742,
+        0.843,
+        1.724
+      ],
+      "components": [
+        "Swivel casters and service body",
+        "Stepped drawer bank",
+        "Perforated backsplash and hanging sockets"
+      ]
     },
     {
       "key": "SupplyStillage",
@@ -393,18 +464,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 2092,
-      "vertices": 1392,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 3952,
-      "minimum_triangle_uv_area": 1.91171275e-05,
-      "texture_size": [
-        1024,
-        1024
-      ],
       "bounds_m": [
         -0.824,
         -0.554,
@@ -418,7 +477,6 @@
         0,
         0
       ],
-      "components": 113,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -451,67 +509,37 @@
       ],
       "pivot": "Centre of the skid footprint at floor level. The two long faces run along X.",
       "long_axis": "+X",
-      "opaque_sections": "Two closed, strapped steel transit trunks."
+      "triangles": 1676,
+      "vertices": 928,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 5028,
+      "uv_loops": 5028,
+      "uv_min_triangle_area": {
+        "UVMap": 7.404019561363384e-05,
+        "LightmapUV": 3.761259677048656e-07
+      },
+      "minimum_triangle_uv_area": 7.404019561363384e-05,
+      "features": "A low slatted skid carries a shouldered fabric-covered load. Separate webbing bites into the canvas, with end hems, tie-downs and ratchets.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "cdd393f4bb6da6b0ef418f1cabbbac5a73da9aad6a88038c707ac6d7034ba23d",
+      "fbx_sha256": "a765c3a4c55c2534f3294f2e9084b3779f6605e11cc906b5676869ec7d00a04a",
+      "dimensions_m": [
+        1.648,
+        1.108,
+        1.698
+      ],
+      "components": [
+        "Pallet stringers and deck",
+        "Draped canvas shell",
+        "Tensioned webbing, metal ratchets",
+        "Corner restraints"
+      ]
     }
-  ],
-  "validation": {
-    "method": "Blender 4.5 fresh-file FBX imports. All source vertices, triangle counts, identity pivots, mirrored Y coordinates, render bounds, named UCX dimensions, relative textures, and two non-degenerate UV channels were checked.",
-    "field_rays": "900 rays perpendicular to the wire field per panel; solid pawn hulls intercepted all samples. For each cargo prop, render geometry and UCX intercepted all 30 rays sampled from 0.42 to 1.59 m.",
-    "assets": {
-      "Fence2": {
-        "source_distance_max_m": 1.72e-07,
-        "uv0_min": 1.1307653039693832e-05,
-        "uv1_min": 1.1760552069972618e-06,
-        "triangles": 1154,
-        "vertices": 998,
-        "collision": 2,
-        "texture_sha256": "4f0494944d494868a2a16bb81713a1598263b3fdbf78e198a9ecfe6f497c9d00",
-        "fbx_sha256": "cfd61984053ad20cd60611441580d9401ca9ed96fcc20a7ceb03b5c8104de685",
-        "diamond_field_open_fraction": 0.7644
-      },
-      "FenceEndPost": {
-        "source_distance_max_m": 1.1e-08,
-        "uv0_min": 0.0007674616645090282,
-        "uv1_min": 1.6834877897053957e-05,
-        "triangles": 340,
-        "vertices": 244,
-        "collision": 1,
-        "texture_sha256": "31fffcfa138546747e1b425b7d7ef9fcea091a5ef01e7be19d0695da115c96a4",
-        "fbx_sha256": "c9cd1d3300833fe88c34287288d17cebbd0da2e762176c8eb21d3460f8fec97e"
-      },
-      "FenceGateLeaf": {
-        "source_distance_max_m": 1.64e-07,
-        "uv0_min": 1.0022427886724472e-05,
-        "uv1_min": 9.557420526107308e-07,
-        "triangles": 1074,
-        "vertices": 884,
-        "collision": 1,
-        "texture_sha256": "d9a95d2fdb50646ca0a300e404f15f7ed6ed0f4b600dd353edc30d56ab19719c",
-        "fbx_sha256": "9a05c1515bf6fe376359fecc278be95cbca31ef6f09664d28a718a0bd60970c8",
-        "diamond_field_open_fraction": 0.7478
-      },
-      "MaintenanceCart": {
-        "source_distance_max_m": 8.4e-08,
-        "uv0_min": 6.63340370010701e-06,
-        "uv1_min": 5.334932779987867e-07,
-        "triangles": 2980,
-        "vertices": 1815,
-        "collision": 2,
-        "texture_sha256": "22e6613eb5006d6e423c3b3cdc229a48354a6e6c8cdc13218dd99a9226f20bd7",
-        "fbx_sha256": "7554f6ee3ddb3352bb3faf99e2f2c7cf77db80123f1f9a9e91a4715eb37e9ebd",
-        "opaque_eye_height_rays_passed": 30
-      },
-      "SupplyStillage": {
-        "source_distance_max_m": 8.4e-08,
-        "uv0_min": 1.9117129340884276e-05,
-        "uv1_min": 4.0420900404569693e-07,
-        "triangles": 2092,
-        "vertices": 1392,
-        "collision": 1,
-        "texture_sha256": "62335c2bba76830998fee60d9f4a36a05154f3ebc6639c1a95b6f22a5561fe0f",
-        "fbx_sha256": "f0be5e27b3c9b6739e1074e7a6fbef9086e478d9b7774ff39efa59fee18cbef4",
-        "opaque_eye_height_rays_passed": 30
-      }
-    }
-  }
+  ]
 }

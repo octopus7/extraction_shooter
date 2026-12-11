@@ -1,10 +1,9 @@
 {
   "unit": "metres",
   "axis_contract": "Original local coordinates match UE axes. Individual FBXs mirror author Y and reverse winding. Both back datums are local Y=0 and both faces project toward -Y.",
-  "source": "Ventilation.blend",
+  "paint": "Purpose-painted equipment panels take the main atlas area. Narrow UV regions hold common enamel, satin metal, rubber and safety webbing.",
   "paint_prompts": {
-    "ExhaustFan": "Use case photorealistic-natural. Square high-resolution PBR BASE COLOUR paint plate for a single large wall exhaust fan in a restrained underground research-facility game. Flat orthographic full bleed material scans, exactly four equal square swatches meeting at the exact central horizontal and vertical lines, no borders or gutters. TOP LEFT: uninterrupted weathered gray-green/blue-green powder-coated industrial fan housing enamel, medium light, fine orange peel texture, rare sparse oxidized nicks, slight tonal drift, no hardware. TOP RIGHT: broad sheets of pale silver lightly brushed aluminium fan blade metal, horizontally directional streaks and subtly varying broad highlights imparted by brushing, muted realistic pale silver surface. LOWER LEFT: slightly aged muted amber ochre industrial protective enamel, light rubbed patches through flattened semi-gloss paint. LOWER RIGHT: dark charcoal graphite iron fan shroud material surface with slight fine granular powder coat, almost black with restrained uniform tonal variations. Photographed flat illumination; these are uninterrupted material swatches, NOT a fan rendering. No blades, objects, physical samples, text, labels, frames, screws, lines marking the quadrant boundaries, logos or perspective. Each shot is flat to image plane. Practical machinery, tactile, no excessive rust. Square output.",
-    "ExhaustDuct2": "Use case photorealistic-natural. One original square PBR BASE COLOUR MATERIAL PAINT ATLAS of galvanized industrial ventilation duct metal for a believable basement laboratory. Flat contact-scan appearance for UV mapping, uniformly diffuse orthographic lighting. Exact 2x2 quadrants straight borders at center, fill each quadrant edge to edge. TOP LEFT: silvery middle-light grey zinc-galvanised steel sheet, subtle crystalline spangle highly varied natural overlapping angular zinc crystals at a fine/medium scale, slightly cool gray hue, no objects or bolts, no directional lighting. TOP RIGHT: older bluish medium-gray zinc galvanized steel sheet, slightly darkened oxidation, restrained brushed wipe marks from fabrication, quiet steel variation. BOTTOM LEFT: dark gray rolled-steel seam and flange metal with silver scuffs on a blue-gray evenly darkened satin raw metal closeup, continues edge to edge. BOTTOM RIGHT: a tightly woven charcoal-grey flexible HVAC connector fabric, lightly dusty accordion-friendly reinforcing texture, fine ribbed horizontal dark weave, flat, no styled objects or deep folds. No screws, framing, grilles, logos, lettering, no machinery geometry depicted, no borders, no paper or backgrounds, no environmental shadows. These are continuous surface material swatches to apply on actual 3D geometry. Square high resolution."
+    "materials": "A straight-on opaque four-part paint study of restrained petrol enamel, olive industrial linen, brushed oxidized metal and ivory instrument lacquer in an underground 1970s research station."
   },
   "assets": [
     {
@@ -12,10 +11,6 @@
       "name": "SM_TRF_ExhaustFan",
       "model": "Models/SM_TRF_ExhaustFan.fbx",
       "texture": "Textures/T_TRF_ExhaustFan_BC.png",
-      "texture_size": [
-        1024,
-        1024
-      ],
       "material": "M_TRF_ExhaustFan",
       "materials": [
         "M_TRF_ExhaustFan"
@@ -40,18 +35,6 @@
         0.0,
         0.85
       ],
-      "dimensions_m": [
-        1.7,
-        0.479481,
-        1.7
-      ],
-      "triangles": 1802,
-      "vertices": 1015,
-      "components": 10,
-      "uv_channels": 1,
-      "uv_coordinates": 3586,
-      "minimum_triangle_uv_area": 0.0005265133222565055,
-      "texture_sha256": "9b6dac7ab5408791f8a19235aac41de1b2c330f2c105e6bb5061f8a43efd368d",
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -81,6 +64,37 @@
           0,
           0
         ]
+      ],
+      "mesh": "Models/SM_TRF_ExhaustFan.fbx",
+      "triangles": 2096,
+      "vertices": 1100,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 6288,
+      "uv_loops": 6288,
+      "uv_min_triangle_area": {
+        "UVMap": 3.962738628615625e-05,
+        "LightmapUV": 5.817687451781239e-07
+      },
+      "minimum_triangle_uv_area": 3.962738628615625e-05,
+      "features": "A clipped-corner wall shroud surrounds seven cambered blades, a recessed funnel and a raised wire guard with three concentric rings.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "c7e91f00f93181bd8b8981dedacb86d5d8829edc867671e8c70b5abbf40480c9",
+      "fbx_sha256": "3cc10cc0ef4fb981af602de62c77539020312479b6ab08512ebfa90788067248",
+      "dimensions_m": [
+        1.7,
+        0.479481,
+        1.7
+      ],
+      "components": [
+        "Octagonal fan wall casting",
+        "Seven cambered fan blades",
+        "Wire guard and service plate"
       ]
     },
     {
@@ -88,10 +102,6 @@
       "name": "SM_TRF_ExhaustDuct2",
       "model": "Models/SM_TRF_ExhaustDuct2.fbx",
       "texture": "Textures/T_TRF_ExhaustDuct2_BC.png",
-      "texture_size": [
-        1024,
-        1024
-      ],
       "material": "M_TRF_ExhaustDuct2",
       "materials": [
         "M_TRF_ExhaustDuct2"
@@ -116,18 +126,6 @@
         0.0,
         0.325
       ],
-      "dimensions_m": [
-        2.0,
-        0.43246,
-        0.65
-      ],
-      "triangles": 256,
-      "vertices": 186,
-      "components": 6,
-      "uv_channels": 1,
-      "uv_coordinates": 580,
-      "minimum_triangle_uv_area": 0.058563992381095886,
-      "texture_sha256": "cf4448f54b771914eef62f8dbe942f4d5d26701a6bb0d74792cd864b87e01b0e",
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -156,6 +154,36 @@
           0,
           0
         ]
+      ],
+      "mesh": "Models/SM_TRF_ExhaustDuct2.fbx",
+      "triangles": 780,
+      "vertices": 424,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 2340,
+      "uv_loops": 2340,
+      "uv_min_triangle_area": {
+        "UVMap": 0.00015815638471394777,
+        "LightmapUV": 2.8317172109382227e-06
+      },
+      "minimum_triangle_uv_area": 0.00015815638471394777,
+      "features": "Folded, bevel-corner ducting and rolled flanges with two independent inspection panels and their latches.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "f980e710d9e7b6d5ea88e8815e9d2372796d8263bb405dc903bf85bcf7489998",
+      "fbx_sha256": "578c681146bd60c61bcfa183c84094d081464cfe72fb06a47939999fec9903ed",
+      "dimensions_m": [
+        2.0,
+        0.43246,
+        0.65
+      ],
+      "components": [
+        "Folded duct and standing seams",
+        "Inspection cover and locking dogs"
       ]
     }
   ]

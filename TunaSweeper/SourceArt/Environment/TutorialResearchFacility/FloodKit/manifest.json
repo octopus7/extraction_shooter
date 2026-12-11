@@ -1,11 +1,10 @@
 {
   "unit": "metres",
   "axis_contract": "Blender source uses Unreal X north, Y east, Z up in metres. FBXs mirror mesh Y and reverse winding at identity placement.",
-  "source": "FloodKit.blend",
-  "texture_source": "Original built-in ImageGen material plates of oilskin canvas, safety enamel, wet oak, verdigris cast iron, and a translucent blue-green ripple field. Canvas folds, pressure grooves, woven bands, anchors, buckles, and the industrial fittings are modeled. The individual sRGB atlases include small hand-laid trim, gauge and webbing details.",
+  "paint": "Purpose-painted equipment panels take the main atlas area. Narrow UV regions hold common enamel, satin metal, rubber and safety webbing.",
   "paint_prompts": {
-    "industrial_surfaces": "Use case photorealistic-natural. One original high resolution square texture paint plate for UV-mapped realistic equipment in a disused flooded underground industrial research facility. An EXACT 2 x 2 grid of four flat full-bleed equally sized material swatches. Top left: faded army-olive heavy waxed canvas tarpaulin flat surface, tightly woven cotton, slight wrinkles and salt staining, damp underside. Top right: ochre yellow old safety-enamel steel, mostly golden ochre intact paint with small edge-free patches of oxidized reddish-brown steel, slight roller grain and a few worn chips. Bottom left: long horizontal waterlogged old pallet timber grain, gray-brown seasoned wood with darker moisture, fine fissures, a couple of knots, full bleed seamless wood surface no gaps or planks. Bottom right: muted medium petrochemical blue-green oxidized enamel pipe paint, restrained patchy crystal-like corrosion, a few darker rust islands and rubbing spots, somewhat blue to distinguish olive fabric. Carefully aligned straight borders at x=50%, y=50%, no text, no labels, no numbers, no object silhouettes, no perspective, neutral flat diffuse exposure, soft and readable at a distance. Material should be full frame in each quadrant and reach all edges. Square output.",
-    "floodwater": "Use case photorealistic-natural. Asset type seamless square translucent WATER SURFACE MATERIAL TEXTURE with native semitransparent PNG pixels across the ENTIRE square. Full bleed perfectly overhead orthographic top-down texture of a slow floodwater ripple field for a small flooded industrial basement. Soft undulating, interleaved thin curves, irregular intersecting tiny mercury glints and broad flowing patches of translucent blue-green petroleum water. A faint sparse oily iridescent petrol-violet/cyan sheen, restrained faint reflections, calm opaque-to-translucent bluish-green color wash in the body; every pixel should be partially transparent, preserving approximately 55-80 percent opacity for the body, a little higher on wavelets. The surface is edge to edge, the entire image including corners is one continuous water material. No land, borders, soft vignette, no square-shaped patch sitting inside a margin, rocks, objects, square grids, tiles, foliage, bubbles or foam, sky or horizon. Perfectly tileable both directions, opposing edges must meet, uniform density and lighting all around, no small identifiable center. Realistic restrained dark blue-green floodwater, small reflections on broken fine wave crests, a few elongated rich turquoise bands, readable subtle contrast. Square 1024x1024 or greater."
+    "materials": "A straight-on opaque four-part paint study of restrained petrol enamel, olive industrial linen, brushed oxidized metal and ivory instrument lacquer in an underground 1970s research station.",
+    "FloodWater2": "Top-down translucent deep petrol floodwater, small broken glints on long diagonal ripples, an even repeating field with partial native alpha."
   },
   "assets": [
     {
@@ -37,22 +36,6 @@
         1.1052,
         2.13715
       ],
-      "dimensions_m": [
-        3.287934,
-        2.2104,
-        2.13715
-      ],
-      "triangles": 4436,
-      "vertices": 2778,
-      "uv_channels": 1,
-      "uv_coordinates": 8872,
-      "minimum_triangle_uv_area": 4.5032000343780965e-05,
-      "components": 23,
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "38067a1ffe9eb3638380d64e24a5b9ea8cd4b0b3735416a1c361d8b5cc645af9",
       "collision_count": 3,
       "ucx_count": 3,
       "collision": [
@@ -93,8 +76,40 @@
           ]
         }
       ],
+      "mesh": "Models/SM_TRF_FloodTarpPallet.fbx",
+      "triangles": 2012,
+      "vertices": 1134,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 6036,
+      "uv_loops": 6036,
+      "uv_min_triangle_area": {
+        "UVMap": 7.404055213555694e-05,
+        "LightmapUV": 1.1865686389000984e-07
+      },
+      "minimum_triangle_uv_area": 7.404055213555694e-05,
+      "features": "A broad timber pallet supports an asymmetric shoulder under a woven cargo cover. Three tension bands compress the fabric and secure the low hem to the skid.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "596fc581a881fd251ca1d41f2ff3b11c5a418ec3d6a531493727c0731e0c5fbb",
+      "fbx_sha256": "7629dea24e9a54191fabf7fa61e1104d3d28db9255cdea110d0a20a82286c534",
+      "dimensions_m": [
+        3.287934,
+        2.2104,
+        2.13715
+      ],
+      "components": [
+        "Pallet stringers and deck",
+        "Draped canvas shell",
+        "Tensioned webbing, metal ratchets",
+        "Corner restraints"
+      ],
       "tie_down_count": 3,
-      "tie_down_width_m": 0.125
+      "tie_down_width_m": 0.108
     },
     {
       "key": "FloodValvePipe",
@@ -125,22 +140,6 @@
         0.234,
         1.533079
       ],
-      "dimensions_m": [
-        2.603,
-        0.827601,
-        1.533079
-      ],
-      "triangles": 2756,
-      "vertices": 1708,
-      "uv_channels": 1,
-      "uv_coordinates": 5492,
-      "minimum_triangle_uv_area": 0.000368504406651482,
-      "components": 8,
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "09c9185c675dbc9077f7aea6a3229fceda3e43f1f1ef1b6c7c741e068d42242a",
       "collision_count": 4,
       "ucx_count": 4,
       "collision": [
@@ -192,6 +191,36 @@
             1.377
           ]
         }
+      ],
+      "mesh": "Models/SM_TRF_FloodValvePipe.fbx",
+      "triangles": 1260,
+      "vertices": 682,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 3780,
+      "uv_loops": 3780,
+      "uv_min_triangle_area": {
+        "UVMap": 7.434607687173411e-05,
+        "LightmapUV": 7.820469249963935e-07
+      },
+      "minimum_triangle_uv_area": 7.434607687173411e-05,
+      "features": "An enamel return main turns from its floor inlet up to the outlet. A bolted pressure chest carries the wheel and an inspection plate.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "551d5d35a95cd51cf64a4cccdcc1a5726620056109642b6d1c0fc31a3a47f222",
+      "fbx_sha256": "29f682e6e51ec4867f472e3e0e746ccaba4415ad85e9d3ff4a36cb318fc24a7c",
+      "dimensions_m": [
+        2.603,
+        0.827601,
+        1.533079
+      ],
+      "components": [
+        "Pressure main and isolated feet",
+        "Flange fasteners"
       ]
     },
     {
@@ -223,22 +252,6 @@
         0.3605,
         0.849574
       ],
-      "dimensions_m": [
-        1.67,
-        0.721,
-        0.849574
-      ],
-      "triangles": 2224,
-      "vertices": 1340,
-      "uv_channels": 1,
-      "uv_coordinates": 4398,
-      "minimum_triangle_uv_area": 0.0003126719384454191,
-      "components": 7,
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "a3aff6c3e55cac0df9d72e733120022f06d5d82bcf8b3afb0918b6f78c7ebb9d",
       "collision_count": 4,
       "ucx_count": 4,
       "collision": [
@@ -290,6 +303,37 @@
             0.828
           ]
         }
+      ],
+      "mesh": "Models/SM_TRF_FloodPump.fbx",
+      "triangles": 1444,
+      "vertices": 776,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 4332,
+      "uv_loops": 4332,
+      "uv_min_triangle_area": {
+        "UVMap": 6.746601866325364e-05,
+        "LightmapUV": 1.8684427232074086e-06
+      },
+      "minimum_triangle_uv_area": 6.746601866325364e-05,
+      "features": "A finned axial motor with an exposed brass shaft guard, stepped volute, service dial, bolted base rails and discharge elbow.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "f52dae59a0640d1028e6a00f071f48a0e952c80b297927b01823ed6fda25ad89",
+      "fbx_sha256": "e056fd79b42aa52b486fb58dcf49dbb2db0182ff10e5e62de79b01b131539874",
+      "dimensions_m": [
+        1.67,
+        0.721,
+        0.849574
+      ],
+      "components": [
+        "Slotted base casting",
+        "Axial motor, cooling ribs and winding cabinet",
+        "Volute pump, gauge and discharge"
       ]
     },
     {
@@ -321,22 +365,6 @@
         0.085,
         1.2
       ],
-      "dimensions_m": [
-        2.0,
-        0.17,
-        1.2
-      ],
-      "triangles": 572,
-      "vertices": 364,
-      "uv_channels": 1,
-      "uv_coordinates": 1112,
-      "minimum_triangle_uv_area": 0.000725015124771744,
-      "components": 4,
-      "texture_size": [
-        512,
-        512
-      ],
-      "texture_sha256": "330423375bc255c83fd047a3e5532b157476cb7a0cb5baf331f50ce75dc95ee1",
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -354,7 +382,36 @@
         }
       ],
       "repeat_x_m": 2,
-      "rail_top_m": 1.2
+      "rail_top_m": 1.2,
+      "mesh": "Models/SM_TRF_FloodGuardrail2.fbx",
+      "triangles": 500,
+      "vertices": 272,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 1500,
+      "uv_loops": 1500,
+      "uv_min_triangle_area": {
+        "UVMap": 0.00032605594606138766,
+        "LightmapUV": 9.359108844364528e-06
+      },
+      "minimum_triangle_uv_area": 0.00032605594606138766,
+      "features": "Bolt-down safety posts with an amber tubular handrail, standoff intermediate rail and enamel kick plate.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "00e5d4531150b7ad10c2672bb37a93e18aa81a72af9298acdcbfda5197ffd68a",
+      "fbx_sha256": "001c6a7bd124e50880e85c6266278dca5f6eab4b0d379ba8c5937b093c2d5570",
+      "dimensions_m": [
+        2.0,
+        0.17,
+        1.2
+      ],
+      "components": [
+        "Open guard and capped safety rail"
+      ]
     },
     {
       "key": "FloodWater2",
@@ -385,22 +442,6 @@
         1.0,
         0.0096
       ],
-      "dimensions_m": [
-        2.0,
-        2.0,
-        0.018419
-      ],
-      "triangles": 128,
-      "vertices": 81,
-      "uv_channels": 1,
-      "uv_coordinates": 384,
-      "minimum_triangle_uv_area": 0.0078125,
-      "components": 1,
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "d25f15cddc71156db484f19b26c5022831ef5a01221fe71061cad3f414c0dab1",
       "collision_count": 0,
       "ucx_count": 0,
       "collision": [],
@@ -411,6 +452,35 @@
       "repeat_xy_m": [
         2,
         2
+      ],
+      "mesh": "Models/SM_TRF_FloodWater2.fbx",
+      "triangles": 288,
+      "vertices": 169,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 864,
+      "uv_loops": 864,
+      "uv_min_triangle_area": {
+        "UVMap": 0.003472220618277788,
+        "LightmapUV": 0.0034722154960036278
+      },
+      "minimum_triangle_uv_area": 0.003472220618277788,
+      "features": "A continuous rippled surface with matching opposite edges and a dedicated translucent artwork.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "793100af749adbf926ef06edf330376d02a84cd46b6b6aa8bb082c8366391491",
+      "fbx_sha256": "fe41baa4a8f42d5c441836806211edf0e848873142c25ba8c62053adc622cfc0",
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.018419
+      ],
+      "components": [
+        "machined section"
       ]
     }
   ]

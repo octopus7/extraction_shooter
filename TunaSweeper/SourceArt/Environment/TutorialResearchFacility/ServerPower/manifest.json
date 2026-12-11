@@ -1,11 +1,8 @@
 {
   "units": "metres",
   "axis_contract": "Source +X north, +Y east, +Z up. Per-mesh identity FBX export mirrors Y then reverses winding, -Y forward / +Z up. Source gallery offsets are independent of the FBX placement origins.",
-  "paint": "Two independent original ImageGen sRGB hardware plates, each remapped to its own single 1024 square atlas. The server locator lights use its alpha as an emissive mask.",
-  "paint_prompts": {
-    "ServerRack": "One flat orthographic left-hand bank of varied graphite rack units with drive caddies, RJ45 sockets and subdued green diodes. A round axial fan grille above a graphite powder-coat material swatch on the right. Separate contiguous UV paint regions and no lettering.",
-    "PowerSwitchboard": "Four orthographic quadrants: cream analog gauge with needle and arc scale, a neutral ivory enamel swatch, a graphite two-pole breaker face and dark folded-steel louvers. Quiet wear, no letters or numerals."
-  },
+  "source": "ServerPower.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
   "assets": [
     {
       "key": "ServerRack",
@@ -23,14 +20,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 1.0,
-      "triangles": 3860,
-      "vertices": 2100,
+      "triangles": 1580,
+      "vertices": 896,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 8320,
-      "triangle_uv_count": 11580,
+      "uv_loops": 2744,
+      "triangle_uv_count": 4740,
       "texture_size": [
         1024,
         1024
@@ -80,7 +77,14 @@
       "pivot": "Floor centre. The removable equipment faces and the patch bays face local -Y.",
       "front_axis": "-Y",
       "emissive_mask": "Base-colour alpha isolates the mint activity and locator lights. Material remains opaque.",
-      "features": "Ten serviceable server and patch modules, two connected patch leads, side and rear access, two top fan cartridges and a channel of locator diodes."
+      "components": [
+        "High-density relay cabinet with walnut cheeks",
+        "Hardware drawers and control panels",
+        "Service leads and rear ventilation"
+      ],
+      "texture_sha256": "cfc44831556a8005753183e03d75a939cf0514c518515b00b5b0ef3a2efd3094",
+      "faces": 582,
+      "minimum_triangle_uv_area": 0.0001480613136664033
     },
     {
       "key": "PowerSwitchboard",
@@ -98,14 +102,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 3840,
-      "vertices": 2104,
+      "triangles": 684,
+      "vertices": 404,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 8508,
-      "triangle_uv_count": 11520,
+      "uv_loops": 1192,
+      "triangle_uv_count": 2052,
       "texture_size": [
         1024,
         1024
@@ -154,41 +158,39 @@
       ],
       "pivot": "Floor centre. Breaker doors, analog meters and disconnect face local -Y.",
       "front_axis": "-Y",
-      "features": "Two folded-steel enamel bays, inclined ceramic instrument fascia, three analog meter faces, twelve molded breakers, a rotary disconnect, front return grilles and raised linear roof vents."
+      "components": [
+        "Twin switchboard bays",
+        "Three moving-coil meters with safety marks",
+        "Recessed circuits and manual isolator"
+      ],
+      "texture_sha256": "29bb5aa34c2680dd68dc1cf588da5efc47b9b23d1348fe32f1124bac60fc69d8",
+      "faces": 254,
+      "minimum_triangle_uv_area": 0.00047518970677629113
     }
   ],
+  "triangles": 2264,
   "validation": {
-    "method": "Blender 4.5 fresh source open and independent FBX import. Checked extents, winding, manifold meshes, simple convex hulls, colour space, packed map hashes, triangle count and UVs.",
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
     "assets": {
       "ServerRack": {
-        "triangles": 3860,
-        "vertices": 2100,
-        "hulls": 1,
-        "source_uv_triangle_area_min": {
-          "UVMap": 2.5936531145021036e-08,
-          "LightmapUV": 7.368932131157635e-09
-        },
-        "fbx_sha256": "1af9798355ba61b4e32cb639b6100beda28daf9c6ab66706f12125a3512a300b",
-        "fbx_uv_triangle_area_min": {
-          "UVMap": 2.5936531145021036e-08,
-          "LightmapUV": 7.368932131157635e-09
-        },
-        "max_fbx_position_error_m": 6.664001972467304e-08
+        "fbx_sha256": "732dedfaa2f8faa12f44c93a65cd9533e54410e72a394b3597265a5b0cb3f84d",
+        "vertices": 896,
+        "triangles": 1580,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0001480613136664033,
+          "LightmapUV": 3.491240079256386e-07
+        }
       },
       "PowerSwitchboard": {
-        "triangles": 3840,
-        "vertices": 2104,
-        "hulls": 1,
-        "source_uv_triangle_area_min": {
-          "UVMap": 2.2751939354748174e-07,
-          "LightmapUV": 3.567469519794031e-08
-        },
-        "fbx_sha256": "63f38530fd6472ad2fcb627795c0b21d44a288d086f81512fba64460b2a40f4a",
-        "fbx_uv_triangle_area_min": {
-          "UVMap": 2.2751939354748174e-07,
-          "LightmapUV": 3.567469519794031e-08
-        },
-        "max_fbx_position_error_m": 6.705522537231445e-08
+        "fbx_sha256": "8dd568c5ae68c0a50337e47b3d3444640fe5a9b4b29a149a97da158a7caf3e61",
+        "vertices": 404,
+        "triangles": 684,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00047518970677629113,
+          "LightmapUV": 3.907983682438498e-06
+        }
       }
     }
   }

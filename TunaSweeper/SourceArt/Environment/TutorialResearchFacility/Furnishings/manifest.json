@@ -1,12 +1,14 @@
 {
   "unit": "meters",
   "export_axes": "Blender author X = UE X, author Y = UE Y, Z up; FBX copy mirrors local Y and reverses winding.",
-  "texture_source": "Per-asset ImageGen painted base color, UV-mapped to editable surfaces. The water is represented by a painted fill line on opaque blue plastic.",
+  "source": "Furnishings.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
+  "artwork": "Original built-in ImageGen scientific observation plates or 12-cell station CCTV contact sheet for graphic surfaces, where present.",
   "assets": [
     {
       "key": "LabDesk",
       "name": "SM_TRF_LabDesk",
-      "triangles": 800,
+      "triangles": 804,
       "material": "M_TRF_LabDesk",
       "materials": [
         "M_TRF_LabDesk"
@@ -124,12 +126,29 @@
           0
         ],
         "chair_facing_yaw_deg": 180
-      }
+      },
+      "components": [
+        "Notched writing surface and teak leading rail",
+        "Left return cabinet and file drives",
+        "Trestle right return and open apron",
+        "Adjustable pedestal display and handset",
+        "Auxiliary data keys"
+      ],
+      "texture_sha256": "9b304919e16460575f4b0ef85e2cba7acb83035406970ea2712505460b554122",
+      "vertices": 448,
+      "faces": 310,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1424,
+      "triangle_uv_count": 2412,
+      "minimum_triangle_uv_area": 8.531467756256461e-05
     },
     {
       "key": "WorkChair",
       "name": "SM_TRF_WorkChair",
-      "triangles": 914,
+      "triangles": 900,
       "material": "M_TRF_WorkChair",
       "materials": [
         "M_TRF_WorkChair"
@@ -213,12 +232,27 @@
       "placement": {
         "seat_z_m": 0.472,
         "facing": "-Y seated occupant looks forward"
-      }
+      },
+      "components": [
+        "Five swept castor arms",
+        "Adjustable spindle",
+        "Sculpted upholstered bucket"
+      ],
+      "texture_sha256": "b93c3ef7bb0aa4de0930de6b0ddd57e814f9a6cba33b368cc8c458eaf453a11e",
+      "vertices": 490,
+      "faces": 368,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1636,
+      "triangle_uv_count": 2700,
+      "minimum_triangle_uv_area": 0.0017269477248191833
     },
     {
       "key": "LabSink",
       "name": "SM_TRF_LabSink",
-      "triangles": 1186,
+      "triangles": 1062,
       "material": "M_TRF_LabSink",
       "materials": [
         "M_TRF_LabSink"
@@ -294,12 +328,27 @@
           -0.02237
         ],
         "backsplash_side": "+Y"
-      }
+      },
+      "components": [
+        "Enamel sink base",
+        "Recessed basin with rolled stainless rim",
+        "Raised tap and cross handles"
+      ],
+      "texture_sha256": "5659fced858258fee70006295fb3873635bb558f98fc1d697934399d76402e41",
+      "vertices": 606,
+      "faces": 413,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1888,
+      "triangle_uv_count": 3186,
+      "minimum_triangle_uv_area": 0.00039435754297301173
     },
     {
       "key": "Analyzer",
       "name": "SM_TRF_Analyzer",
-      "triangles": 456,
+      "triangles": 404,
       "material": "M_TRF_Analyzer",
       "materials": [
         "M_TRF_Analyzer"
@@ -371,12 +420,26 @@
       "placement": {
         "integral_floor_pedestal": true,
         "operator_side": "-Y"
-      }
+      },
+      "components": [
+        "Weighted pedestal and service cabinet",
+        "Slant-front oscillograph and sample door"
+      ],
+      "texture_sha256": "e19f7e5a54454d56f040f5773cdd39cf0d6ab133394f97d07960b96b64280215",
+      "vertices": 224,
+      "faces": 158,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 720,
+      "triangle_uv_count": 1212,
+      "minimum_triangle_uv_area": 0.0004696589894592762
     },
     {
       "key": "FloorPlant",
       "name": "SM_TRF_FloorPlant",
-      "triangles": 756,
+      "triangles": 772,
       "material": "M_TRF_FloorPlant",
       "materials": [
         "M_TRF_FloorPlant"
@@ -436,12 +499,38 @@
       "placement": {
         "support": "floor",
         "silhouette": "broad-leaf cast-iron plant"
-      }
+      },
+      "components": [
+        "Fluted fired-clay cachepot",
+        "Blade 01 and petiole",
+        "Blade 02 and petiole",
+        "Blade 03 and petiole",
+        "Blade 04 and petiole",
+        "Blade 05 and petiole",
+        "Blade 06 and petiole",
+        "Blade 07 and petiole",
+        "Blade 08 and petiole",
+        "Blade 09 and petiole",
+        "Blade 10 and petiole",
+        "Blade 11 and petiole",
+        "Blade 12 and petiole",
+        "Blade 13 and petiole"
+      ],
+      "texture_sha256": "5487487b9305bf34f0ea7cc146430700608ef2f4a954ac1a98b3aea4bd67d70f",
+      "vertices": 505,
+      "faces": 374,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1520,
+      "triangle_uv_count": 2316,
+      "minimum_triangle_uv_area": 0.00025135852047242224
     },
     {
       "key": "DeskPlant",
       "name": "SM_TRF_DeskPlant",
-      "triangles": 778,
+      "triangles": 660,
       "material": "M_TRF_DeskPlant",
       "materials": [
         "M_TRF_DeskPlant"
@@ -501,12 +590,36 @@
       "placement": {
         "support": "tabletop",
         "desk_z_m": 0.78
-      }
+      },
+      "components": [
+        "Enameled plant bowl and foot",
+        "Blade 01 and petiole",
+        "Blade 02 and petiole",
+        "Blade 03 and petiole",
+        "Blade 04 and petiole",
+        "Blade 05 and petiole",
+        "Blade 06 and petiole",
+        "Blade 07 and petiole",
+        "Blade 08 and petiole",
+        "Blade 09 and petiole",
+        "Blade 10 and petiole",
+        "Blade 11 and petiole"
+      ],
+      "texture_sha256": "83af9f590d41109ba9dcd3f5a20790072b29aa8c60ba3b1e0a84d468c99a7bc1",
+      "vertices": 431,
+      "faces": 318,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1296,
+      "triangle_uv_count": 1980,
+      "minimum_triangle_uv_area": 0.00025135852047242224
     },
     {
       "key": "FileCabinet",
       "name": "SM_TRF_FileCabinet",
-      "triangles": 688,
+      "triangles": 956,
       "material": "M_TRF_FileCabinet",
       "materials": [
         "M_TRF_FileCabinet"
@@ -578,12 +691,27 @@
       "placement": {
         "open_drawer_faces": "-Y",
         "counter_height_m": 0.943
-      }
+      },
+      "components": [
+        "Roll-under cabinet with envelope rail",
+        "Extended top drawer and suspended folders",
+        "Dark timber top"
+      ],
+      "texture_sha256": "4270a8c9d0d13514407b2d180c3bad487a0b86b0e35a00be6ef8e28ea6a0964d",
+      "vertices": 544,
+      "faces": 354,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1664,
+      "triangle_uv_count": 2868,
+      "minimum_triangle_uv_area": 0.00021571580145973712
     },
     {
       "key": "DocumentTray",
       "name": "SM_TRF_DocumentTray",
-      "triangles": 354,
+      "triangles": 488,
       "material": "M_TRF_DocumentTray",
       "materials": [
         "M_TRF_DocumentTray"
@@ -643,12 +771,26 @@
       "placement": {
         "support": "tabletop",
         "document_removal_side": "-Y"
-      }
+      },
+      "components": [
+        "Stacked in-trays with folded edges",
+        "Tubular risers"
+      ],
+      "texture_sha256": "7bd05d5c1b742e7b239fa1f74c18d2b4d71a99128fe75a3ef2201739969558f8",
+      "vertices": 300,
+      "faces": 188,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 864,
+      "triangle_uv_count": 1464,
+      "minimum_triangle_uv_area": 0.00014037001528777182
     },
     {
       "key": "StaffLocker",
       "name": "SM_TRF_StaffLocker",
-      "triangles": 1288,
+      "triangles": 552,
       "material": "M_TRF_StaffLocker",
       "materials": [
         "M_TRF_StaffLocker"
@@ -733,12 +875,27 @@
         "open_door_angle_deg": 105,
         "bay_centre_x_m": 0.1631,
         "open_door_side": "+X and -Y"
-      }
+      },
+      "components": [
+        "Twin changing-room locker carcass",
+        "Open right bay with shelf, garment and brass hanger",
+        "Swung open locker door"
+      ],
+      "texture_sha256": "d790249df32021ac34232fd47e8392a6bd729188d40b73ff2f6989d0f3a8ecbe",
+      "vertices": 310,
+      "faces": 210,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 972,
+      "triangle_uv_count": 1656,
+      "minimum_triangle_uv_area": 7.423997885780409e-05
     },
     {
       "key": "WaterCooler",
       "name": "SM_TRF_WaterCooler",
-      "triangles": 1008,
+      "triangles": 904,
       "material": "M_TRF_WaterCooler",
       "materials": [
         "M_TRF_WaterCooler"
@@ -810,12 +967,26 @@
       "placement": {
         "faucets_face": "-Y",
         "bottle": "inverted integral refill bottle"
-      }
+      },
+      "components": [
+        "Slim eau dispenser",
+        "Stiffened blue refill carboy"
+      ],
+      "texture_sha256": "483b800ab62dc0e7c129f5f168b35d6ed6e571006538ffc1f57876325c83492e",
+      "vertices": 470,
+      "faces": 410,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1724,
+      "triangle_uv_count": 2712,
+      "minimum_triangle_uv_area": 0.0008052756311371922
     },
     {
       "key": "WaterJug",
       "name": "SM_TRF_WaterJug",
-      "triangles": 566,
+      "triangles": 584,
       "material": "M_TRF_WaterJug",
       "materials": [
         "M_TRF_WaterJug"
@@ -887,12 +1058,25 @@
       "placement": {
         "support": "floor or shelf",
         "orientation": "upright capped spare"
-      }
+      },
+      "components": [
+        "Stiffened blue refill carboy"
+      ],
+      "texture_sha256": "ce46c06dc5dc283079268397fb59312414ac86249bc298c6ef5ff12bd6f49980",
+      "vertices": 294,
+      "faces": 282,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 1148,
+      "triangle_uv_count": 1752,
+      "minimum_triangle_uv_area": 0.0016137470956891775
     },
     {
       "key": "EnamelMug",
       "name": "SM_TRF_EnamelMug",
-      "triangles": 446,
+      "triangles": 500,
       "material": "M_TRF_EnamelMug",
       "materials": [
         "M_TRF_EnamelMug"
@@ -952,8 +1136,147 @@
       "placement": {
         "support": "tabletop",
         "coaster_radius_m": 0.066
-      }
+      },
+      "components": [
+        "Pressed coaster and enameled stoneware",
+        "Swept caramel handle"
+      ],
+      "texture_sha256": "f1cd93747b3114403590b69f9736bde0547ce392e112a53913b8cbd7df434acc",
+      "vertices": 276,
+      "faces": 214,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_loops": 928,
+      "triangle_uv_count": 1500,
+      "minimum_triangle_uv_area": 0.0005502778803929687
     }
   ],
-  "triangles": 9240
+  "triangles": 8586,
+  "validation": {
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
+    "assets": {
+      "LabDesk": {
+        "fbx_sha256": "5f4daaf244d1bf4caf140aec2af01860708d96234f7e1d98e491fafad7ab76d2",
+        "vertices": 448,
+        "triangles": 804,
+        "simple_convex_hulls": 4,
+        "minimum_triangle_uv_area": {
+          "UVMap": 8.531467756256461e-05,
+          "LightmapUV": 3.3657858011792996e-07
+        }
+      },
+      "WorkChair": {
+        "fbx_sha256": "60b644d059964656e0a071521d9339d24c371caa7547f20c45b1a1b62b3ebcef",
+        "vertices": 490,
+        "triangles": 900,
+        "simple_convex_hulls": 3,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0017269477248191833,
+          "LightmapUV": 1.2441732906154357e-05
+        }
+      },
+      "LabSink": {
+        "fbx_sha256": "c05743dcd640dc389d1d8f32638bf6d2e186030f9eb2cec3bd02c40288871224",
+        "vertices": 606,
+        "triangles": 1062,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00039435754297301173,
+          "LightmapUV": 6.594942760784761e-07
+        }
+      },
+      "Analyzer": {
+        "fbx_sha256": "db9bea9a7b3bdc404e1614dbf8bb79fbb691f0fcbddf3fc6f1a713824fcf0a33",
+        "vertices": 224,
+        "triangles": 404,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0004696589894592762,
+          "LightmapUV": 7.676152563362848e-06
+        }
+      },
+      "FloorPlant": {
+        "fbx_sha256": "7fe7a19da5091d07b42b5853168b730604483f6b38e2f264223fce104cad2a27",
+        "vertices": 505,
+        "triangles": 772,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00025135852047242224,
+          "LightmapUV": 4.800780970981577e-06
+        }
+      },
+      "DeskPlant": {
+        "fbx_sha256": "770bc70cb5aa91c65a6b8a5d42dba2cb4162378e982448c3c68ce5da7e93ca05",
+        "vertices": 431,
+        "triangles": 660,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00025135852047242224,
+          "LightmapUV": 4.696086762123741e-06
+        }
+      },
+      "FileCabinet": {
+        "fbx_sha256": "579b377e9b3caabe6a284a224b48a890432fe57088743c0678b7b17891465ba2",
+        "vertices": 544,
+        "triangles": 956,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00021571580145973712,
+          "LightmapUV": 2.0800609945581527e-07
+        }
+      },
+      "DocumentTray": {
+        "fbx_sha256": "e0a0191bc8fcdccd60073e943fcf7faf6240958984cfab9ae4421389b2936bcc",
+        "vertices": 300,
+        "triangles": 488,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00014037001528777182,
+          "LightmapUV": 7.64423020882532e-06
+        }
+      },
+      "StaffLocker": {
+        "fbx_sha256": "b0a81e263012294a2147eabc630bad68307d1f9af7aabb6411b4913cbd276328",
+        "vertices": 310,
+        "triangles": 552,
+        "simple_convex_hulls": 3,
+        "minimum_triangle_uv_area": {
+          "UVMap": 7.423997885780409e-05,
+          "LightmapUV": 5.37230221198115e-07
+        }
+      },
+      "WaterCooler": {
+        "fbx_sha256": "8f367d8a3640d1940d78dd5e761144d03116fe3bd9cee30202b71c43c5f06f77",
+        "vertices": 470,
+        "triangles": 904,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0008052756311371922,
+          "LightmapUV": 1.3668697647517547e-05
+        }
+      },
+      "WaterJug": {
+        "fbx_sha256": "a15283bbac5a9d7ac0c47f94ca7c64b320efac4cb35cc0df80f0c0fe0d0f130e",
+        "vertices": 294,
+        "triangles": 584,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0016137470956891775,
+          "LightmapUV": 8.009205339476466e-05
+        }
+      },
+      "EnamelMug": {
+        "fbx_sha256": "3c8c724c4f2095f9a6adf0472426e393ea817349a53d820d1aad5da2add2d2b9",
+        "vertices": 276,
+        "triangles": 500,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0005502778803929687,
+          "LightmapUV": 0.00015660143981222063
+        }
+      }
+    }
+  }
 }

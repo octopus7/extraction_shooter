@@ -1,8 +1,6 @@
 {
   "units": "metres",
   "axis_contract": "Top-centred XY source and placement coordinates. Mirrored Y and restored winding in the -Y forward, +Z up FBX.",
-  "paint": "One original power-trowelled cast-concrete albedo scan, with fine aggregate and quiet central sealer wear. Height-derived tangent detail and linear roughness share its surface features; the recessed saw cut is modelled along all four edges.",
-  "paint_prompt": "Orthographic, cross-polarized full-bleed scan of two metres of quiet warm mineral-grey cast-in-place corridor concrete. Subtle integral fine aggregate, softly blended trowel markings, sparse minute pinholes and restrained sealer abrasion. Uniform edges and calm centre. No internal joints, cracks, objects or text.",
   "assets": [
     {
       "key": "CorridorSlab2",
@@ -20,25 +18,25 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 36,
-      "vertices": 20,
+      "triangles": 24,
+      "vertices": 16,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
       "uv_loops": 72,
-      "triangle_uv_count": 108,
+      "triangle_uv_count": 72,
       "texture_size": [
         1024,
         1024
       ],
       "bounds_m": [
-        -1,
-        -1,
+        -1.0,
+        -1.0,
         -0.13,
-        1,
-        1,
-        0
+        1.0,
+        1.0,
+        0.0
       ],
       "pivot_m": [
         0,
@@ -84,34 +82,17 @@
         "half_width": 0.0036,
         "depth": 0.0044,
         "bottom_half_width": 0.0011
-      }
+      },
+      "texture_sha256": "0ec74a86feb3e3189787acbef038b41756ff056e972877b3cdcbb969006929a1",
+      "normal_texture_sha256": "622707b9d085de4a1c339c227ffc50bfcdc990d52164dd0b6f1cc30d60ebc504",
+      "roughness_texture_sha256": "bb032db97f5b30ac706ade06c0fce1d65f7edcd5da215849720e119b9bfd1047",
+      "uv_coordinates": 72,
+      "components": 2,
+      "minimum_triangle_uv_area": 0.07698218524456024
     }
   ],
-  "validation": {
-    "method": "Blender 4.5 fresh source open and independent FBX import. Checked extents, winding, manifold meshes, simple convex hulls, colour space, packed map hashes, triangle count and UVs.",
-    "assets": {
-      "CorridorSlab2": {
-        "triangles": 36,
-        "vertices": 20,
-        "hulls": 1,
-        "source_uv_triangle_area_min": {
-          "UVMap": 0.00023345276713371277,
-          "LightmapUV": 0.0011499988613650203
-        },
-        "fbx_sha256": "8336a9fa65031f053d7b5c8558b3706295f42195c391e508304354649d0588f9",
-        "walkable_top_z_m": 0,
-        "seam_width_m": 0.0072,
-        "joined_quarter_turns": 4,
-        "roughness_p05_p95": [
-          0.698,
-          0.7961
-        ],
-        "fbx_uv_triangle_area_min": {
-          "UVMap": 0.00023345276713371277,
-          "LightmapUV": 0.0011499988613650203
-        },
-        "max_fbx_position_error_m": 1.3328003944934608e-07
-      }
-    }
-  }
+  "source": "CorridorFloor.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Fresh four-swatch art generated for the 1970s research facility. Per-asset calibrated colour atlases, tangent-space normal maps and finish-specific linear roughness.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

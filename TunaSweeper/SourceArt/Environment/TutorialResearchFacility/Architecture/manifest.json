@@ -1,14 +1,5 @@
 {
   "units": "Blender source metres. Unreal coordinates match X, Y, Z numerically after multiplying by 100.",
-  "export": "Per-asset identity transform, mirrored Y plus reversed winding, -Y forward / +Z up. UCX named per render object.",
-  "source": "Architecture.blend; gallery object translations keep mesh origins at each documented placement datum.",
-  "paint": "Four original built-in ImageGen plates: cast-concrete/teal/graphite wall, material scans, contactless reader/diffuser hardware, and four sealed floor tiles plus a form-tie macro detail. Each asset owns an individual painted PNG and material.",
-  "paint_prompts": {
-    "structure": "Asset type: one high-resolution albedo paint plate to wrap modular architectural walls in a semi-realistic video game. Use the attached kit as a color and surface reference only. Generate a SINGLE extremely wide and perfectly fronto-parallel planar scan of an uninterrupted structural concrete wall surface. Full bleed rectangular material texture, aspect ratio 3:1, fill every pixel, no object silhouette, no environment, no horizon, no framing, no directional illumination or vignetting, exact perpendicular orthographic. Upper 66%: continuous warm mineral-gray board-formed poured concrete, gradual irregular tonal clouds, delicate aggregate and sparse pinholes, broad nearly-level horizontal impressions of timber forms, slight historic wear, attractive quiet mark-making. Lower 28%: the identical underlying concrete covered in desaturated muted gray-teal institutional paint, straight horizontal top edge and small natural chips, leave fairly calm. Bottom 6%: institutional dark gunmetal gray plinth paint or slab, a restrained upper hairline of rubbing. All three regions reach the left and right edges at the SAME heights and are horizontally consistent in perceived color; sunlight and cast shadows absent. This is the surface for six neighboring concrete panels in an inhabited civil basement laboratory. Keep believable even midtones. Exclude entire source scene, perspective, visible corners, gaps, drilled fixing holes, frame panels, lamps, doors, doorsills, signs, text and fake 3D relief. Do not make a lineup or a contact sheet. Use available detail at 3072px wide or higher.",
-    "hard": "Asset type: A single carefully organized square high-resolution artists' BASE-COLOR MATERIAL ATLAS for a sober underground research facility game. Orthographic flat diffuse reflectance photographs, purely even exposures, legible material variation, no directional lighting. Four equal quadrants filling image 2 by 2 with perfectly straight borders precisely through the image center, no padding, no borders or text. TOP LEFT quadrant (upper-left exactly one quarter): perfectly top-down uninterrupted warm medium gray honed concrete tile flooring, light trowel arcs and one or two very subtle scuffs, broad quiet mottled natural variation, no joints, no grout, no perspective. TOP RIGHT quadrant: head-on continuous dark graphite enamel painted sheet steel, soft satin texture, subtle central usage wear, almost black grey, sparse fine scratches. No handles or fixtures. LOWER LEFT quadrant: pale warm gray brushed stainless steel fine horizontal hairline texture, a slightly darker worn darker band crossing one portion, practical industrial equipment, no objects. LOWER RIGHT quadrant: muted aged ochre/gold anodized extruded metal with broad brushed variation and a small amount of plausible wear, slightly mustard warm brass color. Make every square feel like a real photographed material sample. Photometrically flat, neutral D65, no sample outlines, no borders, no text, no markings, no pictograms, no objects, no dramatic shadows, no photographs of the sample edges. Only contiguous macro/mid-scale material scan in each quadrant. Square 2048 x 2048 requested.",
-    "equipment": "Asset type: landscape TEXTURE PAINT PLATE for two original small industrial hardware devices in a realistic game. Not a product photograph: the entire picture is planar, orthographic and shadowless. Use three adjoining equal-WIDTH vertical rectangles, one-third width each from left to right, no border. LEFT THIRD panel: a clear face-on diffuse texture of just the front GRAPHIC of a contactless laboratory door card reader. A uniform dark charcoal finely pebbled ABS surface going to all four edges. Near left-third panel center, a large simple OFF-WHITE OUTLINE identity card pictogram, a slightly tilted credit-card outline beside three near-field radio arcs. One circular MINT-GREEN luminous acceptance light centered above this symbol, at about 25% from top. No numbers, lettering, words, extra displays, outer bevels, frame, case outlines, screws or perspective; ONLY the flat printed symbol and one light on dark charcoal. CENTER THIRD panel: uninterrupted texture of pale ivory ribbed frosted polycarbonate fluorescent-lamp diffuser; very shallow horizontal parallel ribs, warm luminous but restrained creamy hue, opaque, no objects, no frames, no sharp bright hotspots; entire center third edge to edge. RIGHT THIRD panel: uninterrupted, slightly worn black anthracite powder-coated cast aluminum, delicate softly mottled enamel with sparse very fine rubbed silver wear, no screws/shape/scene; fill rectangle. The slabs meet exactly at image x=1/3, x=2/3 with crisp straight vertical boundaries. Tactile, realistic, authored for UV mapping, three clean planar panels, no drop shadows, full-bleed. Use a 3:2 landscape canvas and sufficient resolution.",
-    "sawcuts_and_ties": "A single balanced two-panel texture PAINT PLATE for an original realistic underground research laboratory game. Landscape canvas 2:1; divide image exactly in two square swatches side by side, full-bleed, touching, no gutters, no borders, no text or objects. LEFT SQUARE: direct orthographic top-down ALBEDO scan of four square warm grey sealed cement floor tiles creating a strict 2 x 2 grid. One vertical and one horizontal thin hairline charcoal sawcut run straight through the exact centre of this left square. Narrow, understated sawcuts approximately 2 or 3 pixels wide per 500 pixels, not thick black gutters. Each quarter's edge is square with exceptionally subtle abrasion; no outer perimeter/gutter since this must tile next to other floor panels. Broad restrained natural trowel swirls, subtle mineral aggregate and realistic gray-brown tone on each of the four panels, no cracks or erosion, no directionally baked shadow, exactly perpendicular orthographic scan. RIGHT SQUARE: macro frontal photographic detail of a SINGLE round recessed form-tie socket perfectly centered in warm taupe grey board-formed cast concrete; its entire circle about 35% the width of this panel. A shallow conical compression depression and one darker small circular dot in its center, a slightly rubbed rim with a few small irregularities. The circle sits inside the material and is surrounded by plenty of untouched nearly flat grey concrete. Restrained real construction concrete, medium warm gray similar to the left floor. Absolutely no hardware protruding, graphic outlines, arrows, vignettes, watermarks, captions, dramatic shadows or exterior setting. The intended use of the left is an actual repeatable floor base-color map and the right is a physical detail source to bake onto walls."
-  },
   "assets": [
     {
       "key": "Floor2",
@@ -22,14 +13,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 20,
-      "vertices": 12,
+      "triangles": 28,
+      "vertices": 16,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 40,
-      "triangle_uv_count": 60,
+      "uv_loops": 84,
+      "triangle_uv_count": 84,
       "texture_size": [
         1024,
         1024
@@ -63,7 +54,16 @@
         ]
       ],
       "pivot": "Centre of the 2 m square at its walking surface.",
-      "slab_depth_m": 0.13
+      "slab_depth_m": 0.13,
+      "normal_texture": "Textures/T_TRF_Floor2_N.png",
+      "roughness_texture": "Textures/T_TRF_Floor2_R.png",
+      "texture_sha256": "05cf367ad56c602ad063a5ed17bd44c0641301593d465b7d0ae521f3d902362b",
+      "normal_texture_sha256": "0c377be07ae5e4c2f76258a9e85c13acccf6f2942a1d18548b4e84b09dc04a01",
+      "roughness_texture_sha256": "6529b202fa8599806340fcff0e944197a5759682c547aaec2375f401be06e8ce",
+      "uv_coordinates": 84,
+      "components": 1,
+      "minimum_triangle_uv_area": 0.0002476644585840404,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "Wall2",
@@ -83,7 +83,7 @@
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 184,
+      "uv_loops": 276,
       "triangle_uv_count": 276,
       "texture_size": [
         1024,
@@ -129,7 +129,16 @@
           0,
           0
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_Wall2_N.png",
+      "roughness_texture": "Textures/T_TRF_Wall2_R.png",
+      "texture_sha256": "897131a1692fe272ea86c1fb985ee8417672dc3dffc6b867c2961fffd7354f4e",
+      "normal_texture_sha256": "cea574eb5c9dd7e7308beeea7ad1402188e194574cc5b79cd0b71f15e67c2c72",
+      "roughness_texture_sha256": "602c2e9cc58f550afd109b781f6d01d4218e7106db8ec60922ec247ffd3fceb8",
+      "uv_coordinates": 276,
+      "components": 1,
+      "minimum_triangle_uv_area": 2.091254646074958e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "Wall1",
@@ -149,7 +158,7 @@
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 184,
+      "uv_loops": 276,
       "triangle_uv_count": 276,
       "texture_size": [
         1024,
@@ -195,7 +204,16 @@
           0,
           0
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_Wall1_N.png",
+      "roughness_texture": "Textures/T_TRF_Wall1_R.png",
+      "texture_sha256": "099accf9a3955ce922807376fed053e8b612cba3c028f0f73d5e48f41e1df2e7",
+      "normal_texture_sha256": "45f0de7a87b2111cc2edb3371544cb8ed6033c615a53c0aa99fec4f3d69c01aa",
+      "roughness_texture_sha256": "c9d7ec59a80bc7699878ce4b623c04a8fa5e93260e755715b1c1f2035db35a02",
+      "uv_coordinates": 276,
+      "components": 1,
+      "minimum_triangle_uv_area": 3.985804141848348e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "CornerIn",
@@ -209,14 +227,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 68,
-      "vertices": 36,
+      "triangles": 212,
+      "vertices": 112,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 132,
-      "triangle_uv_count": 204,
+      "uv_loops": 636,
+      "triangle_uv_count": 636,
       "texture_size": [
         1024,
         1024
@@ -299,7 +317,16 @@
           -0.2,
           1
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_CornerIn_N.png",
+      "roughness_texture": "Textures/T_TRF_CornerIn_R.png",
+      "texture_sha256": "be3ca5e1ecc4721446f347ca57a6780ff00f356c16ea1765b03df1a0b784a718",
+      "normal_texture_sha256": "ffa6bb80663dd7b6b7ff7eb7f184d47405da8e51e0ef61e34c694f37b9bb6405",
+      "roughness_texture_sha256": "7c447c6324cdb3569f2113ca4c4f570805f5bf5c2ea4fd503385855d4959de8c",
+      "uv_coordinates": 636,
+      "components": 3,
+      "minimum_triangle_uv_area": 1.6413254343206063e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "CornerOut",
@@ -313,14 +340,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 68,
-      "vertices": 36,
+      "triangles": 184,
+      "vertices": 96,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 132,
-      "triangle_uv_count": 204,
+      "uv_loops": 552,
+      "triangle_uv_count": 552,
       "texture_size": [
         1024,
         1024
@@ -403,7 +430,16 @@
           0,
           1
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_CornerOut_N.png",
+      "roughness_texture": "Textures/T_TRF_CornerOut_R.png",
+      "texture_sha256": "72a0d8a1790b1be715782bb69dad47a1297f299364c4034a7f2f645681a12f65",
+      "normal_texture_sha256": "6e82979caaebbea15332e32dc491fae4ab796bd708e3d4692d8e1ce2eaceade5",
+      "roughness_texture_sha256": "91de9a8664c09ad9e44a64d9b553b40ec095a27191018442fad0ae49dad5704b",
+      "uv_coordinates": 552,
+      "components": 2,
+      "minimum_triangle_uv_area": 2.123675585607998e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "Window2",
@@ -417,14 +453,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 320,
-      "vertices": 160,
+      "triangles": 144,
+      "vertices": 96,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 640,
-      "triangle_uv_count": 960,
+      "uv_loops": 432,
+      "triangle_uv_count": 432,
       "texture_size": [
         1024,
         1024
@@ -511,7 +547,16 @@
           0,
           0
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_Window2_N.png",
+      "roughness_texture": "Textures/T_TRF_Window2_R.png",
+      "texture_sha256": "52cfaf2a5275f45b518b108284cda870dae8a1a3308bd7354f8967d62a427594",
+      "normal_texture_sha256": "fdcbca151c576286263ef026dc27463e078b1d5cfde14e6d61f9a12e38c6ebf5",
+      "roughness_texture_sha256": "5546558c79eb132c08935182d3b13235a80f4058ceac6dfebbf9de1d066bc1a1",
+      "uv_coordinates": 432,
+      "components": 12,
+      "minimum_triangle_uv_area": 2.2421600078814663e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "DoorBay4",
@@ -525,14 +570,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 484,
-      "vertices": 244,
+      "triangles": 268,
+      "vertices": 152,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 940,
-      "triangle_uv_count": 1452,
+      "uv_loops": 804,
+      "triangle_uv_count": 804,
       "texture_size": [
         1024,
         1024
@@ -607,7 +652,16 @@
           0,
           0
         ]
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_DoorBay4_N.png",
+      "roughness_texture": "Textures/T_TRF_DoorBay4_R.png",
+      "texture_sha256": "25b021b58cdb20cece25003cf91278942c8da3d70e415cf666aa647e870951e5",
+      "normal_texture_sha256": "d15a534434e5ef2cd04db6808aac5c44680d5f18ed0633d35a56bf14d7de8da6",
+      "roughness_texture_sha256": "aba16e826eb1a2ab78bcf7a07ea0f15afdd36561c7ea8a450d584836fc0a22d6",
+      "uv_coordinates": 804,
+      "components": 9,
+      "minimum_triangle_uv_area": 1.3205811228544917e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "SecurityDoor",
@@ -621,14 +675,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 1276,
-      "vertices": 660,
+      "triangles": 1472,
+      "vertices": 800,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 2424,
-      "triangle_uv_count": 3828,
+      "uv_loops": 4416,
+      "triangle_uv_count": 4416,
       "texture_size": [
         1024,
         1024
@@ -667,7 +721,15 @@
         1.1,
         1.641,
         2.115
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_SecurityDoor_N.png",
+      "roughness_texture": "Textures/T_TRF_SecurityDoor_R.png",
+      "texture_sha256": "cfee32e9eb474eefa0a38ffdc1284336c29df6a0ddc4002e6d090061154a65ce",
+      "normal_texture_sha256": "f14a284df240e4e4659d9abffdd947d5cc88418a7e88888d2174a70a53cc103f",
+      "roughness_texture_sha256": "66c5e9a0e394507d4f3d11b1856f81ea2310f3d4c66b7212463a512324980866",
+      "uv_coordinates": 4416,
+      "components": 32,
+      "minimum_triangle_uv_area": 0.00011882157559739426
     },
     {
       "key": "CardReader",
@@ -681,14 +743,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 2.0,
-      "triangles": 312,
-      "vertices": 160,
+      "triangles": 504,
+      "vertices": 280,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 560,
-      "triangle_uv_count": 936,
+      "uv_loops": 1512,
+      "triangle_uv_count": 1512,
       "texture_size": [
         512,
         512
@@ -722,7 +784,15 @@
         ]
       ],
       "pivot": "Centre of the rear mounting plane (Y=0), read face points -Y.",
-      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque."
+      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque.",
+      "normal_texture": "Textures/T_TRF_CardReader_N.png",
+      "roughness_texture": "Textures/T_TRF_CardReader_R.png",
+      "texture_sha256": "121004ee837719c0c4923ba6d5baf1009680272d7a1aa77e6c74fd54cf021c72",
+      "normal_texture_sha256": "4c0184b84e468c0a5f3e6205f258a2356c31ef830e1c748865dccd91951ed139",
+      "roughness_texture_sha256": "095a601c9d7928e9bef578f3c657b5d970bbeb70c9523b4aef872eecb2a32d13",
+      "uv_coordinates": 1512,
+      "components": 14,
+      "minimum_triangle_uv_area": 0.0002718109462875873
     },
     {
       "key": "WallLamp",
@@ -736,14 +806,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 3.4,
-      "triangles": 600,
-      "vertices": 312,
+      "triangles": 200,
+      "vertices": 116,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 1094,
-      "triangle_uv_count": 1800,
+      "uv_loops": 600,
+      "triangle_uv_count": 600,
       "texture_size": [
         1024,
         1024
@@ -778,7 +848,20 @@
       ],
       "pivot": "Centre of the rear mounting plane (Y=0), lens faces -Y and its curved top.",
       "width_m": 1.3,
-      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque."
+      "emissive_mask": "Base color PNG alpha. Multiply sampled RGB by alpha and emissive_strength; surface remains opaque.",
+      "normal_texture": "Textures/T_TRF_WallLamp_N.png",
+      "roughness_texture": "Textures/T_TRF_WallLamp_R.png",
+      "texture_sha256": "45d375be03468ae7e06d0d066e7cbc99f423a138d07aad40d5c1a370e5bb47bb",
+      "normal_texture_sha256": "add3782c72c9c56118073b013ca26e7b806285f5b388f6d373055d051b17e5c0",
+      "roughness_texture_sha256": "d7b9ea6dd9230bfb24cbcf971333baa1d722a12de780f8ce7ddb2b49e8ca8216",
+      "uv_coordinates": 600,
+      "components": 8,
+      "minimum_triangle_uv_area": 7.737306441413239e-05,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     }
-  ]
+  ],
+  "source": "Architecture.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Per-asset colour, linear roughness and OpenGL tangent normals. Repeated modules include construction, tile and fixture detail projected from the new, purpose-built Blender geometry.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

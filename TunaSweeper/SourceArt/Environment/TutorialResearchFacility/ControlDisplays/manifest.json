@@ -1,7 +1,9 @@
 {
   "units": "metres",
   "axis_contract": "Source +X north, +Y east, +Z up. The separate FBX export mirrors Y and reverses winding for UE. The FBX uses centimetres.",
-  "paint": "Original ImageGen contact sheet of twelve underground facility CCTV and diagnostic pictures, individually edge-padded on a unique 2048 × 1024 sRGB atlas alongside powder-coated steel, stamped ventilation, and indicator samples. Alpha is an opaque material emission mask.",
+  "source": "ControlDisplays.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
+  "artwork": "Original built-in ImageGen scientific observation plates or 12-cell station CCTV contact sheet for graphic surfaces, where present.",
   "assets": [
     {
       "key": "MonitorWall",
@@ -19,15 +21,15 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 1.05,
-      "triangles": 5596,
-      "vertices": 3000,
-      "faces": 2502,
+      "triangles": 2452,
+      "vertices": 1392,
+      "faces": 894,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 10600,
-      "triangle_uv_count": 16788,
+      "uv_loops": 4240,
+      "triangle_uv_count": 7356,
       "texture_size": [
         2048,
         1024
@@ -111,107 +113,114 @@
       "screen_centers_m": [
         [
           -2.46,
-          0.162511,
+          0.1579963,
           2.69386
         ],
         [
           -0.82,
-          0.162511,
+          0.1579963,
           2.69386
         ],
         [
           0.82,
-          0.162511,
+          0.1579963,
           2.69386
         ],
         [
           2.46,
-          0.162511,
+          0.1579963,
           2.69386
         ],
         [
           -2.46,
-          -0.070788,
+          -0.0790312,
           1.85261
         ],
         [
           -0.82,
-          -0.070788,
+          -0.0790312,
           1.85261
         ],
         [
           0.82,
-          -0.070788,
+          -0.0790312,
           1.85261
         ],
         [
           2.46,
-          -0.070788,
+          -0.0790312,
           1.85261
         ],
         [
           -2.46,
-          -0.304087,
+          -0.3160587,
           1.011361
         ],
         [
           -0.82,
-          -0.304087,
+          -0.3160587,
           1.011361
         ],
         [
           0.82,
-          -0.304087,
+          -0.3160587,
           1.011361
         ],
         [
           2.46,
-          -0.304087,
+          -0.3160587,
           1.011361
         ]
       ],
       "screen_feeds": [
-        "Access corridor camera",
-        "Facility floorplan",
-        "Pump station camera",
-        "Oscillograph",
-        "Coolant levels",
-        "Ventilation gallery camera",
-        "Thermal pipe camera",
-        "Loading bay camera",
-        "Server aisle camera",
-        "Impeller section",
-        "Electrical load history",
-        "Access stair camera"
+        "Stairwell landing",
+        "Operations hall",
+        "Glass specimen",
+        "Generator chamber",
+        "Cooling ducts",
+        "Drafting desk",
+        "Access corridor",
+        "Reservoir overlook",
+        "Crane hook",
+        "Service tunnel",
+        "Botanical beds",
+        "Clinical counter"
       ],
-      "emissive_mask": "Base colour alpha isolates the twelve screens and their locator lenses. Hardware is opaque and non-emissive.",
-      "features": "Twelve individually rounded and inset displays on three carriers, inset rear electronics and cooling cassettes, four rear posts, folded vented service podium and perforated upper cable raceway."
+      "emissive_mask": "Each feed and its illuminated status lens use a distinct non-zero alpha region.",
+      "components": [
+        "Raked observation wall with independent datum points",
+        "Observation screen 01, fold-out service drawer",
+        "Observation screen 02, fold-out service drawer",
+        "Observation screen 03, fold-out service drawer",
+        "Observation screen 04, fold-out service drawer",
+        "Observation screen 05, fold-out service drawer",
+        "Observation screen 06, fold-out service drawer",
+        "Observation screen 07, fold-out service drawer",
+        "Observation screen 08, fold-out service drawer",
+        "Observation screen 09, fold-out service drawer",
+        "Observation screen 10, fold-out service drawer",
+        "Observation screen 11, fold-out service drawer",
+        "Observation screen 12, fold-out service drawer",
+        "Upper service trunk"
+      ],
+      "texture_sha256": "185c13ba11b0c9929ad70dc832bfbd68de95762d5f99ef18aab4c03c626b2714",
+      "minimum_triangle_uv_area": 2.888890048780013e-05
     }
   ],
+  "triangles": 2452,
   "validation": {
-    "method": "Fresh Blender 4.5.12 source open, separate FBX import, and raw FBX unit and geometry inspection.",
-    "binary_fbx_version": 7400,
-    "fbx_dimensions_cm": [
-      660.0,
-      89.0,
-      312.1
-    ],
-    "fbx_sha256": "9c35d6ec06be65157d3331b0e686dd26421d4ee0affe3bc83153a8e6628e59f6",
-    "texture_sha256": "960d580fb315e8e48aa58d4065c9544c6cf2c00b0cd80c69af2fcbc649ac011f",
-    "paint_atlas_matches_packed_image": true,
-    "screen_caps_checked": 12,
-    "screen_texture_regions": 12,
-    "screen_thumbnail_min_rgb_distance_255": 27.88,
-    "source_and_fbx_closed_mesh_components": 101,
-    "simple_convex_hulls": 2,
-    "source_min_uv_triangle_area": {
-      "UVMap": 3.864332029479556e-06,
-      "LightmapUV": 1.8227037656970424e-08
-    },
-    "fbx_min_uv_triangle_area": {
-      "UVMap": 3.864332029479556e-06,
-      "LightmapUV": 1.8227037656970424e-08
-    },
-    "max_fbx_position_error_m": 2.980232238769531e-07
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
+    "assets": {
+      "MonitorWall": {
+        "fbx_sha256": "82e34d77b671ee403afa118c614d6875d5c4c2350e96023464ad32617195b643",
+        "vertices": 1392,
+        "triangles": 2452,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 2.888890048780013e-05,
+          "LightmapUV": 7.840729665531398e-08
+        }
+      }
+    }
   }
 }

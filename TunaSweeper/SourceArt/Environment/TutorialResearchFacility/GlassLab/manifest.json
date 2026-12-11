@@ -1,13 +1,8 @@
 {
   "unit": "metres",
   "export": "Source +X north, +Y east, +Z up. For each identity-transform FBX copy, local Y is mirrored and polygon winding reversed. FBX -Y forward, +Z up; packaged with named convex UCX.",
-  "source": "GlassLab.blend. The three editable mesh objects use named part-selection vertex groups and gallery offsets. All collision hulls use the same local origin as their visual mesh.",
-  "paint": "Original built-in ImageGen albedo atlas for each asset. The two viewing sheets use linear texture-alpha opacity; opaque pieces occupy an alpha=1 atlas region. Each mesh owns one material and one 1024 px base-color map.",
-  "paint_prompts": {
-    "GlassWall2": "Generate a square, perspective-free game material texture atlas to UV-map an original underground laboratory glazed partition, worn but cared for. Exactly a 2 x 2 grid of equal square material samples touching edge-to-edge, each square fills the quadrant, no padding, no sample borders, no cast shadows. TOP LEFT: virtually transparent clear glass coating, the entire quadrant genuinely almost clear with native transparency, barely visible cool jade-green very fine wipe haze and one very soft diagonal reflection that fades gently; no backing, no window frame and no opaque background or checkerboard. TOP RIGHT: completely opaque full-bleed dark blue graphite powder-coated extruded aluminium, rubbed edges are modeled separately, delicate industrial surface variation in the plane. BOTTOM LEFT: completely opaque full-bleed satin silver stainless steel scan with fine horizontal grain. BOTTOM RIGHT: completely opaque full-bleed muted eucalyptus gray-teal institutional enamel, similar to dark seafoam; across the center a narrow muted brass gold horizontal enamel stripe 12% the height of this one quadrant. No objects, bolts, text, logos, numerals, border or deep directional lighting. A PBR albedo channel, orthographic and flat, grounded industrial mid-century technical style, realistically texture-painted, no CG walls or isometric illustrations. Color and finish are primary. Preserve native alpha only on top-left quadrant. Square format, high resolution.",
-    "Glovebox": "An original high quality square technical game albedo texture atlas, precisely three equal COLUMNS and two equal ROWS, six rectangular cells touching without gutters, full bleed. A quiet vintage-minimal dry mineral research instrument. Orthographic, flat diffuse exposure, zero directional light or shadows. Native transparent background on a single glass cell. Read left to right: TOP LEFT (x 0 to 1/3 and y 0 to 1/2) warm pale gray-ivory powder enamel with subtle unevenness; TOP MIDDLE satin brushed warm stainless steel, fine thin horizontal grain; TOP RIGHT uninterrupted dark petrol-blue teal enamel, subtle patina, no markings. BOTTOM LEFT (left third of lower half) muted ochre-caramel rubber gauntlet material scan, mild wrinkles and matte, no silhouettes; BOTTOM MIDDLE smoked blue-green optical coating, very transparent and delicate fine sheen across a native nearly transparent surface, no backing, no checkerboard; BOTTOM RIGHT a single laboratory instrument graphic graphic printed on a deep charcoal panel, subtle fine vertical scale ticks on the right, an austere tiny amber bar graph and a pale teal simple trace in its center, quiet almost black periphery. No letters, words, numbers, typography, frame borders, text, logos, handles, device silhouette or perspective. Perfectly straight cell boundaries exactly on thirds and the middle. The four material quadrants and the graphic must otherwise be completely opaque. Every panel independently fills its cell edge-to-edge. High resolution square 1:1.",
-    "Centrifuge": "A precisely arranged perspective-free material albedo texture atlas for an original period industrial laboratory centrifuge 3D game prop. Square canvas. Divide EXACTLY into THREE EQUAL-WIDTH COLUMNS by TWO EQUAL-HEIGHT ROWS with no gutters and no visible sample borders. All six samples have even diffuse exposure, without shade gradients or directionally baked lighting. Top row LEFT: pale mineral-cream vintage lab equipment enamel with tiny marks and subtle rubbed paint, entire region uniform finish. Top MIDDLE: muted iron oxide red/burnt terracotta powder coat, smooth satin industrial painted sheet, tiny wear. Top RIGHT: medium desaturated aluminium silver with visible fine concentric machine turning, circular metal surface texture only spanning full quadrant. Bottom row LEFT: near-black charcoal blue vulcanized rubber with subtle grain. Bottom MIDDLE: muted golden ochre injection moulded industrial polymer, faintly marbled with amber. Bottom RIGHT: an austere backlit rectangular chart on a very dark blue-green screen, three thin cream/teal horizontal stacked traces and a short golden-amber bar; keep generous dark empty edges; perfectly front-on; no case or buttons. All six samples fill their sections edge to edge, neutral white balance, real-world late twentieth-century technical texture scan, restrained wear. No letters, numbers, text, logos, borders, watermarks, actual equipment, objects, perspective, dramatic lighting or shadows."
-  },
+  "source": "GlassLab.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
   "assets": [
     {
       "key": "GlassWall2",
@@ -50,20 +45,20 @@
         0.2,
         3.0
       ],
-      "triangles": 370,
+      "triangles": 554,
       "vertices": 324,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 0.00155784946401,
-      "triangle_uv_count": 1110,
-      "uv_loops": 660,
+      "minimum_triangle_uv_area": 0.00024772659526206553,
+      "triangle_uv_count": 1662,
+      "uv_loops": 948,
       "texture_size": [
         1024,
         1024
       ],
-      "texture_sha256": "ea5fec26a82aa8de873993ecf13a1adb49bafdd4f36baeb437ff5a2d62307d12",
+      "texture_sha256": "63d1fdfef2bb05d7ca6918b29a00a11f139d8765c9982b8cafd4060d62edf301",
       "collision_count": 1,
       "collision_boxes": [
         [
@@ -105,7 +100,13 @@
           0
         ]
       ],
-      "glazing": "One physical sheet at local Y=0.101 m. Texture alpha gives approximately 9.2% opacity in the broad clear area. Frame, trim and safety manifestations are opaque."
+      "glazing": "Single physical clear sheet at Y=0.101 m. Its material opacity varies from 9% to 13%. Both rails and the interrupted amber/ivory markings are opaque.",
+      "components": [
+        "Continuous low kick rail and upper sash",
+        "Trimmed end stiles",
+        "Single clear mono-pane with applied safety marks"
+      ],
+      "faces": 197
     },
     {
       "key": "Glovebox",
@@ -148,20 +149,20 @@
         1.06,
         2.1
       ],
-      "triangles": 4454,
-      "vertices": 3017,
+      "triangles": 1720,
+      "vertices": 1024,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 1.2854126e-05,
-      "triangle_uv_count": 13362,
-      "uv_loops": 8294,
+      "minimum_triangle_uv_area": 0.000144500401802361,
+      "triangle_uv_count": 5160,
+      "uv_loops": 3092,
       "texture_size": [
         1024,
         1024
       ],
-      "texture_sha256": "1efb0c37f382e7369bdcb7fc86196affbf8ea6da126017d7a373cf3004bd90b3",
+      "texture_sha256": "086efc85b39ecbefcd824535e10d4b29358e6b150d40aa45689fb6efbc5b3a4b",
       "collision_count": 3,
       "collision_boxes": [
         [
@@ -239,7 +240,15 @@
           ]
         }
       ],
-      "glazing": "One slanted viewing sheet. Texture alpha gives approximately 14% opacity on the viewing sheet. Chamber internals, cabinet, gloves and pass-through are opaque."
+      "glazing": "Clear vertical observation, end and back sheets surround the specimen chamber. Glove-port collars and transfer barrel are opaque.",
+      "components": [
+        "Offset console plinth and storage",
+        "Raised hood corners and lid",
+        "Transparent enclosure and thick glove-port collars",
+        "Right-hand transfer barrel and handwheel",
+        "Specimen dishes and volatile bottle"
+      ],
+      "faces": 686
     },
     {
       "key": "Centrifuge",
@@ -282,20 +291,20 @@
         0.9,
         1.52
       ],
-      "triangles": 2664,
-      "vertices": 1842,
+      "triangles": 848,
+      "vertices": 476,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 6.065086563e-05,
-      "triangle_uv_count": 7992,
-      "uv_loops": 4926,
+      "minimum_triangle_uv_area": 0.00012531268293969333,
+      "triangle_uv_count": 2544,
+      "uv_loops": 1536,
       "texture_size": [
         1024,
         1024
       ],
-      "texture_sha256": "e2894ff0d504f1b456d865bf30db5f5b6174a6546b805c309e9416e3f93006ec",
+      "texture_sha256": "e94418741dfd6c9ea580510507845f73de71e4abde9ea8ef43614f09477ff447",
       "collision_count": 3,
       "collision_boxes": [
         [
@@ -372,7 +381,49 @@
             1.52
           ]
         }
-      ]
+      ],
+      "components": [
+        "Bridge plinth and specimen drum enclosure",
+        "Exposed rotor with indexed tube carriers",
+        "Open safety hood with rubber seal"
+      ],
+      "faces": 344
     }
-  ]
+  ],
+  "triangles": 3122,
+  "validation": {
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
+    "assets": {
+      "GlassWall2": {
+        "fbx_sha256": "b64ea3ff8e43d871835877ce875397278e11bd46d7cbdef34479b93bc0662863",
+        "vertices": 324,
+        "triangles": 554,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00024772659526206553,
+          "LightmapUV": 6.020702869591332e-08
+        }
+      },
+      "Glovebox": {
+        "fbx_sha256": "81dc467cf2343f93aa0e8ecc2caadea394e0671e685066b8496402daf1cc9746",
+        "vertices": 1024,
+        "triangles": 1720,
+        "simple_convex_hulls": 3,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.000144500401802361,
+          "LightmapUV": 3.1813053169571504e-07
+        }
+      },
+      "Centrifuge": {
+        "fbx_sha256": "1246f6820f0bbb1cd6fbc6a341389d2da254ee77cbad17fb390d2773b67a04fc",
+        "vertices": 476,
+        "triangles": 848,
+        "simple_convex_hulls": 3,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00012531268293969333,
+          "LightmapUV": 1.1694150998664554e-05
+        }
+      }
+    }
+  }
 }

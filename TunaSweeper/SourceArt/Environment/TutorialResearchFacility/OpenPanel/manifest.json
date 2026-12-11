@@ -1,9 +1,9 @@
 {
   "units": "metres",
   "axis_contract": "Source and UE placement share +X across the wall, -Y into the room and +Z up. The FBX uses centimetre geometry with an identity transform and pre-converts the Y basis for Unreal.",
-  "paint": "Dedicated opaque 1024-square ImageGen atlas. Metal finish and roughness are carried by geometric surface IDs encoded as mesh vertex colors.",
+  "paint": "Purpose-painted equipment panels take the main atlas area. Narrow UV regions hold common enamel, satin metal, rubber and safety webbing.",
   "paint_prompts": {
-    "OpenPowerPanel": "Generate a perfectly square opaque game texture, a 3 by 3 material-sample albedo atlas for an open wall electrical cabinet in an aging underground research facility. Nine square material swatches in a precise edge-to-edge 3 by 3 grid with hard boundaries at exact thirds. Top row left: industrial deep muted blue-green petrol enamel, fine authentic small worn paint scratches and a few restrained rubbed-through paint patches, mostly clean flat color; top middle: a lighter desaturated gray-sage steel enamel, subtle maintenance wear; top right: satin galvanized silver steel, subtle linear brush marks and quiet zinc patina. Middle row left: very dark brown charcoal phenolic / molded black polymer, muted fine surface grain; middle middle: warm bone ivory glazed industrial ceramic, broad gentle patina, predominantly pale ivory; middle right: warm burnished reddish copper alloy, slightly oxidised linear scratches, rich muted copper-orange. Bottom row left: brick vermilion red rubber cable jacket, very subtle fine extrusion texture; bottom middle: golden mustard yellow industrial safety paint, quiet faint scuffs; bottom right: dusty turquoise blue rubber cable insulation, subtle fine grain. Neutral even diffuse illumination, no vignette, no light highlights, no cast shadows. Authored PBR base color, vintage maintained instrument panel, broad sober color fields and believable material surfaces. Draw only the flat nine contiguous square material swatches filling the image. No object silhouettes, perspective, labels, letters, dials, logos, nuts, bolts, icons, gaps or outlines."
+    "materials": "A straight-on opaque four-part paint study of restrained petrol enamel, olive industrial linen, brushed oxidized metal and ivory instrument lacquer in an underground 1970s research station."
   },
   "assets": [
     {
@@ -19,7 +19,6 @@
       "material_slots": 1,
       "roughness": 0.54,
       "metallic": 0.17,
-      "surface_response": "Red and green vertex color channels carry metallic and roughness per surface.",
       "masked": false,
       "two_sided": false,
       "translucent": false,
@@ -41,11 +40,6 @@
         0.3025,
         0.0,
         0.9545
-      ],
-      "dimensions_m": [
-        1.065721,
-        0.561308,
-        1.877127
       ],
       "recommended_mount_height_m": 1.15,
       "wire_clearance_m_at_recommended_height": 0.22737,
@@ -124,25 +118,6 @@
         }
       ],
       "door_open_degrees": 142,
-      "triangles": 3906,
-      "vertices": 2225,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 11718,
-      "triangle_uv_count": 11718,
-      "uv_min_triangle_area": {
-        "UVMap": 1.191770479636034e-06,
-        "LightmapUV": 5.361641797207994e-07
-      },
-      "minimum_triangle_uv_area": 1.191770479636034e-06,
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "cc8947774afcb93b696b3053da95d8e24369119a7120d4f73146babb0b3f5fe6",
-      "fbx_sha256": "f7ba1227647ccaa59f1d097dedcd3b26da143dc429336a0493841b9db2005954",
       "collision_count": 2,
       "ucx_count": 2,
       "collision": [
@@ -173,7 +148,38 @@
       ],
       "collision_profile": "BlockAll",
       "auto_generate_collision": false,
-      "features": "Open folded enclosure, barrel hinges, lightning plate, formed pocket, main switch, five throw levers, ribbed porcelain terminal bank and four separately modeled hanging leads. The two hulls follow the case and its angled door. The leads have no collision."
+      "triangles": 3244,
+      "vertices": 1720,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 9732,
+      "uv_loops": 9732,
+      "uv_min_triangle_area": {
+        "UVMap": 6.372515053953975e-05,
+        "LightmapUV": 7.121720386749075e-07
+      },
+      "minimum_triangle_uv_area": 6.372515053953975e-05,
+      "features": "An open faced cabinet with a hinged diagram door, ceramic carriers, ammeter, circuit levers and four hanging color-coded leads. The upper lug carries the spark attachment.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "00ccd3c125adf9fd84edaa9506d6b17b237f44ee5cf0d9b7574b53e890f5f5fd",
+      "fbx_sha256": "0c0467be5137ca642c3f141a8d772836c90734979bae563c39056a9c3c45b5cf",
+      "dimensions_m": [
+        1.065721,
+        0.561308,
+        1.877127
+      ],
+      "components": [
+        "Deep draw enclosure and folded rim",
+        "Open service door",
+        "Service rails, meter and porcelain carriers",
+        "Four suspended cable leads",
+        "Spark terminal lug"
+      ]
     }
   ]
 }

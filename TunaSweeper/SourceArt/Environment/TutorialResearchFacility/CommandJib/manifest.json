@@ -26,20 +26,9 @@
     "hinge_axis": "Y",
     "blender_control": "The Lift custom property on SM_TRF_CommanderJibWallMount moves from boarding at 0 to the observation position at 1. A world-space rotation constraint keeps the chair parallel to the mount."
   },
-  "paint": "A dedicated opaque 3-by-3 sRGB surface atlas for each mesh. Root and boom use new ImageGen atlases. The chair retains its original upholstery and control-surface atlas.",
+  "paint": "Purpose-painted equipment panels take the main atlas area. Narrow UV regions hold common enamel, satin metal, rubber and safety webbing.",
   "paint_prompts": {
-    "CommanderJibWallMount": "Generate a single square 1024 x 1024 sRGB base color game texture atlas, exactly 3 columns by 3 rows of equal-size fully filled orthographic square swatches with sharp boundaries at exact thirds. Seamless contact from cell to cell, no gutters, frames, margins, shadows, lighting gradients, lettering, rivets, symbols, modeled objects or scene. Intended for a vintage laboratory control room wall-mounted service machine. Top row: left muted deep petrol teal painted cast steel with light mottling, middle desaturated seafoam gray cast enamel, right subdued golden safety ochre machinery enamel. Middle row: left charcoal graphite powder-coated steel, middle solid brushed silver steel with fine, subtle horizontal brush strokes, right very dark brown-black industrial rubber. Bottom row: left muted turquoise-green instrument glass (near-solid jade), middle warm ivory pale gray enamel paint, right dark graphite horizontal cooling-fin texture. Natural restrained narrow scuffs and tiny subtle freckles over broad quiet surfaces, fine game-ready material texture with subdued contrast. Render only the flat material swatch atlas.",
-    "CommanderJibArm": "Create a square 1024 x 1024 opaque game PBR base-color atlas for a structural mechanical lift arm in a vintage underground research control room. Draw an EXACT 3 by 3 grid, nine evenly sized square swatches with no gutters, gap, border, margins, seams, markings, text, fasteners, object drawings, perspective, highlights or cast shadows. Top row: a muted mineral teal-blue machine enamel with subtle brushed wear, dark blue-green hammer-finish steel finish, and rich ochre golden-yellow hazard enamel. Middle row: graphite slate powder-coated steel, brushed pale silver metallic machinery alloy, and near-black hydraulic hose rubber. Bottom row: dull oxidized warm bronze bearing alloy, pale desaturated warm ivory painted steel, and evenly spaced fine horizontal black ribbed rubber. Flat neutral-lit, orthographic and cropped edge-to-edge, understated clean wear with a few fine scratches and no rust or speckle. The 9 individual sampled material regions will be applied to separately shaped geometry. Only the color texture.",
-    "CommanderJibSeat": "A flat orthographic 3 by 3 base-color atlas of teal enameled steel, charcoal petrol seat fabric, amber safety paint, graphite machinery powder coat, brushed pewter, molded cable rubber, a wordless cyan oscilloscope display, eggshell ivory and ribbed anti-slip tread."
-  },
-  "validation": {
-    "blender": "4.5.12 LTS",
-    "unreal": "5.7.4",
-    "lod0_triangles": 10822,
-    "collision_hulls": 15,
-    "cushion_above_floor_m_at_quarter_intervals": [0.48, 0.86092, 1.265, 1.66908, 2.05],
-    "minimum_footrest_clearance_m": 0.083,
-    "method": "Raycast onto the cushion in five Blender lift poses and tested the seat's level orientation, both joint centers and nine seated sightlines at each pose. Reimported each FBX independently and compared all vertex positions, triangle counts, UVs and hull counts. Reloaded the saved Unreal packages in a fresh process and checked bounds, LOD0 triangles, both UV channels, convex collision and each mesh's dedicated base-color texture."
+    "materials": "A straight-on opaque four-part paint study of restrained petrol enamel, olive industrial linen, brushed oxidized metal and ivory instrument lacquer in an underground 1970s research station."
   },
   "assets": [
     {
@@ -58,24 +47,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 4148,
-      "vertices": 2210,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 12444,
-      "triangle_uv_count": 12444,
-      "uv_min_triangle_area": {
-        "UVMap": 1.7716170077619608e-06,
-        "LightmapUV": 4.896982090940583e-07
-      },
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "d0f4ff47820c3f535e3ba5294384ee47b7b67c57cb4a534231704f341210c897",
-      "fbx_sha256": "19bda91c7834387d93679f9e06611e721994a3f14b809e70395623227174a966",
       "bounds_m": [
         -0.022,
         -0.5,
@@ -154,8 +125,36 @@
           ]
         }
       ],
-      "features": "Eight wall-anchor bolts, raised clamping lands, twin relieved casting cheeks, through shaft, powered reduction drum, finned electric motor and fixed control feed.",
-      "pivot": "Inside face of rear wall projected onto floor"
+      "pivot": "Inside face of rear wall projected onto floor",
+      "triangles": 672,
+      "vertices": 364,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 2016,
+      "uv_loops": 2016,
+      "uv_min_triangle_area": {
+        "UVMap": 9.41114776651375e-05,
+        "LightmapUV": 2.300616642969544e-06
+      },
+      "minimum_triangle_uv_area": 9.41114776651375e-05,
+      "features": "Pressed shield, two swept load cheeks, a sealed gearcase and a layered trunnion centered on the wall hinge.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "6fcd93230e4f063ed3b564651148dda522b7c3508c26feb010610be074f50e1e",
+      "fbx_sha256": "db58e64c6444131bb679204ccb59e4a33b717e1ed4f2e244fdce06379ca6b621",
+      "dimensions_m": [
+        0.603,
+        1.0,
+        1.24232
+      ],
+      "components": [
+        "Anchor shield and riveted cheeks",
+        "Geared trunnion at the wall hinge"
+      ]
     },
     {
       "key": "CommanderJibArm",
@@ -173,24 +172,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 3184,
-      "vertices": 1668,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 9552,
-      "triangle_uv_count": 9552,
-      "uv_min_triangle_area": {
-        "UVMap": 2.0911173237436742e-07,
-        "LightmapUV": 3.1480490747526346e-07
-      },
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "969997675f917a21f7763629ecdb0d12f7e86d5de463eac9be8dff9778aa892c",
-      "fbx_sha256": "6119d76dfe7765dd0671d2a729db341a43631a10039c1505b02e5e45e90ed888",
       "bounds_m": [
         -0.126,
         -0.1905,
@@ -245,12 +226,40 @@
           ]
         }
       ],
-      "features": "Tapered twin pierced load cheeks with real cutouts, transverse ties, protected inner loom, synchronized-belt housing, service markings and concentric hinge journals.",
       "pivot": "Center of wall-side shaft",
       "terminal_m": [
         1.7,
         0,
         0
+      ],
+      "triangles": 1504,
+      "vertices": 824,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 4512,
+      "uv_loops": 4512,
+      "uv_min_triangle_area": {
+        "UVMap": 6.746626604581252e-05,
+        "LightmapUV": 1.2333824997767806e-05
+      },
+      "minimum_triangle_uv_area": 6.746626604581252e-05,
+      "features": "A tapered open twin-chord boom, diagonal webs, timing case, flexible service feed and journals at both published hinge locations.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "7aa2e09614630f29ba91582857740105e98f5ca1455f574fdba90bb64a41da9f",
+      "fbx_sha256": "cacf7048a6b9a2d7d67abfa89607f4a40f7305495539bf87f2bbfb9fff5bf434",
+      "dimensions_m": [
+        1.92342,
+        0.381,
+        0.313
+      ],
+      "components": [
+        "Cantilever spar with panoramic service cheeks",
+        "Sealed timing case and two pivot drums"
       ]
     },
     {
@@ -269,24 +278,6 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 3490,
-      "vertices": 1881,
-      "uv_channels": [
-        "UVMap",
-        "LightmapUV"
-      ],
-      "uv_loops": 10470,
-      "triangle_uv_count": 10470,
-      "uv_min_triangle_area": {
-        "UVMap": 2.3404925286740763e-07,
-        "LightmapUV": 1.1016740586455853e-07
-      },
-      "texture_size": [
-        1024,
-        1024
-      ],
-      "texture_sha256": "c0cd973e0246c74626ddf22c44667d6c43ed2d89cbbc5b8b105461007595062b",
-      "fbx_sha256": "f1b1ad9f50817e090d886020cc4f400093dd61ee4e6b842f603b9ac025ff8b78",
       "bounds_m": [
         -0.248686,
         -0.4745,
@@ -389,7 +380,6 @@
           ]
         }
       ],
-      "features": "Level swivel yoke, separate terminal bushings, upholstered adjustable headrest and high back, armrest joystick, wordless instrument glass and raised anti-slip foot platform.",
       "pivot": "Center of terminal horizontal shaft",
       "seat_cushion_m": [
         0.32,
@@ -405,6 +395,36 @@
         1,
         0,
         0
+      ],
+      "triangles": 1216,
+      "vertices": 660,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "triangle_uv_count": 3648,
+      "uv_loops": 3648,
+      "uv_min_triangle_area": {
+        "UVMap": 1.5334975614678115e-05,
+        "LightmapUV": 2.569112780292926e-07
+      },
+      "minimum_triangle_uv_area": 1.5334975614678115e-05,
+      "features": "A bolstered low boarding cradle with split high back, soft headrest, panel-mounted joystick and a low, open foot support.",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "285237c8f50c35ffd790afd5d66acb19b880ef044bbeaadcc27d9d11c4af412f",
+      "fbx_sha256": "5484533ef2ee2e0b4188c083e876200cbc782dc0aff6e7b819516fbfe42e5d01",
+      "dimensions_m": [
+        1.151186,
+        0.949,
+        1.266
+      ],
+      "components": [
+        "Level cradle bearing and seat pan",
+        "Shaped upholstered shell",
+        "Open foot cradle and arm controls"
       ]
     }
   ]

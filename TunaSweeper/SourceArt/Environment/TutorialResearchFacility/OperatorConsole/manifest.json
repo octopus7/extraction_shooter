@@ -1,10 +1,8 @@
 {
   "units": "metres",
   "axis_contract": "Source +X north, +Y east, +Z up. Identity FBX exports pre-mirror Y and reverse winding, -Y forward / +Z up. The scene uses metres; FBX model nodes apply the centimetre conversion.",
-  "paint": "Dedicated original built-in ImageGen atlas; sRGB paint in RGB, phosphor emission mask in alpha. The material is opaque.",
-  "paint_prompts": {
-    "OperatorDesk": "Use case: stylized-concept. Asset: an original square RGB game texture sheet for the surface of an underground scientific control room console, clean professional late-industrial instrumentation. Flat orthographic UV base-colour paint, edge-to-edge, perfectly divided into four equal quadrants meeting at the center. TOP LEFT: a full-bleed seamless even patch of desaturated pale sage grey hard-wearing powder-coated control-desk enamel, very restrained small wear, no object edges, screws or seams, no illumination gradients. TOP RIGHT: a full-bleed seamless uniform matte blue charcoal graphite equipment polymer swatch, subtly worn fine grain, consistent mid-dark exposure, no hardware or lighting. LOWER LEFT: on an unlit near-black teal background a vertically stacked array of TWO separate low, wide rectangular monochrome scientific CRT trace strips. Each strip runs across almost the entire quadrant, looks like a real vintage instrument display with crisp thin desaturated pale mint phosphor vector line traces on fine evenly spaced graticule, first a continuous rolling pulse waveform, second a group of segmented level meters with one tiny amber tick. Thin, legible graphic traces at game scale, low-glare flat, NO screen housing. LOWER RIGHT: a single large vintage physical data-entry instrument keyboard drawn as a pure front / above elevation, wide about 2.6:1 centered edge to edge horizontally. Realistic orderly compact five rows of staggered pale warm grey alphanumeric keycaps, long off-center space bar, graphite field, several muted ochre function keys. Mostly unlettered with a few geometric fingertip markings, no readable wording. Fine industrial prop surface quality, deep restrained colors. The upper half must be entirely plain material swatches. Everything perfectly flat, no perspective, no cast shadows, no rendered desk, no titles, brands, logo, background margins or outer frame. One square opaque texture atlas."
-  },
+  "source": "OperatorConsole.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
   "assets": [
     {
       "key": "OperatorDesk",
@@ -22,14 +20,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0.95,
-      "triangles": 4786,
-      "vertices": 2761,
+      "triangles": 2176,
+      "vertices": 1176,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 8810,
-      "triangle_uv_count": 14358,
+      "uv_loops": 3952,
+      "triangle_uv_count": 6528,
       "texture_size": [
         1024,
         1024
@@ -263,33 +261,40 @@
           0
         ]
       ],
-      "worktop_height_m": 0.77,
+      "worktop_height_m": 0.776,
       "keyset_face_height_at_centre_m": 0.791,
       "work_chair_yaw_relative_to_desk_degrees": 180,
-      "emissive_mask": "The base-colour alpha carries only the pulse traces, graticules and level-meter phosphor.",
-      "features": "A continuous sage-enamel worktop on four cantilever frames. Three independent five-row keysets, wrist rests, ochre trackballs, flush trace displays, jog controls, faders, an intercom receiver and a suspended rear wiring trough."
+      "emissive_mask": "Three separate instrument trace or meter plates and the illuminated status keys.",
+      "components": [
+        "Continuous walnut-lipped worktop",
+        "Open cantilever pedestal 1",
+        "Open cantilever pedestal 2",
+        "Open cantilever pedestal 3",
+        "Open cantilever pedestal 4",
+        "Rear wiring trough and pitched instrument workface",
+        "Operator 1 key bank, trace monitor, edit wheel and faders",
+        "Operator 2 key bank, trace monitor, edit wheel and faders",
+        "Operator 3 key bank, trace monitor, edit wheel and faders",
+        "Supervisor's corded handset"
+      ],
+      "texture_sha256": "ec99dc984740b51785b50f6e501be45b8bbfa7c7387ed935c1404aa82fe6e329",
+      "faces": 888,
+      "minimum_triangle_uv_area": 2.9610799174406566e-05
     }
   ],
+  "triangles": 2176,
   "validation": {
-    "method": "Blender 4.5.12 fresh source and independent FBX import. Both UV sets have non-zero triangle area, render components and all eight convex hulls are closed, and all paint UV corners and positions match after FBX handedness conversion. The embedded source texture matches the external sRGB PNG.",
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
     "assets": {
       "OperatorDesk": {
-        "triangles": 4786,
-        "vertices": 2761,
-        "hulls": 8,
-        "source_uv_triangle_area_min": {
-          "UVMap": 1.4131931038718903e-06,
-          "LightmapUV": 4.9405226576482164e-08
-        },
-        "fbx_uv_triangle_area_min": {
-          "UVMap": 1.4131931038718903e-06,
-          "LightmapUV": 4.9405226576482164e-08
-        },
-        "max_fbx_position_error_m": 0.0,
-        "fbx_unit_scale_factor": 1,
-        "fbx_model_node_scale": [100, 100, 100],
-        "fbx_sha256": "267c7481b52c0f9aa4c4a26b11ab485128aa6964c2dad8b638b30c0451c9d71c",
-        "texture_sha256": "b4a0f5b04c15b78c3d62686f015debce0b5e5e5bd6838f35bc64fb0df16ce0db"
+        "fbx_sha256": "d48f74d6feb097b65535ce1b20008c63fc294d5961d5ebf2f6843dacb2e31027",
+        "vertices": 1176,
+        "triangles": 2176,
+        "simple_convex_hulls": 8,
+        "minimum_triangle_uv_area": {
+          "UVMap": 2.9610799174406566e-05,
+          "LightmapUV": 7.99433166775998e-07
+        }
       }
     }
   }

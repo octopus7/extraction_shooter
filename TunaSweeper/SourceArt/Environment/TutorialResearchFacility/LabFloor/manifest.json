@@ -1,15 +1,5 @@
 {
   "unit": "metres",
-  "source": "LabFloor.blend. Gallery translations are for display; each asset origin remains at its top centre.",
-  "export": "Source geometry is in metres with a zero FBX origin. UnitScaleFactor 1 and model-node scale 100 convert metres to Unreal centimetres, matching Architecture/Floor2. Source Y is mirrored with reversed winding, -Y forward and +Z up. Each floor carries one full-box UCX.",
-  "paint": "Original built-in ImageGen diffuse plates. Joint centres align with the module edges. The matte tile pitch is 500 mm; the glazed tile pitch is 250 mm with a 1 m teal ceramic inlay repeat.",
-  "paint_prompts": {
-    "LabTileFloor2": "Create one square original opaque 1024x1024 PBR diffuse-reflectance paint plate for a matte unglazed ivory-grey technical porcelain tile in a working research laboratory. This is a full-bleed, strictly orthographic straight-down material scan. The entire frame is a single flat homogeneous surface, soft warm-neutral off-white, a desaturated bone / light limestone grey, with very subtle mineral frit grain suspended in the porcelain body, quiet fine satin speckle and the gentlest small mottling. Modest contrast, matte, clean, maintained, plausible at 50 cm tile scale. Cross-polarized evenly calibrated neutral studio illumination with uniform exposure all the way to the frame edges; no directionality. No grout, no tile outlines, no grid, no scene, perimeter, cracks, veins, stripes, painted motifs, glossy highlights, dark dots, chips, dirt, splatters, horizon, photographic vignette, text or labels. The whole square must work as a seamless unmarked ground for a separate precisely scaled tile-joint layout in a game material.",
-    "ClinicTileFloor2": "Generate an original opaque, wide 2:1 two-swatch game paint plate with a precise division through the vertical centre, no border or gutter. Each half is a continuous orthographic diffuse-reflectance scan of genuinely glazed commercial ceramic, designed for a quietly patterned clean research clinic floor. LEFT half: cool pearl ivory-white glazed porcelain, lightly greyed and very faintly green-neutral, broad immaculate surface, subtly milky mineral glaze with almost imperceptible interior clouds. RIGHT half: muted blue-green slate/turquoise glazed ceramic with the same restrained milky colour variation and sense of a fine vitreous finish. A harmonious reserved institutional 1970s-1990s ceramic palette, professionally maintained and soft in value. Straight down, perfectly flat full-bleed 2-swatch texture plate; cross-polarized diffuse illumination with no reflection or highlight baked in, no light gradient, no perspective; the environment will supply specular lighting. Each swatch must remain uninterrupted to its edges. Exclude objects, tile edges, grout, lines, motifs, text, numerals, labels, borders, vignette, dirt, coarse speckles, chips or veins. Only the two true-color raw surfaces, directly adjacent, each occupying exactly half the image."
-  },
-  "normal_convention": "Linear tangent-space OpenGL +Y. Flip the green channel when importing for Unreal.",
-  "roughness_convention": "Linear scalar in the red channel. Ceramic faces and matte grout have independent finish values.",
-  "uv": "UVMap uses the whole image for the walking face; the thin porcelain edges and hidden bed share narrow strips. LightmapUV contains separate nonoverlapping cap and side charts.",
   "assets": [
     {
       "key": "LabTileFloor2",
@@ -30,9 +20,9 @@
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 40,
+      "uv_loops": 60,
       "triangle_uv_count": 60,
-      "minimum_triangle_uv_area": 8.1000027e-05,
+      "minimum_triangle_uv_area": 0.00024768439470790327,
       "texture_size": [
         1024,
         1024
@@ -90,11 +80,14 @@
         }
       ],
       "texture": "Textures/T_TRF_LabTileFloor2_BC.png",
-      "texture_sha256": "d29c341fe4253fd1777602be7a8dc5d8aab8ab714a5ee8bedd192c02f77e3a94",
+      "texture_sha256": "551edd1075830358b6267710c4d329c4494c2ff349546e3ce7b6dcc7165f7e6d",
       "normal_texture": "Textures/T_TRF_LabTileFloor2_N.png",
-      "normal_texture_sha256": "450f778073e6ab7967428bf3215c3e3b8367c389b302db72b4053ec6bf36a2c3",
+      "normal_texture_sha256": "f2419896c4522e3652ced661d1bf59c60b692fbc4ee3220846831dedd1a57512",
       "roughness_texture": "Textures/T_TRF_LabTileFloor2_R.png",
-      "roughness_texture_sha256": "8abc31a11a298865bcc4798434b7bf17bc2057027c2a460afb362148ccd24bbb"
+      "roughness_texture_sha256": "ef5df50293143442a913bbebbb263e225a4bcfcbd582cb7969903a563de5aa7e",
+      "uv_coordinates": 60,
+      "components": 1,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     },
     {
       "key": "ClinicTileFloor2",
@@ -115,9 +108,9 @@
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 40,
+      "uv_loops": 60,
       "triangle_uv_count": 60,
-      "minimum_triangle_uv_area": 8.1000027e-05,
+      "minimum_triangle_uv_area": 0.00024768439470790327,
       "texture_size": [
         1024,
         1024
@@ -176,11 +169,18 @@
       ],
       "motif_repeat_m": 1,
       "texture": "Textures/T_TRF_ClinicTileFloor2_BC.png",
-      "texture_sha256": "446f16922915642051b34b12c90b88cc74ae04b08487714d02baa5a07d2a9e3e",
+      "texture_sha256": "194bc16bf01d0b4e2cd3a81a48375f1951d55a2d4ebabe05eeafe7a72061847d",
       "normal_texture": "Textures/T_TRF_ClinicTileFloor2_N.png",
-      "normal_texture_sha256": "3ee4ec820f9040af66d8cccad49553e9e78664d75419947b5f371ef97d2306b2",
+      "normal_texture_sha256": "aa00b0d9f52a962418817deb63591956dd3bedb6388fb93ee826922407f410ef",
       "roughness_texture": "Textures/T_TRF_ClinicTileFloor2_R.png",
-      "roughness_texture_sha256": "1efe1dfc33f65cca096714479cd84cdb68e5f9ae81dba1bff3e9b9044f665975"
+      "roughness_texture_sha256": "adf06bf0c887a9b0696ef4a438003229137ecef1f1c20398e44fa963e42a05d6",
+      "uv_coordinates": 60,
+      "components": 1,
+      "detail_bake": "Newly modeled construction details baked at 1024 px into albedo, tangent normals and roughness."
     }
-  ]
+  ],
+  "source": "LabFloor.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Per-asset colour, linear roughness and OpenGL tangent normals. Repeated modules include construction, tile and fixture detail projected from the new, purpose-built Blender geometry.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

@@ -1,6 +1,5 @@
 {
   "units": "metres, UE placement axes in editable Blender source",
-  "paint": "Original UV-painted packed earth, sedimentary rock and timber/steel shoring atlases.",
   "assets": [
     {
       "key": "ExcavationHall",
@@ -11,7 +10,7 @@
       "material_slots": 1,
       "roughness": 0.94,
       "metallic": 0,
-      "triangles": 2946,
+      "triangles": 2728,
       "bounds_m": [
         -6.34,
         -8.34,
@@ -20,11 +19,12 @@
         8.34,
         3.40501
       ],
-      "vertices": 7662,
+      "vertices": 2022,
       "uv_channels": [
-        "UVMap"
+        "UVMap",
+        "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 5.87255708524026e-05,
+      "minimum_triangle_uv_area": 2.494180080248043e-06,
       "collision_count": 6,
       "collision": [
         {
@@ -93,7 +93,20 @@
             3.75
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_ExcavationHall_N.png",
+      "roughness_texture": "Textures/T_TRF_ExcavationHall_R.png",
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "texture_sha256": "35f378d1e929f50539685f219180568ae76f4ced4aa30e0c3750177c0da31592",
+      "normal_texture_sha256": "8c3de88716f1d0d510704a72ada09da1cfead54accb96c1fd3a98d90e10e59e5",
+      "roughness_texture_sha256": "5429993c1f4d0a8fd920e5d09fe47b5e187efcd02ffa99a8acdbecfbe8abe58d",
+      "uv_loops": 8184,
+      "uv_coordinates": 8184,
+      "triangle_uv_count": 8184,
+      "components": 108
     },
     {
       "key": "ShoringBay",
@@ -104,7 +117,7 @@
       "material_slots": 1,
       "roughness": 0.84,
       "metallic": 0,
-      "triangles": 252,
+      "triangles": 1736,
       "bounds_m": [
         -1.73136,
         -0.222,
@@ -113,11 +126,12 @@
         0.25,
         1.56
       ],
-      "vertices": 504,
+      "vertices": 940,
       "uv_channels": [
-        "UVMap"
+        "UVMap",
+        "LightmapUV"
       ],
-      "minimum_triangle_uv_area": 0.005639998707920313,
+      "minimum_triangle_uv_area": 3.131907942588441e-05,
       "collision_count": 1,
       "collision": [
         {
@@ -131,7 +145,24 @@
             1.58
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_ShoringBay_N.png",
+      "roughness_texture": "Textures/T_TRF_ShoringBay_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "30f3d6a269e781cd4c70458fa454744aaf598a186da9930890177feda408b981",
+      "normal_texture_sha256": "e3687cd9983786ff07c121257d50316c4f8467c5cb6ea186daa8ccfe1dc7f70a",
+      "roughness_texture_sha256": "6d1196386adf888b41ec99cb53a8833aa68e62854c9ba81799cb5a3d2bf572c3",
+      "uv_loops": 5208,
+      "uv_coordinates": 5208,
+      "triangle_uv_count": 5208,
+      "components": 36
     }
-  ]
+  ],
+  "source": "Excavation.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Fresh four-swatch art generated for the 1970s research facility. Per-asset calibrated colour atlases, tangent-space normal maps and finish-specific linear roughness.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

@@ -1,12 +1,9 @@
 {
   "unit": "metres",
-  "source": "OfficeClutter.blend. Each source mesh contains separately selectable named component vertex groups. Gallery translations do not affect the contact origin.",
   "export": "Source geometry is in metres with a zero FBX origin. UnitScaleFactor 1 and model-node scale 100 convert metres to Unreal centimetres, matching Architecture/Floor2. Source Y is mirrored with reversed winding, -Y forward and +Z up. Both decorative props use NoCollision.",
-  "paint": "Independent original built-in ImageGen diffuse atlas for each prop. Geometry-only charts, rules and diagrams contain no written content.",
-  "paint_prompts": {
-    "PaperSpill": "An original opaque square 3D game BASE COLOR UV PAINT ATLAS, exactly THREE EQUAL COLUMNS by TWO EQUAL ROWS, six portrait material panels filling the entire canvas, no gaps, borders, page shapes or perspective. Source artwork for a small spill of old loose forms in a working institutional research building. TOP LEFT panel: a pale warm ivory paper bearing a light graphite-blue orthogonal technical floor plan, three room outlines and a couple of hatch blocks on a generous white margin. TOP CENTER panel: a pale chalk-grey printed agency form with a muted slate-teal header bar, a table of restrained fine rules and several soft grey rectangular filler bars. TOP RIGHT panel: eggshell office paper with a single grey-green longitudinal line graph, fine axes and a few straight horizontal ruling lines, very simple and sober, large light margins. All print is original purely NONVERBAL geometry: absolutely zero letters, numbers, pseudo-writing, tiny text, characters, logos or emblems. BOTTOM LEFT: continuous almost blank slightly creamy paper stock, faint natural fibers. BOTTOM CENTER: uninterrupted warm pale mustard manila file-divider stock, gently worn and softly fibrous. BOTTOM RIGHT: uninterrupted pale muted seafoam-blue grey index-divider stock, light matte understated fibre. Each of the six sections extends all the way to the exact specified rectangular edge. Every sheet and swatch viewed perfectly head-on and shadowless; no outlines of clipped papers, no gaps, no dark edge, no highlights, no shadows, no objects, no curling drawn on, no watermark. Flat even diffuse scans. Square canvas, each individual panel has a portrait paper proportion.",
-    "ShiftFolder": "Create an original opaque square PBR game BASE COLOR texture paint atlas for a used open office shift binder, its loose documents, pencil and clip. Exactly 3 equally wide columns and 2 equally high rows, six adjacent full-bleed rectangular material cells without gutters, borders, perspective or object silhouettes. TOP LEFT: ivory laboratory paper with an understated pale warm-grey incident chart, two medium-width grey-green printed header blocks, broad blank margin, fine divider rules and a small unobtrusive grey diagram of pipes and valves. TOP MIDDLE: separate cool-white shift log sheet carrying a teal-grey ruled grid, a single restrained rectangular title bar, four long horizontal grey writing lines, no script. TOP RIGHT: old off-white cream scrap paper, very faint barely-visible graph checks and one small mustard-colored block. The three paper prints must consist exclusively of lines, rectangles and geometric symbols; NO letters, NO numbers, NO pseudo-writing, NO words, logos or emblems. BOTTOM LEFT: original uniform faded dark slate-teal clothbound dossier cover fabric, tactile fine woven linen/buckram, mottled with subtle handling and soft rub wear. BOTTOM MIDDLE: continuous warm amber-yellow natural pencil lacquer/caramel kraft-dyed material, faint grain and rubs, saturated but restrained. BOTTOM RIGHT: hardware swatch split horizontally within its cell: its upper two thirds are uninterrupted satin nickel silver, finely brushed uniform soft grey; its bottom third is uninterrupted dark charcoal graphite-black, quiet and matte. Strict subdivisions at one-third and two-thirds width, centered halfway height; no shadows between swatches. All regions stretch to the very perimeter. Orthographic cross-polarized flat diffuse scans, faithfully controlled functional palette, no physical binder, pen or paper boundaries, no scene or watermark."
-  },
+  "source": "OfficeClutter.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
+  "artwork": "Original built-in ImageGen scientific observation plates or 12-cell station CCTV contact sheet for graphic surfaces, where present.",
   "assets": [
     {
       "key": "PaperSpill",
@@ -22,20 +19,20 @@
       "translucent": false,
       "blend_mode": "opaque",
       "emissive_strength": 0,
-      "triangles": 324,
-      "vertices": 254,
+      "triangles": 144,
+      "vertices": 120,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 968,
-      "triangle_uv_count": 972,
-      "minimum_triangle_uv_area": 0.000992396381,
+      "uv_loops": 288,
+      "triangle_uv_count": 432,
+      "minimum_triangle_uv_area": 0.006503739859908819,
       "texture_size": [
         1024,
         1024
       ],
-      "texture_sha256": "52d6f2924acaf5238e92a903a24c799e46296d077fc3c78d42e331616e94e81a",
+      "texture_sha256": "d0e78d21d811bfbd005b9f0b81a3f5446f218487ec995218637cddfea29a5e0f",
       "bounds_m": [
         -0.45,
         -0.325,
@@ -62,17 +59,14 @@
       "auto_generate_collision": false,
       "can_affect_navigation": false,
       "components": [
-        "Loose graph at left",
-        "Bent spare inspection form",
-        "Small displaced page",
-        "Manila tabbed divider",
-        "Blue tabbed divider",
-        "Underlying plan copy",
-        "Fanned blank sheet",
-        "Shift report",
-        "Calibration graph",
-        "Active marked floor plan"
-      ]
+        "Loose plate 01 with lifted corner",
+        "Loose plate 02 with lifted corner",
+        "Loose plate 03 with lifted corner",
+        "Loose plate 04 with lifted corner",
+        "Loose plate 05 with lifted corner",
+        "Loose plate 06 with lifted corner"
+      ],
+      "faces": 72
     },
     {
       "key": "ShiftFolder",
@@ -88,20 +82,20 @@
       "translucent": false,
       "blend_mode": "opaque",
       "emissive_strength": 0,
-      "triangles": 988,
-      "vertices": 560,
+      "triangles": 296,
+      "vertices": 206,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 2012,
-      "triangle_uv_count": 2964,
-      "minimum_triangle_uv_area": 0.000188206075,
+      "uv_loops": 552,
+      "triangle_uv_count": 888,
+      "minimum_triangle_uv_area": 9.614377631805837e-05,
       "texture_size": [
         1024,
         1024
       ],
-      "texture_sha256": "74ea6f1de4279d44f7370a57effae4feefb20618368c087da8e4aa2dac9ebbdd",
+      "texture_sha256": "fde7a08ba0043d39411229df75c93d2a776c1b58c027125b129fa5dc82d548ab",
       "bounds_m": [
         -0.2,
         -0.16,
@@ -128,26 +122,37 @@
       "auto_generate_collision": false,
       "can_affect_navigation": false,
       "components": [
-        "Left linen cover",
-        "Right linen cover",
-        "Flexible cloth spine",
-        "Nickel ring carrier",
-        "Left tucked inspection sheet",
-        "Diagonal document pocket",
-        "Blank lower leaf",
-        "Right shift log",
-        "Loose graph reminder",
-        "Ring near bottom",
-        "Ring near top",
-        "Foldback clip spring",
-        "Nickel clip handle left",
-        "Nickel clip handle right",
-        "Golden hexagonal pencil barrel",
-        "Worn pencil ferrule",
-        "Dark pencil end",
-        "Sharpened exposed wood",
-        "Graphite writing tip"
-      ]
+        "Open buckram cover and flexible hinge",
+        "Layered scientific records",
+        "Crosswise ochre pencil and sprung nickel clip"
+      ],
+      "faces": 128
     }
-  ]
+  ],
+  "triangles": 440,
+  "validation": {
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
+    "assets": {
+      "PaperSpill": {
+        "fbx_sha256": "346c7251e2e3e29d26955e08f4fe992e139091c815b6b9422624b1633ec7e7df",
+        "vertices": 120,
+        "triangles": 144,
+        "simple_convex_hulls": 0,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.006503739859908819,
+          "LightmapUV": 0.005656137131154537
+        }
+      },
+      "ShiftFolder": {
+        "fbx_sha256": "1cffd05e8d7529889db650ab157cddd82306fbf75763d05f9eee9c75106bc91c",
+        "vertices": 206,
+        "triangles": 296,
+        "simple_convex_hulls": 0,
+        "minimum_triangle_uv_area": {
+          "UVMap": 9.614377631805837e-05,
+          "LightmapUV": 4.7652190460212296e-07
+        }
+      }
+    }
+  }
 }

@@ -5,8 +5,8 @@
     {
       "key": "HeavySafe",
       "name": "SM_TRF_HeavySafe",
-      "triangles": 872,
-      "vertices": 490,
+      "triangles": 1148,
+      "vertices": 648,
       "material_slots": 1,
       "materials": [
         "M_TRF_HeavySafe"
@@ -29,10 +29,13 @@
         0
       ],
       "pivot": "center of base footprint at floor",
-      "uv_channels": 1,
-      "uv_coordinates": 488,
-      "minimum_triangle_uv_area": 6.20028e-05,
-      "components": 17,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 3444,
+      "minimum_triangle_uv_area": 2.08442761504557e-05,
+      "components": 37,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -48,13 +51,26 @@
             1.146
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_HeavySafe_N.png",
+      "roughness_texture": "Textures/T_TRF_HeavySafe_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "1e8b27d437177f54e52fe4e37f99cc20cc5fec9497485c501014bb394c36df5f",
+      "normal_texture_sha256": "ed96d136b0d6c035c1046256637f425164262c3acc53d96c883e882fb18d6b3b",
+      "roughness_texture_sha256": "c777eeae02b249729416c0e23b28f3f9789b20180e3f8052e0b43bd03d4b5e39",
+      "material": "M_TRF_HeavySafe",
+      "mesh": "Models/SM_TRF_HeavySafe.fbx",
+      "uv_loops": 3444,
+      "triangle_uv_count": 3444
     },
     {
       "key": "PowerPanel",
       "name": "SM_TRF_PowerPanel",
-      "triangles": 832,
-      "vertices": 484,
+      "triangles": 972,
+      "vertices": 540,
       "material_slots": 1,
       "materials": [
         "M_TRF_PowerPanel"
@@ -77,10 +93,13 @@
         0
       ],
       "pivot": "wall mounting center, back surface at Y=0",
-      "uv_channels": 1,
-      "uv_coordinates": 200,
-      "minimum_triangle_uv_area": 0.0005845559,
-      "components": 15,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 2916,
+      "minimum_triangle_uv_area": 5.777202022727579e-05,
+      "components": 27,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -98,13 +117,26 @@
         }
       ],
       "emissive_strength": 0.85,
-      "emissive_mask": "base-color texture alpha"
+      "emissive_mask": "base-color texture alpha",
+      "normal_texture": "Textures/T_TRF_PowerPanel_N.png",
+      "roughness_texture": "Textures/T_TRF_PowerPanel_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "3fe52c2d33f2d51cd33c78056d7c22361436b2a0460a18521bf7845eb48cb5db",
+      "normal_texture_sha256": "3d38b9c2c3c84ec095785a354c85f82ff5624a6abdba4a3830f784a3199d294e",
+      "roughness_texture_sha256": "876fa711cf5f238b30a62bec38d520763cd981415ef87c0be180d5e405705aa3",
+      "material": "M_TRF_PowerPanel",
+      "mesh": "Models/SM_TRF_PowerPanel.fbx",
+      "uv_loops": 2916,
+      "triangle_uv_count": 2916
     },
     {
       "key": "MaterialsBox",
       "name": "SM_TRF_MaterialsBox",
-      "triangles": 844,
-      "vertices": 504,
+      "triangles": 1000,
+      "vertices": 544,
       "material_slots": 1,
       "materials": [
         "M_TRF_MaterialsBox"
@@ -127,10 +159,13 @@
         0
       ],
       "pivot": "center of foot pattern at floor",
-      "uv_channels": 1,
-      "uv_coordinates": 152,
-      "minimum_triangle_uv_area": 0.0002782229,
-      "components": 17,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 3000,
+      "minimum_triangle_uv_area": 2.0415893231984228e-05,
+      "components": 22,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -148,13 +183,26 @@
         }
       ],
       "emissive_strength": 1.8,
-      "emissive_mask": "base-color texture alpha"
+      "emissive_mask": "base-color texture alpha",
+      "normal_texture": "Textures/T_TRF_MaterialsBox_N.png",
+      "roughness_texture": "Textures/T_TRF_MaterialsBox_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "2b920ac4e74a795c1f4700d40b9dc909265afe817f2cefb8487356b9216f2f12",
+      "normal_texture_sha256": "cc9857173246fe956068499b79875c243561f24e2ae8007dc1d3c0d694ea9ebe",
+      "roughness_texture_sha256": "b0b6a369e6591cd17ba755f66b51584ae921d4cd116a591f393fa105e1e73ed7",
+      "material": "M_TRF_MaterialsBox",
+      "mesh": "Models/SM_TRF_MaterialsBox.fbx",
+      "uv_loops": 3000,
+      "triangle_uv_count": 3000
     },
     {
       "key": "SteelStairs",
       "name": "SM_TRF_SteelStairs",
-      "triangles": 2484,
-      "vertices": 1494,
+      "triangles": 4576,
+      "vertices": 2504,
       "material_slots": 1,
       "materials": [
         "M_TRF_SteelStairs"
@@ -177,10 +225,13 @@
         0
       ],
       "pivot": "center of lower approach at floor",
-      "uv_channels": 1,
-      "uv_coordinates": 279,
-      "minimum_triangle_uv_area": 0.0001639098,
-      "components": 37,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 13728,
+      "minimum_triangle_uv_area": 6.281062087509781e-05,
+      "components": 108,
       "collision_count": 10,
       "ucx_count": 10,
       "collision": [
@@ -304,13 +355,26 @@
             2.215
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_SteelStairs_N.png",
+      "roughness_texture": "Textures/T_TRF_SteelStairs_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "6525b8a5574aeb47a9f8d56f54f871f6593d96680725cf38f7da874dbf90a5ee",
+      "normal_texture_sha256": "9d9cb5121307c7c13e06c2af4290bc7cbda7ff5ca48772a55fb3d01a358f0a0e",
+      "roughness_texture_sha256": "ce07c33ce3bac078743160234b2290a5e43e28d23b6b37af150d2babf2ac3b24",
+      "material": "M_TRF_SteelStairs",
+      "mesh": "Models/SM_TRF_SteelStairs.fbx",
+      "uv_loops": 13728,
+      "triangle_uv_count": 13728
     },
     {
       "key": "StairDoorFrame",
       "name": "SM_TRF_StairDoorFrame",
-      "triangles": 564,
-      "vertices": 344,
+      "triangles": 1200,
+      "vertices": 656,
       "material_slots": 1,
       "materials": [
         "M_TRF_StairDoorFrame"
@@ -333,10 +397,13 @@
         0
       ],
       "pivot": "center of open threshold at floor",
-      "uv_channels": 1,
-      "uv_coordinates": 78,
-      "minimum_triangle_uv_area": 9.41802e-05,
-      "components": 12,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 3600,
+      "minimum_triangle_uv_area": 5.8212230214849114e-05,
+      "components": 28,
       "collision_count": 4,
       "ucx_count": 4,
       "collision": [
@@ -388,13 +455,26 @@
             3.0
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_StairDoorFrame_N.png",
+      "roughness_texture": "Textures/T_TRF_StairDoorFrame_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "6ed379b5bd0ec32b3c7e5c9888f2eb02a254847c01e4a57910d9bd948422a3ad",
+      "normal_texture_sha256": "8396608ba33f2881cf80438f19aba9e0230a2322fc6cf9035d0fcc262a3b86b9",
+      "roughness_texture_sha256": "35a59425378259901e41318fde1d1dd4df22ff0211dea0bb797e5ac91823b5b8",
+      "material": "M_TRF_StairDoorFrame",
+      "mesh": "Models/SM_TRF_StairDoorFrame.fbx",
+      "uv_loops": 3600,
+      "triangle_uv_count": 3600
     },
     {
       "key": "StairDoorLeaf",
       "name": "SM_TRF_StairDoorLeaf",
-      "triangles": 1696,
-      "vertices": 938,
+      "triangles": 912,
+      "vertices": 496,
       "material_slots": 1,
       "materials": [
         "M_TRF_StairDoorLeaf"
@@ -417,10 +497,13 @@
         0
       ],
       "pivot": "hinge axis at floor, width extends toward +Y",
-      "uv_channels": 1,
-      "uv_coordinates": 500,
-      "minimum_triangle_uv_area": 4.5995e-06,
-      "components": 14,
+      "uv_channels": [
+        "UVMap",
+        "LightmapUV"
+      ],
+      "uv_coordinates": 2736,
+      "minimum_triangle_uv_area": 3.1993986340239644e-05,
+      "components": 20,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -436,7 +519,20 @@
             2.293
           ]
         }
-      ]
+      ],
+      "normal_texture": "Textures/T_TRF_StairDoorLeaf_N.png",
+      "roughness_texture": "Textures/T_TRF_StairDoorLeaf_R.png",
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_sha256": "aab774acace63c59d504157ccf7533ddf0b8dccd90b813bea6335e912f502d4a",
+      "normal_texture_sha256": "ce7e6224823b819766fd83c4110c23286a0ecdd92eea6d230c976a16a07f77b4",
+      "roughness_texture_sha256": "a5425ea09d88df2814298c64ad2491d03ff257436a164b1b61aaaada94415967",
+      "material": "M_TRF_StairDoorLeaf",
+      "mesh": "Models/SM_TRF_StairDoorLeaf.fbx",
+      "uv_loops": 2736,
+      "triangle_uv_count": 2736
     }
   ],
   "stair_assembly": {
@@ -472,5 +568,9 @@
     "closed_leaf_yaw_deg": 0,
     "opens_toward_positive_x_yaw_deg": -90,
     "opens_toward_negative_x_yaw_deg": 90
-  }
+  },
+  "source": "Access.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Fresh four-swatch art generated for the 1970s research facility. Per-asset calibrated colour atlases, tangent-space normal maps and finish-specific linear roughness.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }

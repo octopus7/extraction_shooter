@@ -1,13 +1,9 @@
 {
   "unit": "metres",
-  "source": "ClinicalWork.blend. Named part vertex groups permit selection of individual components. Gallery placement is independent of the exported placement datum.",
   "export": "Source X north, Y east, Z up. FBX uses mirrored local Y, reversed winding, -Y forward and +Z up at identity. Collision hulls are included only when listed.",
-  "paint": "Three separately generated built-in ImageGen six-swatch color stocks. Individual UV atlases and corresponding tangent-space OpenGL normals and linear roughness maps distinguish cloth grain, paper and resin from satin metal. Carrier lid wells are registered across all three maps.",
-  "paint_prompts": {
-    "BioWorkstation": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: pale warm gray-green institutional powder-coated steel enamel. TOP CENTER: dark cool charcoal resin bench top, fine diffuse aggregate and pale infrequent swipes. TOP RIGHT: desaturated blue-green cast microscope enamel. BOTTOM LEFT: neutral satin aluminum with gentle horizontal brushing. BOTTOM CENTER: very dark almost charcoal machined black optic housing with fine straight mill grain, no grooves. BOTTOM RIGHT: pale neutral ivory translucent laboratory polymer, softly mottled matte surface. Strict two-by-three material sample grid.",
-    "ExamCouch": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: desaturated muted sea-green medical vinyl upholstery, subtly pebbled fine leatherette; keep color medium-low saturation and deep teal. TOP CENTER: muted light warm gray-beige steel enamel from a trolley frame, fine practical scratches. TOP RIGHT: off-white disposable examination couch tissue paper, very fine paper fiber and subtle transverse embossing. BOTTOM LEFT: satin nickel lightly scuffed metal tube, faint hairline brushing. BOTTOM CENTER: dark graphite gray medium rubber, flat cast texture. BOTTOM RIGHT: warm charcoal-brown seat underside phenolic composite. No stitching or objects, full-bleed six precise swatches.",
-    "PrivacyScreen": "Use case: product-mockup. Square 1024 \u00d7 1024 PBR ALBEDO material stock atlas, exactly THREE equal columns x TWO equal rows separated solely by each sample's own edge, no gaps, dividers, text, objects or borders. Each cell is one edge-to-edge top-down orthographic photographic scan; very diffuse, no directional light or vignette, low contrast, practical maintained underground clinical laboratory with mid-century equipment. No perspective, screws, holes, fixtures, patterns of actual equipment or text. Exactly SIX swatches in reading order. TOP LEFT: uninterrupted muted blue-green dusty sage healthcare privacy-curtain cloth, fine clean cotton-drill weave, no folds or lighting. TOP CENTER: slightly paler green-gray bound twill edging for institutional curtains, fine vertical weave. TOP RIGHT: satin brushed aluminum tube stock, a horizontal hairline finish. BOTTOM LEFT: pale gray-green powder-coated frame enamel with sparse nail scratches. BOTTOM CENTER: matte graphite cast-rubber wheel material, subtle mottling. BOTTOM RIGHT: medium silver aged plated hinge alloy, gently scuffed soft neutral satin surface. Six exact cells. No hanging curtain, furniture, icons, highlights or text."
-  },
+  "source": "ClinicalWork.blend",
+  "paint": "Independent per-object sRGB artwork with UV regions assigned to the modeled surfaces. Stained timber, enamel, textiles and analogue controls use separately authored finishes.",
+  "artwork": "Original built-in ImageGen scientific observation plates or 12-cell station CCTV contact sheet for graphic surfaces, where present.",
   "assets": [
     {
       "key": "BioWorkstation",
@@ -22,9 +18,9 @@
         1024,
         1024
       ],
-      "texture_sha256": "79165221e1603312566fd95b1ce5463b3b368716f3b41b665dd753e6b31cc712",
-      "normal_texture_sha256": "47ac321cfbfa9277c2f341df4095df949bd53b65fcb58558981e85098597d7e8",
-      "roughness_texture_sha256": "6d12b0ab943b7ce35c4e72439dfd369911a4cc200517c6c001c02092652e0090",
+      "texture_sha256": "7cf6758aa5b204eaccd2141f058149c4740b8c57e65831435da9d628aa71c72f",
+      "normal_texture_sha256": "f7c4000603e306e2aab5260fe90c5f2a0b50bdcf655b3a5b8da4d3640932ff52",
+      "roughness_texture_sha256": "479952d0ceef5b17fdd17ea03c33b381e98ab94edfdc428c4dfd4a3b9ea4e7fe",
       "material": "M_TRF_BioWorkstation",
       "materials": [
         "M_TRF_BioWorkstation"
@@ -60,15 +56,15 @@
         0.803496,
         1.440385
       ],
-      "triangles": 5044,
-      "vertices": 2670,
+      "triangles": 1784,
+      "vertices": 986,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 9428,
-      "triangle_uv_count": 15132,
-      "minimum_triangle_uv_area": 4.11776746e-08,
+      "uv_loops": 3220,
+      "triangle_uv_count": 5352,
+      "minimum_triangle_uv_area": 0.00010775821283459663,
       "collision_count": 3,
       "collision_boxes": [
         [
@@ -149,7 +145,12 @@
       "collision_profile": "BlockAll",
       "auto_generate_collision": false,
       "can_affect_navigation": true,
-      "construction": "Epoxy bench, steel drawer pedestal, open mid shelf, compound binocular microscope with four objective barrels, stage and twin focus controls, plus two closed indexed sample carriers."
+      "components": [
+        "Split-front resin-topped laboratory cabinet",
+        "Cast microscope stand, focusing yoke and binocular head",
+        "Specimen slide rack, capped vials and folded botanical study"
+      ],
+      "faces": 718
     },
     {
       "key": "ExamCouch",
@@ -164,9 +165,9 @@
         1024,
         1024
       ],
-      "texture_sha256": "d62a1ae0abecd1b466c27a9d85f053c744e92f3762b26697a9fff8081880bf86",
-      "normal_texture_sha256": "0e9525cf315558cde78b5f9664c3ec6d8520a19a7c85ced7b4d787c10edadcc0",
-      "roughness_texture_sha256": "294b27b08b04ea875f75b46c62c37b6b366eaa31dc19e663fe6aadf8dfd7b3ad",
+      "texture_sha256": "1d59d85be2c2650831ad0ba01ae616ccff82f0f3c77271598ce42f2737affb72",
+      "normal_texture_sha256": "47cb703cb2f1b7c43842f34aae852fb94e7a8d5ba8d57017c2d4160d27fc3784",
+      "roughness_texture_sha256": "cb94dd20d199bbd44695b8fd21968a3c4c4ef629217d0c7380314ae9eece7c58",
       "material": "M_TRF_ExamCouch",
       "materials": [
         "M_TRF_ExamCouch"
@@ -202,15 +203,15 @@
         0.7492,
         0.972714
       ],
-      "triangles": 4584,
-      "vertices": 2439,
+      "triangles": 620,
+      "vertices": 336,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 8440,
-      "triangle_uv_count": 13752,
-      "minimum_triangle_uv_area": 1.153320106e-09,
+      "uv_loops": 1112,
+      "triangle_uv_count": 1860,
+      "minimum_triangle_uv_area": 0.0017182237934321165,
       "collision_count": 2,
       "collision_boxes": [
         [
@@ -267,7 +268,12 @@
       "collision_profile": "BlockAll",
       "auto_generate_collision": false,
       "can_affect_navigation": true,
-      "construction": "Mobile upholstered examination couch with welted seat and raised head cushion, attached paper roll and drape, paired scissor frames, a lift ram, brake pedal and four casters."
+      "components": [
+        "Offset hydraulic scissor and weighted sledge",
+        "Four separately piped upholstered pads",
+        "Retractable examination-paper spool"
+      ],
+      "faces": 246
     },
     {
       "key": "PrivacyScreen",
@@ -282,9 +288,9 @@
         1024,
         1024
       ],
-      "texture_sha256": "0234659f32453b74a51a87081de4a201f39fe84737b73477d904b3ba15a0ef14",
-      "normal_texture_sha256": "b41c3b09e5f516540daa77ce25997217271e87b04a35b936df854a767b2eafd2",
-      "roughness_texture_sha256": "e829a67351e8503c684dfb7122be9c121aeba8015aa8ed88ccb3f685fae027a1",
+      "texture_sha256": "14e72175b37c53ba4112e80726c7beb281ec1508a0a4f7a530c68ecefd453633",
+      "normal_texture_sha256": "c83773acdf5ae4ce82950f817de7745b699faf48ee755a393c07f7e6488a6a43",
+      "roughness_texture_sha256": "633d9bc891a7ba2ea1f3d6a83ae96a1bc5d0e901b67a34103bfffcf88c2379ca",
       "material": "M_TRF_PrivacyScreen",
       "materials": [
         "M_TRF_PrivacyScreen"
@@ -320,15 +326,15 @@
         0.386,
         1.5
       ],
-      "triangles": 7248,
-      "vertices": 3920,
+      "triangles": 1688,
+      "vertices": 1038,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 13536,
-      "triangle_uv_count": 21744,
-      "minimum_triangle_uv_area": 1.732527011e-09,
+      "uv_loops": 3120,
+      "triangle_uv_count": 5064,
+      "minimum_triangle_uv_area": 0.002571230521425605,
       "collision_count": 1,
       "collision_boxes": [
         [
@@ -361,7 +367,49 @@
       "collision_profile": "BlockAll",
       "auto_generate_collision": false,
       "can_affect_navigation": true,
-      "construction": "Three articulated leaves with gathered double-sided closed cloth surfaces, woven edge bindings, five snap suspension straps per leaf, paired lift-off hinge barrels, rounded aluminum frames and stabilizing caster feet."
+      "components": [
+        "Three narrow wheeled frames with brass couplings",
+        "Pleated privacy textile panel 1",
+        "Pleated privacy textile panel 2",
+        "Pleated privacy textile panel 3"
+      ],
+      "faces": 716
     }
-  ]
+  ],
+  "triangles": 4092,
+  "validation": {
+    "source_geometry": "Fresh Blender 4.5 meter-space mesh, independent export with Y-axis conversion and two UV layers.",
+    "assets": {
+      "BioWorkstation": {
+        "fbx_sha256": "8838d4a372e4a8e16a731fbe0c82d3cd25aa9bd18e53dc011dab454c22abbc4a",
+        "vertices": 986,
+        "triangles": 1784,
+        "simple_convex_hulls": 3,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.00010775821283459663,
+          "LightmapUV": 5.181039455237624e-07
+        }
+      },
+      "ExamCouch": {
+        "fbx_sha256": "2e4cd7b7a78214d408b78797e56fd6d8d4d1fbc64c2d020591efa66bb2201b42",
+        "vertices": 336,
+        "triangles": 620,
+        "simple_convex_hulls": 2,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.0017182237934321165,
+          "LightmapUV": 1.020337913359981e-05
+        }
+      },
+      "PrivacyScreen": {
+        "fbx_sha256": "99fb5a1046a2f8a76e0816520acfd40d832e5946baf98cb0b0f2df5eab873d77",
+        "vertices": 1038,
+        "triangles": 1688,
+        "simple_convex_hulls": 1,
+        "minimum_triangle_uv_area": {
+          "UVMap": 0.002571230521425605,
+          "LightmapUV": 1.9991202862001956e-06
+        }
+      }
+    }
+  }
 }

@@ -1,6 +1,5 @@
 {
   "axis_contract": "Source and placement coordinates are metres in UE X north, Y east, Z up. FBX identity export mirrors Y and reverses winding, with -Y forward and +Z up.",
-  "paint": "Original ImageGen exposed concrete scan, colour matched to Wall2 upper concrete. The lower 8 cm transitions into the corresponding existing upper concrete at the joint. End faces and narrow formed cap have their own UV cuts within the dedicated 1024 px base colour.",
   "assets": [
     {
       "key": "WallRiser2",
@@ -18,14 +17,14 @@
       "masked": false,
       "two_sided": false,
       "emissive_strength": 0,
-      "triangles": 156,
-      "vertices": 80,
+      "triangles": 612,
+      "vertices": 352,
       "uv_channels": [
         "UVMap",
         "LightmapUV"
       ],
-      "uv_loops": 280,
-      "minimum_triangle_uv_area": 7.5548919e-06,
+      "uv_loops": 1836,
+      "minimum_triangle_uv_area": 5.06780379510019e-05,
       "texture_size": [
         1024,
         1024
@@ -43,7 +42,7 @@
         0,
         0
       ],
-      "components": 1,
+      "components": 23,
       "collision_count": 1,
       "ucx_count": 1,
       "collision": [
@@ -89,20 +88,18 @@
       ],
       "module_span_m": 2.0,
       "wall_mount_face": "Y=0",
-      "assembly": "Place with the same XY and yaw as Wall2, at its base elevation plus 3 m."
+      "assembly": "Place with the same XY and yaw as Wall2, at its base elevation plus 3 m.",
+      "normal_texture": "Textures/T_TRF_WallRiser2_N.png",
+      "roughness_texture": "Textures/T_TRF_WallRiser2_R.png",
+      "texture_sha256": "68095fa43cf27b5fb9a03a548678a12b6308dffb69716bdddb672b4b8e676819",
+      "normal_texture_sha256": "6764d296d912f8cfb2227f2caa0090a680966b7ff3ff3fbce40f708140888d8b",
+      "roughness_texture_sha256": "af99ed3298b9dd9fac4fd2192961b2b8d62658a5523bef1c31998120e967ef2a",
+      "uv_coordinates": 1836,
+      "triangle_uv_count": 1836
     }
   ],
-  "validation": {
-    "method": "Fresh Blender 4.5 FBX import, matched to the source and the corresponding Wall2 top joint.",
-    "triangles": 156,
-    "manifold": true,
-    "sealed_sides_verified": 6,
-    "ucx_hulls": 1,
-    "max_source_vertex_delta_m": 1.7881393432617188e-07,
-    "uv0_triangle_area_min": 1.2807799976144452e-07,
-    "lightmap_triangle_area_min": 1.2439699048627517e-07,
-    "joined_elevation_m": 3.0,
-    "fbx_sha256": "284f4a02713ff78b685a46c26d4b8f39b94d05b0f8ca7893237cbfc020df5955",
-    "texture_sha256": "be36848093c09aa139f7ddb1c83303b95fe885e767027ff674535bd5cbc66a1f"
-  }
+  "source": "UpperWall.blend",
+  "export": "Per-asset identity pivot, centimetre FBX with mirrored Y and reversed winding; -Y forward, +Z up.",
+  "paint": "Fresh four-swatch art generated for the 1970s research facility. Per-asset calibrated colour atlases, tangent-space normal maps and finish-specific linear roughness.",
+  "normal_convention": "OpenGL +Y. Invert the green channel for DirectX."
 }
