@@ -12,6 +12,9 @@ class TUNASWEEPER_API UTunaSweeperTitleWindParticleWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
+public:
+	void SetCursorSurface(UWidget* Surface) { CursorSurface = Surface; }
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
@@ -25,6 +28,29 @@ protected:
 		bool bParentEnabled) const override;
 
 private:
+	friend class FTitleScreenAssetTest;
+	struct FLeaf
+	{
+		FVector2f Origin;
+		FVector2f Drift;
+		float Age;
+		float Lifetime;
+		float Length;
+		float Phase;
+		float RollRate;
+		float PitchRate;
+	};
+	void UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit = true);
+	int32 PaintLeaves(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32 Layer) const;
+	TWeakObjectPtr<UWidget> CursorSurface;
+	TArray<FLeaf> Leaves;
+	FRandomStream LeafRandom{13829};
+	float NextLeaf = 0.f;
+	float FanPosition = .5f;
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> LeafTexture;
+	FSlateBrush LeafBrush;
+
 	void EnsureParticleTexture();
 
 	UPROPERTY(Transient)

@@ -588,6 +588,7 @@ void UTunaSweeperIntroMenuWidget::EnsureTitleWindParticleOverlay()
 	}
 
 	TitleWindParticleOverlay->SetVisibility(ESlateVisibility::HitTestInvisible);
+	TitleWindParticleOverlay->SetCursorSurface(MainMenuPanel);
 
 	UCanvasPanelSlot* ParticleSlot = RootCanvas->AddChildToCanvas(TitleWindParticleOverlay);
 	if (!ParticleSlot)

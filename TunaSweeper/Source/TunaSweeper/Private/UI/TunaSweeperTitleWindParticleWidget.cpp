@@ -1,6 +1,7 @@
 #include "UI/TunaSweeperTitleWindParticleWidget.h"
 
 #include "Engine/Texture2D.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 
 namespace TunaSweeperTitleWindParticles
@@ -26,6 +27,12 @@ void UTunaSweeperTitleWindParticleWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	EnsureParticleTexture();
+	LeafTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/Title/T_CursorLeaf.T_CursorLeaf"));
+	LeafBrush.SetResourceObject(LeafTexture);
+	LeafBrush.DrawAs = ESlateBrushDrawType::Image;
+	LeafBrush.ImageSize = FVector2D(135, 45);
+	Leaves.Reset(24);
+	NextLeaf = 0.f;
 }
 
 void UTunaSweeperTitleWindParticleWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -33,6 +40,19 @@ void UTunaSweeperTitleWindParticleWidget::NativeTick(const FGeometry& MyGeometry
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
 	AnimationSeconds += FMath::Max(0.0f, InDeltaTime);
+	const FVector2f Size(MyGeometry.GetLocalSize());
+	if (LeafTexture && CursorSurface.IsValid() && CursorSurface->GetVisibility() == ESlateVisibility::Visible
+		&& Size.X > 0 && Size.Y > 0 && FSlateApplication::IsInitialized())
+	{
+		const FVector2f PointerPosition(MyGeometry.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
+		const bool bInside = PointerPosition.X >= 0 && PointerPosition.Y >= 0 && PointerPosition.X < Size.X && PointerPosition.Y < Size.Y;
+		UpdateLeaves(PointerPosition / Size, InDeltaTime, bInside && FSlateApplication::Get().IsActive());
+	}
+	else
+	{
+		Leaves.Reset();
+		NextLeaf = 0.f;
+	}
 	Invalidate(EInvalidateWidgetReason::Paint);
 }
 
@@ -137,7 +157,7 @@ int32 UTunaSweeperTitleWindParticleWidget::NativePaint(
 			static_cast<double>(Head.X - Diameter * 0.5f),
 			static_cast<double>(Head.Y - Diameter * 0.5f));
 
-		const float Pulse = 0.72f + 0.28f * FMath::Sin(SwayPhase * 1.7f);
+		const float Pulse = 0.60f + 0.40f * FMath::Sin(SwayPhase * 1.7f);
 		const float Alpha = FMath::Lerp(0.16f, 0.42f, Depth) * Pulse;
 		const FLinearColor ParticleColor = TunaSweeperTitleWindParticles::GetParticleColor(
 			TunaSweeperTitleWindParticles::Hash01(Index, 4.03f),
@@ -152,5 +172,115 @@ int32 UTunaSweeperTitleWindParticleWidget::NativePaint(
 			ParticleColor);
 	}
 
-	return BaseLayerId + 1;
+	return PaintLeaves(AllottedGeometry, OutDrawElements, BaseLayerId + 1);
+}
+
+void UTunaSweeperTitleWindParticleWidget::UpdateLeaves(FVector2f PointerPosition, float DeltaSeconds, bool bEmit)
+{
+	for (FLeaf& Leaf : Leaves)
+		Leaf.Age += DeltaSeconds;
+	Leaves.RemoveAll([](const FLeaf& Leaf) { return Leaf.Age >= Leaf.Lifetime; });
+	if (!bEmit)
+	{
+		NextLeaf = 0.f;
+		return;
+	}
+
+	// Skip missed emissions after a stall instead of stacking leaves at the pointer.
+	NextLeaf -= FMath::Min(DeltaSeconds, .1f);
+	if (NextLeaf > 0.f) return;
+	const auto SampleRange = [this](float MinValue, float MaxValue) { return float(LeafRandom.FRandRange(MinValue, MaxValue)); };
+	NextLeaf += SampleRange(.125f, .185f);
+	// Step around the fan by a golden-angle fraction to separate successive launches.
+	FanPosition = FMath::Frac(FanPosition + .381966f);
+	const float Angle = FMath::DegreesToRadians(13.f + 63.f * FanPosition + SampleRange(-4.f, 4.f));
+	const float Speed = SampleRange(.155f, .215f);
+	Leaves.Add(FLeaf{
+		PointerPosition, FVector2f(FMath::Cos(Angle), -FMath::Sin(Angle)) * Speed, 0.f,
+		SampleRange(2.35f, 2.95f), SampleRange(.045f, .064f),
+		SampleRange(0.f, 2.f * PI),
+		SampleRange(2.6f, 4.9f) * (LeafRandom.FRand() < .5f ? 1.f : -1.f),
+		SampleRange(1.5f, 3.4f)});
+}
+
+int32 UTunaSweeperTitleWindParticleWidget::PaintLeaves(
+	const FGeometry& Geometry, FSlateWindowElementList& Elements, int32 Layer) const
+{
+	if (Leaves.IsEmpty() || !LeafTexture || !FSlateApplication::IsInitialized()) return Layer;
+	const auto Renderer = FSlateApplication::Get().GetRenderer();
+	if (!Renderer) return Layer;
+	const FVector2f Size(Geometry.GetLocalSize());
+	const FSlateRenderTransform& Transform = Geometry.GetAccumulatedRenderTransform();
+	constexpr int32 Steps = 10;
+	constexpr int32 Rows = 4;
+	TArray<FSlateVertex> Vertices;
+	TArray<SlateIndex> Indices;
+	Vertices.Reserve(Leaves.Num() * (Steps + 1) * (Rows + 1));
+	Indices.Reserve(Leaves.Num() * Steps * Rows * 6);
+	const FLinearColor Colors[] = {
+		FLinearColor(1.f, .51f, .025f), FLinearColor(.62f, 1.f, .035f),
+		FLinearColor(.015f, .93f, .54f), FLinearColor(.015f, .74f, 1.f)
+	};
+	for (const FLeaf& Leaf : Leaves)
+	{
+		const float Age = Leaf.Age;
+		const float Life = Age / Leaf.Lifetime;
+		const float Phase = Leaf.Phase;
+		const float Flutter = FMath::Sin(Phase + Age * 3.6f);
+		const FVector2f Side(-Leaf.Drift.Y, Leaf.Drift.X);
+		const FVector2f Center = Leaf.Origin * Size + Size.Y * (
+			Leaf.Drift * (Age * (1.25f - .28f * Life) + .065f)
+			+ Side * (.105f * (Flutter - FMath::Sin(Phase))));
+		const float Length = Leaf.Length * Size.Y;
+		const float Stage = FMath::Clamp((Life - .16f) * 4.f, 0.f, 2.999f);
+		const int32 Band = int32(Stage);
+		FLinearColor Color = FMath::Lerp(Colors[Band], Colors[Band + 1], Stage - Band);
+		Color.A = FMath::SmoothStep(0.f, .085f, Age) * (1.f - .33f * Life)
+			* (1.f - FMath::SmoothStep(.63f, 1.f, Life));
+
+		// Rotate a folded, bowed grid in leaf space before projecting into Slate.
+		const float Roll = Age * Leaf.RollRate + .5f * FMath::Sin(Phase);
+		const float Pitch = .85f * FMath::Sin(Phase + Age * Leaf.PitchRate);
+		const float Yaw = FMath::Atan2(Leaf.Drift.Y, Leaf.Drift.X) + .74f * Flutter + .3f * FMath::Cos(Age * 2.f + Phase);
+		const FQuat4f Rotation = FQuat4f(FVector3f::UpVector, Yaw)
+			* FQuat4f(FVector3f::RightVector, Pitch) * FQuat4f(FVector3f::ForwardVector, Roll);
+		const float Facing = FMath::Abs(Rotation.RotateVector(FVector3f::UpVector).Z);
+		FLinearColor Halo = Color;
+		Halo.A *= (.1f + .36f * Facing) * (1.f - Life);
+		const FVector2D GlowSize(Length * 1.35f, Length * 1.35f);
+		FSlateDrawElement::MakeBox(Elements, Layer + 1,
+			Geometry.ToPaintGeometry(GlowSize, FSlateLayoutTransform(FVector2D(Center) - GlowSize * .5)),
+			&ParticleBrush, ESlateDrawEffect::None, Halo);
+
+		const SlateIndex Base = static_cast<SlateIndex>(Vertices.Num());
+		for (int32 I = 0; I <= Steps; ++I)
+		{
+			const float U = float(I) / Steps;
+			const float X = U - .5f;
+			const float Arc = 1.f - 4.f * X * X;
+			for (int32 J = 0; J <= Rows; ++J)
+			{
+				const float V = float(J) / Rows;
+				const float Y = V - .5f;
+				const FVector3f Point(X, .69f * Y + .065f * Arc,
+					(.105f + .032f * Flutter) * Arc - .17f * FMath::Abs(Y) + .22f * X * Y);
+				const FVector3f Rotated = Rotation.RotateVector(Point);
+				const FVector2f Pos = Center + Length * FVector2f(Rotated.X, Rotated.Y);
+				const float Ridge = J == Rows / 2 ? 1.f : .03f;
+				FLinearColor Tint = FMath::Lerp(Color, FLinearColor::White, Ridge * (.62f - .32f * Life));
+				Tint.A = Color.A;
+				Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(
+					Transform, Pos, FVector2f(U, V), Tint.ToFColor(true)));
+				if (I < Steps && J < Rows)
+				{
+					const SlateIndex A = Base + I * (Rows + 1) + J;
+					const SlateIndex B = A + Rows + 1;
+					Indices.Append({ A, B, SlateIndex(A + 1), SlateIndex(A + 1), B, SlateIndex(B + 1) });
+				}
+			}
+		}
+	}
+	FSlateDrawElement::MakeCustomVerts(Elements, Layer + 2, Renderer->GetResourceHandle(LeafBrush),
+		Vertices, Indices, nullptr, 0, 0);
+	return Layer + 2;
 }

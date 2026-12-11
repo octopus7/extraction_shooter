@@ -14,6 +14,7 @@
 #include "Editor.h"
 #include "Engine/Texture2D.h"
 #include "UI/TunaSweeperIntroMenuWidget.h"
+#include "UI/TunaSweeperTitleWindParticleWidget.h"
 #include "UI/TunaSweeperGraphicsSettingsWidget.h"
 #include "UI/TunaSweeperOptionRowWidget.h"
 #include "UI/TunaSweeperCheckIndicatorWidget.h"
@@ -131,6 +132,29 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	UTunaSweeperOptionRowWidget* Preset = Cast<UTunaSweeperOptionRowWidget>(Menu->TitleGraphicsSettingsWidget->WidgetTree->FindWidget(TEXT("PresetOptionRow")));
 	TestTrue(TEXT("Compact preset selector is bound"), Preset && Preset->OnStepRequested.IsBound());
 	Menu->ShowMainMenu();
+	auto* Wind = Menu->TitleWindParticleOverlay.Get();
+	if (TestNotNull(TEXT("Title wind overlay"), Wind))
+	{
+		TestNotNull(TEXT("Cursor leaf mask loads"), Wind->LeafTexture.Get());
+		TestTrue(TEXT("Leaves do not intercept menu input"), Wind->GetVisibility() == ESlateVisibility::HitTestInvisible);
+		Wind->UpdateLeaves(FVector2f(.45f, .6f), .1f);
+		TestTrue(TEXT("Leaves start at the pointer"), !Wind->Leaves.IsEmpty() && Wind->Leaves[0].Origin.Equals(FVector2f(.45f, .6f)));
+		for (int32 Step = 0; Step < 180; ++Step)
+			Wind->UpdateLeaves(FVector2f(.55f, .5f), 1.f / 60.f);
+		TestTrue(TEXT("Leaf population remains bounded"), Wind->Leaves.Num() >= 10 && Wind->Leaves.Num() <= 24);
+		bool bWide = false, bSteep = false, bClockwise = false, bCounterClockwise = false;
+		for (const auto& Leaf : Wind->Leaves)
+		{
+			TestTrue(TEXT("Leaves drift up and right"), Leaf.Drift.X > 0 && Leaf.Drift.Y < 0);
+			bWide |= Leaf.Drift.X > -2.f * Leaf.Drift.Y;
+			bSteep |= -Leaf.Drift.Y > 2.f * Leaf.Drift.X;
+			bClockwise |= Leaf.RollRate > 0;
+			bCounterClockwise |= Leaf.RollRate < 0;
+		}
+		TestTrue(TEXT("Leaves fan out and tumble in both directions"), bWide && bSteep && bClockwise && bCounterClockwise);
+		Wind->UpdateLeaves({}, 4.f, false);
+		TestTrue(TEXT("Detached leaves expire"), Wind->Leaves.IsEmpty());
+	}
 	UWidget* Logo = Menu->FindIntroWidget(TEXT("LogoImage"));
 	auto Preview = [Menu](bool bRepeat = false)
 	{
