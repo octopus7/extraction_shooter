@@ -1,115 +1,83 @@
 {
   "passed": true,
-  "final_source_to_fbx_audit": {
+  "assets": {
     "Locomotive": {
-      "fbx_triangles": 11956,
-      "source_closed_outward_parts": 113,
-      "uv_corner_count": 35868,
-      "uv_mismatches": 0,
+      "triangles": 11956,
+      "bounds_cm": [
+        [
+          -450.0,
+          -110.0,
+          0.0
+        ],
+        [
+          450.0,
+          110.0,
+          278.37
+        ]
+      ],
+      "uv0_corners": 35868,
       "degenerate_uv_triangles": 0,
-      "uv_min": [
-        0.0021973,
-        0.0021973
-      ],
-      "uv_max": [
-        0.9978027,
-        0.9973145
-      ],
-      "collision_boxes": 5,
-      "bounds_min_cm": [
-        -450.0,
-        -110.0,
-        0.0
-      ],
-      "bounds_max_cm": [
-        450.0,
-        110.0,
-        278.37
-      ],
-      "rear_boarding_clear": true
+      "collision_hulls": 5,
+      "manifold": true
     },
     "Carriage": {
-      "fbx_triangles": 12372,
-      "source_closed_outward_parts": 113,
-      "uv_corner_count": 37116,
-      "uv_mismatches": 0,
+      "triangles": 12372,
+      "bounds_cm": [
+        [
+          -450.0,
+          -109.96,
+          0.0
+        ],
+        [
+          450.0,
+          109.96,
+          158.35
+        ]
+      ],
+      "uv0_corners": 37116,
       "degenerate_uv_triangles": 0,
-      "uv_min": [
-        0.0021973,
-        0.0021973
-      ],
-      "uv_max": [
-        0.9978027,
-        0.9973145
-      ],
-      "collision_boxes": 42,
-      "bounds_min_cm": [
-        -450.0,
-        -109.96,
-        0.0
-      ],
-      "bounds_max_cm": [
-        450.0,
-        109.96,
-        158.35
-      ],
-      "solid_seats": 16,
-      "central_clear_width_cm": 96.0,
-      "side_entrances_clear": true,
-      "side_entry_clear_radius_cm": 45.3
+      "collision_hulls": 42,
+      "manifold": true,
+      "seat_collision_clearance_cm": 96.0,
+      "seat_hits": 16
     },
     "CarriageRoof": {
-      "fbx_triangles": 3248,
-      "source_closed_outward_parts": 54,
-      "uv_corner_count": 9744,
-      "uv_mismatches": 0,
+      "triangles": 3248,
+      "bounds_cm": [
+        [
+          -449.96,
+          -110.0,
+          60.0
+        ],
+        [
+          449.96,
+          110.0,
+          279.98
+        ]
+      ],
+      "uv0_corners": 9744,
       "degenerate_uv_triangles": 0,
-      "uv_min": [
-        0.0021973,
-        0.0021973
-      ],
-      "uv_max": [
-        0.9978027,
-        0.9973145
-      ],
-      "collision_boxes": 0,
-      "bounds_min_cm": [
-        -449.96,
-        -110.0,
-        60.0
-      ],
-      "bounds_max_cm": [
-        449.96,
-        110.0,
-        279.98
-      ],
-      "ivory_frame_parts": 38
+      "collision_hulls": 0,
+      "manifold": true
     },
     "CarriageConnection": {
-      "fbx_triangles": 2228,
-      "source_closed_outward_parts": 47,
-      "uv_corner_count": 6684,
-      "uv_mismatches": 0,
+      "triangles": 2228,
+      "bounds_cm": [
+        [
+          -50.0,
+          -50.0,
+          -10.0
+        ],
+        [
+          50.0,
+          50.0,
+          90.0
+        ]
+      ],
+      "uv0_corners": 6684,
       "degenerate_uv_triangles": 0,
-      "uv_min": [
-        0.0021973,
-        0.0021973
-      ],
-      "uv_max": [
-        0.9978027,
-        0.9973145
-      ],
-      "collision_boxes": 0,
-      "bounds_min_cm": [
-        -50.0,
-        -50.0,
-        -10.0
-      ],
-      "bounds_max_cm": [
-        50.0,
-        50.0,
-        90.0
-      ]
+      "collision_hulls": 0,
+      "manifold": true
     }
   }
 }

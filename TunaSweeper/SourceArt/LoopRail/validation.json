@@ -5,6 +5,7 @@
   "up": "+Z",
   "floor_top_cm": 60,
   "aisle_width_cm": 90,
+  "seat_collision_clearance_cm": 96,
   "seat_count": 16,
   "seat_centres_cm": [
     [
@@ -77,12 +78,12 @@
   "assets": {
     "Locomotive": {
       "triangles": 11956,
-      "mesh_parts": 113,
+      "mesh_parts": 367,
       "collision_boxes": 5,
-      "uv_charts": 2174,
+      "uv_charts": 4172,
       "atlas_size": 2048,
-      "atlas_padded_occupancy": 0.95126,
-      "texels_per_cm": 0.9811,
+      "atlas_padded_occupancy": 0.9553,
+      "texels_per_cm": 0.6413,
       "bounds_cm": {
         "min": [
           -450.0,
@@ -104,12 +105,12 @@
     },
     "Carriage": {
       "triangles": 12372,
-      "mesh_parts": 113,
+      "mesh_parts": 413,
       "collision_boxes": 42,
-      "uv_charts": 3098,
+      "uv_charts": 4332,
       "atlas_size": 2048,
-      "atlas_padded_occupancy": 0.96634,
-      "texels_per_cm": 0.9727,
+      "atlas_padded_occupancy": 0.9425,
+      "texels_per_cm": 0.7573,
       "bounds_cm": {
         "min": [
           -450.0,
@@ -131,12 +132,12 @@
     },
     "CarriageRoof": {
       "triangles": 3248,
-      "mesh_parts": 54,
+      "mesh_parts": 120,
       "collision_boxes": 0,
-      "uv_charts": 526,
+      "uv_charts": 1224,
       "atlas_size": 2048,
-      "atlas_padded_occupancy": 0.85794,
-      "texels_per_cm": 1.725,
+      "atlas_padded_occupancy": 0.8539,
+      "texels_per_cm": 1.2141,
       "bounds_cm": {
         "min": [
           -449.96,
@@ -158,12 +159,12 @@
     },
     "CarriageConnection": {
       "triangles": 2228,
-      "mesh_parts": 47,
+      "mesh_parts": 113,
       "collision_boxes": 0,
-      "uv_charts": 290,
+      "uv_charts": 896,
       "atlas_size": 2048,
-      "atlas_padded_occupancy": 0.90643,
-      "texels_per_cm": 5.0247,
+      "atlas_padded_occupancy": 0.91,
+      "texels_per_cm": 5.1665,
       "bounds_cm": {
         "min": [
           -50.0,

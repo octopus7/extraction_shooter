@@ -1,156 +1,106 @@
 {
-  "engine": "5.7.4-51494982+++UE5+Release-5.7",
-  "verification": "Fresh-process package reload, RaidVillage Play In Editor, and D3D12 scene captures",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "verification": "Reloaded saved UE packages in a new process. Compared LOD0 UVs and positions with reimported FBX geometry. Verified package-relative import paths and MD5 against all 17 source files.",
   "meshes": [
     {
       "asset": "/LoopRail/Meshes/SM_Locomotive.SM_Locomotive",
       "triangles": 11956,
       "bounds_min_cm": [
-        -450,
-        -110,
-        0
+        -450.0,
+        -110.0,
+        0.0
       ],
       "bounds_max_cm": [
-        450,
-        110,
+        450.0,
+        110.0,
         278.37
       ],
       "collision_shapes": 5,
       "material": "/LoopRail/Materials/M_LocomotiveDetail.M_LocomotiveDetail",
-      "uv0_range": [
-        [
-          0.0022,
-          0.00269
-        ],
-        [
-          0.9978,
-          0.9978
-        ]
-      ],
       "material_slots": 1,
-      "uv_channels": 1,
-      "source_matches": true,
-      "geometry_uv_sha256": "167b8974485ea4605c79d9433b1a1e2c2437e45684758630b359ea7866eecaa3"
+      "section_cast_shadow": true,
+      "source_md5": "2252ce835f2a4d8535ff79427aa29fb8",
+      "uv_position_mismatches": 0
     },
     {
       "asset": "/LoopRail/Meshes/SM_Carriage.SM_Carriage",
       "triangles": 12372,
       "bounds_min_cm": [
-        -450,
+        -450.0,
         -109.96,
-        0
+        0.0
       ],
       "bounds_max_cm": [
-        450,
+        450.0,
         109.96,
         158.35
       ],
       "collision_shapes": 42,
       "material": "/LoopRail/Materials/M_CarriageDetail.M_CarriageDetail",
-      "uv0_range": [
-        [
-          0.0022,
-          0.00269
-        ],
-        [
-          0.9978,
-          0.9978
-        ]
-      ],
       "material_slots": 1,
-      "uv_channels": 1,
-      "source_matches": true,
-      "geometry_uv_sha256": "074122750dd3bcbea7b3b80dd282528e7cedccaaddd70fc8463f48e8e1c65ac6"
+      "section_cast_shadow": true,
+      "source_md5": "7668911591764f394f45462adcc24bef",
+      "uv_position_mismatches": 0
     },
     {
       "asset": "/LoopRail/Meshes/SM_CarriageRoof.SM_CarriageRoof",
       "triangles": 3248,
       "bounds_min_cm": [
         -449.96,
-        -110,
-        60
+        -110.0,
+        60.0
       ],
       "bounds_max_cm": [
         449.96,
-        110,
+        110.0,
         279.98
       ],
       "collision_shapes": 0,
       "material": "/LoopRail/Materials/M_CarriageRoofDetail.M_CarriageRoofDetail",
-      "uv0_range": [
-        [
-          0.0022,
-          0.00269
-        ],
-        [
-          0.9978,
-          0.9978
-        ]
-      ],
       "material_slots": 1,
-      "uv_channels": 1,
-      "source_matches": true,
-      "geometry_uv_sha256": "cc0130b330ea8625e3941525105c81ef9a31fac014a1aae69d17a137edabb19e"
+      "section_cast_shadow": true,
+      "source_md5": "6059442308870c2547400b46c812023d",
+      "uv_position_mismatches": 0
     },
     {
       "asset": "/LoopRail/Meshes/SM_CarriageConnection.SM_CarriageConnection",
       "triangles": 2228,
       "bounds_min_cm": [
-        -50,
-        -50,
-        -10
+        -50.0,
+        -50.0,
+        -10.0
       ],
       "bounds_max_cm": [
-        50,
-        50,
-        90
+        50.0,
+        50.0,
+        90.0
       ],
       "collision_shapes": 0,
       "material": "/LoopRail/Materials/M_CarriageConnectionDetail.M_CarriageConnectionDetail",
-      "uv0_range": [
-        [
-          0.0022,
-          0.00269
-        ],
-        [
-          0.9978,
-          0.9978
-        ]
-      ],
       "material_slots": 1,
-      "uv_channels": 1,
-      "source_matches": true,
-      "geometry_uv_sha256": "3721ba19e71c91bd5f0b4c7add790de30ff83c4980c4b41b64589b841a099d24"
+      "section_cast_shadow": true,
+      "source_md5": "83c88023a96df62080b53733584ba967",
+      "uv_position_mismatches": 0
     },
     {
       "asset": "/Game/MainRaid/Rail/SM_CarriageRoofReveal.SM_CarriageRoofReveal",
       "triangles": 3248,
       "bounds_min_cm": [
         -449.96,
-        -110,
-        60
+        -110.0,
+        60.0
       ],
       "bounds_max_cm": [
         449.96,
-        110,
+        110.0,
         279.98
       ],
       "collision_shapes": 0,
       "material": "/Game/MainRaid/Rail/M_CarriageRoofReveal.M_CarriageRoofReveal",
-      "uv0_range": [
-        [
-          0.0022,
-          0.00269
-        ],
-        [
-          0.9978,
-          0.9978
-        ]
-      ],
       "material_slots": 1,
-      "uv_channels": 1,
-      "source_matches": true,
-      "geometry_uv_sha256": "cc0130b330ea8625e3941525105c81ef9a31fac014a1aae69d17a137edabb19e"
+      "section_cast_shadow": false,
+      "source_md5": "6059442308870c2547400b46c812023d",
+      "uv_position_mismatches": 0
     }
   ],
   "texture_atlases": {
@@ -159,63 +109,53 @@
       2048,
       2048
     ],
-    "base_color": "sRGB / TC_Default",
-    "roughness_and_metallic": "linear / TC_Masks",
-    "filter": "Texture group default",
-    "provenance": "All 17 package-relative import paths resolve to SourceArt/LoopRail and all import MD5s match.",
-    "embedded_pixels": "All 12 UTexture2D source images independently exported by UE match their original PNGs at every decoded RGB8 pixel."
+    "base_color": "sRGB",
+    "roughness_and_metallic": "linear",
+    "source_md5": {
+      "T_Locomotive_BaseColor": "27dd63a5d7060fdb6506413442647562",
+      "T_Locomotive_Metallic": "fb20fa9b73c75f9b19b0f81b41fd3a31",
+      "T_Locomotive_Roughness": "662734c7b327ee3d316b7a5387d00f00",
+      "T_Carriage_BaseColor": "c66909776c71d7d0c8c7ee5faf392671",
+      "T_Carriage_Metallic": "7ec1ccc04c8f089ec3f98c779198e33a",
+      "T_Carriage_Roughness": "db7d8ea000374f19b3186456a5727573",
+      "T_CarriageRoof_BaseColor": "e9aa03fe3c8ef43693bee92de1316d77",
+      "T_CarriageRoof_Metallic": "e94115c31db0a9c24627f3ebe1481f3b",
+      "T_CarriageRoof_Roughness": "1eafa6f8835614487671a6ef208e3a31",
+      "T_CarriageConnection_BaseColor": "133a4e583818aef5da173f5506a2687e",
+      "T_CarriageConnection_Metallic": "03ce6eae62ddfda1cab3e3d606ff8672",
+      "T_CarriageConnection_Roughness": "4d8638d653c9c9ada71257d69d72a524"
+    }
   },
   "village_train": {
     "map": "/Game/MainRaid/RaidVillage",
-    "actor": "TS_Village_Train",
     "vehicles": 4,
-    "masked_upper_components": 3,
-    "opaque_body_components": 3,
-    "upper_collision": "NoCollision",
-    "lower_collision": "QueryAndPhysics"
+    "components": {
+      "SM_Carriage": 3,
+      "SM_CarriageConnection": 3,
+      "SM_CarriageRoofReveal": 3,
+      "SM_Locomotive": 1
+    },
+    "all_mesh_components_movable": true
   },
   "reveal_material": {
-    "asset": "/Game/MainRaid/Rail/M_CarriageRoofReveal.M_CarriageRoofReveal",
-    "blend": "Masked",
-    "collection": "/Game/Effects/MPC_OcclusionReveal",
-    "shared_mask_code_and_inputs_identical": true,
-    "opaque_lower_material": "/LoopRail/Materials/M_CarriageDetail.M_CarriageDetail"
+    "material": "/Game/MainRaid/Rail/M_CarriageRoofReveal.M_CarriageRoofReveal",
+    "section_cast_shadow": false
   },
   "gameplay": {
-    "map": "/Game/MainRaid/RaidVillage",
-    "pawn_class": "BP_TunaSweeperPlayerCharacter_C",
-    "controller_class": "TunaSweeperPlayerController",
-    "pie_reveal": "Moved pawn and mouse independently. Both valid flags, radii, and viewport-projected centers matched at both positions within three pixels.",
-    "seat_rays_hit": 16,
-    "seat_pan_above_floor_component_origin_cm": 52.4,
-    "passenger_capsule_diameter_cm": 68,
-    "central_aisle_and_both_side_entrances": "Simple collision sweeps clear.",
-    "intercar_walk": "In both directions across coach/coach and locomotive/coach connections while stopped and on a curve at 600 cm/s.",
-    "moving_passenger_full_lap_max_drift_cm": 0
+    "first_carriage_after_departure": {
+      "time_s": 1.376,
+      "distance_cm": 113.494,
+      "speed_cm_s": 165.063
+    }
   },
   "gpu_reveal_comparison": {
     "renderer": "D3D12",
-    "method": "Same map and camera. Compare each MPC circle to the upper mesh hidden as a reference. For both circles together, separate the two screen-space centers. Count a pixel when any RGB8 channel differs by more than 8.",
+    "method": "Same PIE camera and stopped train. Compare the closed roof to the player standing in the aisle. Count pixels with at least one RGB8 channel changing by more than 48.",
     "size_px": [
-      1200,
-      740
+      1920,
+      1080
     ],
-    "closed_to_player_changed_px": 68524,
-    "closed_to_cursor_changed_px": 68524,
-    "distinct_player_cursor_centres_changed_px": 116404,
-    "restored_different_px": 0,
-    "lower_only_player_different_px": 0,
-    "lower_only_cursor_different_px": 0,
-    "window_frame": {
-      "reference_upper_px": 2284,
-      "player_matches_hidden_upper": 0.98774,
-      "cursor_matches_hidden_upper": 0.98774
-    },
-    "roof": {
-      "reference_upper_px": 17432,
-      "player_matches_hidden_upper": 0.99134,
-      "cursor_matches_hidden_upper": 0.99134
-    }
+    "closed_to_player_changed_px": 256647
   },
   "automation": {
     "tests": [
@@ -223,19 +163,43 @@
       "LoopRail.Assets.NoProjectDependencies",
       "LoopRail.Assets.SavedPreviewMap",
       "LoopRail.Assets.VehicleBudgetAndAisle",
-      "LoopRail.Runtime.Connections.Rebuild",
-      "LoopRail.Runtime.Connections.Walking",
       "LoopRail.Runtime.ArrivalEstimate",
       "LoopRail.Runtime.BeginPlayRandomStart",
+      "LoopRail.Runtime.Connections.Rebuild",
+      "LoopRail.Runtime.Connections.Walking",
       "LoopRail.Runtime.MovingPassenger",
       "LoopRail.Runtime.ReplicatedDwell",
       "LoopRail.Runtime.StationsAndCrossings",
       "LoopRail.Visual.Blockout",
-      "TunaSweeper.Player.Camera.TrainRide"
+      "TunaSweeper.Player.Camera.TrainRide",
+      "TunaSweeper.Rail.TravelArrivalAndCancellation"
     ],
-    "passed": 13,
+    "passed": 14,
     "failed": 0,
-    "process_exit_code": 0
+    "warnings": [
+      "The offscreen Blockout test reported a virtual shadow map page pool overflow. No such warning appeared in the RaidVillage PIE captures.",
+      "Three runtime tests reported world cleanup without EndPlay. The isolated travel tests also logged absent test saves, a duplicate UI string key and an unavailable game viewport."
+    ],
+    "sessions": [
+      {
+        "groups": [
+          "LoopRail.Assets",
+          "LoopRail.Runtime"
+        ],
+        "passed": 11,
+        "process_exit_code": 0
+      },
+      {
+        "groups": [
+          "LoopRail.Visual",
+          "TunaSweeper.Player.Camera.TrainRide",
+          "TunaSweeper.Rail.TravelArrivalAndCancellation"
+        ],
+        "passed": 3,
+        "process_exit_code": 0
+      }
+    ],
+    "combined_run": "With all tests in one session UE exited twice during LoopRailPreview cleanup at the start of LoopRail.Visual.Blockout. Both crash stacks contained UnrealEditor-Water. The pass count above uses separate sessions."
   },
   "passed": true
 }
