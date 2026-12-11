@@ -1,0 +1,111 @@
+{
+  "mesh": "SM_BunkerWardrobe",
+  "size_cm": [
+    104,
+    60,
+    188
+  ],
+  "pivot_cm": [
+    0,
+    0,
+    0
+  ],
+  "front_blender": "-Y",
+  "axis_up": "Z",
+  "slots": [
+    "M_Wardrobe_Frame",
+    "M_Wardrobe_Doors",
+    "M_Wardrobe_Trim",
+    "M_Wardrobe_Recess",
+    "M_Wardrobe_Brass"
+  ],
+  "materials": {
+    "M_Wardrobe_Frame": {
+      "base_color_linear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "base_color_texture": "T_Wardrobe_Walnut.png",
+      "roughness": 0.64,
+      "metallic": 0
+    },
+    "M_Wardrobe_Doors": {
+      "base_color_linear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "base_color_texture": "T_Wardrobe_OrangeOak.png",
+      "roughness": 0.56,
+      "metallic": 0
+    },
+    "M_Wardrobe_Trim": {
+      "base_color_linear": [
+        0.6514056,
+        0.2874408,
+        0.0648033,
+        1
+      ],
+      "base_color_texture": null,
+      "roughness": 0.54,
+      "metallic": 0
+    },
+    "M_Wardrobe_Recess": {
+      "base_color_linear": [
+        0.0544803,
+        0.0193824,
+        0.012983,
+        1
+      ],
+      "base_color_texture": null,
+      "roughness": 0.76,
+      "metallic": 0
+    },
+    "M_Wardrobe_Brass": {
+      "base_color_linear": [
+        0.8069523,
+        0.4677838,
+        0.1195384,
+        1
+      ],
+      "base_color_texture": null,
+      "roughness": 0.3,
+      "metallic": 0.72
+    }
+  },
+  "packed_images": [
+    "T_Wardrobe_OrangeOak.png",
+    "T_Wardrobe_Walnut.png"
+  ],
+  "uv0": "Vertical grain on upright boards. Rails and cornice run with the board length. Base color images use sRGB. Use white tint for textured slots.",
+  "roundtrip": {
+    "editable_parts": 202,
+    "vertices": 24072,
+    "triangles": 47336,
+    "omitted_submicron_triangles": 0,
+    "bounds_cm": [
+      [
+        -52.0,
+        -29.99994,
+        0.0
+      ],
+      [
+        52.0,
+        30.0,
+        188.0
+      ]
+    ],
+    "size_cm": [
+      104.0,
+      59.99995,
+      188.0
+    ],
+    "uv_layers": 1,
+    "fbx_sha256": "13c13a040db3b1ac31bdfbdc400a01242ca927251c39046f0bbf3382fad55283",
+    "source_sha256": "89545c3d629aac4c4cb744c9613f70889988e5fa31728d8fc08f3bd5180f275b",
+    "degenerate_triangles": 0
+  }
+}

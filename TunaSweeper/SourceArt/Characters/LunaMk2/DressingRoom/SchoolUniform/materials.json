@@ -1,0 +1,155 @@
+{
+  "outfit": "SchoolUniform",
+  "materials": {
+    "M_Uniform_Navy": {
+      "base_color_linear": [
+        0.031896,
+        0.0368894,
+        0.0761854,
+        1.0
+      ],
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Plaid": {
+      "base_color_linear": [
+        0.16,
+        0.23,
+        0.27,
+        1.0
+      ],
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Ivory": {
+      "base_color_linear": [
+        1.0,
+        0.9130986,
+        0.8069522,
+        1.0
+      ],
+      "roughness": 0.69,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Braid": {
+      "base_color_linear": [
+        0.0802198,
+        0.0886556,
+        0.1529261,
+        1.0
+      ],
+      "roughness": 0.69,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Brass": {
+      "base_color_linear": [
+        0.7835378,
+        0.4019778,
+        0.0666259,
+        1.0
+      ],
+      "roughness": 0.34,
+      "metallic": 0.5,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Burgundy": {
+      "base_color_linear": [
+        0.3419144,
+        0.0343398,
+        0.0512695,
+        1.0
+      ],
+      "roughness": 0.6,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Oxblood": {
+      "base_color_linear": [
+        0.1247718,
+        0.0137021,
+        0.0331048,
+        1.0
+      ],
+      "roughness": 0.69,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Outsole": {
+      "base_color_linear": [
+        0.0295568,
+        0.021219,
+        0.031896,
+        1.0
+      ],
+      "roughness": 0.67,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Uniform_Leather": {
+      "base_color_linear": [
+        0.0822827,
+        0.0382044,
+        0.0356013,
+        1.0
+      ],
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Uniform_Navy",
+    "M_Uniform_Plaid",
+    "M_Uniform_Ivory",
+    "M_Uniform_Braid",
+    "M_Uniform_Brass",
+    "M_Uniform_Burgundy",
+    "M_Uniform_Oxblood",
+    "M_Uniform_Outsole",
+    "M_Uniform_Leather"
+  ]
+}

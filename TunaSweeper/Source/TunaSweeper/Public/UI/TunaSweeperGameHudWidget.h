@@ -33,7 +33,7 @@ class UTunaSweeperMapWidget;
 class UTunaSweeperMemoWidget;
 class UTunaSweeperQuestWidget;
 class UTunaSweeperResearchTreeWidget;
-class UTunaSweeperWardrobePanelWidget;
+class UWardrobeGPT63Astra;
 class UTunaSweeperQuestRewardLockerPanelWidget;
 class UTunaSweeperDebugArmoryPanelWidget;
 class UTunaSweeperReloadRingWidget;
@@ -262,7 +262,7 @@ protected:
 	TObjectPtr<UTunaSweeperResearchTreeWidget> ResearchPanelWidget;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UTunaSweeperWardrobePanelWidget> WardrobePanelWidget;
+	TObjectPtr<UWardrobeGPT63Astra> WardrobePanelWidget;
 	UPROPERTY(Transient)
 	TObjectPtr<UTunaSweeperQuestRewardLockerPanelWidget> QuestRewardLockerPanelWidget;
 

@@ -1,0 +1,41 @@
+{
+  "outfit": "SeaplanePilot",
+  "source_sha256": "f95788b7ddafca0e109e652f13a10f233c17757a6c94ce06b2f9af01cdb9d42f",
+  "bones": 130,
+  "garment_mesh_count": 69,
+  "checked_mesh_count": 69,
+  "sample_count": 39,
+  "frame_ranges": {
+    "AS_LunaMk2_Title_A": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_B": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_C": [
+      1.0,
+      91.0
+    ]
+  },
+  "minimum_review_edge_length_mm": 0.25,
+  "longest_relative_edge": {
+    "part": "SeaplanePilot_Gloves_r",
+    "clip": "A",
+    "frame": 41.0,
+    "ratio": 1.812132,
+    "rest_length_mm": 0.994
+  },
+  "shortest_relative_edge": {
+    "part": "SeaplanePilot_Gloves_r",
+    "clip": "C",
+    "frame": 38.5,
+    "ratio": 0.23888,
+    "rest_length_mm": 5.419
+  },
+  "palm_displacement_cm": 20.7625,
+  "stable_topology": true,
+  "finite_mesh_coordinates": true,
+  "fold_review": {}
+}

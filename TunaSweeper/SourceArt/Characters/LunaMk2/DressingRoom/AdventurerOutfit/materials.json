@@ -1,0 +1,155 @@
+{
+  "outfit": "AdventurerOutfit",
+  "materials": {
+    "M_Adv_Olive": {
+      "base_color_linear": [
+        0.4019778,
+        0.2158605,
+        0.0843762,
+        1.0
+      ],
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Ivory": {
+      "base_color_linear": [
+        0.8962694,
+        0.7379104,
+        0.5711249,
+        1.0
+      ],
+      "roughness": 0.77,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Parchment": {
+      "base_color_linear": [
+        0.6444797,
+        0.4072402,
+        0.2345506,
+        1.0
+      ],
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Leather": {
+      "base_color_linear": [
+        0.2050787,
+        0.0528606,
+        0.0193824,
+        1.0
+      ],
+      "roughness": 0.53,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Canvas": {
+      "base_color_linear": [
+        0.2269659,
+        0.1046165,
+        0.0395462,
+        1.0
+      ],
+      "roughness": 0.73,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_DarkLeather": {
+      "base_color_linear": [
+        0.0528606,
+        0.0168074,
+        0.0152085,
+        1.0
+      ],
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Brass": {
+      "base_color_linear": [
+        0.7835378,
+        0.3515326,
+        0.0761854,
+        1.0
+      ],
+      "roughness": 0.38,
+      "metallic": 0.56,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Twine": {
+      "base_color_linear": [
+        0.8148466,
+        0.3967552,
+        0.0886556,
+        1.0
+      ],
+      "roughness": 0.7,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Adv_Russet": {
+      "base_color_linear": [
+        0.4910209,
+        0.0648033,
+        0.021219,
+        1.0
+      ],
+      "roughness": 0.66,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Adv_Olive",
+    "M_Adv_Ivory",
+    "M_Adv_Parchment",
+    "M_Adv_Leather",
+    "M_Adv_Canvas",
+    "M_Adv_DarkLeather",
+    "M_Adv_Brass",
+    "M_Adv_Twine",
+    "M_Adv_Russet"
+  ]
+}

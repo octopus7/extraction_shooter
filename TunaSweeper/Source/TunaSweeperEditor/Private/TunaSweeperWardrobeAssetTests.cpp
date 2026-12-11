@@ -16,6 +16,7 @@
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "Interaction/TunaSweeperWardrobeActor.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -33,9 +34,14 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 		TEXT("/Game/Characters/Player/LunaMk2/Outfits/DA_LunaMk2_Outfits.DA_LunaMk2_Outfits"));
 	if (!TestNotNull(TEXT("Outfit catalog loads"), Catalog)) return false;
 	const FName ExpectedIds[] = {TEXT("Maid"), TEXT("SchoolUniform"), TEXT("MechanicOutfit"),
-		TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit")};
-	TestEqual(TEXT("All eight outfits are listed"), Catalog->Outfits.Num(), 8);
-	for (FName Id : ExpectedIds) TestNotNull(*Id.ToString(), Catalog->FindOutfit(Id));
+		TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit"),
+		TEXT("SeaplanePilot"), TEXT("StarWitch"), TEXT("DeepSeaDiver")};
+	if (!TestEqual(TEXT("All outfits are listed"), Catalog->Outfits.Num(), static_cast<int32>(UE_ARRAY_COUNT(ExpectedIds)))) return false;
+	for (int32 Index = 0; Index < Catalog->Outfits.Num(); ++Index)
+	{
+		TestEqual(TEXT("The catalog preserves wardrobe order"), Catalog->Outfits[Index].OutfitId, ExpectedIds[Index]);
+		TestNotNull(*ExpectedIds[Index].ToString(), Catalog->FindOutfit(ExpectedIds[Index]));
+	}
 	const auto* Raincoat = Catalog->FindOutfit(TEXT("Raincoat"));
 	if (TestNotNull(TEXT("Raincoat catalog entry exists"), Raincoat))
 	{
@@ -70,8 +76,8 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 		auto* Texture = Outfit.Thumbnail.LoadSynchronous();
 		if (TestNotNull(TEXT("Outfit has an imported UI image"), Texture))
 		{
-			TestEqual(TEXT("Imported image width"), Texture->Source.GetSizeX(), int64(1024));
-			TestEqual(TEXT("Imported image height"), Texture->Source.GetSizeY(), int64(1536));
+			TestEqual(TEXT("Imported garment icons are square"), Texture->Source.GetSizeX(), Texture->Source.GetSizeY());
+			TestTrue(TEXT("Garment icons retain high-resolution source art"), Texture->Source.GetSizeX() >= 1024);
 			TestEqual(TEXT("UI texture group"), Texture->LODGroup, TEXTUREGROUP_UI);
 			TestFalse(TEXT("Transparent alpha is retained"), Texture->CompressionNoAlpha);
 			TArray64<uint8> SourcePixels;
@@ -87,7 +93,6 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 				TestTrue(TEXT("Thumbnail retains both transparent background and visible subject"), bTransparent && bOpaque);
 			}
 		}
-		if (Outfit.OutfitId == TEXT("Maid")) continue;
 		for (USkeletalMesh* Mesh : {Outfit.BodyMesh.LoadSynchronous(), Outfit.ClothingMesh.LoadSynchronous()})
 		{
 			if (!TestNotNull(TEXT("Both the masked body and clothing are present"), Mesh)) continue;
@@ -125,35 +130,75 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("WardrobeMeshPreview")))
 	{
-		if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 		Wardrobe->SetActorHiddenInGame(true);
 		UClass* PlayerClass = LoadClass<ATunaSweeperTopDownCharacter>(nullptr,
 			TEXT("/Game/Characters/Player/BP_TunaSweeperPlayerCharacter.BP_TunaSweeperPlayerCharacter_C"));
 		if (!TestNotNull(TEXT("Actual player blueprint loads for render"), PlayerClass)) return false;
 		auto* Player = World->SpawnActor<ATunaSweeperTopDownCharacter>(PlayerClass);
-		auto* LightActor = World->SpawnActor<AActor>();
-		auto* Light = NewObject<UDirectionalLightComponent>(LightActor);
-		LightActor->SetRootComponent(Light); Light->SetIntensity(5.0f); Light->RegisterComponent();
-		Light->SetWorldRotation(FRotator(-35,-35,0));
+		if (!TestNotNull(TEXT("Player spawns for wardrobe capture"), Player)) return false;
+		// The test world has no environment lighting. Light the front and both sides of the player.
+		auto AddLight = [World](FRotator Rotation, float Intensity)
+		{
+			auto* Actor = World->SpawnActor<AActor>();
+			auto* Light = NewObject<UDirectionalLightComponent>(Actor);
+			Actor->SetRootComponent(Light);
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetWorldRotation(Rotation);
+			Light->SetIntensity(Intensity);
+			Light->SetCastShadows(false);
+			Light->RegisterComponent();
+		};
+		AddLight(FRotator(-32, 150, 0), 3.3f);
+		AddLight(FRotator(-12, -130, 0), 1.9f);
+		AddLight(FRotator(-30, 10, 0), 2.1f);
 		auto* CaptureActor = World->SpawnActor<AActor>();
 		auto* Capture = NewObject<USceneCaptureComponent2D>(CaptureActor);
 		CaptureActor->SetRootComponent(Capture); Capture->RegisterComponent();
 		Capture->bCaptureEveryFrame = false; Capture->bCaptureOnMovement = false;
 		Capture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
-		Capture->ProjectionType = ECameraProjectionMode::Orthographic; Capture->OrthoWidth = 190;
+		Capture->ProjectionType = ECameraProjectionMode::Orthographic; Capture->OrthoWidth = 152;
+		auto& Settings = Capture->PostProcessSettings;
+		Settings.bOverride_AutoExposureMethod = Settings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+		Settings.AutoExposureMethod = AEM_Manual;
+		Settings.AutoExposureApplyPhysicalCameraExposure = false;
+		Settings.bOverride_AutoExposureBias = true;
+		Settings.AutoExposureBias = 0.0f;
+		Settings.bOverride_FilmGrainIntensity = true;
+		Settings.FilmGrainIntensity = 0.0f;
 		auto* Target = NewObject<UTextureRenderTarget2D>();
 		Target->ClearColor = FLinearColor(0.12f,0.16f,0.2f); Target->InitAutoFormat(768,1024);
 		Capture->TextureTarget = Target;
-		Capture->SetWorldLocation(FVector(270,-370,120));
-		Capture->SetWorldRotation((FVector(0,0,5) - Capture->GetComponentLocation()).Rotation());
+		// Keep the same scale and framing for every outfit, including the tallest hat.
+		Capture->SetWorldLocation(FVector(460, 32, 37));
+		Capture->SetWorldRotation((FVector(0,0,6) - Capture->GetComponentLocation()).Rotation());
 		const FString Directory = FPaths::ProjectSavedDir() / TEXT("WardrobePreview");
 		IFileManager::Get().MakeDirectory(*Directory,true);
 		for (const FTunaSweeperOutfitDefinition& Outfit : Catalog->Outfits)
 		{
-			if (!Player->GetOutfitComponent()->ApplyOutfit(Outfit)) continue;
+			if (!TestTrue(*Outfit.OutfitId.ToString(), Player->GetOutfitComponent()->ApplyOutfit(Outfit))) continue;
 			Player->GetMesh()->TickAnimation(0.0f,false); Player->GetMesh()->RefreshBoneTransforms();
+			// Request the newly assigned materials before rendering the first frame of each outfit.
+			World->SendAllEndOfFrameUpdates();
+			UMaterialInterface::SubmitRemainingJobsForWorld(World);
+			if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+			for (USkeletalMeshComponent* Component : {Player->GetMesh(), Player->GetOutfitComponent()->GetClothingMesh()})
+			{
+				for (UMaterialInterface* Material : Component->GetMaterials())
+				{
+					if (!TestNotNull(TEXT("Runtime material"), Material)) continue;
+					Material->EnsureIsComplete();
+					TestTrue(*Material->GetName(), Material->IsComplete());
+				}
+			}
 			World->SendAllEndOfFrameUpdates(); FlushRenderingCommands(); Capture->CaptureScene(); FlushRenderingCommands();
-			TArray<FColor> Pixels; Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels);
+			TArray<FColor> Pixels;
+			if (!TestTrue(TEXT("Capture reads the complete render target"),
+				Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels) && Pixels.Num() == 768 * 1024)) return false;
+			// The empty test world renders black with slight dithering. Detect cropped hats and boots.
+			const auto AtBorder = [](FColor Pixel) { return Pixel.R + Pixel.G + Pixel.B > 40; };
+			TestFalse(FString::Printf(TEXT("%s fits the vertical frame"), *Outfit.OutfitId.ToString()),
+				MakeArrayView(Pixels).Left(768 * 8).ContainsByPredicate(AtBorder) ||
+				MakeArrayView(Pixels).Right(768 * 8).ContainsByPredicate(AtBorder));
 			TArray64<uint8> Png; FImageUtils::PNGCompressImageArray(768,1024,Pixels,Png);
 			TestTrue(TEXT("Runtime outfit preview writes"), FFileHelper::SaveArrayToFile(Png, *(Directory / (Outfit.OutfitId.ToString()+TEXT(".png")))));
 		}

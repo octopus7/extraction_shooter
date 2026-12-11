@@ -1,0 +1,91 @@
+{
+  "outfit": "BunnyPajamas",
+  "materials": {
+    "M_Bunny_Blush": {
+      "base_color_linear": [
+        0.9301109,
+        0.2704978,
+        0.3564001,
+        1.0
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Bunny_Ivory": {
+      "base_color_linear": [
+        1.0,
+        0.8796224,
+        0.6938717,
+        1.0
+      ],
+      "roughness": 0.95,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Bunny_Inner": {
+      "base_color_linear": [
+        0.7991027,
+        0.1620294,
+        0.2501583,
+        1.0
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Bunny_Cocoa": {
+      "base_color_linear": [
+        0.1195384,
+        0.043735,
+        0.0395462,
+        1.0
+      ],
+      "roughness": 0.83,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Bunny_Rib": {
+      "base_color_linear": [
+        0.6239604,
+        0.0998987,
+        0.1946178,
+        1.0
+      ],
+      "roughness": 0.89,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Bunny_Blush",
+    "M_Bunny_Ivory",
+    "M_Bunny_Inner",
+    "M_Bunny_Cocoa",
+    "M_Bunny_Rib"
+  ]
+}

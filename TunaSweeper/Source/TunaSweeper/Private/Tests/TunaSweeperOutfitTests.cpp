@@ -25,7 +25,8 @@ namespace TunaSweeperOutfitTests
 {
 constexpr auto Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 const FName ExpectedOutfitIds[] = {TEXT("Maid"), TEXT("SchoolUniform"), TEXT("MechanicOutfit"),
-    TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit")};
+    TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit"),
+    TEXT("SeaplanePilot"), TEXT("StarWitch"), TEXT("DeepSeaDiver")};
 struct FContextAccess : UGameInstance
 {
     static void Attach(UGameInstance* Instance, FWorldContext* Context)
@@ -90,7 +91,7 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Player owns outfit component"), Outfit)) return false;
     auto* Catalog = LoadObject<UTunaSweeperOutfitCatalog>(nullptr,
         TEXT("/Game/Characters/Player/LunaMk2/Outfits/DA_LunaMk2_Outfits.DA_LunaMk2_Outfits"));
-    if (!TestNotNull(TEXT("Authored eight-outfit catalog"), Catalog)) return false;
+    if (!TestNotNull(TEXT("Authored outfit catalog"), Catalog)) return false;
     auto* Body = Player->GetMesh();
     auto* OriginalBody = Body->GetSkeletalMeshAsset();
     auto* OriginalAnimClass = Body->GetAnimClass();
@@ -114,7 +115,6 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Catalog contains maid"), Maid)) return false;
     for (FName Id : TunaSweeperOutfitTests::ExpectedOutfitIds)
     {
-        if (Id == TEXT("Maid")) continue;
         const auto* Definition = Catalog->FindOutfit(Id);
         if (!TestNotNull(*Id.ToString(), Definition)) continue;
         if (!TestTrue(*FString::Printf(TEXT("%s applies"), *Id.ToString()), Outfit->ApplyOutfit(*Definition))) continue;
@@ -164,12 +164,18 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
             Body->SetAnimInstanceClass(OriginalAnimClass);
         }
         TestTrue(TEXT("Maid can be restored after every outfit"), Outfit->ApplyOutfit(*Maid));
-        TestEqual(TEXT("Original maid body returns"), Body->GetSkeletalMeshAsset(), OriginalBody);
-        TestFalse(TEXT("Maid hides additional clothing"), Outfit->GetClothingMesh()->IsVisible());
-        TestEqual(TEXT("Maid material count returns"), Body->GetNumMaterials(), OriginalMaterials.Num());
-        for (int32 Index = 0; Index < OriginalMaterials.Num(); ++Index)
-            TestEqual(TEXT("Original maid material returns"), Body->GetMaterial(Index), OriginalMaterials[Index]);
+        TestEqual(TEXT("Maid uses its authored body"), Body->GetSkeletalMeshAsset(), Maid->BodyMesh.Get());
+        TestEqual(TEXT("Maid uses its authored dress"), Outfit->GetClothingMesh()->GetSkeletalMeshAsset(), Maid->ClothingMesh.Get());
+        TestTrue(TEXT("Maid dress is visible"), Outfit->GetClothingMesh()->IsVisible());
     }
+    FTunaSweeperOutfitDefinition Recovery;
+    Recovery.OutfitId = TEXT("Maid");
+    if (!TestTrue(TEXT("Missing catalog can still restore the original appearance"), Outfit->ApplyOutfit(Recovery))) return false;
+    TestEqual(TEXT("Recovery restores the original body"), Body->GetSkeletalMeshAsset(), OriginalBody);
+    TestFalse(TEXT("Recovery hides the extra garment"), Outfit->GetClothingMesh()->IsVisible());
+    TestEqual(TEXT("Recovery restores the original material count"), Body->GetNumMaterials(), OriginalMaterials.Num());
+    for (int32 Index = 0; Index < OriginalMaterials.Num(); ++Index)
+        TestEqual(TEXT("Recovery restores each original material"), Body->GetMaterial(Index), OriginalMaterials[Index]);
     return true;
 }
 
@@ -205,12 +211,13 @@ bool FTunaSweeperOutfitSaveFailureTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Actual player blueprint"), PlayerClass)) return false;
     auto* Player = World->SpawnActor<ATunaSweeperTopDownCharacter>(PlayerClass);
     Controller->Possess(Player);
-    auto* OriginalBody = Player->GetMesh()->GetSkeletalMeshAsset();
     const auto* Definition = Game->GetOutfitCatalog() ? Game->GetOutfitCatalog()->FindOutfit(TEXT("Sportswear")) : nullptr;
     if (!TestNotNull(TEXT("Real sportswear definition"), Definition)) return false;
     TestTrue(TEXT("Requested assets are usable before save failure"), Player->GetOutfitComponent()->ApplyOutfit(*Definition));
     const auto* Maid = Game->GetOutfitCatalog()->FindOutfit(TEXT("Maid"));
     if (!Maid || !Player->GetOutfitComponent()->ApplyOutfit(*Maid)) return false;
+    auto* OriginalBody = Maid->BodyMesh.Get();
+    if (!TestNotNull(TEXT("Default catalog body is loaded"), OriginalBody)) return false;
     // A previously selected outfit can become locked when the temporary override is disabled.
     // The same-ID path would otherwise return success without reaching the failing-save guard.
     Game->bUnlockAllOutfitsOverride = false;
@@ -227,10 +234,20 @@ bool FTunaSweeperOutfitSaveFailureTest::RunTest(const FString&)
     TestFalse(TEXT("Failed save rejects equip"), Game->TryEquipOutfit(TEXT("Sportswear")));
     TestEqual(TEXT("Failed save restores selected ID"), Game->GetSelectedOutfitId(), FName(TEXT("Maid")));
     TestEqual(TEXT("Failed save restores the actual appearance"), Player->GetMesh()->GetSkeletalMeshAsset(), OriginalBody);
+    TestEqual(TEXT("Failed save restores the authored dress"), Player->GetOutfitComponent()->GetClothingMesh()->GetSkeletalMeshAsset(), Maid->ClothingMesh.Get());
     TestEqual(TEXT("Failed save never publishes the temporary selection"), Notifications, 0);
 
-    for (FName TargetId : {FName(TEXT("BunnyPajamas")), FName(TEXT("Raincoat")), FName(TEXT("SciFiSuit"))})
+    FTunaSweeperOutfitDefinition Recovery;
+    Recovery.OutfitId = TEXT("Maid");
+    if (!TestTrue(TEXT("Can use the emergency appearance"), Player->GetOutfitComponent()->ApplyOutfit(Recovery))) return false;
+    auto* EmergencyBody = Player->GetMesh()->GetSkeletalMeshAsset();
+    TestFalse(TEXT("Failed save rejects a swap from the emergency appearance"), Game->TryEquipOutfit(TEXT("Sportswear")));
+    TestEqual(TEXT("Rollback retains the actual emergency body"), Player->GetMesh()->GetSkeletalMeshAsset(), EmergencyBody);
+    TestNull(TEXT("Rollback to emergency appearance keeps the garment empty"), Player->GetOutfitComponent()->GetClothingMesh()->GetSkeletalMeshAsset());
+
+    for (FName TargetId : TunaSweeperOutfitTests::ExpectedOutfitIds)
     {
+        if (TargetId == TEXT("Sportswear")) continue;
         const auto* Target = Game->GetOutfitCatalog()->FindOutfit(TargetId);
         if (!TestNotNull(*TargetId.ToString(), Target)) return false;
         if (!TestTrue(TEXT("Target assets are usable before save failure"), Player->GetOutfitComponent()->ApplyOutfit(*Target))) return false;
@@ -246,7 +263,7 @@ bool FTunaSweeperOutfitSaveFailureTest::RunTest(const FString&)
         TestEqual(TEXT("Failed non-maid save never publishes the temporary selection"), Notifications, 0);
     }
 
-    for (FName TargetId : {FName(TEXT("Raincoat")), FName(TEXT("SciFiSuit"))})
+    for (FName TargetId : TunaSweeperOutfitTests::ExpectedOutfitIds)
     {
         Game->SelectedOutfitId = TargetId;
         TestTrue(*FString::Printf(TEXT("Restoring selected %s succeeds without changing the saved choice"), *TargetId.ToString()),
@@ -317,6 +334,16 @@ bool FTunaSweeperOutfitUnlockTest::RunTest(const FString&)
     TestTrue(TEXT("Sci-fi suit unlock commits to the global file"), Game->TryUnlockOutfit(TEXT("SciFiSuit")));
     TestTrue(TEXT("Sci-fi suit unlock is idempotent"), Game->TryUnlockOutfit(TEXT("SciFiSuit")));
     TestEqual(TEXT("The third distinct committed unlock notifies once"), Notifications, 3);
+    const FName AdditionalOutfits[] = {TEXT("SeaplanePilot"), TEXT("StarWitch"), TEXT("DeepSeaDiver")};
+    for (FName Id : AdditionalOutfits)
+    {
+        TestFalse(TEXT("New outfits start locked without the override"), Game->IsOutfitUnlocked(Id));
+        Game->bUnlockAllOutfitsOverride = true;
+        TestTrue(TEXT("Temporary override includes new outfits"), Game->IsOutfitUnlocked(Id));
+        Game->bUnlockAllOutfitsOverride = false;
+        TestFalse(TEXT("Previewing new outfits does not grant ownership"), Game->IsOutfitUnlocked(Id));
+        TestTrue(TEXT("New outfits unlock independently of the save slot"), Game->TryUnlockOutfit(Id));
+    }
     TestFalse(TEXT("Unknown unlock is rejected"), Game->TryUnlockOutfit(TEXT("Unknown")));
     Game->ResetRuntimeStateForSaveSlotSelection();
     TestTrue(TEXT("Save-slot reset preserves global unlocks"), Game->IsOutfitUnlocked(TEXT("Sportswear")));
@@ -330,6 +357,10 @@ bool FTunaSweeperOutfitUnlockTest::RunTest(const FString&)
     TestTrue(TEXT("A fresh game instance restores the committed unlock"), Restarted->IsOutfitUnlocked(TEXT("Sportswear")));
     TestTrue(TEXT("A fresh game instance restores raincoat ownership"), Restarted->IsOutfitUnlocked(TEXT("Raincoat")));
     TestTrue(TEXT("A fresh game instance restores sci-fi suit ownership"), Restarted->IsOutfitUnlocked(TEXT("SciFiSuit")));
+    for (FName Id : AdditionalOutfits)
+    {
+        TestTrue(TEXT("New outfits stay unlocked after a slot reset and restart"), Restarted->IsOutfitUnlocked(Id));
+    }
     TestFalse(TEXT("Temporary override did not persist other outfits"), Restarted->IsOutfitUnlocked(TEXT("BunnyPajamas")));
     auto* OtherAccount = NewObject<UTunaSweeperGameInstance>();
     OtherAccount->OutfitUnlockSavePath = FPaths::Combine(Directory, TEXT("OtherAccount.sav"));

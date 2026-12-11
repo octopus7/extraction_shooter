@@ -1,0 +1,107 @@
+{
+  "outfit": "Sportswear",
+  "materials": {
+    "M_Sportswear_Navy": {
+      "base_color_linear": [
+        0.0295568,
+        0.0368894,
+        0.1070231,
+        1.0
+      ],
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Sportswear_Rib": {
+      "base_color_linear": [
+        0.0159963,
+        0.021219,
+        0.0561285,
+        1.0
+      ],
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Sportswear_Ivory": {
+      "base_color_linear": [
+        1.0,
+        0.8713671,
+        0.6938717,
+        1.0
+      ],
+      "roughness": 0.65,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Sportswear_Rubber": {
+      "base_color_linear": [
+        0.5647115,
+        0.5972018,
+        0.6866853,
+        1.0
+      ],
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Sportswear_Orange": {
+      "base_color_linear": [
+        1.0,
+        0.1811642,
+        0.0103298,
+        1.0
+      ],
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Sportswear_Zipper": {
+      "base_color_linear": [
+        0.6866853,
+        0.1144354,
+        0.007499,
+        1.0
+      ],
+      "roughness": 0.36,
+      "metallic": 0.28,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Sportswear_Navy",
+    "M_Sportswear_Rib",
+    "M_Sportswear_Ivory",
+    "M_Sportswear_Rubber",
+    "M_Sportswear_Orange",
+    "M_Sportswear_Zipper"
+  ]
+}

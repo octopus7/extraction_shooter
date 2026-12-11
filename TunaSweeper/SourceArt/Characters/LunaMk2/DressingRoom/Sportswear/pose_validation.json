@@ -1,0 +1,41 @@
+{
+  "outfit": "Sportswear",
+  "source_sha256": "d352610bbdc76d66ee06e41f0cde0d77ecb5f12e85ca700bb44ad3da040e22c5",
+  "bones": 130,
+  "garment_mesh_count": 107,
+  "checked_mesh_count": 107,
+  "sample_count": 39,
+  "frame_ranges": {
+    "AS_LunaMk2_Title_A": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_B": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_C": [
+      1.0,
+      91.0
+    ]
+  },
+  "minimum_review_edge_length_mm": 0.25,
+  "longest_relative_edge": {
+    "part": "Sportswear_Joggers",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 2.350528,
+    "rest_length_mm": 1.163
+  },
+  "shortest_relative_edge": {
+    "part": "Sportswear_Sleeve_L",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 0.164362,
+    "rest_length_mm": 28.951
+  },
+  "palm_displacement_cm": 20.7625,
+  "stable_topology": true,
+  "finite_mesh_coordinates": true,
+  "fold_review": {}
+}

@@ -3,7 +3,8 @@
 bool TunaSweeperOutfits::IsSupportedOutfitId(FName OutfitId)
 {
     static const FName Ids[] = {TEXT("Maid"), TEXT("SchoolUniform"), TEXT("MechanicOutfit"),
-        TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit")};
+        TEXT("Sportswear"), TEXT("BunnyPajamas"), TEXT("AdventurerOutfit"), TEXT("Raincoat"), TEXT("SciFiSuit"),
+        TEXT("SeaplanePilot"), TEXT("StarWitch"), TEXT("DeepSeaDiver")};
     for (FName Id : Ids) if (OutfitId == Id) return true;
     return false;
 }

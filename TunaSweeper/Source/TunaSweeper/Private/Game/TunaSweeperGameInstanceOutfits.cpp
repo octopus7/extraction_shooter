@@ -3,6 +3,8 @@
 #include "Character/TunaSweeperOutfitCatalog.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Component/TunaSweeperOutfitComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "Game/TunaSweeperSafeSave.h"
 #include "GameFramework/PlayerController.h"
@@ -63,10 +65,15 @@ bool UTunaSweeperGameInstance::TryEquipOutfit(FName OutfitId)
 
     // Roll back the visible appearance as well as the saved selection if the verified save fails.
     const FName PreviousId = SelectedOutfitId;
-    const FName PreviousAppliedId = Component->GetAppliedOutfitId();
     FTunaSweeperOutfitDefinition PreviousAppearance;
-    PreviousAppearance.OutfitId = TEXT("Maid");
-    if (const auto* Previous = Catalog->FindOutfit(PreviousAppliedId)) PreviousAppearance = *Previous;
+    PreviousAppearance.OutfitId = Component->GetAppliedOutfitId();
+    // The authored maid and the emergency original share an ID. Restore the pair that was on screen.
+    const auto* Garment = Component->GetClothingMesh();
+    if (Garment && Garment->GetSkeletalMeshAsset())
+    {
+        PreviousAppearance.BodyMesh = Character->GetMesh()->GetSkeletalMeshAsset();
+        PreviousAppearance.ClothingMesh = Garment->GetSkeletalMeshAsset();
+    }
     if (!Component->ApplyOutfit(*Definition)) return false;
     if (OutfitId == PreviousId) return true;
     SelectedOutfitId = OutfitId;

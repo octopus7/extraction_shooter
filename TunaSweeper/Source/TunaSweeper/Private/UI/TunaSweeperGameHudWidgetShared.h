@@ -50,7 +50,7 @@
 #include "UI/TunaSweeperQuestWidget.h"
 #include "UI/TunaSweeperReloadRingWidget.h"
 #include "UI/TunaSweeperResearchWidgets.h"
-#include "UI/TunaSweeperWardrobePanelWidget.h"
+#include "UI/Astra/WardrobeGPT63Astra.h"
 #include "UI/TunaSweeperQuestRewardLockerPanelWidget.h"
 #include "UI/TunaSweeperDebugArmoryPanelWidget.h"
 #include "UI/TunaSweeperShopSellPanelWidget.h"

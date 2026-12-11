@@ -1035,8 +1035,12 @@ void UTunaSweeperGameHudWidget::EnsureWardrobePanelWidget()
 	{
 		return;
 	}
-	WardrobePanelWidget = CreateWidget<UTunaSweeperWardrobePanelWidget>(
-		GetOwningPlayer(), UTunaSweeperWardrobePanelWidget::StaticClass());
+	const auto WardrobeClass = UWardrobeGPT63Astra::LoadWidgetClass();
+	if (!WardrobeClass)
+	{
+		return;
+	}
+	WardrobePanelWidget = CreateWidget<UWardrobeGPT63Astra>(GetOwningPlayer(), WardrobeClass);
 	if (!WardrobePanelWidget)
 	{
 		return;

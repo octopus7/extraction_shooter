@@ -1,13 +1,17 @@
-# Wardrobe UI verification
+# 기지 드레스룸 UI
 
-`Previews/` contains actual Slate renders of the wardrobe panel in Korean, English, and Japanese. The panel uses the existing native transparent 1024 × 1536 images in `SourceArt/Characters/LunaMk2/UIPreviews/Images/` through `/Game/UI/Wardrobe/T_UIOutfit_<ID>`.
+[한국어](DressingRoom/Korean.png) · [영어 울트라와이드](DressingRoom/English_Ultrawide.png) · [일본어 소형 화면](DressingRoom/Japanese_Small.png) · [러시아어 소형 화면](DressingRoom/Russian_Small.png)
 
-The wardrobe now uses the full viewport, without a framed window, preview panel, or card backplates. A full-screen translucent scrim separates the controls from the game. The list and preview share available width, and the portrait grows into available height while preserving its 2:3 aspect.
+`DressingRoom/T_Wardrobe_DressingRoom.png`는 전체 화면 배경 원본이다. 왼쪽 4열 3행에 옷 아이콘과 이름을 배치하고, 선택과 착용 상태를 구분한다. 오른쪽은 기지의 침대와 옷장이 있는 배경만 보인다. [기지에 놓인 실제 옷장](../../Environment/Wardrobe/OrangeOak/UE_Bedside.png)은 별도 정적 메시다.
 
-The automation suite renders the actual HUD Canvas attachment at 960 × 540, 1280 × 720, 1920 × 1080, and 2560 × 1080 in Korean, English, and Japanese. It checks viewport coverage, the eighth card, selected preview, action bounds, locked/equipped states, unlock/language refresh, rejected apply feedback, and reopening after failure. `validation.json` records the original six-outfit run; `raincoat_validation.json` records the seven-outfit verification. No asset generator or startup regeneration is retained.
+## 원본과 편집
 
-`Previews/Raincoat_Korean.png`, `Raincoat_English.png`, and `Raincoat_Japanese_Small.png` show the raincoat selection. The earlier `Wardrobe_*` images retain the initial six-outfit layout.
+- [옷 아이콘 11종](DressingRoom/Garments/)은 각 의상의 UE 또는 Blender 모델 캡처와 콘셉트 시트를 참고해 내장 이미지 생성 도구로 그린 투명 RGBA PNG다. [생성 지시문](DressingRoom/Garments/prompts.json)에 참고 파일과 제작 조건을 기록했다.
+- 재임포트 원본은 `DressingRoom/Garments/T_UIOutfit_<ID>.png`이며 대상은 `/Game/UI/Wardrobe/T_UIOutfit_<ID>`다. [캐릭터 쪽 원본](../../Characters/LunaMk2/DressingRoom/README.md)에 남은 같은 이름의 전신 일러스트는 참고용이다.
+- `/Game/UI/Wardrobe/WBP_Wardrobe_GPT63Astra`와 `WBP_OutfitCard_GPT63Astra`의 디자이너에서 위젯 트리와 배치를 편집할 수 있다. [조작·저장·해금 안내](../../../../Docs/wardrobe_system.md)
 
-`scifi_suit_validation.json` records the eight-outfit full-screen result: 14 automation tests passed after generator cleanup, followed by a successful UI recheck after fixing localized name wrapping. `Previews/SciFiSuit_Fullscreen_Korean.png`, `SciFiSuit_Fullscreen_English_Ultrawide.png`, and `SciFiSuit_Fullscreen_Japanese_Small.png` show the final layout.
+## 검증
 
-Run the editor automation prefix `TunaSweeper.Wardrobe+TunaSweeper.Outfits+TunaSweeper.Save`. Add `-WardrobeUIPreview` with an active rendering backend to produce fresh captures under `Saved/WardrobePreview/Panel_<language>_<width>x<height>_SciFiSuit.png`.
+UE 5.8 자동 검사 `TunaSweeper.Wardrobe+TunaSweeper.Outfits+TunaSweeper.Save`에 `-WardrobeUIPreview`를 추가하면 `Saved/WardrobePreview/Panel_<언어>_<해상도>_Garments.png`에 캡처가 저장된다. 렌더링이 활성화된 상태에서 실행한다. [검증 결과](DressingRoom/validation.json)는 6개 언어와 960 × 540, 1280 × 720, 1920 × 1080, 2560 × 1080 화면을 포함한다.
+
+`Previews/`와 이 폴더 최상위의 JSON들은 이전 의상과 화면의 검증 이력이다.

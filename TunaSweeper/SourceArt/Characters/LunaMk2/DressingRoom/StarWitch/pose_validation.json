@@ -1,0 +1,41 @@
+{
+  "outfit": "StarWitch",
+  "source_sha256": "d2118c50b64d6838b1aa99bd0d1f5039bb810ac0ac089964b02f25751751c6fc",
+  "bones": 130,
+  "garment_mesh_count": 423,
+  "checked_mesh_count": 423,
+  "sample_count": 39,
+  "frame_ranges": {
+    "AS_LunaMk2_Title_A": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_B": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_C": [
+      1.0,
+      91.0
+    ]
+  },
+  "minimum_review_edge_length_mm": 0.25,
+  "longest_relative_edge": {
+    "part": "Gathered sleeve l",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 1.865723,
+    "rest_length_mm": 7.357
+  },
+  "shortest_relative_edge": {
+    "part": "Gathered sleeve l",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 0.37776,
+    "rest_length_mm": 12.323
+  },
+  "palm_displacement_cm": 20.7625,
+  "stable_topology": true,
+  "finite_mesh_coordinates": true,
+  "fold_review": {}
+}

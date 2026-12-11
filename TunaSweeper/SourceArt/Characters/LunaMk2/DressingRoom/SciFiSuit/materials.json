@@ -1,0 +1,123 @@
+{
+  "outfit": "SciFiSuit",
+  "materials": {
+    "M_SciFi_Joint": {
+      "base_color_linear": [
+        0.0221739,
+        0.0231534,
+        0.0451862,
+        1.0
+      ],
+      "roughness": 0.69,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_SciFi_White": {
+      "base_color_linear": [
+        0.8549926,
+        0.8796224,
+        0.9559733,
+        1.0
+      ],
+      "roughness": 0.39,
+      "metallic": 0.21,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_SciFi_Cyan": {
+      "base_color_linear": [
+        0.0544803,
+        0.8307699,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.24,
+      "metallic": 0.22,
+      "emissive_linear": [
+        0.07,
+        1.7,
+        2.4000001
+      ]
+    },
+    "M_SciFi_Pearl": {
+      "base_color_linear": [
+        0.5149177,
+        0.5088813,
+        0.6172066,
+        1.0
+      ],
+      "roughness": 0.46,
+      "metallic": 0.26,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_SciFi_Pink": {
+      "base_color_linear": [
+        1.0,
+        0.3915725,
+        0.5711249,
+        1.0
+      ],
+      "roughness": 0.32,
+      "metallic": 0.25,
+      "emissive_linear": [
+        0.39,
+        0.07,
+        0.13
+      ]
+    },
+    "M_SciFi_Metal": {
+      "base_color_linear": [
+        0.1022417,
+        0.0975873,
+        0.1499598,
+        1.0
+      ],
+      "roughness": 0.37,
+      "metallic": 0.52,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_SciFi_Opal": {
+      "base_color_linear": [
+        1.0,
+        0.9130986,
+        0.8796224,
+        1.0
+      ],
+      "roughness": 0.4,
+      "metallic": 0.14,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_SciFi_Joint",
+    "M_SciFi_White",
+    "M_SciFi_Cyan",
+    "M_SciFi_Pearl",
+    "M_SciFi_Pink",
+    "M_SciFi_Metal",
+    "M_SciFi_Opal"
+  ]
+}

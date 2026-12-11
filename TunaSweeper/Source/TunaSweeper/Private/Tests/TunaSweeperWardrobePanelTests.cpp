@@ -1,5 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "UI/TunaSweeperWardrobePanelWidget.h"
+#include "UI/Astra/WardrobeGPT63Astra.h"
 #include "UI/TunaSweeperGameHudWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -76,7 +76,7 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	auto* HudCanvas = Hud->WidgetTree->ConstructWidget<UCanvasPanel>();
 	Hud->WidgetTree->RootWidget = HudCanvas;
 	Hud->EnsureWardrobePanelWidget();
-	TStrongObjectPtr<UTunaSweeperWardrobePanelWidget> Panel(Hud->WardrobePanelWidget.Get());
+	TStrongObjectPtr<UWardrobeGPT63Astra> Panel(Hud->WardrobePanelWidget.Get());
 	if (!TestNotNull(TEXT("HUD creates wardrobe screen"), Panel.Get())) return false;
 	Panel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	Panel->TakeWidget();
@@ -86,32 +86,41 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	Panel->ForceLayoutPrepass();
 	auto* Grid = Cast<UUniformGridPanel>(Panel->WidgetTree->FindWidget(TEXT("WardrobeOutfitGrid")));
 	auto* Equip = Cast<UButton>(Panel->WidgetTree->FindWidget(TEXT("WardrobeEquipButton")));
-	auto* Preview = Cast<UImage>(Panel->WidgetTree->FindWidget(TEXT("WardrobePreviewImage")));
+	auto* SelectedName = Cast<UTextBlock>(Panel->WidgetTree->FindWidget(TEXT("WardrobeSelectedName")));
 	auto* Status = Cast<UTextBlock>(Panel->WidgetTree->FindWidget(TEXT("WardrobeStatus")));
 	if (!TestNotNull(TEXT("Grid exists"), Grid) || !TestNotNull(TEXT("Equip button exists"), Equip) ||
-		!TestNotNull(TEXT("Preview exists"), Preview) || !TestNotNull(TEXT("Status exists"), Status)) return false;
-	if (!TestEqual(TEXT("All eight cards are available"), Grid->GetChildrenCount(), 8)) return false;
+		!TestNotNull(TEXT("Selected name exists"), SelectedName) || !TestNotNull(TEXT("Status exists"), Status)) return false;
+	for (const TCHAR* Name : {TEXT("WardrobeModelFit"), TEXT("WardrobePreviewImage"), TEXT("WardrobeFootShadow"),
+		TEXT("WardrobePreviewTitleFit"), TEXT("WardrobePreviewTitle")})
+	{
+		TestNull(FString::Printf(TEXT("No worn preview widget remains (%s)"), Name), Panel->WidgetTree->FindWidget(Name));
+	}
+	if (!TestEqual(TEXT("All eleven cards are available"), Grid->GetChildrenCount(), 11)) return false;
 	auto* ListScroll = Cast<UScrollBox>(Grid->GetParent());
 	if (!TestNotNull(TEXT("The complete outfit grid is scrollable"), ListScroll)) return false;
-	auto* RaincoatCard = Cast<UTunaSweeperOutfitCardWidget>(Grid->GetChildAt(6));
+	auto* Room = Cast<UImage>(Panel->WidgetTree->FindWidget(TEXT("WardrobeBackground")));
+	TestTrue(TEXT("Dressing room artwork is set in the Widget Blueprint"), Room && Room->GetBrush().GetResourceObject() &&
+		Room->GetBrush().GetResourceObject()->GetFName() == TEXT("T_Wardrobe_DressingRoom"));
+	auto* RaincoatCard = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(6));
 	if (!TestNotNull(TEXT("Seventh raincoat card exists"), RaincoatCard)) return false;
 	auto* RaincoatSlot = Cast<UUniformGridSlot>(RaincoatCard->Slot);
 	if (!TestNotNull(TEXT("Raincoat has a grid slot"), RaincoatSlot)) return false;
-	TestEqual(TEXT("Raincoat starts the third row"), RaincoatSlot->GetRow(), 2);
+	TestEqual(TEXT("Raincoat is in the second row"), RaincoatSlot->GetRow(), 1);
+	TestEqual(TEXT("Raincoat is in the third column"), RaincoatSlot->GetColumn(), 2);
 	RaincoatCard->TakeWidget();
 	auto* RaincoatButton = Cast<UButton>(RaincoatCard->WidgetTree->FindWidget(TEXT("OutfitCardButton")));
 	if (!TestNotNull(TEXT("Raincoat is selectable"), RaincoatButton)) return false;
-	auto* SciFiSuitCard = Cast<UTunaSweeperOutfitCardWidget>(Grid->GetChildAt(7));
+	auto* SciFiSuitCard = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(7));
 	if (!TestNotNull(TEXT("Eighth sci-fi suit card exists"), SciFiSuitCard)) return false;
 	auto* SciFiSuitSlot = Cast<UUniformGridSlot>(SciFiSuitCard->Slot);
 	if (!TestNotNull(TEXT("Sci-fi suit has a grid slot"), SciFiSuitSlot)) return false;
-	TestEqual(TEXT("Sci-fi suit shares the third row"), SciFiSuitSlot->GetRow(), 2);
-	TestEqual(TEXT("Sci-fi suit uses the second column"), SciFiSuitSlot->GetColumn(), 1);
+	TestEqual(TEXT("Sci-fi suit shares the second row"), SciFiSuitSlot->GetRow(), 1);
+	TestEqual(TEXT("Sci-fi suit uses the fourth column"), SciFiSuitSlot->GetColumn(), 3);
 	SciFiSuitCard->TakeWidget();
 	auto* SciFiSuitButton = Cast<UButton>(SciFiSuitCard->WidgetTree->FindWidget(TEXT("OutfitCardButton")));
 	if (!TestNotNull(TEXT("Sci-fi suit is selectable"), SciFiSuitButton)) return false;
 	TestFalse(TEXT("Current outfit cannot be redundantly equipped"), Equip->GetIsEnabled());
-	auto* SchoolCard = Cast<UTunaSweeperOutfitCardWidget>(Grid->GetChildAt(1));
+	auto* SchoolCard = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(1));
 	if (!TestNotNull(TEXT("School card exists"), SchoolCard)) return false;
 	SchoolCard->TakeWidget();
 	auto* CardButton = Cast<UButton>(SchoolCard->WidgetTree->FindWidget(TEXT("OutfitCardButton")));
@@ -119,11 +128,11 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	CardButton->OnClicked.Broadcast();
 	TestTrue(TEXT("Different unlocked outfit enables equip"), Equip->GetIsEnabled());
 	TestEqual(TEXT("Selection preserves card widgets and keyboard focus targets"), Grid->GetChildAt(1), static_cast<UWidget*>(SchoolCard));
-	TestTrue(TEXT("Preview displays selected school texture"), Preview->GetBrush().GetResourceObject() &&
-		Preview->GetBrush().GetResourceObject()->GetName() == TEXT("T_UIOutfit_SchoolUniform"));
+	TestEqual(TEXT("School selection updates the outfit name"), SelectedName->GetText().ToString(),
+		Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.school_uniform"), FText::GetEmpty()).ToString());
 	Game->bUnlockAllOutfitsOverride = false;
 	Game->OnOutfitUnlocksChanged.Broadcast();
-	TestFalse(TEXT("Locked preview cannot be equipped"), Equip->GetIsEnabled());
+	TestFalse(TEXT("Locked selection cannot be equipped"), Equip->GetIsEnabled());
 	TestTrue(TEXT("Locked state has localized explanation"), !Status->GetText().IsEmpty());
 	Game->UnlockedOutfitIds.Add(TEXT("SchoolUniform"));
 	Game->OnOutfitUnlocksChanged.Broadcast();
@@ -139,11 +148,11 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	Panel->RefreshWardrobe();
 	RaincoatButton->OnClicked.Broadcast();
 	TestTrue(TEXT("Seventh outfit enables equip"), Equip->GetIsEnabled());
-	TestTrue(TEXT("Raincoat selection displays its own thumbnail"), Preview->GetBrush().GetResourceObject() &&
-		Preview->GetBrush().GetResourceObject()->GetName() == TEXT("T_UIOutfit_Raincoat"));
+	TestEqual(TEXT("Raincoat selection updates the outfit name"), SelectedName->GetText().ToString(),
+		Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.raincoat"), FText::GetEmpty()).ToString());
 	Game->bUnlockAllOutfitsOverride = false;
 	Game->OnOutfitUnlocksChanged.Broadcast();
-	TestFalse(TEXT("An unowned raincoat stays previewable but cannot be equipped"), Equip->GetIsEnabled());
+	TestFalse(TEXT("An unowned raincoat cannot be equipped"), Equip->GetIsEnabled());
 	Game->UnlockedOutfitIds.Add(TEXT("Raincoat"));
 	Game->OnOutfitUnlocksChanged.Broadcast();
 	TestTrue(TEXT("Raincoat unlock enables equip without reopening"), Equip->GetIsEnabled());
@@ -151,17 +160,53 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	Panel->RefreshWardrobe();
 	SciFiSuitButton->OnClicked.Broadcast();
 	TestTrue(TEXT("Eighth outfit enables equip"), Equip->GetIsEnabled());
-	TestTrue(TEXT("Sci-fi suit selection displays its own thumbnail"), Preview->GetBrush().GetResourceObject() &&
-		Preview->GetBrush().GetResourceObject()->GetName() == TEXT("T_UIOutfit_SciFiSuit"));
+	TestEqual(TEXT("Sci-fi suit selection updates the outfit name"), SelectedName->GetText().ToString(),
+		Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.scifi_suit"), FText::GetEmpty()).ToString());
+	// WidgetTree stops at nested user widgets. Outfit textures belong inside the individual cards only.
+	Panel->WidgetTree->ForEachWidget([this](UWidget* Widget)
+	{
+		const auto* Image = Cast<UImage>(Widget);
+		const UObject* Texture = Image ? Image->GetBrush().GetResourceObject() : nullptr;
+		TestFalse(TEXT("No duplicate outfit illustration outside the grid cards"),
+			Texture && Texture->GetName().StartsWith(TEXT("T_UIOutfit_")));
+	});
 	Game->bUnlockAllOutfitsOverride = false;
 	Game->OnOutfitUnlocksChanged.Broadcast();
-	TestFalse(TEXT("An unowned sci-fi suit stays previewable but cannot be equipped"), Equip->GetIsEnabled());
+	TestFalse(TEXT("An unowned sci-fi suit cannot be equipped"), Equip->GetIsEnabled());
 	Game->UnlockedOutfitIds.Add(TEXT("SciFiSuit"));
 	Game->OnOutfitUnlocksChanged.Broadcast();
 	TestTrue(TEXT("Sci-fi suit unlock enables equip without reopening"), Equip->GetIsEnabled());
 	Game->bUnlockAllOutfitsOverride = true;
+	Panel->RefreshWardrobe();
+	const FName ThirdRow[] = {TEXT("SeaplanePilot"), TEXT("StarWitch"), TEXT("DeepSeaDiver")};
+	const FName ThirdRowKeys[] = {TEXT("ui.wardrobe.outfit.seaplane_pilot"), TEXT("ui.wardrobe.outfit.star_witch"),
+		TEXT("ui.wardrobe.outfit.deep_sea_diver")};
+	for (int32 Column = 0; Column < UE_ARRAY_COUNT(ThirdRow); ++Column)
+	{
+		auto* Card = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(8 + Column));
+		if (!TestNotNull(TEXT("Third row has a card"), Card)) return false;
+		auto* Slot = Cast<UUniformGridSlot>(Card->Slot);
+		if (!TestNotNull(TEXT("Third row has a grid slot"), Slot)) return false;
+		TestEqual(TEXT("New outfits are in row three"), Slot->GetRow(), 2);
+		TestEqual(TEXT("New outfits follow concept order"), Slot->GetColumn(), Column);
+		TestEqual(TEXT("Card shows the intended outfit"), Card->GetOutfitId(), ThirdRow[Column]);
+		Card->TakeWidget();
+		auto* Button = Card->WidgetTree->FindWidget<UButton>(TEXT("OutfitCardButton"));
+		if (!TestNotNull(TEXT("Third row is selectable"), Button)) return false;
+		Button->OnClicked.Broadcast();
+		TestTrue(TEXT("New outfit can be equipped with the override"), Equip->GetIsEnabled());
+		TestEqual(TEXT("Selected outfit uses its own name"), SelectedName->GetText().ToString(),
+			Game->ResolveLocalizedText(ThirdRowKeys[Column], FText::GetEmpty()).ToString());
+		Game->bUnlockAllOutfitsOverride = false;
+		Game->OnOutfitUnlocksChanged.Broadcast();
+		TestFalse(TEXT("Without the override, unowned outfits cannot be equipped"), Equip->GetIsEnabled());
+		Game->bUnlockAllOutfitsOverride = true;
+		Game->OnOutfitUnlocksChanged.Broadcast();
+	}
+	auto* DiverCard = CastChecked<UOutfitCardGPT63Astra>(Grid->GetChildAt(10));
 	for (const ETunaSweeperItemTextLanguage Language : {
-		ETunaSweeperItemTextLanguage::Korean, ETunaSweeperItemTextLanguage::English, ETunaSweeperItemTextLanguage::Japanese})
+		ETunaSweeperItemTextLanguage::Korean, ETunaSweeperItemTextLanguage::English, ETunaSweeperItemTextLanguage::Japanese,
+		ETunaSweeperItemTextLanguage::SimplifiedChinese, ETunaSweeperItemTextLanguage::TraditionalChinese, ETunaSweeperItemTextLanguage::Russian})
 	{
 		Game->SetCurrentTextLanguage(Language,false);
 		auto* Title = Cast<UTextBlock>(Panel->WidgetTree->FindWidget(TEXT("WardrobeTitle")));
@@ -169,21 +214,38 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 			Game->ResolveLocalizedText(TEXT("ui.wardrobe.title"),FText::GetEmpty()).ToString());
 		for (int32 Index=0; Index<Grid->GetChildrenCount(); ++Index)
 		{
-			auto* Card = Cast<UTunaSweeperOutfitCardWidget>(Grid->GetChildAt(Index));
+			auto* Card = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(Index));
+			if (!TestNotNull(TEXT("Every slot has an outfit card"), Card)) return false;
 			Card->TakeWidget();
 			auto* Name = Cast<UTextBlock>(Card->WidgetTree->FindWidget(TEXT("OutfitCardName")));
 			TestTrue(TEXT("Every outfit name is translated"), Name && !Name->GetText().IsEmpty());
+			auto* Icon = Card->WidgetTree->FindWidget<UImage>(TEXT("OutfitCardPortrait"));
+			const UObject* Texture = Icon ? Icon->GetBrush().GetResourceObject() : nullptr;
+			if (!TestTrue(TEXT("Each garment card displays its own icon"), Texture &&
+				Icon->GetVisibility() == ESlateVisibility::HitTestInvisible &&
+				Texture->GetName() == FString(TEXT("T_UIOutfit_")) + Card->GetOutfitId().ToString())) return false;
+			auto* IconSlot = Cast<UCanvasPanelSlot>(Icon->Slot);
+			TestTrue(TEXT("Each icon has a square slot in the editable card"), IconSlot &&
+				IconSlot->GetSize().X > 0 && IconSlot->GetSize().X == IconSlot->GetSize().Y);
+			auto* Selection = Cast<UImage>(Card->WidgetTree->FindWidget(TEXT("OutfitCardSelection")));
+			TestTrue(TEXT("Only the selected outfit is highlighted"), Selection &&
+				Selection->GetVisibility() == (Card == DiverCard ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden));
+			if (Index >= 8 && Name)
+			{
+				TestEqual(TEXT("Third row names resolve in every supported language"), Name->GetText().ToString(),
+					Game->ResolveLocalizedText(ThirdRowKeys[Index - 8], FText::GetEmpty()).ToString());
+			}
 		}
 		auto* RaincoatName = Cast<UTextBlock>(RaincoatCard->WidgetTree->FindWidget(TEXT("OutfitCardName")));
 		if (!TestNotNull(TEXT("Raincoat name label exists"), RaincoatName)) return false;
-		const TCHAR* ExpectedRaincoatName = Language == ETunaSweeperItemTextLanguage::Korean ? TEXT("우의")
-			: Language == ETunaSweeperItemTextLanguage::Japanese ? TEXT("レインコート") : TEXT("Raincoat");
-		TestEqual(TEXT("Raincoat label resolves in each supported language"), RaincoatName->GetText().ToString(), FString(ExpectedRaincoatName));
+		TestEqual(TEXT("Raincoat label resolves in each supported language"), RaincoatName->GetText().ToString(),
+			Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.raincoat"), FText::GetEmpty()).ToString());
 		auto* SciFiSuitName = Cast<UTextBlock>(SciFiSuitCard->WidgetTree->FindWidget(TEXT("OutfitCardName")));
 		if (!TestNotNull(TEXT("Sci-fi suit name label exists"), SciFiSuitName)) return false;
-		const TCHAR* ExpectedSciFiSuitName = Language == ETunaSweeperItemTextLanguage::Korean ? TEXT("SF 슈트")
-			: Language == ETunaSweeperItemTextLanguage::Japanese ? TEXT("SFスーツ") : TEXT("Sci-Fi Suit");
-		TestEqual(TEXT("Sci-fi suit label resolves in each supported language"), SciFiSuitName->GetText().ToString(), FString(ExpectedSciFiSuitName));
+		TestEqual(TEXT("Sci-fi suit label resolves in each supported language"), SciFiSuitName->GetText().ToString(),
+			Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.scifi_suit"), FText::GetEmpty()).ToString());
+		TestEqual(TEXT("The selected name follows language changes"), SelectedName->GetText().ToString(),
+			Game->ResolveLocalizedText(ThirdRowKeys[2], FText::GetEmpty()).ToString());
 		if (FParse::Param(FCommandLine::Get(), TEXT("WardrobeUIPreview")))
 		{
 #if WITH_EDITOR
@@ -191,59 +253,61 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 #endif
 			const FString Directory = FPaths::ProjectSavedDir() / TEXT("WardrobePreview");
 			IFileManager::Get().MakeDirectory(*Directory,true);
-			FWidgetRenderer Renderer(false);
+			FWidgetRenderer Renderer(true);
 			for (FIntPoint Size : {FIntPoint(1280,720), FIntPoint(1920,1080), FIntPoint(2560,1080), FIntPoint(960,540)})
 			{
 				ListScroll->SetScrollOffset(0.0f);
-				// ScaleBox normalizes its layout on the frame following a geometry change.
-				UTextureRenderTarget2D* Target = nullptr;
-				for (int32 Frame = 0; Frame < 3; ++Frame)
-					Target = Renderer.DrawWidget(Slate,FVector2D(Size.X,Size.Y));
+				// Slate handles gamma. Reuse a linear target for the ScaleBox layout passes.
+				const FVector2D DrawSize(Size.X, Size.Y);
+				auto* Target = FWidgetRenderer::CreateTargetFor(DrawSize, TF_Bilinear, false);
 				if (!TestNotNull(TEXT("Panel render target exists"),Target)) return false;
+				for (int32 Frame = 0; Frame < 3; ++Frame)
+					Renderer.DrawWidget(Target, Slate, DrawSize, 0.f);
 				const FVector2D PanelSize = Panel->GetCachedGeometry().GetAbsoluteSize();
 				TestTrue(TEXT("Wardrobe fills both dimensions of the viewport"),
 					FMath::IsNearlyEqual(PanelSize.X, static_cast<double>(Size.X), 1.0) &&
 					FMath::IsNearlyEqual(PanelSize.Y, static_cast<double>(Size.Y), 1.0));
 				TestTrue(TEXT("Wardrobe begins at the viewport origin"), Panel->GetCachedGeometry().GetAbsolutePosition().IsNearlyZero(1.0));
-				ListScroll->ScrollWidgetIntoView(SciFiSuitCard, false, EDescendantScrollDestination::IntoView, 5.0f);
-				for (int32 Frame = 0; Frame < 3; ++Frame)
-					Target = Renderer.DrawWidget(Slate,FVector2D(Size.X,Size.Y));
 				const FGeometry& ScrollGeometry = ListScroll->GetCachedGeometry();
-				const FGeometry& CardGeometry = SciFiSuitCard->GetCachedGeometry();
-				const FVector2D CardTop = ScrollGeometry.AbsoluteToLocal(CardGeometry.GetAbsolutePosition());
-				const FVector2D CardBottom = ScrollGeometry.AbsoluteToLocal(CardGeometry.LocalToAbsolute(CardGeometry.GetLocalSize()));
-				TestTrue(TEXT("The whole eighth card fits inside the scroll viewport"),
-					CardTop.Y >= -1.0f && CardBottom.Y <= ScrollGeometry.GetLocalSize().Y + 1.0f);
-				const FVector2D PreviewSize = Preview->GetCachedGeometry().GetAbsoluteSize();
-				TestTrue(TEXT("The selected sci-fi suit portrait keeps its 2:3 aspect"),
-					PreviewSize.Y > 0.0 && FMath::IsNearlyEqual(PreviewSize.X / PreviewSize.Y, 2.0 / 3.0, 0.001));
-				TestTrue(TEXT("The full-body preview expands on large screens"), Size.Y < 1080 || PreviewSize.Y > 650.0);
 				for (int32 Index = 0; Index < Grid->GetChildrenCount(); ++Index)
 				{
-					auto* Card = Cast<UTunaSweeperOutfitCardWidget>(Grid->GetChildAt(Index));
+					auto* Card = Cast<UOutfitCardGPT63Astra>(Grid->GetChildAt(Index));
+					auto* Icon = Card->WidgetTree->FindWidget<UImage>(TEXT("OutfitCardPortrait"));
+					const FGeometry& CardGeometry = Card->GetCachedGeometry();
+					const FVector2D CardTop = ScrollGeometry.AbsoluteToLocal(CardGeometry.GetAbsolutePosition());
+					const FVector2D CardBottom = ScrollGeometry.AbsoluteToLocal(CardGeometry.LocalToAbsolute(CardGeometry.GetLocalSize()));
+					TestTrue(TEXT("The entire collection is visible without scrolling"),
+						CardTop.Y >= -1.0f && CardBottom.Y <= ScrollGeometry.GetLocalSize().Y + 1.0f);
+					const FGeometry& IconGeometry = Icon->GetCachedGeometry();
+					const FVector2D IconSize = IconGeometry.GetAbsoluteSize();
+					TestTrue(TEXT("Every garment renders as a square"), IconSize.X > 0 && FMath::IsNearlyEqual(IconSize.X, IconSize.Y, 1.0));
+					const FVector2D IconBottom = IconGeometry.LocalToAbsolute(IconGeometry.GetLocalSize());
+					TestTrue(TEXT("The right side of the room stays clear of clothing icons"), IconBottom.X <= Size.X * .60);
 					auto* Label = Cast<UTextBlock>(Card->WidgetTree->FindWidget(TEXT("OutfitCardName")));
 					TestTrue(TEXT("Localized outfit names fit their own card width"), Label &&
 						Label->GetDesiredSize().X <= Card->GetCachedGeometry().GetLocalSize().X + 1.0f);
+					TestTrue(TEXT("Outfit labels sit below their garment"), Label &&
+						IconBottom.Y <= Label->GetCachedGeometry().GetAbsolutePosition().Y + 1.0);
 				}
-				for (UWidget* Control : {static_cast<UWidget*>(Preview), static_cast<UWidget*>(Equip),
+				for (UWidget* Control : {static_cast<UWidget*>(SelectedName), static_cast<UWidget*>(Equip),
 					Panel->WidgetTree->FindWidget(TEXT("WardrobeCloseButton"))})
 				{
 					if (!TestNotNull(TEXT("Fullscreen control exists"), Control)) return false;
 					const FGeometry& Geometry = Control->GetCachedGeometry();
 					const FVector2D Top = Geometry.GetAbsolutePosition();
 					const FVector2D Bottom = Geometry.LocalToAbsolute(Geometry.GetLocalSize());
-					TestTrue(TEXT("Preview and actions remain inside the viewport"), Top.X >= -1 && Top.Y >= -1 &&
+					TestTrue(TEXT("Selected name and actions remain inside the viewport"), Top.X >= -1 && Top.Y >= -1 &&
 						Bottom.X <= Size.X + 1 && Bottom.Y <= Size.Y + 1);
 				}
-				SciFiSuitButton->OnClicked.Broadcast();
-				TestTrue(TEXT("Scrolled sci-fi suit remains equipable"), Equip->GetIsEnabled());
-				Target = Renderer.DrawWidget(Slate,FVector2D(Size.X,Size.Y));
+				DiverCard->WidgetTree->FindWidget<UButton>(TEXT("OutfitCardButton"))->OnClicked.Broadcast();
+				TestTrue(TEXT("The last outfit remains equipable"), Equip->GetIsEnabled());
+				Renderer.DrawWidget(Target, Slate, DrawSize, 0.f);
 				FlushRenderingCommands();
 				TArray<FColor> Pixels; FReadSurfaceDataFlags ReadFlags; ReadFlags.SetLinearToGamma(false);
 				Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels,ReadFlags);
 				TArray64<uint8> Png; FImageUtils::PNGCompressImageArray(Size.X,Size.Y,Pixels,Png);
 				TestTrue(TEXT("Panel preview writes"),FFileHelper::SaveArrayToFile(Png,
-					*(Directory/FString::Printf(TEXT("Panel_%d_%dx%d_SciFiSuit.png"),static_cast<int32>(Language),Size.X,Size.Y))));
+					*(Directory/FString::Printf(TEXT("Panel_%d_%dx%d_Garments.png"),static_cast<int32>(Language),Size.X,Size.Y))));
 			}
 		}
 	}

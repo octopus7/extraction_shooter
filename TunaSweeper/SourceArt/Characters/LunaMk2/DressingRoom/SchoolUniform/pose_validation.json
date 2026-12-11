@@ -1,0 +1,41 @@
+{
+  "outfit": "SchoolUniform",
+  "source_sha256": "e754a0789a741a571bb4827735dbf0a32ef1f051c111543a09df5dbfcaebe35d",
+  "bones": 130,
+  "garment_mesh_count": 60,
+  "checked_mesh_count": 60,
+  "sample_count": 39,
+  "frame_ranges": {
+    "AS_LunaMk2_Title_A": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_B": [
+      1.0,
+      121.0
+    ],
+    "AS_LunaMk2_Title_C": [
+      1.0,
+      91.0
+    ]
+  },
+  "minimum_review_edge_length_mm": 0.25,
+  "longest_relative_edge": {
+    "part": "Uniform_Blazer_Sleeve_L",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 1.552305,
+    "rest_length_mm": 10.248
+  },
+  "shortest_relative_edge": {
+    "part": "Uniform_Blazer_Sleeve_L",
+    "clip": "B",
+    "frame": 1.0,
+    "ratio": 0.257835,
+    "rest_length_mm": 27.23
+  },
+  "palm_displacement_cm": 20.7625,
+  "stable_topology": true,
+  "finite_mesh_coordinates": true,
+  "fold_review": {}
+}

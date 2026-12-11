@@ -1,0 +1,219 @@
+{
+  "outfit": "DeepSeaDiver",
+  "materials": {
+    "M_Diver_Leather": {
+      "base_color_linear": [
+        0.1912017,
+        0.0822827,
+        0.0466651,
+        1.0
+      ],
+      "roughness": 0.57,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_SeaGreen": {
+      "base_color_linear": [
+        0.06301,
+        0.1559265,
+        0.1412633,
+        1.0
+      ],
+      "roughness": 0.77,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_QuiltSeam": {
+      "base_color_linear": [
+        0.028426,
+        0.0742136,
+        0.0684782,
+        1.0
+      ],
+      "roughness": 0.84,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Canvas": {
+      "base_color_linear": [
+        0.9386857,
+        0.7011019,
+        0.4910209,
+        1.0
+      ],
+      "roughness": 0.75,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Harness": {
+      "base_color_linear": [
+        0.0865005,
+        0.0382044,
+        0.028426,
+        1.0
+      ],
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_AgedBrass": {
+      "base_color_linear": [
+        0.6375968,
+        0.2622507,
+        0.0703601,
+        1.0
+      ],
+      "roughness": 0.38,
+      "metallic": 0.55,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_PolishedBrass": {
+      "base_color_linear": [
+        0.9911021,
+        0.5520114,
+        0.1356333,
+        1.0
+      ],
+      "roughness": 0.31,
+      "metallic": 0.66,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Porcelain": {
+      "base_color_linear": [
+        1.0,
+        0.8631572,
+        0.7011019,
+        1.0
+      ],
+      "roughness": 0.63,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Copper": {
+      "base_color_linear": [
+        0.4677838,
+        0.1384316,
+        0.0544803,
+        1.0
+      ],
+      "roughness": 0.42,
+      "metallic": 0.51,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Seal": {
+      "base_color_linear": [
+        0.012983,
+        0.0144438,
+        0.0241576,
+        1.0
+      ],
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Hose": {
+      "base_color_linear": [
+        0.0331048,
+        0.0273209,
+        0.0356013,
+        1.0
+      ],
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_SignalOrange": {
+      "base_color_linear": [
+        0.7758222,
+        0.1682694,
+        0.031896,
+        1.0
+      ],
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Diver_Verdigris": {
+      "base_color_linear": [
+        0.0561285,
+        0.2158605,
+        0.2195262,
+        1.0
+      ],
+      "roughness": 0.52,
+      "metallic": 0.45,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Diver_Leather",
+    "M_Diver_SeaGreen",
+    "M_Diver_QuiltSeam",
+    "M_Diver_Canvas",
+    "M_Diver_Harness",
+    "M_Diver_AgedBrass",
+    "M_Diver_PolishedBrass",
+    "M_Diver_Porcelain",
+    "M_Diver_Copper",
+    "M_Diver_Seal",
+    "M_Diver_Hose",
+    "M_Diver_SignalOrange",
+    "M_Diver_Verdigris"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "outfit": "SchoolUniform",
+  "blender": "5.2.0 LTS",
+  "source_sha256": "e754a0789a741a571bb4827735dbf0a32ef1f051c111543a09df5dbfcaebe35d",
+  "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+  "bone_count": 130,
+  "meshes": {
+    "Base": {
+      "materials": [
+        "M_Luna_001",
+        "M_Luna"
+      ],
+      "vertices": 4141,
+      "triangles": 7782,
+      "bounds_m": [
+        [
+          -0.31353819370269775,
+          -0.16031506657600403,
+          0.8252642154693604
+        ],
+        [
+          0.31353819370269775,
+          0.17100200057029724,
+          1.4644783735275269
+        ]
+      ],
+      "evaluated_parts": [
+        "SKM_Luna.Eye_UniformBase",
+        "SKM_Luna.Head_UniformBase",
+        "SKM_Luna.SideTail_UniformBase",
+        "SKM_LunaMk2_UniformBase",
+        "SKM_Luna.Crown"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 24,
+      "reprojected_uv_triangles": 0,
+      "sha256": "de11654907c0a5fd14e9e905e0bd603dad0c05e8d77061b128263e9ae58b412a",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 7.450580596923828e-08,
+      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_weight_sum_error": 4.3888576328754425e-08,
+      "maximum_influences": 7,
+      "uv_layers": 1,
+      "degenerate_triangles": 0
+    },
+    "Clothing": {
+      "materials": [
+        "M_Uniform_Navy",
+        "M_Uniform_Plaid",
+        "M_Uniform_Ivory",
+        "M_Uniform_Braid",
+        "M_Uniform_Brass",
+        "M_Uniform_Burgundy",
+        "M_Uniform_Oxblood",
+        "M_Uniform_Outsole",
+        "M_Uniform_Leather"
+      ],
+      "vertices": 26798,
+      "triangles": 53424,
+      "bounds_m": [
+        [
+          -0.2625890076160431,
+          -0.15966202318668365,
+          -0.005000006873160601
+        ],
+        [
+          0.2625334858894348,
+          0.14157910645008087,
+          1.1770827770233154
+        ]
+      ],
+      "evaluated_parts": [
+        "Uniform_Blazer_Sleeve_L",
+        "Uniform_Blazer_Sleeve_R",
+        "Uniform_Shirt_StandCollar",
+        "Uniform_Pleated_Plaid_Skirt",
+        "Turnback cuff L",
+        "Cuff braid L 0",
+        "Cuff braid L 1",
+        "Cuff tack L rim",
+        "Cuff tack L",
+        "Turnback cuff R",
+        "Cuff braid R 0",
+        "Cuff braid R 1",
+        "Cuff tack R rim",
+        "Cuff tack R",
+        "Princess seam jacket",
+        "Piped front darts",
+        "Angled patch pocket",
+        "Pocket ivory welt",
+        "Pocket folded flap",
+        "Piped front darts.001",
+        "Angled patch pocket.001",
+        "Pocket ivory welt.001",
+        "Pocket folded flap.001",
+        "Jacket front facing",
+        "Brass blazer button rim",
+        "Brass blazer button",
+        "Brass blazer button rim.001",
+        "Brass blazer button.001",
+        "Brass blazer button rim.002",
+        "Brass blazer button.002",
+        "Sailor flap",
+        "Sailor braid",
+        "Sailor braid.001",
+        "Sailor flap.001",
+        "Sailor braid.002",
+        "Sailor braid.003",
+        "Sailor neckline",
+        "Academy ribbon folded loop",
+        "Academy ribbon pinch",
+        "Academy ribbon drop",
+        "Academy ribbon folded loop.001",
+        "Academy ribbon pinch.001",
+        "Academy ribbon drop.001",
+        "Academy ribbon centre",
+        "Stocking_R",
+        "Stacked sole_R",
+        "Stitched welt_R",
+        "Penny loafer_R",
+        "Shoe opening_R",
+        "Apron toe piping_R",
+        "Instep band_R",
+        "Penny strap inset_R",
+        "Stocking_L",
+        "Stacked sole_L",
+        "Stitched welt_L",
+        "Penny loafer_L",
+        "Shoe opening_L",
+        "Apron toe piping_L",
+        "Instep band_L",
+        "Penny strap inset_L"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 0,
+      "reprojected_uv_triangles": 2384,
+      "sha256": "c048b5f6cafdc04558dc11d1bc868709345a5df42daa883ca863cd1f46f2332e",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 1.1920928955078125e-07,
+      "minimum_triangle_area_m2": 6.215061248373165e-10,
+      "maximum_weight_sum_error": 3.91155481338501e-08,
+      "maximum_influences": 4,
+      "uv_layers": 1,
+      "degenerate_triangles": 0
+    }
+  },
+  "passed": true
+}

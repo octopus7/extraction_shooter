@@ -1,0 +1,203 @@
+{
+  "outfit": "StarWitch",
+  "materials": {
+    "M_StarWitch_Midnight": {
+      "base_color_linear": [
+        0.0331048,
+        0.0193824,
+        0.0528606,
+        1.0
+      ],
+      "roughness": 0.81,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Lining": {
+      "base_color_linear": [
+        0.1651322,
+        0.093059,
+        0.3005438,
+        1.0
+      ],
+      "roughness": 0.84,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Starlight": {
+      "base_color_linear": [
+        1.0,
+        0.6307572,
+        0.2269659,
+        1.0
+      ],
+      "roughness": 0.44,
+      "metallic": 0.13,
+      "emissive_linear": [
+        0.28,
+        0.176612,
+        0.0635504
+      ]
+    },
+    "M_StarWitch_Lilac": {
+      "base_color_linear": [
+        0.5028865,
+        0.3049873,
+        0.5840784,
+        1.0
+      ],
+      "roughness": 0.52,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Brass": {
+      "base_color_linear": [
+        0.7991027,
+        0.381326,
+        0.0742136,
+        1.0
+      ],
+      "roughness": 0.31,
+      "metallic": 0.52,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Lavender": {
+      "base_color_linear": [
+        0.3662526,
+        0.2874408,
+        0.5775805,
+        1.0
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Indigo": {
+      "base_color_linear": [
+        0.0666259,
+        0.0368894,
+        0.1119324,
+        1.0
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Chiffon": {
+      "base_color_linear": [
+        0.8879231,
+        0.7011019,
+        0.8307699,
+        1.0
+      ],
+      "roughness": 0.84,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Boots": {
+      "base_color_linear": [
+        0.0684782,
+        0.0307134,
+        0.0595112,
+        1.0
+      ],
+      "roughness": 0.36,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Leather": {
+      "base_color_linear": [
+        0.1912017,
+        0.0742136,
+        0.0612461,
+        1.0
+      ],
+      "roughness": 0.51,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Sole": {
+      "base_color_linear": [
+        0.031896,
+        0.0168074,
+        0.0241576,
+        1.0
+      ],
+      "roughness": 0.69,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_StarWitch_Stockings": {
+      "base_color_linear": [
+        0.0822827,
+        0.0423114,
+        0.0998987,
+        1.0
+      ],
+      "roughness": 0.85,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_StarWitch_Midnight",
+    "M_StarWitch_Lining",
+    "M_StarWitch_Starlight",
+    "M_StarWitch_Lilac",
+    "M_StarWitch_Brass",
+    "M_StarWitch_Lavender",
+    "M_StarWitch_Indigo",
+    "M_StarWitch_Chiffon",
+    "M_StarWitch_Boots",
+    "M_StarWitch_Leather",
+    "M_StarWitch_Sole",
+    "M_StarWitch_Stockings"
+  ]
+}

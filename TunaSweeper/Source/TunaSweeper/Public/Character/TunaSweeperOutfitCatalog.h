@@ -27,7 +27,7 @@ struct TUNASWEEPER_API FTunaSweeperOutfitDefinition
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outfit")
     TSoftObjectPtr<UTexture2D> Thumbnail;
 
-    /** Maid uses the player's original cached body and skirt. */
+    /** Each outfit supplies a masked body and matching garment on the player skeleton. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outfit")
     TSoftObjectPtr<USkeletalMesh> BodyMesh;
 

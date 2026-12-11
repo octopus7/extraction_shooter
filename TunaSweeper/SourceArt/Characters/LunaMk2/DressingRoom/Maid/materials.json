@@ -1,0 +1,171 @@
+{
+  "outfit": "Maid",
+  "materials": {
+    "M_Maid_Lace": {
+      "base_color_linear": [
+        1.0,
+        0.9301109,
+        0.838799,
+        1.0
+      ],
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Charcoal": {
+      "base_color_linear": [
+        0.043735,
+        0.0331048,
+        0.0544803,
+        1.0
+      ],
+      "roughness": 0.77,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Cream": {
+      "base_color_linear": [
+        1.0,
+        0.8879231,
+        0.7156935,
+        1.0
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Biscuit": {
+      "base_color_linear": [
+        0.7083758,
+        0.5520114,
+        0.3712377,
+        1.0
+      ],
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Velvet": {
+      "base_color_linear": [
+        0.021219,
+        0.0168074,
+        0.028426,
+        1.0
+      ],
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Brass": {
+      "base_color_linear": [
+        0.8549926,
+        0.4286905,
+        0.06301,
+        1.0
+      ],
+      "roughness": 0.29,
+      "metallic": 0.58,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Pumpkin": {
+      "base_color_linear": [
+        0.9130986,
+        0.3662526,
+        0.0185002,
+        1.0
+      ],
+      "roughness": 0.53,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Amber": {
+      "base_color_linear": [
+        0.3967552,
+        0.0843762,
+        0.0069954,
+        1.0
+      ],
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Caramel": {
+      "base_color_linear": [
+        0.7912979,
+        0.3185468,
+        0.0703601,
+        1.0
+      ],
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Maid_Patent": {
+      "base_color_linear": [
+        0.0382044,
+        0.0241576,
+        0.0343398,
+        1.0
+      ],
+      "roughness": 0.25,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Maid_Lace",
+    "M_Maid_Charcoal",
+    "M_Maid_Cream",
+    "M_Maid_Biscuit",
+    "M_Maid_Velvet",
+    "M_Maid_Brass",
+    "M_Maid_Pumpkin",
+    "M_Maid_Amber",
+    "M_Maid_Caramel",
+    "M_Maid_Patent"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "outfit": "Maid",
+  "blender": "5.2.0 LTS",
+  "source_sha256": "7d6f11393c31344a6b238ff8dd3de9402799622e8088e03dc1f1230be6e982be",
+  "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+  "bone_count": 130,
+  "meshes": {
+    "Base": {
+      "materials": [
+        "M_Luna_001",
+        "M_Luna"
+      ],
+      "vertices": 4322,
+      "triangles": 8247,
+      "bounds_m": [
+        [
+          -0.31353819370269775,
+          -0.16031506657600403,
+          0.8252642154693604
+        ],
+        [
+          0.31353819370269775,
+          0.17100200057029724,
+          1.5054049491882324
+        ]
+      ],
+      "evaluated_parts": [
+        "SKM_Luna.Eye_UniformBase",
+        "SKM_Luna.Head_UniformBase",
+        "SKM_Luna.SideTail_UniformBase",
+        "SKM_LunaMk2_MaidBase"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 24,
+      "reprojected_uv_triangles": 0,
+      "sha256": "5d89baff396471d9d64a89a3faf8ebdd650d73a4e82b5c1a840deb0ca9b0586e",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 1.1920928955078125e-07,
+      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_weight_sum_error": 4.3888576328754425e-08,
+      "maximum_influences": 7,
+      "uv_layers": 1,
+      "degenerate_triangles": 0
+    },
+    "Clothing": {
+      "materials": [
+        "M_Maid_Lace",
+        "M_Maid_Charcoal",
+        "M_Maid_Cream",
+        "M_Maid_Biscuit",
+        "M_Maid_Velvet",
+        "M_Maid_Brass",
+        "M_Maid_Pumpkin",
+        "M_Maid_Amber",
+        "M_Maid_Caramel",
+        "M_Maid_Patent"
+      ],
+      "vertices": 51422,
+      "triangles": 102593,
+      "bounds_m": [
+        [
+          -0.2891749143600464,
+          -0.23768800497055054,
+          -0.005000006873160601
+        ],
+        [
+          0.289174884557724,
+          0.2136879861354828,
+          1.1770827770233154
+        ]
+      ],
+      "evaluated_parts": [
+        "Maid stand collar",
+        "Fitted bodice",
+        "Pintucked bib",
+        "Button stand",
+        "Bodice facing",
+        "Ruffled shoulder straps",
+        "Shoulder insertion",
+        "Gathered puff sleeve",
+        "Short cuff",
+        "Sleeve cuff stud",
+        "Wrist cuff",
+        "Wrist cuff stud",
+        "Turned collar",
+        "Button stand.001",
+        "Bodice facing.001",
+        "Ruffled shoulder straps.001",
+        "Shoulder insertion.001",
+        "Gathered puff sleeve.001",
+        "Short cuff.001",
+        "Sleeve cuff stud.001",
+        "Wrist cuff.001",
+        "Wrist cuff stud.001",
+        "Turned collar.001",
+        "Brass bib button rim",
+        "Brass bib button",
+        "Brass bib button rim.001",
+        "Brass bib button.001",
+        "Brass bib button rim.002",
+        "Brass bib button.002",
+        "Marigold folded loop",
+        "Marigold pinch",
+        "Marigold drop",
+        "Marigold folded loop.001",
+        "Marigold pinch.001",
+        "Marigold drop.001",
+        "Marigold centre",
+        "Marigold star",
+        "Bell dress",
+        "Caramel skirt band",
+        "Caramel skirt band.001",
+        "Frilled petticoat",
+        "Scalloped pinny",
+        "Ivory apron piping",
+        "Gathered apron edging",
+        "Waist sash",
+        "Back bow loop",
+        "Back ties",
+        "Back bow loop.001",
+        "Back ties.001",
+        "Back bow knot",
+        "Stocking_R",
+        "Stacked sole_R",
+        "Stitched welt_R",
+        "Mary Jane_R",
+        "Shoe opening_R",
+        "Instep band_R",
+        "Buckle_R",
+        "Buckle stud_R",
+        "Stocking_L",
+        "Stacked sole_L",
+        "Stitched welt_L",
+        "Mary Jane_L",
+        "Shoe opening_L",
+        "Instep band_L",
+        "Buckle_L",
+        "Buckle stud_L"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 71,
+      "reprojected_uv_triangles": 7695,
+      "sha256": "d2f74316eeef0eb0c053059e32e54c6f77600c3ae3188af710fbaaf702c76684",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 1.1920928955078125e-07,
+      "minimum_triangle_area_m2": 1.7106065399966858e-11,
+      "maximum_weight_sum_error": 4.470348358154297e-08,
+      "maximum_influences": 5,
+      "uv_layers": 1,
+      "degenerate_triangles": 0
+    }
+  },
+  "passed": true
+}

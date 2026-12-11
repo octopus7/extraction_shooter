@@ -78,17 +78,18 @@ bool UTunaSweeperOutfitComponent::EnsureClothingComponent()
 bool UTunaSweeperOutfitComponent::ApplyOutfit(const FTunaSweeperOutfitDefinition& Definition)
 {
     if (!TunaSweeperOutfits::IsSupportedOutfitId(Definition.OutfitId) || !CacheOriginalAppearance()) return false;
-    const bool bMaid = Definition.OutfitId == FName(TEXT("Maid"));
-    USkeletalMesh* NewBody = bMaid ? OriginalBodyMesh.Get() : Definition.BodyMesh.LoadSynchronous();
-    USkeletalMesh* NewClothing = bMaid ? nullptr : Definition.ClothingMesh.LoadSynchronous();
+    // The original player appearance is only a recovery path. The catalog's Maid has its own garment.
+    const bool bUseOriginal = Definition.OutfitId == TEXT("Maid") && Definition.BodyMesh.IsNull() && Definition.ClothingMesh.IsNull();
+    USkeletalMesh* NewBody = bUseOriginal ? OriginalBodyMesh.Get() : Definition.BodyMesh.LoadSynchronous();
+    USkeletalMesh* NewClothing = bUseOriginal ? nullptr : Definition.ClothingMesh.LoadSynchronous();
     // Complete all fallible work before changing the visible character.
-    if (!IsCompatibleMesh(NewBody) || (!bMaid && (!IsCompatibleMesh(NewClothing) || !EnsureClothingComponent()))) return false;
+    if (!IsCompatibleMesh(NewBody) || (!bUseOriginal && (!IsCompatibleMesh(NewClothing) || !EnsureClothingComponent()))) return false;
     auto* Body = CastChecked<ATunaSweeperTopDownCharacter>(GetOwner())->GetMesh();
     Body->SetOverridePostProcessAnimBP(OriginalPostProcessClass, false);
     Body->SetSkeletalMesh(NewBody, false);
     Body->SetPhysicsAsset(OriginalPhysicsAsset, false);
     Body->EmptyOverrideMaterials();
-    if (bMaid)
+    if (bUseOriginal)
     {
         for (int32 Index = 0; Index < OriginalMaterials.Num(); ++Index) Body->SetMaterial(Index, OriginalMaterials[Index]);
     }
@@ -105,20 +106,20 @@ bool UTunaSweeperOutfitComponent::ApplyOutfit(const FTunaSweeperOutfitDefinition
 void UTunaSweeperOutfitComponent::RefreshVisibility(bool bHousingHidden)
 {
     bHousingVisualHidden = bHousingHidden;
-    const bool bMaid = AppliedOutfitId == FName(TEXT("Maid"));
+    const bool bUseOriginal = !ClothingMesh || !ClothingMesh->GetSkeletalMeshAsset();
     for (const FOriginalSkirt& Original : OriginalSkirts)
     {
         if (auto* Skirt = Original.Mesh.Get())
         {
-            Skirt->SetVisibility(bMaid && Original.bVisible && !bHousingHidden, false);
-            Skirt->SetHiddenInGame(!bMaid || Original.bHiddenInGame || bHousingHidden, false);
-            Skirt->SetComponentTickEnabled(bMaid && Original.bTickEnabled);
+            Skirt->SetVisibility(bUseOriginal && Original.bVisible && !bHousingHidden, false);
+            Skirt->SetHiddenInGame(!bUseOriginal || Original.bHiddenInGame || bHousingHidden, false);
+            Skirt->SetComponentTickEnabled(bUseOriginal && Original.bTickEnabled);
         }
     }
     if (ClothingMesh)
     {
-        ClothingMesh->SetVisibility(!bMaid && !bHousingHidden, false);
-        ClothingMesh->SetHiddenInGame(bMaid || bHousingHidden, false);
+        ClothingMesh->SetVisibility(!bUseOriginal && !bHousingHidden, false);
+        ClothingMesh->SetHiddenInGame(bUseOriginal || bHousingHidden, false);
     }
 }
 
@@ -133,7 +134,13 @@ void UTunaSweeperOutfitComponent::RestoreSelectedOutfit()
     auto* Catalog = Game->GetOutfitCatalog();
     const auto* Definition = Catalog ? Catalog->FindOutfit(Selected) : nullptr;
     if (Definition && Game->IsOutfitUnlocked(Selected) && ApplyOutfit(*Definition)) return;
-    FTunaSweeperOutfitDefinition Maid;
-    Maid.OutfitId = TEXT("Maid");
-    if (ApplyOutfit(Maid)) Game->NotifyOutfitRestoreFallback(Selected);
+    const auto* Default = Catalog ? Catalog->FindOutfit(TEXT("Maid")) : nullptr;
+    if (Default && Default != Definition && ApplyOutfit(*Default))
+    {
+        Game->NotifyOutfitRestoreFallback(Selected);
+        return;
+    }
+    FTunaSweeperOutfitDefinition Original;
+    Original.OutfitId = TEXT("Maid");
+    if (ApplyOutfit(Original)) Game->NotifyOutfitRestoreFallback(Selected);
 }

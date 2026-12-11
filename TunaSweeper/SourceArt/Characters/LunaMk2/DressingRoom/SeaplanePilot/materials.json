@@ -1,0 +1,251 @@
+{
+  "outfit": "SeaplanePilot",
+  "materials": {
+    "M_Pilot_Espresso": {
+      "base_color_linear": [
+        0.0761854,
+        0.0307134,
+        0.0262412,
+        1.0
+      ],
+      "roughness": 0.57,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Brass": {
+      "base_color_linear": [
+        1.0,
+        0.5028865,
+        0.0998987,
+        1.0
+      ],
+      "roughness": 0.32,
+      "metallic": 0.55,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Linen": {
+      "base_color_linear": [
+        1.0,
+        0.8796224,
+        0.6866853,
+        1.0
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Chestnut": {
+      "base_color_linear": [
+        0.2917706,
+        0.1119324,
+        0.0544803,
+        1.0
+      ],
+      "roughness": 0.49,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Lens": {
+      "base_color_linear": [
+        0.1221388,
+        0.2307401,
+        0.4286905,
+        1.0
+      ],
+      "roughness": 0.21,
+      "metallic": 0.42,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_SaddleStitch": {
+      "base_color_linear": [
+        0.7304608,
+        0.4019778,
+        0.1589608,
+        1.0
+      ],
+      "roughness": 0.65,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Sky": {
+      "base_color_linear": [
+        0.5647115,
+        0.8069522,
+        0.9734453,
+        1.0
+      ],
+      "roughness": 0.24,
+      "metallic": 0.23,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Shearling": {
+      "base_color_linear": [
+        1.0,
+        0.7681512,
+        0.496933,
+        1.0
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Tread": {
+      "base_color_linear": [
+        0.0409152,
+        0.021219,
+        0.0231534,
+        1.0
+      ],
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Walnut": {
+      "base_color_linear": [
+        0.1912017,
+        0.0666259,
+        0.0409152,
+        1.0
+      ],
+      "roughness": 0.54,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Knit": {
+      "base_color_linear": [
+        0.1412633,
+        0.0409152,
+        0.0295568,
+        1.0
+      ],
+      "roughness": 0.83,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Kingfisher": {
+      "base_color_linear": [
+        0.0423114,
+        0.2831487,
+        0.4125426,
+        1.0
+      ],
+      "roughness": 0.71,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Slate": {
+      "base_color_linear": [
+        0.1221388,
+        0.1499598,
+        0.2307401,
+        1.0
+      ],
+      "roughness": 0.81,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Binding": {
+      "base_color_linear": [
+        0.0561285,
+        0.0703601,
+        0.1247718,
+        1.0
+      ],
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M_Pilot_Canvas": {
+      "base_color_linear": [
+        0.1682694,
+        0.1980693,
+        0.2831487,
+        1.0
+      ],
+      "roughness": 0.83,
+      "metallic": 0.0,
+      "emissive_linear": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Base": [
+    "M_Luna_001",
+    "M_Luna"
+  ],
+  "Clothing": [
+    "M_Pilot_Espresso",
+    "M_Pilot_Brass",
+    "M_Pilot_Linen",
+    "M_Pilot_Chestnut",
+    "M_Pilot_Lens",
+    "M_Pilot_SaddleStitch",
+    "M_Pilot_Sky",
+    "M_Pilot_Shearling",
+    "M_Pilot_Tread",
+    "M_Pilot_Walnut",
+    "M_Pilot_Knit",
+    "M_Pilot_Kingfisher",
+    "M_Pilot_Slate",
+    "M_Pilot_Binding",
+    "M_Pilot_Canvas"
+  ]
+}
