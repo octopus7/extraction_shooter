@@ -31,6 +31,7 @@ public:
 	void PrepareForInitialViewport();
 
 private:
+	TSharedPtr<class FLeafPointer> LeafPointer;
 	void EnsureOnlineCoopEntry();
 	UFUNCTION() void HandleOnlineCoopClicked();
 	UPROPERTY(Transient) TObjectPtr<UButton> OnlineCoopButton;

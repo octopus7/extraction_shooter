@@ -97,7 +97,12 @@ namespace
 			Next = Now + 1.2;
 			switch (Step++)
 			{
-			case 0: CheckLive(); break;
+			case 0:
+				CheckLive();
+				Test.TestTrue(TEXT("Title leaf cursor is installed"), Client->GetIsUsingSoftwareCursorWidgets() &&
+					Client->HasSoftwareCursor(EMouseCursor::Default) &&
+					Client->GetSoftwareCursorWidget(EMouseCursor::Hand) == Client->GetSoftwareCursorWidget(EMouseCursor::Default));
+				break;
 			case 1:
 				Capture(Client, TEXT("TitleEdges.png"));
 				Click(TEXT("SettingsButton"));

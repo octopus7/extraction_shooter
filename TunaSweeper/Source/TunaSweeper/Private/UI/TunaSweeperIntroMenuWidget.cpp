@@ -1,4 +1,6 @@
 #include "UI/TunaSweeperIntroMenuWidget.h"
+#include "UI/LeafPointer.h"
+#include "Engine/World.h"
 #include "TunaSweeperIntroMenuWidgetShared.h"
 #include "Subsystem/TunaSweeperVersionCheckSubsystem.h"
 #include "Player/TunaSweeperPlayerController.h"
@@ -43,6 +45,11 @@ void UTunaSweeperIntroMenuWidget::NativePreConstruct()
 void UTunaSweeperIntroMenuWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	if (!LeafPointer && !bDifficultyAdjustmentMode && !bPauseSettingsMode && GetWorld()
+		&& GetWorld()->GetMapName().EndsWith(TEXT("IntroMap")))
+	{
+		LeafPointer = FLeafPointer::Apply(GetWorld()->GetGameViewport());
+	}
 	BindScreenWidgets();
 	ResetTitleViewportLayoutState();
 	SetIsFocusable(true);
@@ -411,6 +418,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 
 void UTunaSweeperIntroMenuWidget::NativeDestruct()
 {
+	LeafPointer.Reset();
 	ReleaseTitleSnapshot();
 	if (DailyCombatIntroButton)
 	{

@@ -42,7 +42,11 @@ private:
 		float Phase;
 		float RollRate;
 		float PitchRate;
+		FVector2f BurstVelocity = FVector2f::ZeroVector;
+		float BurstRoll = 0.f;
+		float BurstYaw = 0.f;
 	};
+	static float BurstTravelTime(float Age);
 	static float EmissionRate(float Speed);
 	void Burst(FVector2f Position);
 	void SpawnLeaf(FVector2f Position);

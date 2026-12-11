@@ -148,6 +148,15 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		const int32 Before = Wind->Leaves.Num();
 		Wind->Burst(FVector2f(.3f, .4f));
 		TestEqual(TEXT("Click emits one normal second immediately"), Wind->Leaves.Num(), Before + 6);
+		for (const auto& Leaf : Wind->Leaves)
+		{
+			const float Speed = Leaf.BurstVelocity.Size();
+			const bool bBurst = Leaf.Origin.Equals(FVector2f(.3f, .4f));
+			TestTrue(TEXT("Only click leaves receive a launch impulse"),
+				bBurst ? Speed >= .2199f && Speed <= .3601f : Speed == 0.f);
+		}
+		TestEqual(TEXT("Burst starts at cursor"), Wind->BurstTravelTime(0.f), 0.f);
+		TestEqual(TEXT("Extra travel stops after half a second"), Wind->BurstTravelTime(.5f), Wind->BurstTravelTime(1.f));
 		for (int32 Step = 0; Step < 180; ++Step)
 			Wind->UpdateLeaves(FVector2f(.3f + .2f * FMath::Sin(Step * .2f), .5f), 1.f / 60.f);
 		TestTrue(TEXT("Fast movement emits more leaves"), Wind->Leaves.Num() >= 16 && Wind->Leaves.Num() <= 32);

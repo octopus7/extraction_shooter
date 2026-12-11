@@ -280,10 +280,27 @@ void UTunaSweeperTitleWindParticleWidget::UpdateLeaves(FVector2f PointerPosition
 	SpawnLeaf(PointerPosition);
 }
 
+float UTunaSweeperTitleWindParticleWidget::BurstTravelTime(float Age)
+{
+	// Integral of extra velocity scaled by (1 - t / duration)^2.
+	constexpr float Duration = .5f;
+	const float Remaining = 1.f - FMath::Clamp(Age / Duration, 0.f, 1.f);
+	return Duration / 3.f * (1.f - Remaining * Remaining * Remaining);
+}
+
 void UTunaSweeperTitleWindParticleWidget::Burst(FVector2f Position)
 {
 	// One second at the normal mean interval (155 ms), rounded to whole leaves.
-	for (int32 Index = 0; Index < 6; ++Index) SpawnLeaf(Position);
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		SpawnLeaf(Position);
+		FLeaf& Leaf = Leaves.Last();
+		const float Angle = FMath::FRandRange(-PI, PI);
+		const FVector2f Direction(FMath::Cos(Angle), FMath::Sin(Angle));
+		Leaf.BurstVelocity = Direction * FMath::FRandRange(.22f, .36f);
+		Leaf.BurstRoll = FMath::FRandRange(-PI, PI);
+		Leaf.BurstYaw = FMath::FRandRange(-PI, PI);
+	}
 }
 
 void UTunaSweeperTitleWindParticleWidget::SpawnLeaf(FVector2f PointerPosition)
@@ -329,7 +346,8 @@ int32 UTunaSweeperTitleWindParticleWidget::PaintLeaves(
 		const FVector2f Side(-Leaf.Drift.Y, Leaf.Drift.X);
 		const FVector2f Center = Leaf.Origin * Size + Size.Y * (
 			Leaf.Drift * (Age * (1.25f - .28f * Life) + .065f)
-			+ Side * (.105f * (Flutter - FMath::Sin(Phase))));
+			+ Side * (.105f * (Flutter - FMath::Sin(Phase)))
+			+ Leaf.BurstVelocity * BurstTravelTime(Age));
 		const float Length = Leaf.Length * Size.Y;
 		const float Stage = FMath::Clamp((Life - .16f) * 4.f, 0.f, 2.999f);
 		const int32 Band = int32(Stage);
@@ -338,9 +356,9 @@ int32 UTunaSweeperTitleWindParticleWidget::PaintLeaves(
 			* (1.f - FMath::SmoothStep(.63f, 1.f, Life));
 
 		// Rotate a folded, bowed grid in leaf space before projecting into Slate.
-		const float Roll = Age * Leaf.RollRate + .5f * FMath::Sin(Phase);
+		const float Roll = Leaf.BurstRoll + Age * Leaf.RollRate + .5f * FMath::Sin(Phase);
 		const float Pitch = .85f * FMath::Sin(Phase + Age * Leaf.PitchRate);
-		const float Yaw = FMath::Atan2(Leaf.Drift.Y, Leaf.Drift.X) + .74f * Flutter + .3f * FMath::Cos(Age * 2.f + Phase);
+		const float Yaw = Leaf.BurstYaw + FMath::Atan2(Leaf.Drift.Y, Leaf.Drift.X) + .74f * Flutter + .3f * FMath::Cos(Age * 2.f + Phase);
 		const FQuat4f Rotation = FQuat4f(FVector3f::UpVector, Yaw)
 			* FQuat4f(FVector3f::RightVector, Pitch) * FQuat4f(FVector3f::ForwardVector, Roll);
 		const float Facing = FMath::Abs(Rotation.RotateVector(FVector3f::UpVector).Z);
