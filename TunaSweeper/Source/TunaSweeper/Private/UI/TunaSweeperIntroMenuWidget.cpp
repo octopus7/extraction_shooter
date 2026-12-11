@@ -467,6 +467,20 @@ FReply UTunaSweeperIntroMenuWidget::NativeOnPreviewKeyDown(
 		return Super::NativeOnPreviewKeyDown(InGeometry, InKeyEvent);
 	}
 
+	if (InKeyEvent.GetKey() == EKeys::T && !bDifficultyAdjustmentMode && SettingsTransitionTime < 0.f
+		&& MainMenuPanel && MainMenuPanel->GetVisibility() == ESlateVisibility::Visible)
+	{
+		UWidget* Logo = FindIntroWidget(TEXT("LogoImage"));
+		if (Logo && (Logo->IsVisible() || Logo->GetVisibility() == ESlateVisibility::Hidden))
+		{
+			if (!InKeyEvent.IsRepeat())
+			{
+				Logo->SetVisibility(Logo->IsVisible() ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
+			}
+			return FReply::Handled();
+		}
+	}
+
 	if (!InKeyEvent.IsRepeat() && !bDifficultyAdjustmentMode && InKeyEvent.GetKey() == EKeys::R)
 	{
 		ReloadIntroLevel();

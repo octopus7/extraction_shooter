@@ -130,7 +130,18 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	}
 	UTunaSweeperOptionRowWidget* Preset = Cast<UTunaSweeperOptionRowWidget>(Menu->TitleGraphicsSettingsWidget->WidgetTree->FindWidget(TEXT("PresetOptionRow")));
 	TestTrue(TEXT("Compact preset selector is bound"), Preset && Preset->OnStepRequested.IsBound());
+	Menu->ShowMainMenu();
+	UWidget* Logo = Menu->FindIntroWidget(TEXT("LogoImage"));
+	auto Preview = [Menu](bool bRepeat = false)
+	{
+		return Menu->NativeOnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::T, FModifierKeysState(), 0, bRepeat, 0, 0)).IsEventHandled();
+	};
+	TestTrue(TEXT("Title artwork initially visible"), Logo && Logo->IsVisible());
+	TestTrue(TEXT("Title artwork hidden independently"), Preview() && Logo && !Logo->IsVisible() && Menu->MainMenuPanel->IsVisible());
+	TestTrue(TEXT("Repeat leaves artwork hidden"), Preview(true) && Logo && !Logo->IsVisible());
+	TestTrue(TEXT("Title artwork restored"), Preview() && Logo && Logo->IsVisible());
 	Menu->ShowSettingsPanel();
+	TestFalse(TEXT("Settings transition ignores title input"), Preview());
 	Menu->TickMenuTransitions(0.15f);
 	UWidget* First = Menu->FindIntroWidget(TEXT("GraphicsTabButtonBox"));
 	UWidget* Last = Menu->FindIntroWidget(TEXT("DevelopmentTabButtonBox"));
@@ -138,6 +149,7 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	Menu->TickMenuTransitions(1.0f);
 	TestEqual(TEXT("Entry completes"), Menu->SettingsTransitionTime, -1.0f);
 	TestEqual(TEXT("Title hidden after settings entry"), Menu->MainMenuPanel->GetVisibility(), ESlateVisibility::Collapsed);
+	TestFalse(TEXT("Settings ignores title input"), Preview());
 	Menu->SettingsDevelopmentTabButton->OnClicked.Broadcast();
 	Menu->TickMenuTransitions(0.19f);
 	TestTrue(TEXT("Development selected after fade-out"), Menu->bShowingDevelopmentSettingsTab);
