@@ -709,15 +709,20 @@
       ],
       "lo": [
         -81.9597396850586,
-        -17.367877960205078,
+        -17.367887496948242,
         0.0
       ],
       "hi": [
         81.9597396850586,
-        17.367877960205078,
+        17.367887496948242,
         209.64881896972656
       ],
-      "vertices": 10559
+      "vertices": 14466,
+      "material_assets": [
+        "M_CW_DoorFrame",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ]
     },
     "SM_CW_SlidingDoor_Left": {
       "slots": [
@@ -727,15 +732,20 @@
       ],
       "lo": [
         -32.90882110595703,
-        -7.674378395080566,
+        -7.674382209777832,
         0.0
       ],
       "hi": [
         32.90882110595703,
-        7.674378395080566,
+        7.674377918243408,
         195.25942993164062
       ],
-      "vertices": 7132
+      "vertices": 7862,
+      "material_assets": [
+        "M_CW_DoorPanel",
+        "M_CW_DoorSignal",
+        "M_CW_DoorGraphite"
+      ]
     },
     "SM_CW_SlidingDoor_Right": {
       "slots": [
@@ -750,10 +760,15 @@
       ],
       "hi": [
         32.90882110595703,
-        7.227997779846191,
+        7.228002071380615,
         195.25942993164062
       ],
-      "vertices": 7144
+      "vertices": 8043,
+      "material_assets": [
+        "M_CW_DoorPanel",
+        "M_CW_DoorSignal",
+        "M_CW_DoorGraphite"
+      ]
     },
     "SM_CW_Stool": {
       "slots": [
@@ -1591,5 +1606,6 @@
   "placement_notes": [
     "Level travel ladder rails fitted to the interior wall in local model space. Actor and component origins unchanged.",
     "Original interactive meshes are archived in hidden CW_Old_ actors. Original interaction actors stay active."
-  ]
+  ],
+  "door_checks": "DoorC_Validation.json"
 }

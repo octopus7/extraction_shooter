@@ -20,7 +20,7 @@
     },
     {
       "file": "CW_Overview.png",
-      "sha256": "3fdab4cd157df0ea9cc07560ccde5166b53553da204064bb67c46a6888dea563",
+      "sha256": "c0a67d16821d1353119e156899362b0707bafa5962f6ad4f8e5dd9c54cf5609d",
       "camera_offset_cm": [
         -1230,
         0,
@@ -35,7 +35,7 @@
     },
     {
       "file": "CW_Hatch.png",
-      "sha256": "c1502bc330b68936fb8c97fb6b81bbd1fb6694ed7a45c24e92c83a8e180be12d",
+      "sha256": "90c74a765ff68dcddb6173584488f5fea7b2a7f0f503050cf82e3a240ae82039",
       "camera_offset_cm": [
         -289,
         -299,
@@ -50,7 +50,7 @@
     },
     {
       "file": "CW_Spiral.png",
-      "sha256": "f71371a637b16385ef63e7b667d878486e768c68f27e937b69218077c0998e1d",
+      "sha256": "ef31321a0ff2d455d6cf01ea8a51e130094358ee49e08fa55f75f00322212753",
       "camera_offset_cm": [
         -374,
         -189,
@@ -65,7 +65,7 @@
     },
     {
       "file": "CW_Vending.png",
-      "sha256": "d2a877ffd817929aff0517a953168f43019dd5132b293b9af646ca5a96d8d649",
+      "sha256": "74589a97fd0ca9a2b0cbac4ddb8b58c1d4e8a393acf8286d278e5e1e7b530315",
       "camera_offset_cm": [
         -123,
         308,
@@ -125,18 +125,18 @@
     },
     {
       "file": "CW_Doors.png",
-      "sha256": "db2645065058509b6e318018ba7ab7342f3a70199e0a7580b18f0a3ec2f8bada",
+      "sha256": "a863d80cab9875423db22bae4dc967378654f5c694555e0aaf51850ae0fc9a9c",
       "camera_offset_cm": [
-        -380,
-        -40,
-        281
+        -390,
+        -70,
+        230
       ],
       "target": [
-        364,
-        149,
-        94
+        354,
+        146,
+        98
       ],
-      "fov": 49
+      "fov": 51
     },
     {
       "file": "CW_Chair.png",
@@ -155,7 +155,7 @@
     },
     {
       "file": "CW_Locker.png",
-      "sha256": "32777c4540612e890b2fdbd62c743f7359694940b01bf734fa56fa0126d27909",
+      "sha256": "e664ed01b58f40e45a07dd6c2a251305939d808bb28cffa7d81b90d5c4222f83",
       "camera_offset_cm": [
         -270,
         -103,
@@ -170,7 +170,7 @@
     },
     {
       "file": "CW_Laundry.png",
-      "sha256": "f22a6de61574c77ec1ed64a427f3ed113a97efd5390c24b3076ae9d182dde437",
+      "sha256": "95bc039db9aaa0e01627d7e7054da83dfa867a7dacbe71dd97ea706e08eefc3e",
       "camera_offset_cm": [
         -368,
         -21,
@@ -200,7 +200,7 @@
     },
     {
       "file": "CW_Lounge.png",
-      "sha256": "0d4e3c5bf07e63f21404df06c74f1dc2836ecdb0b75d1897ee550e9cb1ca9067",
+      "sha256": "302c9d832f7a25ff110a78fcc1579f43109933f784790c6e8a052e8ef5bfc59a",
       "camera_offset_cm": [
         -282,
         -249,
@@ -215,7 +215,7 @@
     },
     {
       "file": "CW_Kitchen.png",
-      "sha256": "6b843db691b1d9bd6fe53f75a8662b0b14d75c949fbb9b49bd707caf8776095e",
+      "sha256": "260a3c78868ca04c26566b35becb37817b82c917abd1dcfabf65995bd7943284",
       "camera_offset_cm": [
         -673,
         30,

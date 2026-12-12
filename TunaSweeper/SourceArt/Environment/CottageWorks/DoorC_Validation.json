@@ -1,0 +1,460 @@
+{
+  "level": "/Game/Maps/BunkerMap",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "map_sha256_before_and_after": "db63cd8af26221142a1e81e52fb30a04c29709dbdae5a8eddf1248d7f5e5f7d5",
+  "settings_unchanged": true,
+  "unchanged_trigger_and_panel_collision": true,
+  "original_meshes_hidden": 21,
+  "settings": {
+    "door_width": 132.0,
+    "door_height": 195.0,
+    "door_thickness": 15.0,
+    "panel_travel_distance": 72.0,
+    "open_duration": 0.6000000238418579,
+    "close_duration": 0.75,
+    "auto_close_delay": 0.5,
+    "starts_open": false,
+    "auto_fit_panel_meshes": true,
+    "auto_open_on_player_proximity": true,
+    "player_detection_distance": 180.0,
+    "enable_panel_collision": true,
+    "use_smooth_step_motion": true,
+    "audio": [
+      "SlidingDoor_Open",
+      "SlidingDoor_Close",
+      0.3499999940395355
+    ]
+  },
+  "doors": {
+    "BP_SlidingDoor": {
+      "origin_cm": [
+        -71.31009,
+        -307.55422,
+        -9e-05
+      ],
+      "yaw_degrees": -11.45159,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_1",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor2": {
+      "origin_cm": [
+        258.41045,
+        -191.68379,
+        -9e-05
+      ],
+      "yaw_degrees": 52.92079,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_2",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor3": {
+      "origin_cm": [
+        354.43858,
+        132.75796,
+        -9e-05
+      ],
+      "yaw_degrees": 110.0,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_3",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor4": {
+      "origin_cm": [
+        50.48114,
+        573.50462,
+        -9e-05
+      ],
+      "yaw_degrees": 93.0,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_4",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor5": {
+      "origin_cm": [
+        439.84782,
+        344.10853,
+        -9e-05
+      ],
+      "yaw_degrees": 35.0,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_5",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor6": {
+      "origin_cm": [
+        590.45122,
+        299.97952,
+        -9e-05
+      ],
+      "yaw_degrees": 118.91303,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_6",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "BP_SlidingDoor7": {
+      "origin_cm": [
+        -293.07633,
+        168.12065,
+        -9e-05
+      ],
+      "yaw_degrees": -130.11552,
+      "bounds_and_pose_max_delta": 1e-05,
+      "signal_parameter_indices": {
+        "DoorFrameMesh": 0,
+        "LeftDoorMesh": 0,
+        "RightDoorMesh": 0
+      },
+      "travel_cm": {
+        "LeftPanelCollision": 72.0,
+        "RightPanelCollision": 72.0,
+        "ProximityTrigger": 0.0,
+        "DoorFrameMesh": 0.0,
+        "LeftDoorMesh": 72.0,
+        "RightDoorMesh": 72.0
+      },
+      "return_error_cm": 0.0,
+      "player_proximity_test": {
+        "opening_samples": 17,
+        "closing_samples": 22,
+        "max_motion_error_cm": 7e-06,
+        "open_s": 0.6,
+        "first_closing_sample_s": 0.5,
+        "delay_plus_close_s": 1.2333,
+        "actor": "BP_SlidingDoor_C_7",
+        "DoorSignalOpen_closed_open_closed": {
+          "DoorFrameMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "LeftDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "RightDoorMesh": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "passed": true,
+  "automation_passed": "TunaSweeper.Interaction.SlidingDoor.AudioAndMotion",
+  "play_in_editor": "30 Hz fixed step. Player placed 90 cm from the door and then moved outside detection. Compared SmoothStep travel of both meshes and collision boxes. Durations sampled to one frame.",
+  "pockets": "Moving mesh materials mask the portions within the wall beyond a 68.5 cm XY distance from the fixed door actor. Frame and collision geometry do not move with this mask.",
+  "models": {
+    "SM_CW_SlidingDoorFrame": {
+      "materials": [
+        "M_CW_DoorFrame",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "fbx_sha256": "f773aa90daa11bfcddb6d6d3e682649b17e08147cd5e22fbe70c996e25c3d67e",
+      "ue_sha256": "e8113603ba3ded5b280cb9902a24a0cae9ab61398a4570fe69e1b393c1d7b60f"
+    },
+    "SM_CW_SlidingDoor_Left": {
+      "materials": [
+        "M_CW_DoorPanel",
+        "M_CW_DoorSignal",
+        "M_CW_DoorGraphite"
+      ],
+      "fbx_sha256": "b456d62aa2378539e1970b830ff14023d1cc17d311be113277faaf7080d6974c",
+      "ue_sha256": "2ce9b4810c86cdc1b00fae8e82072d45d510fba81b6cc5176be79f7cbfcedb37"
+    },
+    "SM_CW_SlidingDoor_Right": {
+      "materials": [
+        "M_CW_DoorPanel",
+        "M_CW_DoorSignal",
+        "M_CW_DoorGraphite"
+      ],
+      "fbx_sha256": "6cbf007c46a29ac6ad3f32496182d35560ae3aa96b92e8b98cbf91104dbc761d",
+      "ue_sha256": "832e66e667ad8ca54710413d3c51abcdbc7cfbac04512ee22d89ae12a548ec7a"
+    }
+  },
+  "door_materials_sha256": {
+    "M_CW_DoorFrame": "4ab3874a3156e9215d55ea21365ca31eee003af1a1fc1679fcdeb0e79b7c4533",
+    "M_CW_DoorGraphite": "795fbdcc83024a46fa2c2dc6a77d067559a44d31de28907b92796d87902729d6",
+    "M_CW_DoorPanel": "e6274693d8318bf2f16df0d5486af3999a750652d74ed4d97e72e38c6ccbbb45",
+    "M_CW_DoorSignal": "afb34a730316535dbebece371f21d6e48d08e892c3429286c2f1955ae7973ad2"
+  },
+  "capture_notes": "UE 5.8.4 lit level viewport. Room lights enabled in the capture session only. Same camera for closed and fully open states. The level was not saved.",
+  "captures": [
+    {
+      "file": "CW_Doors.png",
+      "sha256": "a863d80cab9875423db22bae4dc967378654f5c694555e0aaf51850ae0fc9a9c",
+      "camera_offset_cm": [
+        -390,
+        -70,
+        230
+      ],
+      "target": [
+        354,
+        146,
+        98
+      ],
+      "fov": 51
+    },
+    {
+      "file": "CW_DoorOpen.png",
+      "sha256": "68230ec68871866f734938323491764b5386be71f2a93f65ea7ffdb4c8d655a2",
+      "camera_offset_cm": [
+        -390,
+        -70,
+        230
+      ],
+      "target": [
+        354,
+        146,
+        98
+      ],
+      "fov": 51
+    },
+    {
+      "file": "CW_DoorRoom.png",
+      "sha256": "40e81f7edc7ca3478d20bf4d97b971c135e1ab0023e96d1cdffdfab54c22d1d0",
+      "camera_offset_cm": [
+        -570,
+        1,
+        745
+      ],
+      "target": [
+        91,
+        21,
+        83
+      ],
+      "fov": 57
+    }
+  ]
+}

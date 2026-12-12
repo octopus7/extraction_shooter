@@ -10,11 +10,19 @@ UE 5.8.4로 저장된 기지 맵을 열어 2080×1300으로 촬영했다. 촬영
 
 | 구역 | 원본 스크린샷 |
 | --- | --- |
-| 기지 | [전경](Previews/CW_Overview.png) · [자동문](Previews/CW_Doors.png) |
+| 기지 | [전경](Previews/CW_Overview.png) · [자동문 닫힘](Previews/CW_Doors.png) · [열림](Previews/CW_DoorOpen.png) · [응접실에서 본 자동문](Previews/CW_DoorRoom.png) |
 | 지하실과 출격구 | [지하실 입구](Previews/CW_Hatch.png) · [출격구 사다리](Previews/CW_Exit.png) · [의자 리프트](Previews/CW_Chair.png) |
 | 관제실 | [나선계단](Previews/CW_Spiral.png) · [관제실 전경](Previews/CW_Control.png) · [레이더 콘솔](Previews/CW_Radar.png) |
 | 상호작용 소품 | [자판기](Previews/CW_Vending.png) · [보상 보관함](Previews/CW_Locker.png) · [세탁실 배관](Previews/CW_Laundry.png) |
 | 생활 공간 | [작업실](Previews/CW_Study.png) · [응접실](Previews/CW_Lounge.png) · [침실](Previews/CW_Bedroom.png) · [주방](Previews/CW_Kitchen.png) |
+
+## 기지 자동문 C안
+
+[C안 시안](References/DoorC/C_Prompts.md)을 바탕으로 [Machines.blend](Machines.blend)의 문틀과 좌우 문짝을 새로 만들었다. 기지 자동문 7개가 세 메시를 공유한다. 문짝의 검은 띠 바로 위에 짧은 표시등 두 개가 있고 문틀 양쪽에는 긴 세로등이 있다. 닫히면 주황색, 열리면 하늘색이다.
+
+문틀은 기존 신호 재질을 쓴다. 문짝의 세 슬롯은 순서대로 `M_CW_DoorPanel`, `M_CW_DoorSignal`, `M_CW_DoorGraphite`에 연결한다. 문짝이 움직이며 벽을 가리지 않도록 문 액터 중심에서 수평 거리 68.5cm를 넘는 부분은 전용 재질로 가린다. 이 값은 폭 132cm인 현재 문에 맞췄다. LED는 기존 `DoorSignalOpen` 값을 읽는다.
+
+[플레이 검증 기록](DoorC_Validation.json)에 7개 문의 접근·이탈 테스트와 문틀 및 문짝의 신호를 기록했다. 문짝과 충돌 영역은 각각 72cm씩 이동한다. 열림은 0.6초, 이탈 후 대기는 0.5초, 닫힘은 0.75초로 설정되어 있다. 맵과 자동문 블루프린트의 기존 설정은 유지했다.
 
 ## 모델과 배치
 
