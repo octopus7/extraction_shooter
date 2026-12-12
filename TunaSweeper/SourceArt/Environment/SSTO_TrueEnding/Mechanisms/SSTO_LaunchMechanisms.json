@@ -1,168 +1,225 @@
 {
-  "units": "UE centimeters, common aircraft origin; nose +X, port -Y, up +Z",
+  "units": "UE 5.8 local cm, +X nose, -Y port, +Z up. Blender metres (X,-Y,Z).",
+  "airframe": "SSTO_Lander R01",
+  "source_blend": "SSTO_LaunchMechanisms.blend",
   "parts": {
     "SM_SSTO_StairTray": {
-      "triangles": 3508,
+      "triangles": 3432,
       "min_cm": [
-        310.5,
-        -608.0,
+        255.6999,
+        -720.4,
         0.0
       ],
       "max_cm": [
-        479.5,
-        -331.0,
-        184.469
+        453.3,
+        -421.2486,
+        292.03
+      ],
+      "slots": [
+        "M_SSTO_Trim",
+        "M_SSTO_Interior",
+        "M_SSTO_Rubber",
+        "M_SSTO_Orange",
+        "M_SSTO_Structure",
+        "M_SSTO_Silver"
       ]
     },
     "SM_SSTO_StairAftRail": {
-      "triangles": 476,
+      "triangles": 1180,
       "min_cm": [
-        317.0,
-        -588.99,
-        20.751
+        269.3275,
+        -623.2225,
+        99.2644
       ],
       "max_cm": [
-        323.0,
-        -358.014,
-        255.977
+        284.0724,
+        -431.5976,
+        404.1405
+      ],
+      "slots": [
+        "M_SSTO_Silver",
+        "M_SSTO_Structure",
+        "M_SSTO_Trim"
       ]
     },
     "SM_SSTO_StairForeRail": {
-      "triangles": 476,
+      "triangles": 1180,
       "min_cm": [
-        467.0,
-        -588.99,
-        20.751
+        424.9275,
+        -623.2225,
+        99.2644
       ],
       "max_cm": [
-        473.0,
-        -358.014,
-        255.977
-      ]
-    },
-    "SM_SSTO_LiftHardware": {
-      "triangles": 3664,
-      "min_cm": [
-        -884.42,
-        -330.5,
-        90.0
+        439.6724,
+        -431.5976,
+        404.1405
       ],
-      "max_cm": [
-        793.48,
-        278.42,
-        166.0
-      ]
-    },
-    "SM_SSTO_StairBayCover": {
-      "triangles": 600,
-      "min_cm": [
-        304.0,
-        -335.546,
-        105.35
-      ],
-      "max_cm": [
-        486.0,
-        -298.35,
-        163.0
+      "slots": [
+        "M_SSTO_Silver",
+        "M_SSTO_Structure",
+        "M_SSTO_Trim"
       ]
     },
     "SM_SSTO_CinematicLowHull": {
-      "triangles": 14204,
+      "triangles": 39012,
       "min_cm": [
-        -1115.0,
-        -532.26,
-        99.33
+        -1048.0,
+        -506.3282,
+        190.0013
       ],
       "max_cm": [
-        1271.8,
-        532.26,
-        419.543
+        1196.8338,
+        506.3282,
+        409.9656
+      ],
+      "slots": [
+        "M_SSTO_Heat",
+        "M_SSTO_Structure",
+        "M_SSTO_Rubber",
+        "M_SSTO_Interior",
+        "M_SSTO_Silver",
+        "M_SSTO_Trim",
+        "M_SSTO_Amber",
+        "M_SSTO_Rust"
+      ]
+    },
+    "SM_SSTO_LiftHardware": {
+      "triangles": 3996,
+      "min_cm": [
+        233.25,
+        -449.6033,
+        185.5
+      ],
+      "max_cm": [
+        475.75,
+        -119.178,
+        289.7
+      ],
+      "slots": [
+        "M_SSTO_Structure",
+        "M_SSTO_Silver",
+        "M_SSTO_Trim",
+        "M_SSTO_Rubber",
+        "M_SSTO_Amber"
+      ]
+    },
+    "SM_SSTO_StairBayCover": {
+      "triangles": 3340,
+      "min_cm": [
+        247.8,
+        -444.6521,
+        188.6
+      ],
+      "max_cm": [
+        461.2,
+        -397.4297,
+        259.0
+      ],
+      "slots": [
+        "M_SSTO_Structure",
+        "M_SSTO_Trim",
+        "M_SSTO_Rubber",
+        "M_SSTO_Silver",
+        "M_SSTO_Floor"
       ]
     }
   },
   "ventral_outlets": [
     {
       "center_cm": [
-        -810,
-        -204,
-        94
+        -475.6,
+        -170.7,
+        193.71
       ],
-      "radius_cm": 61
+      "radius_cm": 62
     },
     {
       "center_cm": [
-        -810,
-        204,
-        94
+        -475.6,
+        170.7,
+        193.71
       ],
-      "radius_cm": 61
+      "radius_cm": 62
     },
     {
       "center_cm": [
-        752,
-        -146,
-        90
+        737.7,
+        -165.7,
+        207.83
       ],
-      "radius_cm": 34
+      "radius_cm": 55.8
     },
     {
       "center_cm": [
-        752,
-        146,
-        90
+        737.7,
+        165.7,
+        207.83
       ],
-      "radius_cm": 34
+      "radius_cm": 55.8
     }
   ],
-  "aft_bell_centers_cm": [
+  "axial_outlets_cm": [
     [
-      -1145,
-      -154,
-      300
+      -1195.5,
+      -186,
+      519
     ],
     [
-      -1145,
-      154,
-      300
+      -1195.5,
+      186,
+      519
     ]
+  ],
+  "stair_hinge_cm": [
+    354.5,
+    -436,
+    288.1
   ],
   "rail_hinges_cm": [
     [
-      320,
-      -356,
-      176
+      276.7,
+      -438.97,
+      305.1
     ],
     [
-      470,
-      -356,
-      176
+      432.3,
+      -438.97,
+      305.1
     ]
   ],
-  "deck_bottom_cm": 165,
+  "deck_bottom_cm": 265.2,
   "stowed_on_plains": {
-    "rail_stop_degrees_aft_fore": [-80, 87],
-    "carriage_inboard_cm": 419,
-    "carriage_drop_cm": 46,
-    "lowest_vertex_z_cm": 117.46,
-    "highest_vertex_z_cm": 149.56,
-    "clearance_below_cabin_deck_cm": 15.44
+    "rail_stop_degrees_aft_fore": [
+      -81.5,
+      88.5
+    ],
+    "carriage_inboard_cm": 620,
+    "carriage_z_cm": 226,
+    "lowest_vertex_z_cm": 202.27,
+    "highest_vertex_z_cm": 255.36,
+    "clearance_below_cabin_deck_cm": 9.84
   },
   "stair_bay_cover": {
     "hinge_cm": [
-      395,
-      -302.5,
-      109.5
+      354.5,
+      -404,
+      194
     ],
-    "open_degrees": 68,
+    "receiver_retraction_cm": 77,
+    "receiver_retraction_s": [
+      4.33,
+      5.34
+    ],
+    "open_degrees": 72,
     "closed_degrees": 0,
     "stair_slot_cm": {
       "x": [
-        307.5,
-        482.5
+        247,
+        462
       ],
       "z": [
-        113.5,
-        155.5
+        198,
+        259
       ]
     },
     "final_stair_stroke_ends_s": 3.72,

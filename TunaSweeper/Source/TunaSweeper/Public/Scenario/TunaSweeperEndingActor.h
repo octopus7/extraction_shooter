@@ -9,6 +9,7 @@ class UTunaSweeperScreenFadeWidget;
 class UTunaSweeperGameInstance;
 class ATunaSweeperPlayerController;
 class ASSTOLaunchCinematic;
+class USoundMix;
 class UEndingMonologueGPT62Astra;
 
 /** Repeatable ending interaction. Never retires or deletes a save slot. */
@@ -50,6 +51,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTunaSweeperDialogueWidget> Dialogue;
     UPROPERTY(Transient) TObjectPtr<UEndingMonologueGPT62Astra> Monologue;
     UPROPERTY(Transient) TObjectPtr<ASSTOLaunchCinematic> LaunchStage;
+    UPROPERTY(Transient) TObjectPtr<USoundMix> MonologueSilence;
     FText MonologueLine;
     TWeakObjectPtr<UTunaSweeperGameInstance> Game;
     TArray<FTunaSweeperDialogueLine> StoryLines;

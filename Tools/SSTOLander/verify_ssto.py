@@ -276,6 +276,11 @@ class Verifier:
         color = lib.get_material_instance_vector_parameter_value(material, "BaseColor")
         actual = {"BaseColor": [color.r, color.g, color.b, color.a]}
         assert close(actual["BaseColor"], expected["base_color"], 0.0001), f"Palette color differs for {source_name}"
+        if source_name in ("M_SSTO_Ceramic", "M_SSTO_Heat"):
+            atlas = lib.get_material_instance_texture_parameter_value(material, "CeramicPlates")
+            expected_path = ASSET_ROOT + "Materials/T_SSTO_CeramicPlates"
+            assert atlas and atlas.get_path_name().split(".")[0] == expected_path, f"Missing panel atlas on {source_name}"
+            actual["CeramicPlates"] = atlas.get_path_name()
         for parameter, field in (("Metallic", "metallic"), ("Roughness", "roughness"), ("EmissionStrength", "emission_strength")):
             actual[parameter] = lib.get_material_instance_scalar_parameter_value(material, parameter)
             assert abs(actual[parameter] - expected[field]) < 0.0001, f"Palette {parameter} differs for {source_name}"
@@ -335,11 +340,17 @@ class Verifier:
         transform = ship.get_actor_transform()
         for label, desired in self.placement["devices"].items():
             device = unique(label)
+            if label == "TS_Plains_SSTO_Ending":
+                assert device.get_editor_property("launch_lander") == ship, "Ending terminal lost its lander reference"
             local = unreal.MathLibrary.inverse_transform_location(transform, device.get_actor_location())
             assert close(vector(local), desired["local_floor_cm"]), f"Incorrect cabin placement: {label}"
             yaw = math.radians(desired["local_yaw"])
             expected = unreal.MathLibrary.transform_direction(transform, unreal.Vector(math.cos(yaw), math.sin(yaw), 0))
             assert expected.dot(device.get_actor_forward_vector()) > 0.999, f"Device front does not face the aisle: {label}"
+            front = device.get_actor_location() + expected * 110.0
+            floor = self.floor_trace(vector(front))
+            assert floor[9] == ship, f"{label} must be approached from the cabin deck"
+            self.clear_capsule(vector(floor[5]), vector(floor[5]))
             checked.append({"label": label, "local_floor_cm": vector(local)})
         assert {r["label"] for r in checked} == {"TS_Plains_SSTO_Ending", "TS_Plains_SSTO_RaidStorage"}
         self.report["checks"]["devices"] = checked

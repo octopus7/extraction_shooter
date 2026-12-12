@@ -1,6 +1,6 @@
 {
   "name": "SSTO_Lander",
-  "engine": "Unreal Engine 5.7",
+  "engine": "Unreal Engine 5.8",
   "axis_contract": "+X nose / +Y starboard / +Z up; UE centimeters",
   "authoring_conversion": "Blender metres (UE X/100, -UE Y/100, UE Z/100); FBX -Y forward and Z up; GLB Y up.",
   "editable_source": "SSTO_Lander.blend",
@@ -10,11 +10,10 @@
     "rear": "Previews/SSTO_Rear.png",
     "roof_off": "Previews/SSTO_Interior.png",
     "windshield_detail": "Previews/SSTO_Windshield.png",
-    "windshield_front_port": "Previews/SSTO_Windshield_ThreeQuarter.png",
-    "windshield_profile": "Previews/SSTO_Windshield_Profile.png",
-    "nose_front": "Previews/SSTO_Nose_Front.png"
+    "plan": "Previews/SSTO_FourViews.png",
+    "shoulder": "Previews/SSTO_Shoulder.png"
   },
-  "pivot_contract": "All mesh parts share a single identity origin. The three gear contacts use the original unscaled feet and hinge calibration.",
+  "pivot_contract": "Identity roots at the datum between the landing pads. Per-part component transforms match the sloping plains.",
   "collision_contract": "Complex-as-simple open shell surfaces, a contiguous deck and a through-cut port hatch. The windshield is visual only.",
   "materials": {
     "M_SSTO_WarmGray": {
@@ -126,6 +125,61 @@
       "metallic": 0.04,
       "roughness": 0.32,
       "emission_strength": 1.45
+    },
+    "M_SSTO_Ceramic": {
+      "base_color": [
+        0.744,
+        0.699,
+        0.632,
+        1
+      ],
+      "metallic": 0.14,
+      "roughness": 0.43,
+      "emission_strength": 0
+    },
+    "M_SSTO_Heat": {
+      "base_color": [
+        0.048,
+        0.046,
+        0.051,
+        1
+      ],
+      "metallic": 0.2,
+      "roughness": 0.57,
+      "emission_strength": 0
+    },
+    "M_SSTO_Silver": {
+      "base_color": [
+        0.45,
+        0.43,
+        0.403,
+        1
+      ],
+      "metallic": 0.75,
+      "roughness": 0.3,
+      "emission_strength": 0
+    },
+    "M_SSTO_Display": {
+      "base_color": [
+        0.075,
+        0.395,
+        0.643,
+        1
+      ],
+      "metallic": 0.16,
+      "roughness": 0.27,
+      "emission_strength": 1.87
+    },
+    "M_SSTO_Trim": {
+      "base_color": [
+        0.218,
+        0.195,
+        0.171,
+        1
+      ],
+      "metallic": 0.696,
+      "roughness": 0.41,
+      "emission_strength": 0
     }
   },
   "parts": [
@@ -134,1196 +188,841 @@
       "fbx": "Models/SM_SSTO_LowHull.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 14314,
-      "vertices": 10885,
+      "triangles": 39937,
+      "vertices": 21072,
       "bounds_cm": [
-        -1115.0,
-        -532.2596,
-        99.33,
-        1271.8,
-        532.2596,
-        419.5428
+        -1048.0,
+        -506.3282,
+        190.0013,
+        1196.8338,
+        506.3282,
+        409.9656
       ],
       "dimensions_cm": [
-        2386.8,
-        1064.5192,
-        320.2128
+        2244.8338,
+        1012.6564,
+        219.9643
       ],
       "materials": [
+        "M_SSTO_Heat",
         "M_SSTO_Structure",
-        "M_SSTO_WarmGray",
-        "M_SSTO_Interior",
         "M_SSTO_Rubber",
-        "M_SSTO_Amber"
+        "M_SSTO_Interior",
+        "M_SSTO_Silver",
+        "M_SSTO_Trim",
+        "M_SSTO_Amber",
+        "M_SSTO_Rust"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 14314
+      "uv_channels": 1,
+      "degenerate_removed": 13,
+      "unreal_triangles": 39937
     },
     {
       "name": "SM_SSTO_InteriorFloor",
       "fbx": "Models/SM_SSTO_InteriorFloor.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 4960,
-      "vertices": 3020,
+      "triangles": 3672,
+      "vertices": 2416,
       "bounds_cm": [
-        -918.0,
-        -358.0,
-        165.0,
-        1020.0,
-        272.0,
-        181.45
+        -753.0,
+        -322.5,
+        265.2,
+        934.9501,
+        318.0,
+        289.7
       ],
       "dimensions_cm": [
-        1938.0,
-        630.0,
-        16.45
+        1687.9501,
+        640.5,
+        24.5
       ],
       "materials": [
         "M_SSTO_Rubber",
-        "M_SSTO_Structure",
         "M_SSTO_Floor",
-        "M_SSTO_Interior",
+        "M_SSTO_Trim",
+        "M_SSTO_Silver",
         "M_SSTO_Orange"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 4960
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 3672
     },
     {
       "name": "SM_SSTO_UpperHull",
       "fbx": "Models/SM_SSTO_UpperHull.fbx",
       "reveal": true,
       "collision": true,
-      "triangles": 8542,
-      "vertices": 6282,
+      "triangles": 77768,
+      "vertices": 41410,
       "bounds_cm": [
-        -921.5693,
-        -348.963,
-        174.6802,
-        889.6811,
-        348.963,
-        500.0799
+        -1050.6,
+        -506.5573,
+        254.3959,
+        1200.0,
+        506.5573,
+        695.3393
       ],
       "dimensions_cm": [
-        1811.2504,
-        697.926,
-        325.3997
+        2250.6,
+        1013.1146,
+        440.9434
       ],
       "materials": [
-        "M_SSTO_WarmGray",
-        "M_SSTO_Interior",
+        "M_SSTO_Heat",
+        "M_SSTO_Ceramic",
         "M_SSTO_Structure",
+        "M_SSTO_Interior",
         "M_SSTO_Rubber",
-        "M_SSTO_Amber"
+        "M_SSTO_Silver",
+        "M_SSTO_Trim",
+        "M_SSTO_Amber",
+        "M_SSTO_WarmGray",
+        "M_SSTO_Light"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 8542
+      "uv_channels": 1,
+      "degenerate_removed": 2,
+      "unreal_triangles": 77768
     },
     {
       "name": "SM_SSTO_Roof",
       "fbx": "Models/SM_SSTO_Roof.fbx",
       "reveal": true,
       "collision": true,
-      "triangles": 10932,
-      "vertices": 7841,
+      "triangles": 77746,
+      "vertices": 40760,
       "bounds_cm": [
-        -993.9473,
-        -311.2986,
-        342.8882,
-        1175.9999,
-        311.2986,
-        555.5119
+        -1050.6,
+        -465.378,
+        539.7,
+        950.1136,
+        465.378,
+        875.0682
       ],
       "dimensions_cm": [
-        2169.9472,
-        622.5972,
-        212.6237
+        2000.7135,
+        930.756,
+        335.3682
       ],
       "materials": [
-        "M_SSTO_WarmGray",
+        "M_SSTO_Ceramic",
         "M_SSTO_Interior",
+        "M_SSTO_WarmGray",
         "M_SSTO_Structure",
-        "M_SSTO_Rubber"
+        "M_SSTO_Rubber",
+        "M_SSTO_Silver",
+        "M_SSTO_Trim",
+        "M_SSTO_Light"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 10932
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 77746
     },
     {
       "name": "SM_SSTO_CockpitGlass",
       "fbx": "Models/SM_SSTO_CockpitGlass.fbx",
       "reveal": true,
       "collision": false,
-      "triangles": 10172,
-      "vertices": 5834,
+      "triangles": 15168,
+      "vertices": 8186,
       "bounds_cm": [
-        582.9141,
-        -305.8265,
-        341.1163,
-        1179.1937,
-        305.8265,
-        456.0155
+        594.8617,
+        -353.589,
+        485.8415,
+        1137.5128,
+        353.589,
+        620.4715
       ],
       "dimensions_cm": [
-        596.2796,
-        611.653,
-        114.8992
+        542.6511,
+        707.178,
+        134.63
       ],
       "materials": [
         "M_SSTO_Glass",
         "M_SSTO_Rubber",
-        "M_SSTO_Structure",
-        "M_SSTO_Interior"
+        "M_SSTO_Trim"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 10172
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 15168
     },
     {
       "name": "SM_SSTO_Wings",
       "fbx": "Models/SM_SSTO_Wings.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 13888,
-      "vertices": 11206,
+      "triangles": 36674,
+      "vertices": 19757,
       "bounds_cm": [
-        -1141.6577,
-        -901.234,
-        132.7557,
-        192.54,
-        901.234,
-        471.1487
+        -1254.9175,
+        -978.4001,
+        345.17,
+        -126.45,
+        978.4001,
+        807.3889
       ],
       "dimensions_cm": [
-        1334.1977,
-        1802.468,
-        338.393
+        1128.4675,
+        1956.8003,
+        462.2189
       ],
       "materials": [
-        "M_SSTO_WarmGray",
-        "M_SSTO_Structure",
-        "M_SSTO_Rubber",
+        "M_SSTO_Ceramic",
+        "M_SSTO_Heat",
         "M_SSTO_Interior",
+        "M_SSTO_Structure",
+        "M_SSTO_Silver",
+        "M_SSTO_Rubber",
+        "M_SSTO_Trim",
         "M_SSTO_Amber",
-        "M_SSTO_Floor"
+        "M_SSTO_WarmGray"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 13888
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 36674
     },
     {
       "name": "SM_SSTO_Engines",
       "fbx": "Models/SM_SSTO_Engines.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 6910,
-      "vertices": 4912,
+      "triangles": 14814,
+      "vertices": 8800,
       "bounds_cm": [
-        -1145.0,
-        -800.0,
-        116.0,
-        -866.9137,
-        800.0,
-        527.2285
+        -1196.7,
+        -415.8,
+        246.2,
+        -1023.8,
+        415.8,
+        797.8
       ],
       "dimensions_cm": [
-        278.0863,
-        1600.0,
-        411.2285
+        172.9,
+        831.6,
+        551.6
       ],
       "materials": [
-        "M_SSTO_WarmGray",
         "M_SSTO_Structure",
-        "M_SSTO_Interior",
+        "M_SSTO_Trim",
+        "M_SSTO_WarmGray",
         "M_SSTO_Rubber",
         "M_SSTO_Rust",
-        "M_SSTO_Floor"
+        "M_SSTO_Silver"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 6910
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 14814
     },
     {
       "name": "SM_SSTO_LandingGear0",
       "fbx": "Models/SM_SSTO_LandingGear0.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 1560,
-      "vertices": 832,
+      "triangles": 3988,
+      "vertices": 2080,
       "bounds_cm": [
-        813.64,
-        -57.63,
+        782.6466,
+        -77.0633,
         0.0,
-        975.23,
-        57.63,
-        129.8329
+        1055.5612,
+        77.0633,
+        260.626
       ],
       "dimensions_cm": [
-        161.59,
-        115.26,
-        129.8329
+        272.9146,
+        154.1267,
+        260.626
       ],
       "materials": [
         "M_SSTO_Rubber",
+        "M_SSTO_Trim",
         "M_SSTO_Structure",
-        "M_SSTO_Interior",
         "M_SSTO_Orange",
-        "M_SSTO_WarmGray"
+        "M_SSTO_Silver",
+        "M_SSTO_Interior"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 1560
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 3988
     },
     {
       "name": "SM_SSTO_LandingGear1",
       "fbx": "Models/SM_SSTO_LandingGear1.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 1560,
-      "vertices": 832,
+      "triangles": 4052,
+      "vertices": 2112,
       "bounds_cm": [
-        -769.28,
-        -328.24,
+        -781.9531,
+        -524.9552,
         0.0,
-        -591.96,
-        -201.76,
-        129.8329
+        -438.591,
+        -279.45,
+        393.5992
       ],
       "dimensions_cm": [
-        177.32,
-        126.48,
-        129.8329
+        343.3621,
+        245.5052,
+        393.5992
       ],
       "materials": [
         "M_SSTO_Rubber",
+        "M_SSTO_Trim",
         "M_SSTO_Structure",
-        "M_SSTO_Interior",
         "M_SSTO_Orange",
-        "M_SSTO_WarmGray"
+        "M_SSTO_Silver",
+        "M_SSTO_Interior"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 1560
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 4052
     },
     {
       "name": "SM_SSTO_LandingGear2",
       "fbx": "Models/SM_SSTO_LandingGear2.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 1560,
-      "vertices": 832,
+      "triangles": 4052,
+      "vertices": 2112,
       "bounds_cm": [
-        -769.28,
-        201.76,
+        -781.9531,
+        279.45,
         0.0,
-        -591.96,
-        328.24,
-        129.8329
+        -438.591,
+        524.9552,
+        393.5992
       ],
       "dimensions_cm": [
-        177.32,
-        126.48,
-        129.8329
+        343.3621,
+        245.5052,
+        393.5992
       ],
       "materials": [
         "M_SSTO_Rubber",
+        "M_SSTO_Trim",
         "M_SSTO_Structure",
-        "M_SSTO_Interior",
         "M_SSTO_Orange",
-        "M_SSTO_WarmGray"
+        "M_SSTO_Silver",
+        "M_SSTO_Interior"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 1560
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 4052
     },
     {
       "name": "SM_SSTO_Ladder",
       "fbx": "Models/SM_SSTO_Ladder.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 4460,
-      "vertices": 2356,
+      "triangles": 5792,
+      "vertices": 3152,
       "bounds_cm": [
-        310.5,
-        -608.0,
+        255.7,
+        -720.4,
         0.0,
-        479.5,
-        -331.0,
-        255.9768
+        453.3,
+        -421.2486,
+        404.1405
       ],
       "dimensions_cm": [
-        169.0,
-        277.0,
-        255.9768
+        197.6,
+        299.1514,
+        404.1405
       ],
       "materials": [
+        "M_SSTO_Trim",
         "M_SSTO_Interior",
-        "M_SSTO_Floor",
-        "M_SSTO_WarmGray",
-        "M_SSTO_Structure",
+        "M_SSTO_Rubber",
         "M_SSTO_Orange",
-        "M_SSTO_Rubber"
+        "M_SSTO_Structure",
+        "M_SSTO_Silver"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 4460
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 5792
     },
     {
       "name": "SM_SSTO_InteriorProps",
       "fbx": "Models/SM_SSTO_InteriorProps.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 10840,
-      "vertices": 5856,
+      "triangles": 19496,
+      "vertices": 11029,
       "bounds_cm": [
-        -920.0,
-        -314.0,
-        183.0,
-        1041.0,
-        314.0,
-        466.0
+        -740.3,
+        -494.8384,
+        285.5,
+        857.0,
+        494.8384,
+        507.6683
       ],
       "dimensions_cm": [
-        1961.0,
-        628.0,
-        283.0
+        1597.3,
+        989.6769,
+        222.1683
       ],
       "materials": [
-        "M_SSTO_Interior",
         "M_SSTO_Structure",
-        "M_SSTO_WarmGray",
+        "M_SSTO_Rubber",
+        "M_SSTO_Silver",
+        "M_SSTO_Interior",
+        "M_SSTO_Trim",
         "M_SSTO_Light",
-        "M_SSTO_Floor"
+        "M_SSTO_Amber",
+        "M_SSTO_Orange"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 10840
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 19496
     },
     {
       "name": "SM_SSTO_CockpitFurniture",
       "fbx": "Models/SM_SSTO_CockpitFurniture.fbx",
       "reveal": false,
       "collision": true,
-      "triangles": 5440,
-      "vertices": 2904,
+      "triangles": 3108,
+      "vertices": 1672,
       "bounds_cm": [
-        648.4067,
-        -197.0,
-        181.0,
-        969.004,
-        197.0,
-        359.2941
+        687.75,
+        -215.05,
+        289.0,
+        969.1,
+        215.05,
+        478.3805
       ],
       "dimensions_cm": [
-        320.5972,
-        394.0,
-        178.2941
+        281.35,
+        430.1,
+        189.3805
       ],
       "materials": [
+        "M_SSTO_Trim",
         "M_SSTO_Structure",
+        "M_SSTO_Silver",
         "M_SSTO_Interior",
-        "M_SSTO_WarmGray",
         "M_SSTO_Rubber",
         "M_SSTO_Glass",
-        "M_SSTO_Light",
+        "M_SSTO_Display",
         "M_SSTO_Amber"
       ],
       "transform_identity": true,
-      "uv_channels": 2,
-      "unreal_triangles": 5440
+      "uv_channels": 1,
+      "degenerate_removed": 0,
+      "unreal_triangles": 3108
     }
   ],
   "interaction": {
     "entry_hatch_bounds_cm": [
-      291,
-      -350,
-      181,
-      499,
-      -275,
-      417
+      272,
+      -436,
+      289,
+      437,
+      -259,
+      570
     ],
     "interior_destination_foot_cm": [
-      395,
-      -125,
-      181
+      354.5,
+      -186,
+      289
     ],
     "exterior_destination_foot_cm": [
-      395,
-      -675,
+      354.5,
+      -805,
       0
     ],
-    "ladder_trigger_center_cm": [
-      395,
-      -589,
-      93
-    ],
     "ladder_top_cm": [
-      395,
-      -353,
-      181
+      354.5,
+      -436,
+      289
     ],
-    "floor_z_cm": 181,
-    "central_aisle_width_cm": 180,
-    "cockpit_seat_aisle_width_cm": 130,
-    "interior_clear_height_cm": 307.89,
+    "floor_z_cm": 289,
+    "central_aisle_width_cm": 190,
+    "cockpit_seat_aisle_width_cm": 132,
+    "interior_clear_height_cm": 262,
     "ending_terminal_footprint_center_cm": [
-      155,
-      185,
-      181
+      122,
+      239,
+      289
     ],
     "storage_footprint_center_cm": [
-      55,
-      -185,
-      181
+      -256,
+      -219,
+      289
     ]
   },
   "design_notes": [
-    "Unmarked mineral-ceramic lifting body with a wrapped graphite thermal chine and two recessed stern bells.",
-    "The pressure vessel, wing roots and cropped aerofoils share one continuous cross-section surface. The low canted tips follow the outboard chine.",
-    "Two flight chairs, instrument coaming, shallow interior lining and aft service bulkhead surround the walkable deck. The interactive terminal and storage use separate level actors.",
-    "Five separate laminated petrol-glass panels wrap under the rising graphite brow. Four structural posts, two on each side, support the continuous gasketed windshield.",
-    "A broad graphite forecap rises across the nose cheeks below an ivory bridge. Its low-contrast expansion joints divide the heat shield into large tiles."
+    "R01 | approved 2026-12-12 airframe with port retractable stair and rear engine pair.",
+    "Common longitudinal stations carry the nose, glazed aperture and wing roots. The smooth loft is split only for visibility and collision at export.",
+    "Grayscale panel atlas uses the authored shell UVs. Blender retains the editable procedural material."
   ],
   "gear_contacts": [
     {
       "part": "SM_SSTO_LandingGear0",
       "local_foot_cm": [
-        895,
+        956,
         0,
         0
       ],
       "mount_cm": [
-        917,
+        899.5,
         0,
-        119
+        222
       ]
     },
     {
       "part": "SM_SSTO_LandingGear1",
       "local_foot_cm": [
-        -680,
-        -265,
+        -664,
+        -434,
         0
       ],
       "mount_cm": [
-        -658,
-        -265,
-        119
+        -577,
+        -361.8,
+        348.6
       ]
     },
     {
       "part": "SM_SSTO_LandingGear2",
       "local_foot_cm": [
-        -680,
-        265,
+        -664,
+        434,
         0
       ],
       "mount_cm": [
-        -658,
-        265,
-        119
+        -577,
+        361.8,
+        348.6
       ]
     }
   ],
   "ladder_contacts": {
     "part": "SM_SSTO_Ladder",
     "local_foot_cm": [
-      395,
-      -598,
+      354.5,
+      -700,
       0
     ],
     "upper_landing_cm": [
-      395,
-      -353,
-      181
+      354.5,
+      -436,
+      288.1
     ]
   },
-  "total_triangles": 95138,
+  "total_triangles": 306267,
   "bounds_cm": [
-    -1145.0,
-    -901.234,
+    -1254.9175,
+    -978.4001,
     0.0,
-    1271.8,
-    901.234,
-    555.5119
+    1200.0,
+    978.4001,
+    875.0682
   ],
   "dimensions_cm": [
-    2416.8,
-    1802.468,
-    555.5119
+    2454.9175,
+    1956.8002,
+    875.0682
   ],
   "validation": {
-    "finite_vertices": true,
-    "non_degenerate_triangles": true,
-    "common_identity_origin": true,
-    "walkable_floor_top_cm": 181,
-    "hatch_unobstructed": true,
-    "central_aisle_y_cm": [
-      -90,
-      90
-    ],
-    "main_cabin_center_paths_y_cm": [
-      -56,
-      56
-    ],
-    "main_cabin_path_x_cm": [
-      -821,
-      565
-    ],
-    "cockpit_aisle_y_cm": [
-      -65,
-      65
-    ],
-    "cockpit_center_paths_y_cm": [
-      -31,
-      31
-    ],
-    "cockpit_path_x_cm": [
-      583,
-      791
-    ],
-    "standing_capsule_radius_cm": 34,
-    "standing_capsule_half_height_cm": 88,
-    "fully_assembled_capsule_centers_tested": 1864,
-    "minimum_sampled_headroom_cm": 307.89,
-    "geometry_check_count": 54,
     "geometry_checks": [
       {
-        "kind": "floor",
-        "point_cm": [
-          -835,
-          -70,
-          181.0
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          305,
+          -792,
+          336
+        ],
+        "to_cm": [
+          305,
+          -183,
+          336
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          305,
+          -792,
+          410
+        ],
+        "to_cm": [
+          305,
+          -183,
+          410
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          305,
+          -792,
+          502
+        ],
+        "to_cm": [
+          305,
+          -183,
+          502
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          354.5,
+          -792,
+          336
+        ],
+        "to_cm": [
+          354.5,
+          -183,
+          336
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          354.5,
+          -792,
+          410
+        ],
+        "to_cm": [
+          354.5,
+          -183,
+          410
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          354.5,
+          -792,
+          502
+        ],
+        "to_cm": [
+          354.5,
+          -183,
+          502
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          404,
+          -792,
+          336
+        ],
+        "to_cm": [
+          404,
+          -183,
+          336
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          404,
+          -792,
+          410
+        ],
+        "to_cm": [
+          404,
+          -183,
+          410
+        ]
+      },
+      {
+        "kind": "hatch_clear_ray",
+        "from_cm": [
+          404,
+          -792,
+          502
+        ],
+        "to_cm": [
+          404,
+          -183,
+          502
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          -835,
+          -610,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          -835,
-          70,
-          181.0
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -650,
-          -70,
-          180.86
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -650,
+          -530,
           0,
-          180.86
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -650,
-          70,
-          180.86
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
           -450,
-          -70,
-          181.0
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -450,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          -450,
-          70,
-          181.0
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -250,
-          -70,
-          181.0
-        ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          -250,
+          -370,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          -250,
-          70,
-          181.0
+          -290,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
+          -210,
           0,
-          -70,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
+          -130,
           0,
-          0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
+          -50,
           0,
-          70,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          155,
-          -70,
-          181.0
+          30,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          155,
+          110,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          155,
-          70,
-          181.0
+          190,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          395,
-          -70,
-          181.0
+          270,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          395,
+          350,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          395,
-          70,
-          181.0
+          430,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          540,
-          -70,
-          181.0
+          510,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          540,
+          590,
           0,
-          181.0
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          540,
-          70,
-          181.0
+          670,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          735,
-          -70,
-          181.0
+          750,
+          0,
+          289
         ]
       },
       {
         "kind": "floor",
         "point_cm": [
-          735,
+          830,
           0,
-          181.0
+          289
         ]
-      },
-      {
-        "kind": "floor",
-        "point_cm": [
-          735,
-          70,
-          181.0
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          346,
-          -740,
-          225
-        ],
-        "to_cm": [
-          346,
-          -120,
-          225
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          346,
-          -740,
-          296
-        ],
-        "to_cm": [
-          346,
-          -120,
-          296
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          346,
-          -740,
-          380
-        ],
-        "to_cm": [
-          346,
-          -120,
-          380
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          395,
-          -740,
-          225
-        ],
-        "to_cm": [
-          395,
-          -120,
-          225
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          395,
-          -740,
-          296
-        ],
-        "to_cm": [
-          395,
-          -120,
-          296
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          395,
-          -740,
-          380
-        ],
-        "to_cm": [
-          395,
-          -120,
-          380
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          444,
-          -740,
-          225
-        ],
-        "to_cm": [
-          444,
-          -120,
-          225
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          444,
-          -740,
-          296
-        ],
-        "to_cm": [
-          444,
-          -120,
-          296
-        ]
-      },
-      {
-        "kind": "hatch_clear_ray",
-        "from_cm": [
-          444,
-          -740,
-          380
-        ],
-        "to_cm": [
-          444,
-          -120,
-          380
-        ]
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -800,
-          -70,
-          181
-        ],
-        "ceiling_cm": 532.375
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -800,
-          0,
-          181
-        ],
-        "ceiling_cm": 536.685
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -800,
-          70,
-          181
-        ],
-        "ceiling_cm": 532.375
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -400,
-          -70,
-          181
-        ],
-        "ceiling_cm": 547.461
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -400,
-          0,
-          181
-        ],
-        "ceiling_cm": 551.4
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          -400,
-          70,
-          181
-        ],
-        "ceiling_cm": 547.461
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          0,
-          -70,
-          181
-        ],
-        "ceiling_cm": 545.853
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          0,
-          0,
-          181
-        ],
-        "ceiling_cm": 548.88
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          0,
-          70,
-          181
-        ],
-        "ceiling_cm": 545.865
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          395,
-          -70,
-          181
-        ],
-        "ceiling_cm": 527.598
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          395,
-          0,
-          181
-        ],
-        "ceiling_cm": 530.386
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          395,
-          70,
-          181
-        ],
-        "ceiling_cm": 527.598
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          585,
-          -70,
-          181
-        ],
-        "ceiling_cm": 510.599
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          585,
-          0,
-          181
-        ],
-        "ceiling_cm": 513.394
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          585,
-          70,
-          181
-        ],
-        "ceiling_cm": 510.6
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          740,
-          -70,
-          181
-        ],
-        "ceiling_cm": 488.894
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          740,
-          0,
-          181
-        ],
-        "ceiling_cm": 491.727
-      },
-      {
-        "kind": "headroom",
-        "point_cm": [
-          740,
-          70,
-          181
-        ],
-        "ceiling_cm": 488.895
       }
     ]
   },
-  "unreal_build_note": "Source triangles are calculated from the editable mesh. Unreal built triangles are recorded after static mesh import.",
+  "unreal_build_note": "Measured built LOD 0 counts after UE 5.8 FBX import.",
   "windshield": {
-    "panes": 5,
-    "load_bearing_posts": 4,
-    "shoulder_glass_height_cm": 34.05,
-    "glazing_inset_cm": 2.1,
-    "port_rim_samples_ue_cm": {
-      "brow": [
-        [
-          1063.0,
-          -0.0,
-          406.6164
-        ],
-        [
-          996.9999,
-          -141.6627,
-          420.3414
-        ],
-        [
-          901.0,
-          -201.4479,
-          433.9352
-        ],
-        [
-          777.0,
-          -246.5357,
-          441.1914
-        ],
-        [
-          588.0,
-          -278.9377,
-          452.6695
-        ]
-      ],
-      "sill": [
-        [
-          1175.9999,
-          -0.0,
-          345.8656
-        ],
-        [
-          1125.9999,
-          -138.8966,
-          359.4734
-        ],
-        [
-          1052.0,
-          -195.5162,
-          372.9391
-        ],
-        [
-          916.0,
-          -241.4804,
-          404.1559
-        ],
-        [
-          635.0,
-          -303.1952,
-          418.6151
-        ]
-      ]
-    },
-    "starboard_rim_samples_ue_cm": {
-      "brow": [
-        [
-          1063.0,
-          0.0,
-          406.6164
-        ],
-        [
-          996.9999,
-          141.6627,
-          420.3414
-        ],
-        [
-          901.0,
-          201.4479,
-          433.9352
-        ],
-        [
-          777.0,
-          246.5357,
-          441.1914
-        ],
-        [
-          588.0,
-          278.9377,
-          452.6695
-        ]
-      ],
-      "sill": [
-        [
-          1175.9999,
-          0.0,
-          345.8656
-        ],
-        [
-          1125.9999,
-          138.8966,
-          359.4734
-        ],
-        [
-          1052.0,
-          195.5162,
-          372.9391
-        ],
-        [
-          916.0,
-          241.4804,
-          404.1559
-        ],
-        [
-          635.0,
-          303.1952,
-          418.6151
-        ]
-      ]
-    },
-    "shoulder_rise_from_forehead_cm": {
-      "brow": 46.05,
-      "sill": 72.75
-    },
-    "front_port_view_degrees": {
-      "outer_brow_rise": 6.95,
-      "outer_sill_rise": 9.26,
-      "structural_posts_from_horizontal": [
-        70.76,
-        69.58
-      ]
-    },
-    "verified_glass_surface_rays": 42
+    "profile": "Sill and header fitted to cabin; divided wraparound glazing",
+    "sill_z_cm": [
+      490.6,
+      552.3
+    ],
+    "header_z_cm": [
+      576.7,
+      615.5
+    ]
   },
   "forecap": {
-    "finish": "M_SSTO_Structure",
-    "joints": "M_SSTO_Rubber",
-    "verified_nose_and_cheek_rays": 6,
-    "pressure_shell": "SM_SSTO_LowHull"
-  }
+    "profile": "Continuous graphite nose and ventral shield on the original R01 loft"
+  },
+  "panel_atlas": "Textures/T_SSTO_CeramicPlates.png"
 }

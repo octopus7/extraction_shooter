@@ -8,6 +8,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Player/TunaSweeperPlayerController.h"
+#include "Sound/AudioSettings.h"
+#include "Sound/SoundClass.h"
+#include "Sound/SoundMix.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 #include "UI/Astra/EndingMonologueGPT62Astra.h"
 #include "UI/TunaSweeperScreenFadeWidget.h"
@@ -103,6 +106,24 @@ void ATunaSweeperEndingActor::StartLaunch()
 void ATunaSweeperEndingActor::FadeOutOfOrbit()
 {
     if (!bEndingActive || !Fade) return;
+    // The stage goes away before the text does. Keep the mix on the terminal
+    // through the black beat and the whole reading interval, including a retry.
+    if (!MonologueSilence && Game.IsValid() && Game->GetNumLocalPlayers() == 1)
+    {
+        if (USoundClass* Root = GetDefault<UAudioSettings>()->GetDefaultSoundClass())
+        {
+            while (Root->ParentClass) Root = Root->ParentClass;
+            MonologueSilence = NewObject<USoundMix>(this, NAME_None, RF_Transient);
+            MonologueSilence->FadeInTime = .25f;
+            MonologueSilence->Duration = -1.f;
+            MonologueSilence->FadeOutTime = .1f;
+            FSoundClassAdjuster& Mute = MonologueSilence->SoundClassEffects.AddDefaulted_GetRef();
+            Mute.SoundClassObject = Root;
+            Mute.bApplyToChildren = true;
+            Mute.VolumeAdjuster = 0.f;
+            UGameplayStatics::PushSoundMixModifier(this, MonologueSilence);
+        }
+    }
     if (!Fade->IsInViewport()) Fade->AddToViewport(1000);
     Fade->StartFadeToBlack(1.7f, FSimpleDelegate::CreateUObject(this, &ThisClass::ShowMonologue));
 }
@@ -167,6 +188,11 @@ void ATunaSweeperEndingActor::FinishEnding()
 void ATunaSweeperEndingActor::ReleasePresentation()
 {
     RemoveLaunchStage();
+    if (MonologueSilence)
+    {
+        UGameplayStatics::PopSoundMixModifier(this, MonologueSilence);
+        MonologueSilence = nullptr;
+    }
     if (Monologue) Monologue->RemoveFromParent();
     Monologue = nullptr;
     MonologueLine = FText::GetEmpty();

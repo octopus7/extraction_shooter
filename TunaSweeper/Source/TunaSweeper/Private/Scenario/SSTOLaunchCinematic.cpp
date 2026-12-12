@@ -1,4 +1,6 @@
 #include "Scenario/SSTOLaunchCinematic.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
@@ -18,7 +20,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
-#include "HAL/PlatformTime.h"
+#include "Misc/App.h"
 #include "Interaction/TunaSweeperExtractionPointActor.h"
 #include "Interaction/TunaSweeperLadderTransferActor.h"
 #include "Interaction/TunaSweeperRaidStorageActor.h"
@@ -47,15 +49,16 @@ namespace SSTOLaunch
     constexpr float End = 22.7f;
     constexpr double CloudAltitude = 210000.0;
     constexpr double OrbitAltitude = 1400000.0;
-    constexpr double Aspect = 16.0 / 9.0;
+    constexpr float Aspect = 16.f / 9.f;
     constexpr int32 OrbitalVaporCount = 9;
     constexpr int32 DustDirections = 6;
     constexpr float CabinLumens = 215.f;
-    const FVector StairHinge(395, -353, 181);
-    const FVector DoorHinge(395, -312, 410);
-    const FVector BayHinge(395, -302.5, 109.5);
-    const FVector FlightCenter(0, 0, 270);
-    const FVector TailCenter(-1145, 0, 300);
+    // R01 airframe coordinates, in centimeters. Only the deployed stair and gear are scaled to terrain.
+    const FVector StairHinge(354.5, -436, 288.1);
+    const FVector DoorHinge(354.5, -371, 544);
+    const FVector BayHinge(354.5, -404, 194);
+    const FVector FlightCenter(0, 0, 480);
+    const FVector TailCenter(-1195.5, 0, 519);
     const FName RevealParameter(TEXT("VerticalRevealActive"));
     const FName PlateParameter(TEXT("Plate"));
     const FName TintParameter(TEXT("Tint"));
@@ -99,7 +102,7 @@ namespace SSTOLaunch
     bool IsGear(FName Name, FVector& Mount)
     {
         static const FName Names[] = { TEXT("SM_SSTO_LandingGear0"), TEXT("SM_SSTO_LandingGear1"), TEXT("SM_SSTO_LandingGear2") };
-        static const FVector Mounts[] = { FVector(917,0,119), FVector(-658,-265,119), FVector(-658,265,119) };
+        static const FVector Mounts[] = { FVector(899.5,0,222), FVector(-577,-361.8,348.6), FVector(-577,361.8,348.6) };
         for (int32 Index = 0; Index < UE_ARRAY_COUNT(Names); ++Index)
         {
             if (Name == Names[Index])
@@ -149,6 +152,16 @@ ASSTOLaunchCinematic::ASSTOLaunchCinematic()
     Lens->PostProcessSettings.MotionBlurAmount = 0.0f;
     Lens->PostProcessSettings.bOverride_LensFlareIntensity = true;
     Lens->PostProcessSettings.LensFlareIntensity = 0.0f;
+
+    // The raid is paused. One stereo take keeps the two sides of the stair cut,
+    // the seals and the receding engines sample-locked, independent of camera distance.
+    LaunchAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("SSTOLaunchAudio"));
+    LaunchAudio->SetupAttachment(StageRoot);
+    LaunchAudio->bAutoActivate = false;
+    LaunchAudio->bIsUISound = true;
+    LaunchAudio->bAllowSpatialization = false;
+    LaunchAudio->bReverb = false;
+    LaunchTrack = TSoftObjectPtr<USoundWave>(FSoftObjectPath(TEXT("/Game/Audio/SSTO/SW_SSTO_TrueEnding.SW_SSTO_TrueEnding")));
 
     HatchAsset = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Effects/SSTOEnding/SM_SSTO_CinematicHatch.SM_SSTO_CinematicHatch")));
     CloudAsset = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(TEXT("/Game/Effects/SSTOEnding/T_SSTOCloudHorizon.T_SSTOCloudHorizon")));
@@ -279,7 +292,8 @@ bool ASSTOLaunchCinematic::BuildStage(AActor* Lander)
     ForeRail = MakeMesh(ForeRailMesh, Airframe, true);
     AssignHullMaterials(AftRail, AftRailMesh);
     AssignHullMaterials(ForeRail, ForeRailMesh);
-    AssignHullMaterials(MakeMesh(HardwareMesh, Airframe, true), HardwareMesh);
+    StairReceiver = MakeMesh(HardwareMesh, Airframe, true);
+    AssignHullMaterials(StairReceiver, HardwareMesh);
     BayCover = MakeMesh(BayCoverMesh, Airframe, true);
     AssignHullMaterials(BayCover, BayCoverMesh);
     Hatch = MakeMesh(DoorMesh, Airframe, true);
@@ -296,7 +310,7 @@ bool ASSTOLaunchCinematic::BuildStage(AActor* Lander)
     DockMaterial->SetScalarParameterValue(SSTOLaunch::DensityParameter, .7f);
     DockStrip->SetMaterial(0, DockMaterial);
     DockStrip->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromXY(FVector::ForwardVector, -FVector::UpVector).ToQuat(),
-        FVector(395,-311,398), FVector(.76,.055,1)));
+        FVector(354.5,-360,563), FVector(.98,.05,1)));
 
     for (int32 Index = 0; Index < OrbitalVaporCount; ++Index)
     {
@@ -309,9 +323,9 @@ bool ASSTOLaunchCinematic::BuildStage(AActor* Lander)
     // Centers are the open lips of the four ventral nozzles and the two existing tail bells.
     struct FOutlet { FVector Center; double Radius; FName Tag; };
     const FOutlet Outlets[] = {
-        {FVector(-810,-204,94),61,TEXT("SSTO_MainLiftCore")}, {FVector(-810,204,94),61,TEXT("SSTO_MainLiftCore")},
-        {FVector(752,-146,90),34,TEXT("SSTO_NoseLiftCore")}, {FVector(752,146,90),34,TEXT("SSTO_NoseLiftCore")},
-        {TailCenter + FVector(0,-154,0),145,TEXT("SSTO_AxialCore")}, {TailCenter + FVector(0,154,0),145,TEXT("SSTO_AxialCore")}
+        {FVector(-475.6,-170.7,193.71),62,TEXT("SSTO_MainLiftCore")}, {FVector(-475.6,170.7,193.71),62,TEXT("SSTO_MainLiftCore")},
+        {FVector(737.7,-165.7,207.83),55.8,TEXT("SSTO_NoseLiftCore")}, {FVector(737.7,165.7,207.83),55.8,TEXT("SSTO_NoseLiftCore")},
+        {TailCenter + FVector(0,-186,0),154,TEXT("SSTO_AxialCore")}, {TailCenter + FVector(0,186,0),154,TEXT("SSTO_AxialCore")}
     };
     FCollisionQueryParams Trace(SCENE_QUERY_STAT(SSTOGroundWash), false, Lander);
     Trace.AddIgnoredActor(this);
@@ -402,13 +416,16 @@ bool ASSTOLaunchCinematic::Start(ATunaSweeperPlayerController* Player, AActor* L
     AltitudeFade->SetRenderOpacity(0.f);
     AltitudeFade->AddToPlayerScreen(1000);
     SetUpLighting();
+    LaunchAudio->SetSound(LaunchTrack.LoadSynchronous());
     Elapsed = 0;
     bOrbitReported = false;
-    StartedAt = FPlatformTime::Seconds();
+    // Application time advances during the raid pause and respects fixed-step movie capture.
+    StartedAt = FApp::GetCurrentTime();
     CutTo(0);
     SetFlightPose(0);
     Player->SetViewTargetWithBlend(this, 0.0f);
     Player->PlayerCameraManager->SetGameCameraCutThisFrame();
+    if (LaunchAudio->Sound) LaunchAudio->Play();
     SetActorTickEnabled(true);
     return true;
 }
@@ -497,7 +514,7 @@ void ASSTOLaunchCinematic::SetUpLighting()
     CabinLight = NewObject<UPointLightComponent>(this, NAME_None, RF_Transient);
     CabinLight->SetupAttachment(Airframe);
     CabinLight->SetMobility(EComponentMobility::Movable);
-    CabinLight->SetRelativeLocation(FVector(395,-294,350));
+    CabinLight->SetRelativeLocation(FVector(354.5,-296,469));
     CabinLight->SetLightColor(FLinearColor(1.0f,.52f,.19f));
     CabinLight->SetIntensityUnits(ELightUnits::Lumens);
     CabinLight->SetIntensity(SSTOLaunch::CabinLumens);
@@ -516,28 +533,31 @@ void ASSTOLaunchCinematic::CutTo(int32 NewShot)
 {
     using namespace SSTOLaunch;
     ShotIndex = NewShot;
+    // The authored tail reaches zero just before the orbital cut. Also stop
+    // the voice here if a device started late or the film clock jumped ahead.
+    if (NewShot == Orbit) LaunchAudio->Stop();
     FVector Position, Target;
     float Fov = 42.0f;
     switch (NewShot)
     {
     case StairDetail:
-        Position = ParkedPose.TransformPosition(FVector(1050,-1340,155));
-        Target = ParkedPose.TransformPosition(FVector(445,-419,155));
+        Position = ParkedPose.TransformPosition(FVector(1040,-1490,254));
+        Target = ParkedPose.TransformPosition(FVector(369,-501,246));
         Fov = 42.f;
         break;
     case HatchDetail:
-        Position = ParkedPose.TransformPosition(FVector(155,-1040,277));
-        Target = ParkedPose.TransformPosition(FVector(395,-321,267));
-        Fov = 49.f;
+        Position = ParkedPose.TransformPosition(FVector(105,-1305,351));
+        Target = ParkedPose.TransformPosition(FVector(354.5,-403,386));
+        Fov = 50.f;
         break;
     case GroundLift:
         Position = StagePosition(FVector(2340,-4210,760));
-        Target = StagePosition(FVector(-60,0,407));
+        Target = StagePosition(FVector(-60,0,604));
         Fov = 43.f;
         break;
     case PitchUp:
         Position = StagePosition(FVector(1740,-8660,1040));
-        Target = StagePosition(FVector(0,0,1540));
+        Target = StagePosition(FVector(0,0,1750));
         Fov = 53.f;
         break;
     case CloudMedium:
@@ -613,32 +633,39 @@ void ASSTOLaunchCinematic::SetBoardingPose(float Time)
     using namespace SSTOLaunch;
     // Omit the middle of the fold. The reverse angle still catches the last few rungs travelling into the sill.
     const bool bShowingFold = ShotIndex == StairDetail;
-    const float RailFold = bShowingFold ? Ease(Time,.67f,2.77f) : 1.f;
-    const float TrayFold = bShowingFold ? Ease(Time,.94f,3.48f) :
-        FMath::Lerp(.89f, 1.f, Ease(Time, HatchCut-.03f, HatchCut+.70f));
-    const float Inboard = bShowingFold ? 14.f * Ease(Time,1.72f,HatchCut) : FMath::Lerp(186.f,419.f,Ease(Time,HatchCut-.22f,StairSeated));
-    const float Drop = bShowingFold ? 5.f * TrayFold : 46.f;
-    const FVector DeployedVector = StairRest.TransformVector(FVector(0,-245,-181));
+    const float AftFold = bShowingFold ? Ease(Time, .08f, 2.55f) : 1.f;
+    const float ForeFold = bShowingFold ? Ease(Time, .35f, 2.78f) : 1.f;
+    const float TrayFold = bShowingFold ? Ease(Time, .48f, 3.26f) :
+        FMath::Lerp(.945f, 1.f, Ease(Time, HatchCut-.03f, HatchCut+.60f));
+    const float Inboard = bShowingFold ? 0.f : FMath::Lerp(260.f,620.f,Ease(Time,HatchCut-.18f,StairSeated));
+    // Eight 33 cm treads. Level along the stringers, not the bottoms of the ground pads.
+    const FVector DeployedVector = StairRest.TransformVector(FVector(0,-264,-265.3));
     const double LevelAngle = FMath::Atan2(DeployedVector.Z, -DeployedVector.Y);
     const FQuat TrayRotation(FVector::ForwardVector, LevelAngle * TrayFold);
     const FVector Hinge = StairRest.TransformPosition(StairHinge);
+    // During the cut the two slide bearings drop to the centre of the 198–259 cm receiver.
+    const double Drop = bShowingFold ? 5. * TrayFold : Hinge.Z - 226.;
     const FTransform Carriage(TrayRotation, Hinge - TrayRotation.RotateVector(Hinge) + FVector(0,Inboard,-Drop));
     Stair->SetRelativeTransform(StairRest * Carriage);
     const FVector RailAxis = DeployedVector.GetSafeNormal();
     // The two rails stack at different stop angles to clear each other at the center of the tray.
-    AftRail->SetRelativeTransform(AtHinge(StairRest, FVector(320,-356,176),
-        FQuat(RailAxis, FMath::DegreesToRadians(-80.0 * RailFold))) * Carriage);
-    ForeRail->SetRelativeTransform(AtHinge(StairRest, FVector(470,-356,176),
-        FQuat(RailAxis, FMath::DegreesToRadians(87.0 * RailFold))) * Carriage);
-    const double CoverAngle = 68. * (1. - Ease(Time, StairSeated, HatchSeated));
+    AftRail->SetRelativeTransform(AtHinge(StairRest, FVector(276.7,-438.97,305.1),
+        FQuat(RailAxis, FMath::DegreesToRadians(-81.5 * AftFold))) * Carriage);
+    ForeRail->SetRelativeTransform(AtHinge(StairRest, FVector(432.3,-438.97,305.1),
+        FQuat(RailAxis, FMath::DegreesToRadians(88.5 * ForeFold))) * Carriage);
+    // The outboard sill and the closed bay travel on the same runners. Keep the
+    // seal outside the deck edge until the leaf clears it, then draw the assembly flush.
+    const FVector DrawIn(0, 77. * Ease(Time, HatchUpright, HoverCut-.06f), 0);
+    StairReceiver->SetRelativeLocation(DrawIn);
+    const double CoverAngle = 72. * (1. - Ease(Time, StairSeated, HatchSeated));
     BayCover->SetRelativeTransform(AtHinge(FTransform::Identity, BayHinge,
-        FQuat(FVector::ForwardVector, FMath::DegreesToRadians(CoverAngle))));
+        FQuat(FVector::ForwardVector, FMath::DegreesToRadians(CoverAngle)), FVector::OneVector, DrawIn));
 
     const float Swing = Ease(Time, HatchSwingStart, HatchUpright);
     const float Seat = Ease(Time, HatchUpright, HatchSeated);
-    const FQuat DoorRotation(FVector::ForwardVector, FMath::DegreesToRadians(92.0 * (1.0 - Swing)));
+    const FQuat DoorRotation(FVector::ForwardVector, FMath::DegreesToRadians(91.0 * (1.0 - Swing)));
     Hatch->SetRelativeTransform(AtHinge(FTransform::Identity, DoorHinge, DoorRotation, FVector::OneVector,
-        FVector(0, 26.0 * (1.0 - Seat), 0)));
+        FVector(0, 30.0 * (1.0 - Seat), 0)));
     if (ShotIndex <= HatchDetail)
     {
         const float CabinGlow = 1.0f - Ease(Time, HatchSwingStart, HatchSeated);
@@ -712,7 +739,11 @@ void ASSTOLaunchCinematic::DrawNozzles(float Time)
         const FQuat Facing = FRotationMatrix::MakeFromYX(Axis, Across).ToQuat();
         const double Flicker = 1. + .045 * FMath::Sin(17.5 * Time + Jet.Seed);
         const double FreeLength = Jet.Radius * (Jet.bAxial ? 5.2 : 3.35) * (.40 + .60 * Power) * Flicker;
-        const double Length = Jet.bAxial ? FreeLength : FMath::Min(FreeLength, FMath::Max(8., Mouth.Z - Jet.GroundPoint.Z));
+        // During pitch-up the tail arcs back towards the field. Leave room for
+        // the tapered tip above the landing plane until the bells have cleared it.
+        const double Height = Mouth.Z - Jet.GroundPoint.Z;
+        const double Reach = Jet.bAxial ? .83 * Height / FMath::Max(.01, -Axis.Z) : Height;
+        const double Length = FMath::Min(FreeLength, FMath::Max(8., Reach));
         SetCard(Jet.Core.Component.Get(), Mouth + Axis * (.5 * Length), Facing, Jet.Radius * (1.18 + .98 * Power), Length);
         Jet.Core.Material->SetScalarParameterValue(DensityParameter, Power);
         Jet.Core.Material->SetScalarParameterValue(PhaseParameter, Time);
@@ -828,7 +859,7 @@ void ASSTOLaunchCinematic::Tick(float DeltaSeconds)
         return;
     }
     using namespace SSTOLaunch;
-    Elapsed = static_cast<float>(FMath::Clamp(FPlatformTime::Seconds() - StartedAt, 0.0, static_cast<double>(End)));
+    Elapsed = static_cast<float>(FMath::Clamp(FApp::GetCurrentTime() - StartedAt, 0.0, static_cast<double>(End)));
     const int32 CurrentShot = Elapsed < HatchCut ? StairDetail : Elapsed < HoverCut ? HatchDetail :
         Elapsed < PitchCut ? GroundLift : Elapsed < CloudCut ? PitchUp : Elapsed < OrbitCut ? CloudMedium : Orbit;
     if (CurrentShot != ShotIndex) CutTo(CurrentShot);
@@ -853,6 +884,8 @@ void ASSTOLaunchCinematic::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResu
 void ASSTOLaunchCinematic::Stop()
 {
     SetActorTickEnabled(false);
+    LaunchAudio->Stop();
+    LaunchAudio->SetSound(nullptr);
     if (AltitudeFade)
     {
         AltitudeFade->RemoveFromParent();
@@ -895,7 +928,8 @@ void ASSTOLaunchCinematic::Stop()
     OrbitalVapor.Reset();
     LastExhaustStep = INDEX_NONE;
     Nozzles.Reset();
-    Stair = nullptr; AftRail = nullptr; ForeRail = nullptr; BayCover = nullptr; Hatch = nullptr; Backdrop = nullptr; BackdropMaterial = nullptr;
+    Stair = nullptr; AftRail = nullptr; ForeRail = nullptr; StairReceiver = nullptr; BayCover = nullptr;
+    Hatch = nullptr; Backdrop = nullptr; BackdropMaterial = nullptr;
     DockStrip = nullptr; DockMaterial = nullptr; CabinLight = nullptr;
     CloudPlate = nullptr; OrbitPlate = nullptr;
     PreviousView.Reset();

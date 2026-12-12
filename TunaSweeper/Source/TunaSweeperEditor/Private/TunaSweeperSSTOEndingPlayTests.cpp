@@ -1,9 +1,17 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Editor.h"
+#include "Audio.h"
+#include "AudioDevice.h"
+#include "AudioMixerDevice.h"
+#include "AudioMixerPlatformNonRealtime.h"
+#include "HAL/IConsoleManager.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
 #include "FileHelpers.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/App.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
 #include "Misc/CommandLine.h"
@@ -93,6 +101,7 @@ struct FRun
     FTransform FixedCamera;
     FTransform ParkedShip;
     TWeakObjectPtr<UStaticMeshComponent> BoardingStair;
+    TWeakObjectPtr<UStaticMeshComponent> Receiver;
     TWeakObjectPtr<UStaticMeshComponent> PressureDoor;
     TWeakObjectPtr<UStaticMeshComponent> BayCover;
     bool bSawStairLift = false;
@@ -119,8 +128,20 @@ struct FRun
     float PreviousHatchSample = -1.f;
     FVector PreviousStairFoot = FVector::ZeroVector;
     const bool bRecordFilm = FParse::Param(FCommandLine::Get(), TEXT("RecordSSTOEnding"));
+    double FilmStart = 0.0;
+    double CardStart = 0.0;
+    double CardOffset = 0.0;
     double LastFilmFrame = -1.0;
     FString FilmDirectory;
+    double RenderedAudioSeconds = 0.;
+    IConsoleVariable* RenderEveryTick = nullptr;
+    int32 PreviousAudioTick = 0;
+    void RestoreAudioClock()
+    {
+        if (RenderEveryTick) RenderEveryTick->SetWithCurrentPriority(PreviousAudioTick);
+        RenderEveryTick = nullptr;
+    }
+    ~FRun() { RestoreAudioClock(); }
     double Changed = FPlatformTime::Seconds();
     double LastKey = 0;
     FGuid Carried;
@@ -130,10 +151,63 @@ struct FRun
         Test->AddInfo(FString::Printf(TEXT("SSTO stage=%d true=%d"),Stage,bTrue));
     }
     bool Check(bool Value, const TCHAR* Message) { return Test->TestTrue(Message, Value); }
+    bool SaveFilmSound(UWorld* World)
+    {
+        FAudioDevice* Device = World->GetAudioDeviceRaw();
+        if (!Check(Device && Device->IsNonRealtime(), TEXT("Capture only the offline game mixer"))) return false;
+        float Channels = 0, Rate = 0;
+        const auto& Samples = Device->StopRecording(nullptr, Channels, Rate);
+        RestoreAudioClock();
+        Test->AddInfo(FString::Printf(TEXT("SSTO offline mix: %d samples at %.0f Hz, %.0f channels for %.3f seconds"),
+            Samples.Num(), Rate, Channels, RenderedAudioSeconds));
+        if (!Check(Channels == 2 && Rate == 48000 && Samples.Num() > 22 * Channels * Rate,
+            TEXT("The film mix includes the complete departure in stereo"))) return false;
+        TArray<int16> PCM;
+        PCM.Reserve(Samples.Num());
+        for (float Sample : Samples)
+            PCM.Add(static_cast<int16>(FMath::RoundToInt(FMath::Clamp(Sample, -1.f, 1.f) * 32767)));
+        TArray<uint8> Wave;
+        SerializeWaveFile(Wave, reinterpret_cast<const uint8*>(PCM.GetData()), PCM.Num() * sizeof(int16),
+            static_cast<int32>(Channels), static_cast<int32>(Rate));
+        if (!Check(FFileHelper::SaveArrayToFile(Wave, *(FilmDirectory / TEXT("Ending.wav"))),
+            TEXT("Wrote the game mix next to its frames"))) return false;
+        auto Peak = [&](int32 First, int32 Last)
+        {
+            int32 Max = 0;
+            for (int32 I = First * 96000; I < Last * 96000; ++I)
+                Max = FMath::Max(Max, FMath::Abs(static_cast<int32>(PCM[I])));
+            return Max;
+        };
+        return Check(Peak(0, 3) > 500 && Peak(3, 5) > 500 && Peak(6, 9) > 500,
+                TEXT("Stair, hatch and lift are present in the rendered mix")) &&
+            Check(Peak(6, 9) > Peak(12, 14) && Peak(12, 14) > Peak(16, 18),
+                TEXT("The engines recede with altitude")) &&
+            Check(Peak(20, PCM.Num() / 96000) == 0, TEXT("Orbit and the monologue are silent"));
+    }
     bool RecordFilmFrame(UWorld* World)
     {
-        const double Seconds = FPlatformTime::Seconds() - Changed;
-        if (!bRecordFilm || Seconds - LastFilmFrame < 1.0 / 30.0) return true;
+        if (!bRecordFilm) return true;
+        // The launch uses the engine's fixed clock. The monologue times its read
+        // interval in wall seconds, so preserve that interval after the last shot.
+        if (ObservedShot == 5 && !Find<ASSTOLaunchCinematic>(World) && CardStart == 0.0)
+        {
+            CardStart = FPlatformTime::Seconds();
+            CardOffset = FApp::GetCurrentTime() - FilmStart;
+        }
+        const double Seconds = CardStart > 0.0 ? CardOffset + FPlatformTime::Seconds() - CardStart
+                                              : FApp::GetCurrentTime() - FilmStart;
+        // NonRealtime normally caches the time step at device creation, before
+        // PIE starts. Drive the offline mixer from the actual frame timestamps.
+        if (RenderEveryTick && Seconds > RenderedAudioSeconds)
+        {
+            auto* Device = World->GetAudioDeviceRaw();
+            if (!Device || !Device->IsNonRealtime()) return false;
+            auto* Mixer = static_cast<Audio::FMixerDevice*>(Device);
+            auto* Platform = static_cast<Audio::FMixerPlatformNonRealtime*>(Mixer->GetAudioMixerPlatform());
+            Platform->RenderAudio(Seconds - RenderedAudioSeconds);
+            RenderedAudioSeconds = Seconds;
+        }
+        if (Seconds - LastFilmFrame < 1.0 / 30.0 - .0001) return true;
         LastFilmFrame = Seconds;
         if (FilmDirectory.IsEmpty())
         {
@@ -154,22 +228,23 @@ struct FRun
     }
     bool InspectHatch(ASSTOLaunchCinematic* Launch, int32 Shot)
     {
-        if (!BoardingStair.IsValid() || !PressureDoor.IsValid() || !BayCover.IsValid())
+        if (!BoardingStair.IsValid() || !Receiver.IsValid() || !PressureDoor.IsValid() || !BayCover.IsValid())
         {
             TInlineComponentArray<UStaticMeshComponent*> Parts(Launch);
             for (auto* Part : Parts)
             {
                 const FName Mesh = GetFNameSafe(Part->GetStaticMesh());
-                if (Mesh == TEXT("SM_SSTO_StairTray") || Mesh == TEXT("SM_SSTO_Ladder")) BoardingStair = Part;
+                if (Mesh == TEXT("SM_SSTO_StairTray")) BoardingStair = Part;
+                else if (Mesh == TEXT("SM_SSTO_LiftHardware")) Receiver = Part;
                 else if (Mesh == TEXT("SM_SSTO_CinematicHatch")) PressureDoor = Part;
                 else if (Mesh == TEXT("SM_SSTO_StairBayCover")) BayCover = Part;
             }
-            if (!Check(BoardingStair.IsValid() && PressureDoor.IsValid() && BayCover.IsValid(),
-                TEXT("The boarding stair, pressure hatch and separate rotating lower closeout are modeled"))) return false;
+            if (!Check(BoardingStair.IsValid() && Receiver.IsValid() && PressureDoor.IsValid() && BayCover.IsValid(),
+                TEXT("The boarding stair, receiver, pressure hatch and rotating lower closeout are modeled"))) return false;
         }
         if (!Check(BoardingStair->IsVisible() && !BoardingStair->bHiddenInGame,
             TEXT("The physical stair stays rendered across the mechanical cut"))) return false;
-        const FVector Foot = BoardingStair->GetRelativeTransform().TransformPosition(FVector(395, -598, 0));
+        const FVector Foot = BoardingStair->GetRelativeTransform().TransformPosition(FVector(354.5, -700, 0));
         const float Now = Launch->GetElapsedSeconds();
         if (Shot == 0)
         {
@@ -177,22 +252,33 @@ struct FRun
                 TEXT("The foot moves continuously while the camera shows it"))) return false;
             PreviousStairFoot = Foot;
             PreviousHatchSample = Now;
-            bSawStairLift |= Foot.Z > 57. && Foot.Y < -400.;
+            bSawStairLift |= Foot.Z > 100. && Foot.Y < -500.;
         }
         else
         {
-            if (!Check(bSawStairLift && Foot.Z < 165. && BayCover->IsVisible(), TEXT("The final stroke stays below the cabin floor"))) return false;
+            if (!Check(bSawStairLift && Foot.Z < 259. && BayCover->IsVisible(), TEXT("The final stroke stays below the R01 sill"))) return false;
             const double CoverAngle = FMath::RadiansToDegrees(BayCover->GetRelativeRotation().Quaternion().GetAngle());
-            if (Now > 2.65f && Foot.Y < -337. && PreviousHatchSample >= 2.45f && Foot.Y > PreviousStairFoot.Y + .1 &&
+            const FVector Pin(354.5,-404,194);
+            if (!Check(BayCover->GetRelativeTransform().TransformPosition(Pin).Equals(
+                    Receiver->GetRelativeTransform().TransformPosition(Pin), .1),
+                TEXT("The rotating cover stays on the moving receiver bearings"))) return false;
+            if (Now > 2.65f && Foot.Y < -445. && PreviousHatchSample >= 2.45f && Foot.Y > PreviousStairFoot.Y + .1 &&
                 Foot.Z > PreviousStairFoot.Z &&
                 !PressureDoor->GetRelativeRotation().Equals(FRotator::ZeroRotator, 2.)) bSawStairFinish = true;
-            if (Foot.Y < -227. && !Check(CoverAngle > 63., TEXT("The bay cover waits until the stair is completely inside"))) return false;
+            if (Foot.Y < -190. && !Check(CoverAngle > 71., TEXT("The bay cover waits until the stair is completely inside"))) return false;
             if (CoverAngle > 9. && CoverAngle < 57.) bCoverSwung = true;
-            if (Now > 4.85f && !Check(bSawStairFinish && bCoverSwung && Foot.Y > -227. && CoverAngle < 1.,
+            if (Now > 4.85f && !Check(bSawStairFinish && bCoverSwung && Foot.Y > -190. && Foot.Z > 198. && CoverAngle < 1.,
                 TEXT("The last rungs withdraw in view before the lower cover rotates and seats"))) return false;
             PreviousStairFoot = Foot;
             PreviousHatchSample = Now;
-            if (PressureDoor->GetRelativeTransform().Equals(FTransform::Identity, .01f)) bDoorSwungShut = true;
+            if (PressureDoor->GetRelativeTransform().Equals(FTransform::Identity, .01f))
+            {
+                const FBox Leaf = PressureDoor->GetStaticMesh()->GetBoundingBox();
+                if (!Check(FMath::Abs(Leaf.GetCenter().X - 354.5) < .2 &&
+                    Leaf.Min.Z >= 289. && Leaf.Min.Z < 290. && FMath::Abs(Leaf.Max.Z - 572.6) < .2,
+                    TEXT("Seated pressure plug spans the new coaming above the 289 cm sill"))) return false;
+                bDoorSwungShut = true;
+            }
         }
         return true;
     }
@@ -222,7 +308,7 @@ struct FRun
         if (!Check(Hull != nullptr, TEXT("Flight uses the modeled hull"))) return false;
         const double NoseUp = Hull->GetForwardVector().Z;
         const float Now = Launch->GetElapsedSeconds();
-        const double Height = Hull->GetComponentTransform().TransformPosition(FVector(0,0,270)).Z;
+        const double Height = Hull->GetComponentTransform().TransformPosition(FVector(0,0,480)).Z;
         if (Shot != ObservedShot || FlightSampleTime < 0.f || Now - FlightSampleTime >= .08f)
         {
             if (Shot == ObservedShot && FlightSampleTime >= 0.f && Shot <= 4)
@@ -242,7 +328,7 @@ struct FRun
         {
             if (!Check(LiftCores.Num() == 4 && Dust.Num() >= 12 && FMath::Abs(NoseUp) < .12,
                 TEXT("Both main and forward pairs fire together and disturb the ground during level lift"))) return false;
-            const FVector Outlets[] = {{-810,-204,94},{-810,204,94},{752,-146,90},{752,146,90}};
+            const FVector Outlets[] = {{-475.6,-170.7,193.71},{-475.6,170.7,193.71},{737.7,-165.7,207.83},{737.7,165.7,207.83}};
             for (const FVector& Outlet : Outlets)
             {
                 const FVector Lip = Hull->GetComponentTransform().TransformPosition(Outlet);
@@ -252,7 +338,7 @@ struct FRun
                     const FVector Center = Core->GetComponentLocation();
                     const double FlameLength = Core->GetComponentScale().Y * 100.;
                     return Core->ComponentHasTag(Type) && FVector::Dist2D(Lip, Center) < 1. && Center.Z < Lip.Z &&
-                        FlameLength < (Outlet.X < 0 ? 240. : 145.) && FMath::Abs(Lip.Z - Center.Z - FlameLength * .5) < 5.;
+                        FlameLength < (Outlet.X < 0 ? 220. : 200.) && FMath::Abs(Lip.Z - Center.Z - FlameLength * .5) < 5.;
                 }), TEXT("Each compact flame starts at its actual nozzle lip"))) return false;
             }
             const FVector Right = Hull->GetRightVector();
@@ -278,7 +364,7 @@ struct FRun
             if (ObservedShot != Shot && !Check(bDustTraveled, TEXT("Individual dust parcels actually travel along the terrain"))) return false;
             bSawIntermediatePitch |= NoseUp > .25 && NoseUp < .85;
             bReachedUpright |= NoseUp > .995;
-            if (!Check(Hull->GetComponentTransform().TransformPosition(FVector(-1145,0,300)).Z > ParkedShip.GetLocation().Z + 80.,
+            if (!Check(Hull->GetComponentTransform().TransformPosition(FVector(-1195.5,0,519)).Z > ParkedShip.GetLocation().Z + 80.,
                 TEXT("The tail clears the ground throughout pitch-up"))) return false;
         }
         if (Shot == 4)
@@ -316,7 +402,7 @@ struct FRun
                 const FVector Ray = Hull->GetComponentTransform().TransformPosition(Local) - View.Location;
                 return FVector::DotProduct(Ray, Up) / (FVector::DotProduct(Ray, View.Rotation.Vector()) * VerticalTangent);
             };
-            const double Nose = ScreenY(FVector(1260,0,300)), Tail = ScreenY(FVector(-1145,0,300));
+            const double Nose = ScreenY(FVector(1200,0,376)), Tail = ScreenY(FVector(-1195.5,0,519));
             const double Middle = (Nose + Tail) * .5;
             bEnteredFromBelow |= Nose < -.76;
             bCrossedCenter |= FMath::Abs(Middle) < .18;
@@ -339,6 +425,15 @@ struct FRun
             FMinimalViewInfo View;
             Launch->CalcCamera(0.f, View);
             const int32 Shot = Launch->GetShotIndex();
+            if (Shot != ObservedShot)
+            {
+                auto* Audio = Launch->FindComponentByClass<UAudioComponent>();
+                auto* Wave = Audio ? Cast<USoundWave>(Audio->Sound) : nullptr;
+                if (!Check(Wave && !Wave->bLooping && FMath::IsNearlyEqual(Wave->Duration, 18.45f, .02f) &&
+                    Audio->bIsUISound && !Audio->bAllowSpatialization,
+                    TEXT("Paused departure uses its full non-looping stereo take"))) return false;
+                if (Shot == 5 && !Check(!Audio->IsPlaying(), TEXT("No engine voice in orbit"))) return false;
+            }
             if (Shot == 3 || Shot == 4)
             {
                 TArray<UUserWidget*> Fades;
@@ -362,9 +457,10 @@ struct FRun
             if (Shot != ObservedShot)
             {
                 if (bRecordFilm) Test->AddInfo(FString::Printf(TEXT("SSTO recorded cut %d at %.3f seconds"), Shot,
-                    FPlatformTime::Seconds() - Changed));
+                    LastFilmFrame));
                 if (!Check(Shot == ObservedShot + 1, TEXT("Locked shots play in storyboard order"))) return false;
-                if (Shot == 2 && !Check(bDoorSwungShut, TEXT("The fixed hatch shot holds until the door is seated"))) return false;
+                if (Shot == 2 && !Check(bDoorSwungShut && Receiver.IsValid() && Receiver->GetRelativeLocation().Equals(FVector(0,77,0), .1),
+                    TEXT("The plug seats and the entire sill draws in before lift-off"))) return false;
                 if (ObservedShot != INDEX_NONE && !Check(!FixedCamera.Equals(Camera, 1.f), TEXT("The ellipsis and subsequent cuts change camera position"))) return false;
                 ObservedShot = Shot;
                 FixedCamera = Camera;
@@ -405,6 +501,7 @@ struct FRun
                 !Check(!Expected.IsEmpty() && Expected.EqualTo(Text->GetText()), TEXT("Localized storyboard line is displayed")) ||
                 !Check(FVector2D::Distance(CardCenter,TextCenter) < 4.0, TEXT("Monologue is centered in both axes"))) return false;
             Capture(Test, TEXT("True_06_Monologue"));
+            if (bRecordFilm && !SaveFilmSound(World)) return false;
             bCapturedStory = true;
         }
         return true;
@@ -452,7 +549,7 @@ struct FRun
     bool Tick()
     {
         UWorld* World = GEditor->PlayWorld;
-        if (FPlatformTime::Seconds() - Changed > 90)
+        if (FPlatformTime::Seconds() - Changed > (bRecordFilm && Stage == 3 && bTrue ? 300. : 90.))
         {
             Test->AddError(FString::Printf(TEXT("SSTO ending timed out at stage %d, true=%d, map=%s"), Stage, bTrue, *GetNameSafe(World)));
             return true;
@@ -499,6 +596,11 @@ struct FRun
             if (!WalkToDevice(Pawn, Ship, Storage) ||
                 !Check(Storage->GetInteractableComponent()->IsWithinInteractionDistance(Pawn), TEXT("Storage reachable from aisle")) ||
                 !Check(Storage->GetInteractableComponent()->RequestInteraction(Pawn), TEXT("Actual storage interaction opens"))) return true;
+            if (bRecordFilm && bTrue && World->GetGameViewport())
+            {
+                if (const auto Window = World->GetGameViewport()->GetWindow())
+                    Window->Resize(FVector2D(1600, 900));
+            }
             Next(2); return false;
         }
         if (Stage == 2 && FPlatformTime::Seconds() - Changed > 1)
@@ -550,12 +652,23 @@ struct FRun
             if (!Check(Player != nullptr, TEXT("Gameplay controller owns inventory UI"))) return true;
             Player->ToggleInventoryOnlyPanel();
             auto* Ship = Find<AActor>(World, TEXT("TS_Plains_SSTOLander"));
+            if (bTrue && bRecordFilm)
+            {
+                FAudioDevice* Device = World->GetAudioDeviceRaw();
+                if (!Check(Device && Device->IsNonRealtime(), TEXT("Use -DeterministicAudio with -RecordSSTOEnding"))) return true;
+                RenderEveryTick = IConsoleManager::Get().FindConsoleVariable(TEXT("au.nrt.RenderEveryTick"));
+                if (!Check(RenderEveryTick != nullptr, TEXT("Offline mixer clock control available"))) return true;
+                PreviousAudioTick = RenderEveryTick->GetInt();
+                RenderEveryTick->SetWithCurrentPriority(0);
+                Device->StartRecording(nullptr, 32.f);
+            }
             if (!Check(Pawn && Ship && Ending, TEXT("Terminal and player present after closing storage")) ||
                 !Check(Ending->LaunchLander == Ship, TEXT("Placed terminal references its SSTO")) ||
                 !WalkToDevice(Pawn, Ship, Ending) ||
                 !Check(Ending->IsWithinInteractionDistance(Pawn), TEXT("Ending reachable from aisle")) ||
                 !Check(Ending->RequestInteraction(Pawn), TEXT("Actual ending interaction starts"))) return true;
             ParkedShip = Ship->GetActorTransform();
+            FilmStart = FApp::GetCurrentTime();
             Next(3); return false;
         }
         if (Stage == 3)
@@ -626,12 +739,10 @@ bool FTunaSweeperSSTOEndingPlayTest::RunTest(const FString& Parameters)
 {
     if (!FPaths::ProjectSavedDir().Contains(TEXT("SSTOEndingAutomation")))
     { AddError(TEXT("Requires isolated -UserDir=<project>/Saved/SSTOEndingAutomation/; never runs against player saves.")); return false; }
-    // Existing title-map sample actor; tracked in demo_build_implementation_audit_2026-09-02.md.
-    // Scope the allowance to BP_Morph only; all gameplay/test failures remain fatal.
-    AddExpectedError(TEXT("Blueprint Runtime Error:.*Blueprint:  BP_Morph"), EAutomationExpectedErrorFlags::Contains, 0);
     if (!TestTrue(TEXT("Load saved RaidPlains"),FEditorFileUtils::LoadMap(FPaths::ProjectContentDir()/TEXT("MainRaid/RaidPlains.umap"),false,true))) return false;
     FRequestPlaySessionParams Play;
     Play.EditorPlaySettings=NewObject<ULevelEditorPlaySettings>(GetTransientPackage());
+    if (FParse::Param(FCommandLine::Get(), TEXT("RecordSSTOEnding"))) Play.EditorPlaySettings->EnableGameSound = true;
     Play.EditorPlaySettings->NewWindowWidth=1280; Play.EditorPlaySettings->NewWindowHeight=800;
     GEditor->RequestPlaySession(Play);
     auto Run=MakeShared<SSTOEndingPlay::FRun>(); Run->Test=this;

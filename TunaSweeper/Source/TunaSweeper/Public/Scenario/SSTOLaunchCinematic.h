@@ -5,6 +5,8 @@
 #include "SSTOLaunchCinematic.generated.h"
 
 class ATunaSweeperPlayerController;
+class UAudioComponent;
+class USoundWave;
 class UCameraComponent;
 class UCameraModifier;
 class UDirectionalLightComponent;
@@ -88,10 +90,13 @@ private:
 
     UPROPERTY() TObjectPtr<USceneComponent> Airframe;
     UPROPERTY() TObjectPtr<UCameraComponent> Lens;
+    UPROPERTY() TObjectPtr<UAudioComponent> LaunchAudio;
+    UPROPERTY(EditDefaultsOnly, Category="Ending|Audio") TSoftObjectPtr<USoundWave> LaunchTrack;
     UPROPERTY(Transient) TArray<TObjectPtr<UActorComponent>> BuiltComponents;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Stair;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> AftRail;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> ForeRail;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> StairReceiver;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> BayCover;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Hatch;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Backdrop;

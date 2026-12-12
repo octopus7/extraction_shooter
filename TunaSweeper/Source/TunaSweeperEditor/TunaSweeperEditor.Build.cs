@@ -25,6 +25,8 @@ public class TunaSweeperEditor : ModuleRules
 			"AssetTools",
 			"AssetRegistry",
 			"AudioEditor",
+			"AudioMixer", // Render the SSTO gameplay review in step with the captured frames.
+			"NonRealtimeAudioRenderer",
 			"DeveloperToolSettings",
 			"LevelEditor",
 			"UMG",
