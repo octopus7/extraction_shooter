@@ -1,0 +1,1262 @@
+{
+  "map": "/Game/MainRaid/RaidForest",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "counts": {
+    "tree_count": 1021,
+    "mesh_count": 72,
+    "instances": 40328,
+    "lod0_triangles": 803908,
+    "placed_lod0_before": 17026233,
+    "placed_lod0_after": 16200861
+  },
+  "comparison": {
+    "unchanged_placements": 72,
+    "tree_positions_unchanged": true,
+    "unchanged_collision_modes_and_hulls": true,
+    "invalid_render_tangent_frames": 0,
+    "collapsed_source_uv_triangles": 0,
+    "closed_tunnel_hits": 9,
+    "preview_cleared_tunnel_clear": 30,
+    "garage_clear": 25,
+    "garage_rock_contacts": 9,
+    "cliff_seams": {
+      "joins": 19,
+      "border_vertices": 40,
+      "max_error_cm": 0.0
+    },
+    "beds": {
+      "SM_ForestBed_EastFan": {
+        "shoreline": 686,
+        "top": -1.373779296875,
+        "triangles": 8956
+      },
+      "SM_ForestBed_ElephantLake": {
+        "shoreline": 226,
+        "top": -1.374755859375,
+        "triangles": 2602
+      },
+      "SM_ForestBed_MiddleBend": {
+        "shoreline": 902,
+        "top": -1.373779296875,
+        "triangles": 8164
+      },
+      "SM_ForestBed_RiverMouth": {
+        "shoreline": 610,
+        "top": -1.373291015625,
+        "triangles": 23266
+      },
+      "SM_ForestBed_ShallowPuddle": {
+        "shoreline": 65,
+        "top": -1.3740234375,
+        "triangles": 143
+      },
+      "SM_ForestBed_WestFord": {
+        "shoreline": 413,
+        "top": -1.373779296875,
+        "triangles": 3639
+      },
+      "SM_ForestBed_WestPool": {
+        "shoreline": 1018,
+        "top": -1.373779296875,
+        "triangles": 11712
+      }
+    }
+  },
+  "automation": [
+    {
+      "name": "TunaSweeper.ForestScatter.Content.GraphAndVegetation",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.Content.GraphEditorStrings",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.Editing.PreserveBakedGameWorld",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.Mask.GrayMarksAndCliffs",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.Mask.ProjectedGroundColors",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.Mask.RaidForestGuide",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.BuildingFootprintSelection",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.ConcaveBoundary",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.DensityAndSeed",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.FlowerColorPatches",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.ForestScatter.GroundedBuildingFootprint",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.GarageDoor.MotionIndicators",
+      "result": "Success",
+      "warnings": 0
+    },
+    {
+      "name": "TunaSweeper.Interaction.Rockfall.TransactionCountdownRestore",
+      "result": "Success",
+      "warnings": 6
+    }
+  ],
+  "assets": {
+    "SM_Tidegate_Scarp01": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp01.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp01",
+      "instances": 1,
+      "triangles": [
+        12966
+      ],
+      "convex": 7,
+      "min_frame_axis": 0.990482,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp02": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp02.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp02",
+      "instances": 1,
+      "triangles": [
+        11084
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.990917,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp03": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp03.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp03",
+      "instances": 1,
+      "triangles": [
+        6858
+      ],
+      "convex": 7,
+      "min_frame_axis": 0.989985,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp04": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp04.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp04",
+      "instances": 1,
+      "triangles": [
+        14722
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.989087,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp05": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp05.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp05",
+      "instances": 1,
+      "triangles": [
+        9834
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.99008,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp06": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp06.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp06",
+      "instances": 1,
+      "triangles": [
+        12164
+      ],
+      "convex": 7,
+      "min_frame_axis": 0.989983,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp07": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp07.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp07",
+      "instances": 1,
+      "triangles": [
+        10226
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.990106,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp08": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp08.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp08",
+      "instances": 1,
+      "triangles": [
+        11720
+      ],
+      "convex": 7,
+      "min_frame_axis": 0.988931,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_Tidegate_Scarp09": {
+      "source": "GarageDoorTidegate/Surround/Models/SM_Tidegate_Scarp09.fbx",
+      "asset": "/Game/Environment/Bunker/GarageDoorTidegate/Meshes/SM_Tidegate_Scarp09",
+      "instances": 1,
+      "triangles": [
+        7778
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.990389,
+      "uv_channels": 1,
+      "blender": "GarageDoorTidegate/Surround/ForestSurround.blend",
+      "materials": [
+        "/Game/Environment/Bunker/GarageDoorTidegate/Materials/M_Tidegate_Scarp"
+      ]
+    },
+    "SM_ForestMine_RockMassif": {
+      "source": "ForestWilds/Passage/SM_ForestMine_RockMassif.fbx",
+      "asset": "/Game/Environment/ForestMinePortal/SM_ForestMine_RockMassif",
+      "instances": 1,
+      "triangles": [
+        21866
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.988777,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/ForestPassage.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestMine_TimberPortal": {
+      "source": "ForestWilds/Passage/SM_ForestMine_TimberPortal.fbx",
+      "asset": "/Game/Environment/ForestMinePortal/SM_ForestMine_TimberPortal",
+      "instances": 1,
+      "triangles": [
+        4594
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.992548,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/ForestPassage.blend",
+      "materials": [
+        "/Game/Environment/ForestMinePortal/M_ForestMine_Mineral",
+        "/Game/Environment/VillageYards/M_VillageFenceWood",
+        "/Game/Environment/Bunker/GarageDoorConcrete/Materials/M_GarageConcrete_WeatheredMetal",
+        "/Game/Environment/ForestMinePortal/M_ForestMine_Lantern"
+      ]
+    },
+    "SM_ForestRisingCliffs_01": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_01.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_01",
+      "instances": 1,
+      "triangles": [
+        6640
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.99045,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_02": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_02.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_02",
+      "instances": 1,
+      "triangles": [
+        9308
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990576,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_03": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_03.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_03",
+      "instances": 1,
+      "triangles": [
+        10684
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990667,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_04": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_04.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_04",
+      "instances": 1,
+      "triangles": [
+        9802
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990576,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_05": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_05.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_05",
+      "instances": 1,
+      "triangles": [
+        9380
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990607,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_06": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_06.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_06",
+      "instances": 1,
+      "triangles": [
+        8980
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.9907,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_07": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_07.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_07",
+      "instances": 1,
+      "triangles": [
+        8932
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990576,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_08": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_08.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_08",
+      "instances": 1,
+      "triangles": [
+        9280
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990823,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_09": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_09.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_09",
+      "instances": 1,
+      "triangles": [
+        8454
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990142,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_10": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_10.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_10",
+      "instances": 1,
+      "triangles": [
+        9872
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_11": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_11.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_11",
+      "instances": 1,
+      "triangles": [
+        9114
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_12": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_12.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_12",
+      "instances": 1,
+      "triangles": [
+        9434
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990666,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_13": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_13.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_13",
+      "instances": 1,
+      "triangles": [
+        8278
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989428,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_14": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_14.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_14",
+      "instances": 1,
+      "triangles": [
+        8876
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.9907,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_15": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_15.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_15",
+      "instances": 1,
+      "triangles": [
+        8234
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989614,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_16": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_16.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_16",
+      "instances": 1,
+      "triangles": [
+        8490
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_17": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_17.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_17",
+      "instances": 1,
+      "triangles": [
+        8320
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990607,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_18": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_18.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_18",
+      "instances": 1,
+      "triangles": [
+        8302
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990421,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_19": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_19.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_19",
+      "instances": 1,
+      "triangles": [
+        9282
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990358,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestRisingCliffs_20": {
+      "source": "ForestScatter/CliffSections/SM_ForestRisingCliffs_20.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/CliffSections/SM_ForestRisingCliffs_20",
+      "instances": 1,
+      "triangles": [
+        7312
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990607,
+      "uv_channels": 3,
+      "blender": "ForestScatter/CliffSections/ForestCliffSections.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestEscarpmentTurf",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestBoulder": {
+      "source": "ForestScatter/SM_ForestBoulder.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestBoulder",
+      "instances": 72,
+      "triangles": [
+        508
+      ],
+      "convex": 2,
+      "min_frame_axis": 0.992184,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/Meadow.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestFlower": {
+      "source": "ForestScatter/SM_ForestFlower.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestFlower",
+      "instances": 2663,
+      "triangles": [
+        664,
+        371,
+        173
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990697,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/Understory.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestScatter",
+        "/Game/Environment/ForestScatter/Materials/MI_ForestPetalWhite"
+      ]
+    },
+    "SM_ForestGravel": {
+      "source": "ForestScatter/SM_ForestGravel.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestGravel",
+      "instances": 2013,
+      "triangles": [
+        612,
+        306,
+        134
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991847,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestHydrangea": {
+      "source": "ForestScatter/SM_ForestHydrangea.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestHydrangea",
+      "instances": 26,
+      "triangles": [
+        2220,
+        1243,
+        578
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991413,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/Understory.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_ForestLawnGrass": {
+      "source": "ForestScatter/SM_ForestLawnGrass.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestLawnGrass",
+      "instances": 34404,
+      "triangles": [
+        315,
+        126,
+        43
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999973,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestLawnGrass.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_ForestLawnGrass"
+      ]
+    },
+    "SM_ForestShrub": {
+      "source": "ForestScatter/SM_ForestShrub.fbx",
+      "asset": "/Game/Environment/ForestScatter/Meshes/SM_ForestShrub",
+      "instances": 642,
+      "triangles": [
+        1232,
+        690,
+        320
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991598,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/Understory.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_ForestSlopeFace_1_1": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_1_1.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_1_1",
+      "instances": 1,
+      "triangles": [
+        23158
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_1_2": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_1_2.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_1_2",
+      "instances": 1,
+      "triangles": [
+        28566
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989707,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_1_3": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_1_3.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_1_3",
+      "instances": 1,
+      "triangles": [
+        26144
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989925,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_1_4": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_1_4.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_1_4",
+      "instances": 1,
+      "triangles": [
+        9704
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.99104,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_2_1": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_2_1.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_2_1",
+      "instances": 1,
+      "triangles": [
+        37318
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990014,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_2_2": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_2_2.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_2_2",
+      "instances": 1,
+      "triangles": [
+        20850
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.988715,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_2_3": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_2_3.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_2_3",
+      "instances": 1,
+      "triangles": [
+        26590
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989428,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_2_4": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_2_4.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_2_4",
+      "instances": 1,
+      "triangles": [
+        5192
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989985,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_3_1": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_3_1.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_3_1",
+      "instances": 1,
+      "triangles": [
+        31614
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990327,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_3_2": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_3_2.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_3_2",
+      "instances": 1,
+      "triangles": [
+        15740
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989366,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_3_3": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_3_3.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_3_3",
+      "instances": 1,
+      "triangles": [
+        22276
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990233,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_3_4": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_3_4.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_3_4",
+      "instances": 1,
+      "triangles": [
+        36714
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989983,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_4_1": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_4_1.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_4_1",
+      "instances": 1,
+      "triangles": [
+        41454
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.989986,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_4_2": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_4_2.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_4_2",
+      "instances": 1,
+      "triangles": [
+        37122
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_4_3": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_4_3.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_4_3",
+      "instances": 1,
+      "triangles": [
+        34928
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.988871,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestSlopeFace_4_4": {
+      "source": "ForestWilds/Banks/SM_ForestSlopeFace_4_4.fbx",
+      "asset": "/Game/Environment/ForestScatter/SlopeFaces/SM_ForestSlopeFace_4_4",
+      "instances": 1,
+      "triangles": [
+        15876
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990266,
+      "uv_channels": 1,
+      "blender": "ForestScatter/ForestSlopeFaces.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_MoonpadRaft": {
+      "source": "ForestWater/LakeBotany/SM_MoonpadRaft.fbx",
+      "asset": "/Game/Environment/ForestWater/LakeBotany/SM_MoonpadRaft",
+      "instances": 60,
+      "triangles": [
+        720
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991165,
+      "uv_channels": 1,
+      "blender": "ForestWater/LakeBotany/ElephantLakeBotany.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_SilverbankFern": {
+      "source": "ForestWater/LakeBotany/SM_SilverbankFern.fbx",
+      "asset": "/Game/Environment/ForestWater/LakeBotany/SM_SilverbankFern",
+      "instances": 57,
+      "triangles": [
+        1440
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.992085,
+      "uv_channels": 1,
+      "blender": "ForestWater/LakeBotany/ElephantLakeBotany.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_StarlotusRaft": {
+      "source": "ForestWater/LakeBotany/SM_StarlotusRaft.fbx",
+      "asset": "/Game/Environment/ForestWater/LakeBotany/SM_StarlotusRaft",
+      "instances": 33,
+      "triangles": [
+        1004
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991845,
+      "uv_channels": 1,
+      "blender": "ForestWater/LakeBotany/ElephantLakeBotany.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_TwilightBells": {
+      "source": "ForestWater/LakeBotany/SM_TwilightBells.fbx",
+      "asset": "/Game/Environment/ForestWater/LakeBotany/SM_TwilightBells",
+      "instances": 119,
+      "triangles": [
+        3780
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990142,
+      "uv_channels": 1,
+      "blender": "ForestWater/LakeBotany/ElephantLakeBotany.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_ForestBed_EastFan": {
+      "source": "ForestWater/SM_ForestBed_EastFan.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_EastFan",
+      "instances": 1,
+      "triangles": [
+        8956
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999968,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_ElephantLake": {
+      "source": "ForestWater/SM_ForestBed_ElephantLake.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_ElephantLake",
+      "instances": 1,
+      "triangles": [
+        2602
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999962,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_MiddleBend": {
+      "source": "ForestWater/SM_ForestBed_MiddleBend.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_MiddleBend",
+      "instances": 1,
+      "triangles": [
+        8164
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999968,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_RiverMouth": {
+      "source": "ForestWater/SM_ForestBed_RiverMouth.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_RiverMouth",
+      "instances": 1,
+      "triangles": [
+        23266
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999965,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_ShallowPuddle": {
+      "source": "ForestWater/SM_ForestBed_ShallowPuddle.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_ShallowPuddle",
+      "instances": 1,
+      "triangles": [
+        143
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999974,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_WestFord": {
+      "source": "ForestWater/SM_ForestBed_WestFord.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_WestFord",
+      "instances": 1,
+      "triangles": [
+        3639
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999967,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestBed_WestPool": {
+      "source": "ForestWater/SM_ForestBed_WestPool.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestBed_WestPool",
+      "instances": 1,
+      "triangles": [
+        11712
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.999968,
+      "uv_channels": 2,
+      "blender": "ForestWater/RaidForest_Water.blend",
+      "materials": [
+        "/Game/Environment/ForestWater/Materials/M_ForestRiverbed"
+      ]
+    },
+    "SM_ForestWater_CobbleBar": {
+      "source": "ForestWater/BedProps/SM_ForestWater_CobbleBar.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestWater_CobbleBar",
+      "instances": 61,
+      "triangles": [
+        540,
+        334,
+        178
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991041,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestWater_ForkedDriftwood": {
+      "source": "ForestWater/BedProps/SM_ForestWater_ForkedDriftwood.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestWater_ForkedDriftwood",
+      "instances": 13,
+      "triangles": [
+        352,
+        218,
+        116
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991816,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_ForestWater_MossStone": {
+      "source": "ForestWater/BedProps/SM_ForestWater_MossStone.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestWater_MossStone",
+      "instances": 18,
+      "triangles": [
+        342,
+        212,
+        112
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990448,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_ForestWater_RibbonWeed": {
+      "source": "ForestWater/BedProps/SM_ForestWater_RibbonWeed.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestWater_RibbonWeed",
+      "instances": 43,
+      "triangles": [
+        225,
+        140,
+        75
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991473,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany"
+      ]
+    },
+    "SM_ForestWater_RoseGravel": {
+      "source": "ForestWater/BedProps/SM_ForestWater_RoseGravel.fbx",
+      "asset": "/Game/Environment/ForestWater/Meshes/SM_ForestWater_RoseGravel",
+      "instances": 46,
+      "triangles": [
+        504,
+        312,
+        166
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.991748,
+      "uv_channels": 1,
+      "blender": "ForestWater/BedProps/ForestWaterBedProps.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_SM_TunnelFallenRocks": {
+      "source": "ForestWilds/Passage/SM_SM_TunnelFallenRocks.fbx",
+      "asset": "/Game/Interaction/Rockfall/SM_SM_TunnelFallenRocks",
+      "instances": 1,
+      "triangles": [
+        9070
+      ],
+      "convex": 6,
+      "min_frame_axis": 0.989645,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/ForestPassage.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_SM_TunnelSideCliff": {
+      "source": "ForestWilds/Passage/SM_SM_TunnelSideCliff.fbx",
+      "asset": "/Game/Interaction/Rockfall/SM_SM_TunnelSideCliff",
+      "instances": 2,
+      "triangles": [
+        3960
+      ],
+      "convex": 4,
+      "min_frame_axis": 0.990731,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/ForestPassage.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    },
+    "SM_WildSweetPotato": {
+      "source": "SweetPotato/wild_sweet_potato.fbx",
+      "asset": "/Game/Nature/ForestProps/SweetPotato/SM_WildSweetPotato",
+      "instances": 1,
+      "triangles": [
+        3906,
+        2330
+      ],
+      "convex": 0,
+      "min_frame_axis": 0.990016,
+      "uv_channels": 1,
+      "blender": "ForestWilds/Blender/Understory.blend",
+      "materials": [
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany",
+        "/Game/Nature/ForestProps/SweetPotato/M_SweetPotato_Soil",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Botany",
+        "/Game/Environment/ForestScatter/Materials/M_Wilds_Strata"
+      ]
+    }
+  }
+}

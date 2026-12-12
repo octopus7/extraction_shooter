@@ -4,7 +4,7 @@
       "mesh": "SM_Tidegate_Scarp01",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 5356,
+      "triangles": 12966,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 7,
@@ -12,16 +12,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp01",
         "type": "render",
-        "triangles": 5356,
+        "triangles": 12966,
         "invalid": [],
-        "min_length": 0.9904788411617755
+        "min_length": 0.990482
       }
     },
     "Forest_PowerHill_GarageRock_02": {
       "mesh": "SM_Tidegate_Scarp02",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 4650,
+      "triangles": 11084,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 6,
@@ -29,16 +29,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp02",
         "type": "render",
-        "triangles": 4650,
+        "triangles": 11084,
         "invalid": [],
-        "min_length": 0.9900176286289498
+        "min_length": 0.990917
       }
     },
     "Forest_PowerHill_GarageRock_03": {
       "mesh": "SM_Tidegate_Scarp03",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 2928,
+      "triangles": 6858,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 7,
@@ -46,16 +46,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp03",
         "type": "render",
-        "triangles": 2928,
+        "triangles": 6858,
         "invalid": [],
-        "min_length": 0.9901413330327066
+        "min_length": 0.989985
       }
     },
     "Forest_PowerHill_GarageRock_04": {
       "mesh": "SM_Tidegate_Scarp04",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 6736,
+      "triangles": 14722,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 6,
@@ -63,16 +63,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp04",
         "type": "render",
-        "triangles": 6736,
+        "triangles": 14722,
         "invalid": [],
-        "min_length": 0.9897365188223223
+        "min_length": 0.989087
       }
     },
     "Forest_PowerHill_GarageRock_05": {
       "mesh": "SM_Tidegate_Scarp05",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 4094,
+      "triangles": 9834,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 6,
@@ -80,16 +80,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp05",
         "type": "render",
-        "triangles": 4094,
+        "triangles": 9834,
         "invalid": [],
-        "min_length": 0.9906954147380641
+        "min_length": 0.99008
       }
     },
     "Forest_PowerHill_GarageRock_06": {
       "mesh": "SM_Tidegate_Scarp06",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 5218,
+      "triangles": 12164,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 7,
@@ -97,16 +97,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp06",
         "type": "render",
-        "triangles": 5218,
+        "triangles": 12164,
         "invalid": [],
-        "min_length": 0.9893026247887877
+        "min_length": 0.989983
       }
     },
     "Forest_PowerHill_GarageRock_07": {
       "mesh": "SM_Tidegate_Scarp07",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 4140,
+      "triangles": 10226,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 6,
@@ -114,16 +114,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp07",
         "type": "render",
-        "triangles": 4140,
+        "triangles": 10226,
         "invalid": [],
-        "min_length": 0.9897691071757989
+        "min_length": 0.990106
       }
     },
     "Forest_PowerHill_GarageRock_08": {
       "mesh": "SM_Tidegate_Scarp08",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 4774,
+      "triangles": 11720,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 7,
@@ -131,16 +131,16 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp08",
         "type": "render",
-        "triangles": 4774,
+        "triangles": 11720,
         "invalid": [],
-        "min_length": 0.9901108514962831
+        "min_length": 0.988931
       }
     },
     "Forest_PowerHill_GarageRock_09": {
       "mesh": "SM_Tidegate_Scarp09",
       "actor_transform_unchanged": true,
       "material": "M_Tidegate_Scarp",
-      "triangles": 3394,
+      "triangles": 7778,
       "collision_profile": "BlockAll",
       "collision_mode": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
       "convex_count": 6,
@@ -148,9 +148,9 @@
       "tangent_check": {
         "mesh": "SM_Tidegate_Scarp09",
         "type": "render",
-        "triangles": 3394,
+        "triangles": 7778,
         "invalid": [],
-        "min_length": 0.9907241810584999
+        "min_length": 0.990389
       }
     },
     "Forest_StartGarageConcretePortal": {

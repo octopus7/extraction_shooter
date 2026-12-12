@@ -1,9 +1,9 @@
 {
-  "triangles": 46568,
+  "triangles": 102630,
   "textures": 6,
   "sheets": {
     "Scarp": {
-      "triangles": 41290,
+      "triangles": 97352,
       "interior_overlap_pairs": 0,
       "collapsed": 0,
       "uv_fill_pct": 58.87

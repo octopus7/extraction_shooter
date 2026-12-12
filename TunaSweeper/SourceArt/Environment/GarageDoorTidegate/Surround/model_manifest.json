@@ -31,7 +31,7 @@
         29.978949920103872,
         -12.0
       ],
-      "triangles": 5356,
+      "triangles": 12966,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -63,7 +63,7 @@
         97.7787861663621,
         3.0
       ],
-      "triangles": 4650,
+      "triangles": 11084,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -95,7 +95,7 @@
         133.09196542261185,
         7.0
       ],
-      "triangles": 2928,
+      "triangles": 6858,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -127,7 +127,7 @@
         175.89055504891004,
         65.0
       ],
-      "triangles": 6736,
+      "triangles": 14722,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -159,7 +159,7 @@
         239.7875642672882,
         98.0
       ],
-      "triangles": 4094,
+      "triangles": 9834,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -191,7 +191,7 @@
         203.56523389407621,
         75.0
       ],
-      "triangles": 5218,
+      "triangles": 12164,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -223,7 +223,7 @@
         93.62318988571514,
         -5.0
       ],
-      "triangles": 4140,
+      "triangles": 10226,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -255,7 +255,7 @@
         151.42440263114156,
         0.0
       ],
-      "triangles": 4774,
+      "triangles": 11720,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -287,7 +287,7 @@
         205.26081997662163,
         1.0
       ],
-      "triangles": 3394,
+      "triangles": 7778,
       "materials": [
         "M_Tidegate_Scarp"
       ],
@@ -340,5 +340,5 @@
       "solid_count": 324
     }
   ],
-  "total_triangles": 46568
+  "total_triangles": 102630
 }
