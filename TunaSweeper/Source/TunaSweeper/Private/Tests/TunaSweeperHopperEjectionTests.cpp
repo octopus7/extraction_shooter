@@ -12,6 +12,7 @@
 #if WITH_EDITOR
 #include "Engine/SkeletalMesh.h"
 #include "SkinnedAssetCompiler.h"
+#include "StaticMeshCompiler.h"
 #endif
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -57,6 +58,92 @@ bool FHopperEjectionTest::RunTest(const FString& Parameters)
  TestTrue(TEXT("Escaped pilot is hidden after departing"),Pilot->bHiddenInGame);
  TestTrue(TEXT("Escaped seat is hidden after departing"),Cabin->bHiddenInGame);
  TestFalse(TEXT("Mech wreck remains"),Hopper->IsActorBeingDestroyed());
+ return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHopperMk3EjectionTest, "TunaSweeper.Hopper.Combat.Mk3Ejection",
+ EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHopperMk3EjectionTest::RunTest(const FString& Parameters)
+{
+ auto Values=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(true)
+  .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(true);
+ UWorld* World=UWorld::CreateWorld(EWorldType::Game,false,
+  MakeUniqueObjectName(GetTransientPackage(),UWorld::StaticClass(),TEXT("HopperMk3EjectionTest")),GetTransientPackage(),true,ERHIFeatureLevel::Num,&Values);
+ GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+ ON_SCOPE_EXIT { World->DestroyWorld(false); GEngine->DestroyWorldContext(World); World->RemoveFromRoot(); };
+ UClass* Class=LoadClass<ATunaSweeperHopperEnemyCharacter>(nullptr,
+  TEXT("/Game/Characters/Hopper/BP_HopperEnemyMk3.BP_HopperEnemyMk3_C"));
+ if (!TestNotNull(TEXT("Mk3 class loads"),Class)) return false;
+ auto* Hopper=World->SpawnActor<ATunaSweeperHopperEnemyCharacter>(Class,FVector::ZeroVector,FRotator::ZeroRotator);
+ auto* P=Hopper->GetPresentation();
+ auto* Seat=P->GetPilotMesh()->GetAttachParent();
+ const FVector Locked=Seat->GetRelativeLocation();
+ TInlineComponentArray<UStaticMeshComponent*> Meshes(Hopper);
+ auto Part=[&](const TCHAR* Prefix)->UStaticMeshComponent*
+ {
+  for (auto* Mesh:Meshes) if (Mesh->GetName().StartsWith(Prefix)) return Mesh;
+  AddError(FString::Printf(TEXT("Missing Mk3 part %s"),Prefix));
+  return nullptr;
+ };
+ auto* Outer=Part(TEXT("OuterRail_L"));
+ auto* Inner=Part(TEXT("InnerRail_L"));
+ auto* Right=Part(TEXT("InnerRail_R"));
+ auto* Door=Part(TEXT("Hatch_Pivot"));
+ auto* Tip=Part(TEXT("Armor_EarTip_L"));
+ auto* OtherTip=Part(TEXT("Armor_EarTip_R"));
+ auto* LeftBase=Part(TEXT("Armor_EarBase_L"));
+ auto* RightBase=Part(TEXT("Armor_EarBase_R"));
+ if (!Outer || !Inner || !Right || !Door || !Tip || !OtherTip || !LeftBase || !RightBase) return false;
+#if WITH_EDITOR
+ // The test advances the cut without ticking the editor's asynchronous mesh compiler.
+ TArray<UStaticMesh*> Panels={Tip->GetStaticMesh(),OtherTip->GetStaticMesh(),LeftBase->GetStaticMesh(),RightBase->GetStaticMesh()};
+ FStaticMeshCompilingManager::Get().FinishCompilation(Panels);
+#endif
+ auto Tick=[P](float Dt) { P->TickComponent(Dt,LEVELTICK_All,nullptr); };
+ auto Extension=[](const USceneComponent* Rail) { return Rail->GetRelativeLocation().X; };
+ auto Stowed=[&]() { return Extension(Inner)<.01 && Extension(Outer)<.01 && Extension(Right)<.01; };
+ P->StartBoarding(2.f);
+ Tick(.81f);
+ const double Full=Extension(Inner);
+ TestTrue(TEXT("Boarding still extends both rail stages"),Full>48. && Extension(Outer)>24.);
+ Tick(P->GetBoardingClimbEndTime(2.f)+P->GetSeatDockDuration()+2.f);
+ TestTrue(TEXT("Loaded seat and rails lock before the shield deploys"),Stowed() && Seat->GetRelativeLocation().Equals(Locked,.05));
+ P->StartSeatEjection();
+ const float Trip=P->GetEjectionPullTriggerTime();
+ const float Open=P->GetEjectionHatchDuration();
+ const float Launch=P->GetEjectionLaunchTime();
+ const float Slide=Launch-P->EjectionSlideSeconds;
+ float Time=0.f;
+ auto To=[&](float T) { Tick(T-Time); Time=T; };
+ To(Trip-.01f);
+ TestTrue(TEXT("Both ear hinges stay latched during the warning"),P->IsWaitingForShieldBreak() && Tip->GetAttachParent()==P->GetBodyRoot());
+ To(Trip);
+ auto* Guard=Cast<UPrimitiveComponent>(Tip->GetAttachmentRoot());
+ if (!TestNotNull(TEXT("Released canopy has a physics root"),Guard)) return false;
+ TestTrue(TEXT("All four ear panels share an independent rigid body"),
+  Guard->GetOwner()!=Hopper && OtherTip->GetAttachmentRoot()==Guard &&
+  LeftBase->GetAttachmentRoot()==Guard && RightBase->GetAttachmentRoot()==Guard);
+ TestTrue(TEXT("The canopy leaves under Chaos simulation"),Guard->IsSimulatingPhysics());
+ TestNotNull(TEXT("Blast soot stays on the released canopy"),Tip->GetOverlayMaterial());
+ TestTrue(TEXT("The shield breaks while the seat and rails stay docked"),
+  !P->IsWaitingForShieldBreak() && Seat->GetAttachParent()==P->GetBodyRoot() && Stowed());
+ To(Open);
+ TestTrue(TEXT("The front door finishes opening without extending the rails"),
+  P->GetHatchOpenAlpha()>.999f && Door->GetForwardVector().X<-.6 && Stowed());
+ To(Slide+P->EjectionSlideSeconds*.25f);
+ TestTrue(TEXT("The seat lifts and starts forward before picking up the rails"),
+  Seat->GetRelativeLocation().Z>Locked.Z+9 && Seat->GetRelativeLocation().X>Locked.X+5 && Stowed());
+ To(Slide+P->EjectionSlideSeconds*.5f);
+ TestTrue(TEXT("The telescoping guides follow the moving seat together"),
+  Extension(Inner)>5 && Extension(Inner)<Full &&
+  FMath::IsNearlyEqual(Extension(Inner),Extension(Outer),.01) && FMath::IsNearlyEqual(Extension(Inner),Extension(Right),.01));
+ To(Launch-.01f);
+ TestTrue(TEXT("The inner guide runs past the outer stage before release"),
+  Seat->GetAttachParent() && Extension(Outer)<Full && FMath::IsNearlyEqual(Extension(Inner),Full,.01));
+ To(Launch+.2f);
+ const FVector Flight=P->GetBodyRoot()->GetComponentTransform().InverseTransformPosition(Seat->GetComponentLocation());
+ TestTrue(TEXT("The jettisoned canopy does not switch Mk3 to a vertical launch"),
+  !Seat->GetAttachParent() && Flight.X>Locked.X+P->EjectionSlideDistance+10 && Flight.Z>Locked.Z+50);
  return true;
 }
 

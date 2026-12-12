@@ -107,6 +107,7 @@ private:
  void TickEjectionPull();
  void ReleaseEjectionGuard();
  void UpdateEjectionHatch();
+ void AdvanceEjectionRails(double SeatTravel);
  void TickSeatEjection(float LaunchTime);
  void CreateEjectionExhaust();
  void ClearEjectionExhaust();

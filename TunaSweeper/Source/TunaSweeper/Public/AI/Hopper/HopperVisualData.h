@@ -92,11 +92,15 @@ public:
  UPROPERTY(EditAnywhere, Category="Seat") FVector RailLockContact = FVector::ZeroVector;
  UPROPERTY(EditAnywhere, Category="Seat") FVector RailExitContact = FVector::ZeroVector;
  UPROPERTY(EditAnywhere, Category="Seat", meta=(ClampMin="0", Units="cm")) float RailReleaseTravel = 0.f;
+ /** Telescoping +X tracks pulled by the ejecting seat. These retain normal hatch timing during boarding. */
+ UPROPERTY(EditAnywhere, Category="Seat") TArray<FName> EjectionRailParts;
  UPROPERTY(EditAnywhere, Category="Seat") TSoftObjectPtr<UNiagaraSystem> SeatLockSparks;
  UPROPERTY(EditAnywhere, Category="Seat") TSoftObjectPtr<UNiagaraSystem> SeatEjectSparks;
  UPROPERTY(EditAnywhere, Category="Seat") FHopperEjectionPull EjectionPull;
- /** Rigid guard parts released together for vertical ejection. The first part carries the others. */
+ /** Rigid guard parts released together when the shield breaks. The first part carries the others. */
  UPROPERTY(EditAnywhere, Category="Destruction") TArray<FName> EjectionGuardParts;
+ /** A breakaway guard clears a vertical exit unless the seat is guided out on forward rails. */
+ bool UsesVerticalEjection() const { return !EjectionGuardParts.IsEmpty() && EjectionRailParts.IsEmpty(); }
  UPROPERTY(EditAnywhere, Category="Destruction") FHopperWreckEffects WreckEffects;
  UPROPERTY(EditAnywhere) FVector LeftArmMount = FVector(-5.8716,56.7287,157.1782);
  UPROPERTY(EditAnywhere) FVector RightArmMount = FVector(-5.8716,-56.7287,157.1782);

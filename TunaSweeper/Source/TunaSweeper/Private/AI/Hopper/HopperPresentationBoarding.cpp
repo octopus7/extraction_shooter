@@ -102,7 +102,7 @@ void UHopperPresentationComponent::EmitRailSparks(bool bEjection)
  const FTransform& Chassis=BodyRoot->GetComponentTransform();
  for (const float Side:{-1.f,1.f})
  {
-  const bool bVerticalRelease=bEjection && !VisualData->EjectionGuardParts.IsEmpty();
+  const bool bVerticalRelease=bEjection && VisualData->UsesVerticalEjection();
   FVector Contact=bEjection && !bVerticalRelease ? VisualData->RailExitContact : VisualData->RailLockContact;
   Contact.Y*=Side;
   if (bVerticalRelease) Contact+=EjectionSeatStart-VisualData->SeatLocation;

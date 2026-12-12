@@ -163,7 +163,7 @@ void UHopperPresentationComponent::ReleaseEjectionGuard()
 FVector UHopperPresentationComponent::EjectionPosition(float FlightTime) const
 {
  FVector Position=EjectionLaunchTransform.GetLocation()+FVector::UpVector*(EjectionUpSpeed*FlightTime+.5f*EjectionUpAcceleration*FlightTime*FlightTime);
- if (VisualData->EjectionGuardParts.IsEmpty()) Position+=EjectionLaunchTransform.GetUnitAxis(EAxis::X)*EjectionForwardSpeed*FlightTime;
+ if (!VisualData->UsesVerticalEjection()) Position+=EjectionLaunchTransform.GetUnitAxis(EAxis::X)*EjectionForwardSpeed*FlightTime;
  return Position;
 }
 
@@ -175,7 +175,7 @@ float UHopperPresentationComponent::GetEjectionHatchDuration() const
 }
 float UHopperPresentationComponent::GetEjectionLaunchTime() const
 {
- if (VisualData && !VisualData->EjectionGuardParts.IsEmpty())
+ if (VisualData && VisualData->UsesVerticalEjection())
  {
   if (EjectionHandle) return EjectionShieldDelay;
   return (GuardReleaseTime>=0.f ? GuardReleaseTime : EjectionShieldDelay)+GuardClearanceSeconds;
@@ -202,11 +202,36 @@ void UHopperPresentationComponent::UpdateEjectionHatch()
  SetHatchOpen(FMath::Lerp(EjectionInitialHatch,1.f,Smooth(OpeningAlpha)));
 }
 
+void UHopperPresentationComponent::AdvanceEjectionRails(double SeatTravel)
+{
+ if (VisualData->EjectionRailParts.IsEmpty()) return;
+ // Take up the slack first. Both stages travel with the carriage until the shorter one
+ // hits its stop. The longest one reaches its stop exactly at the release contact.
+ double Stroke=0.;
+ for (const FHopperPartMotion& Track:VisualData->HatchMotion)
+  if (!Track.Frames.IsEmpty() && VisualData->EjectionRailParts.Contains(Track.PartName))
+   Stroke=FMath::Max(Stroke,Track.Frames.Last().GetTranslation().X);
+ const double Extension=Stroke-FMath::Max(0.,VisualData->RailReleaseTravel-SeatTravel);
+ if (Extension<=0.) return;
+ for (const FHopperPartMotion& Track:VisualData->HatchMotion)
+ {
+  if (Track.Frames.IsEmpty() || !VisualData->EjectionRailParts.Contains(Track.PartName)) continue;
+  UStaticMeshComponent* Rail=Parts.FindRef(Track.PartName);
+  if (!Rail) continue;
+  FVector Offset=Rail->GetRelativeLocation();
+  const double X=FMath::Min(Extension,Track.Frames.Last().GetTranslation().X);
+  // A defeat during boarding may already have extended the rails.
+  if (X<=Offset.X) continue;
+  Offset.X=X;
+  Rail->SetRelativeLocation(Offset);
+ }
+}
+
 void UHopperPresentationComponent::TickSeatEjection(float LaunchTime)
 {
  if (!Seat || !Pilot) return;
  const float FlightDuration=FMath::Max(.1f,EjectionFlightSeconds);
- const bool bVertical=!VisualData->EjectionGuardParts.IsEmpty();
+ const bool bVertical=VisualData->UsesVerticalEjection();
  if (!bSeatLaunched && !bVertical)
  {
   const float HatchDuration=GetEjectionHatchDuration();
@@ -222,6 +247,7 @@ void UHopperPresentationComponent::TickSeatEjection(float LaunchTime)
   const float RailOrigin=GetSeatDockDuration()>0.f ? VisualData->SeatLocation.X : EjectionSeatStart.X;
   Position.X=FMath::Lerp(EjectionSeatStart.X,RailOrigin+EjectionSlideDistance,Smooth((EjectionTime-SlideStart)/SlideDuration));
   Seat->SetRelativeLocation(Position);
+  if (EjectionTime>=SlideStart) AdvanceEjectionRails(Position.X-RailOrigin);
   // The rear roller clears the end keeper before the rocket takes over.
   const double ExitStation=RailOrigin+VisualData->RailReleaseTravel;
   if (LoadedEjectSparks && !bRailReleaseFlashed && EjectionTime>=SlideStart &&

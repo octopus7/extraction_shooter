@@ -5,11 +5,12 @@
 - 구형 호퍼 블루프린트: `/Game/Characters/Hopper/BP_HopperEnemy`
 - 마을·전투 테스트맵용 블루프린트: `/Game/Characters/Hopper/BP_HopperEnemyMk2`
 - 전투·경사면 확인 맵: `/Game/Maps/HopperCombatTestMap`
-- 모델·애니메이션은 구형의 `DA_HopperVisual`과 Mk2의 `/Game/Characters/Hopper/Mk2/DA_HopperVisualMk2`에서 설정한다.
+- 전방 사출 확인용 블루프린트와 맵은 `/Game/Characters/Hopper/BP_HopperEnemyMk3`와 `/Game/Maps/HopperMk3TestMap`이다.
+- 각 기체의 모델과 애니메이션은 호퍼 폴더의 `DA_HopperVisual`, `Mk2/DA_HopperVisualMk2`, `Mk3/DA_HopperVisualMk3`에서 설정한다.
 - 메카 조립 원본은 `TunaSweeper/SourceArt/Characters/Hopper/Hopper.blend`, 토끼대장 편집·재수출 원본은 같은 폴더의 `Captain/CaptainPilot_UE.blend`다.
 - 원본 메시 출처: 로컬 `HOPPER_03_ArmModules_v5/preview/FitCheck.glb`. 원본 파일은 수정하지 않는다.
 
-테스트맵은 `BP_HopperTestGameMode`로 테스트 장비 세션을 시작한다. 아웃라이너에 배치된 `Hopper_Mk2`를 볼 수 있는 거리까지 접근하면 토끼대장이 지상에서 탑승하고, 기체 격파 시 좌석이 사출된다.
+두 테스트맵은 `BP_HopperTestGameMode`로 테스트 장비 세션을 시작한다. 아웃라이너의 `Hopper_Mk2` 또는 `Hopper_Mk3`를 볼 수 있는 거리까지 접근하면 토끼대장이 지상에서 탑승하고, 기체 격파 시 좌석이 사출된다.
 
 `HopperCombatTestMap`의 바닥·완경사로·낮은 단차는 `/Game/Environment/HopperTestHangar/Materials/M_HangarLabFloor`를 사용한다. 월드 좌표 기준으로 타일 한 장은 2.4m 정사각형이고, 4.8m마다 매립 점검구와 황색 정비 표식이 반복된다.
 
@@ -20,6 +21,47 @@
 프레임과 발판의 편집 원본은 [HopperMk2_GuardAndRamp.blend](../TunaSweeper/SourceArt/Characters/Hopper/Mk2/HopperMk2_GuardAndRamp.blend)다. 타임라인 0번 프레임이 닫힘, 48번이 완전 열림이다. 게임에서는 `DA_HopperVisualMk2`의 `HatchMotion`이 부품별 변환을 재생한다. 완전히 여는 시간은 1.12초로 설정했고, 기본 2초 탑승에서는 처음 0.8초 동안 프레임과 발판이 먼저 움직인다.
 
 토끼대장이 탑승하고 상부 프레임이 닫히면 푸른 실드가 콕핏 앞쪽에서 뒤쪽으로 0.34초 동안 펼쳐진다. 전개를 시작하고 1초가 지나면 밝기가 낮아져 조종사가 비친다. 실드가 켜진 Mk2가 격파되면 카메라가 접근하는 첫 프레임부터 중앙에 금이 가고, 토끼가 레버를 당기는 동안 세 차례 밝아졌다 어두워지며 균열이 바깥으로 번진다. 실드가 깨지는 순간 유리 조각과 스파크가 튀고, 폭발로 그을린 상부 가로바와 양쪽 팔이 한 덩어리로 뒤쪽 위로 튕겨 나간다.
+
+### 전방 사출형 호퍼 Mk3
+
+[UE 5.8에서 촬영한 탑승 중 모습과 실드 전개 후 모습](../TunaSweeper/SourceArt/Characters/Hopper/Mk3/Mk3_BlackSteel_Preview.jpg)
+
+`HopperMk3TestMap`에서 시험한다. 마을과 `HopperCombatTestMap`에는 계속 Mk2가 등장한다. Mk3의 귀 장갑은 좌우 각각 뿌리와 끝판으로 나뉜다. 탑승이 시작되면 끝판이 좌우로 벌어지고 뿌리가 뒤로 젖혀진다. 앞문과 사다리가 펼쳐지면 좌석이 사다리 위까지 내려온다.
+
+토끼대장은 사다리 하단과 중간을 딛고 세 번째 점프로 좌석에 앉는다. 좌석이 올라와 수평으로 들어간 뒤 살짝 내려앉으면 앞문과 귀 장갑이 닫히고 콕핏 테두리를 따라 푸른 실드가 전개된다.
+
+양쪽 어깨 포드는 미사용 상태다. 배치 직후부터 탑승, 전투, 사출, 잔해 상태까지 덮개가 닫혀 있다. `Armor_Lid_L/R`와 `Armor_Trim_L/R` 메시의 FBX 임포트 설정에 Blender 48번 프레임의 수납 자세를 반영했다. 재임포트할 때 이 네 메시의 임포트 위치와 회전을 유지한다. 원본 Blender 파일에는 개폐 키가 남아 있다.
+
+격파 직후 카메라가 접근하면서 실드에 금이 간다. 약 1초 뒤 레버를 끝까지 당기면 실드가 깨지고, 양쪽 귀 장갑의 뿌리와 끝판이 한 덩어리로 뒤쪽 위로 튕겨 나간다. 파편과 금속 불꽃, 기름 분사, 그을음과 도장 변색은 Mk2와 공유한다.
+
+앞문이 0.8초 동안 열리고 좌석이 0.3초 동안 10cm 올라올 때까지 레일은 접혀 있다. 이어서 좌석이 0.55초 동안 90cm 앞으로 이동한다. 좌석이 28.1cm를 지나면 양쪽 레일이 따라 나온다. 바깥 레일은 26cm에서 멈추고 안쪽 레일은 50cm까지 연장된다. 좌석 이동 거리가 78.1cm에 이르면 레일 끝에서 금속 불꽃이 튄다. 격파 후 2.65초에 좌석과 토끼대장이 함께 레일에서 분리돼 앞쪽 위로 날아간다.
+
+`DA_HopperVisualMk3`의 `EjectionGuardParts`에 귀 장갑 네 조각을 등록한다. 각각의 메시에는 물리 충돌용 볼록 껍질이 하나씩 있고 첫 번째 조각이 나머지를 운반한다. `EjectionRailParts`에는 좌우 `OuterRail`과 `InnerRail`의 트랙 이름을 넣는다. 탑승 때는 앞문 개폐 트랙을 그대로 재생하고, 사출 때는 각 트랙의 마지막 X 이동량을 레일별 최대 연장 길이로 사용한다. Mk2처럼 상부만 분리하고 레일 목록이 비어 있으면 수직으로 사출한다.
+
+[HopperMk3_ForwardCabin.blend](../TunaSweeper/SourceArt/Characters/Hopper/Mk3/HopperMk3_ForwardCabin.blend)에서 0번 프레임은 앞문 닫힘, 48번은 앞문 완전 열림, 66번은 좌석 들어 올림, 99번은 전방 이동 완료 상태다. UE에서는 `HatchMotion`의 17개 트랙이 귀 장갑, 앞문, 발판, 실린더, 레일을 움직인다. 호퍼 연출 컴포넌트가 좌석 이동과 분리를 처리한다.
+
+#### Mk3 화염과 사출 분사
+
+`DA_HopperVisualMk3`는 `Mk3/FX` 안의 전용 나이아가라 시스템 세 개와 섬광 머터리얼을 사용한다. [화염 원본](../TunaSweeper/SourceArt/Characters/Hopper/Mk3/FX)은 투명 배경의 4×4 시퀀스 두 장이다. 머터리얼에서 인접 프레임을 보간하므로 나이아가라 스프라이트의 Sub Image Size는 1×1로 둔다.
+
+- 실드가 깨질 때 `M_Mk3_IgnitionFlash`가 앞쪽 이음새에서 0.075초간 빛나며 `NS_Mk3_RadialBlast`가 중심부와 네 방향에 짧은 폭발을 만든다.
+- 좌석이 분리되면 양쪽 분사구에 `NS_Mk3_SeatExhaust`가 하나씩 붙는다. 청백색 중심부와 빛의 마디, 주황색 불꽃, 점화 불티, 가는 불꽃선, 연기가 서로 다른 속도로 움직인다.
+- 좌석 분리 약 0.16초 뒤 `NS_Mk3_HullFire`가 빈 차체에서 타오른다. 양옆의 불길과 잔불, 뒤쪽 연기와 불씨가 남는 동안 도장이 약 8초에 걸쳐 바랜다.
+
+#### Mk3 도장과 웨더링
+
+새 외장 메시 20개가 `Mk3/Materials/M_Mk3_Enamel`을 공유한다. `EdgeWear`는 볼록한 모서리에서 하도와 금속이 드러나는 강도, `Patina`는 홈의 때와 표면 얼룩 강도다. 기본값은 둘 다 1이다. `T_Mk3_SurfaceMasks`의 R은 도장이 벗겨진 무늬, G는 얼룩, B는 미세한 거칠기 변화에 쓴다. 폭발 때 추가되는 그을음과 이후의 도장 변색은 기존 파괴 연출에서 처리한다.
+
+재임포트할 때는 FBX의 UV 채널 4개를 그대로 유지하고 자동 라이트맵 UV 생성을 끈다. UE의 `Use Full Precision UVs`를 켜고 머터리얼 슬롯 하나에 `M_Mk3_Enamel`을 연결한다. 아래 값은 UE에서 읽는 기준이며 Blender와 FBX에서는 각 채널의 V값을 `1 - V`로 저장한다.
+
+| 채널 | U | V |
+| --- | --- | --- |
+| UV0 | 무늬의 가로 좌표 | 무늬의 세로 좌표 |
+| UV1 | 볼록한 모서리 마모량 | 오목한 부분의 오염량 |
+| UV2 | 선형 도장색 R | 선형 도장색 G |
+| UV3 | 선형 도장색 B | `round(금속성 × 16) + 거칠기 × 0.8`, 발광 표시등은 18.25 |
+
+실드 메시의 UV에는 파편별 회전 중심과 균열 무늬가 들어가므로 위 도장 규칙을 적용하지 않는다.
 
 ### 플레이 중 탑승과 사출 카메라
 
@@ -35,7 +77,7 @@ Mk2의 `DA_HopperVisualMk2`에서 `Use Encounter Camera`를 켠다. 토끼대장
 
 1. 기본 2초 탑승 동작 후 토끼가 콕핏 좌석에 붙는다. 원본 콕핏 기구의 열림/닫힘 트랙을 사용한다.
 2. 메카닉 내구도 180 동안 양팔 무기로 공격한다. 토끼 체력과 내구도는 별개이며, 메카닉을 파괴한 공격의 초과 피해는 토끼에게 넘어가지 않는다.
-3. 기본 `EndCombatOnMechDestruction=true`에서는 메카닉 내구도 0 즉시 기존 적 처치·경험치·드롭 경로를 한 번 실행한다. Mk2의 좌석은 프레임이 분리된 직후 수직으로 사출되며 앞문과 사다리는 계속 열린다. 원형 호퍼는 앞문이 열린 뒤 좌석이 앞으로 슬라이드해 사출된다. 조종석이 열린 비전투 잔해는 남고 공격·이동·추가 피해는 중단된다.
+3. 기본 `EndCombatOnMechDestruction=true`에서는 메카닉 내구도 0 즉시 기존 적 처치·경험치·드롭 경로를 한 번 실행한다. Mk2의 좌석은 프레임이 분리된 직후 수직으로 사출되며 앞문과 사다리는 계속 열린다. 원형 호퍼와 Mk3는 앞문이 열린 뒤 좌석이 앞으로 슬라이드해 사출된다. 조종석이 열린 비전투 잔해는 남고 공격·이동·추가 피해는 중단된다.
 4. 퀘스트는 메카닉을 파괴한 플레이어의 처치 알림으로 진행하며, 보상 자동 수령은 하지 않는다. 일반 적은 기존 사망 연출과 제거 동작을 유지한다.
 5. 이전 2페이즈 동작을 사용하는 별도 변형은 `EndCombatOnMechDestruction=false`로 명시한다. 이 경우 안전한 하차 검사 → 유한 탄약 사격 → 근접 전투 → 조종사 최종 처치의 기존 흐름을 사용한다. 기존 하차/PIE 회귀 검사는 이 옵션을 명시한다.
 

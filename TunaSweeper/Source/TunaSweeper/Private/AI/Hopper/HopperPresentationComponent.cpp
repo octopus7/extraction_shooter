@@ -250,6 +250,8 @@ void UHopperPresentationComponent::SetHatchOpen(float Alpha)
   for (const FHopperPartMotion& Track:VisualData->HatchMotion)
   {
    const auto* Part=Parts.Find(Track.PartName); if (!Part || Track.Frames.IsEmpty()) continue;
+   // During ejection the carriage picks up each rail after the door is clear.
+   if (EjectionTime>=0.f && VisualData->EjectionRailParts.Contains(Track.PartName)) continue;
    // The released hoop follows Chaos; the disconnected latches and rams stay on the chassis.
    if (GuardReleaseTime>=0.f && ((*Part)->GetAttachParent()!=BodyRoot || Track.PartName.ToString().StartsWith(TEXT("Guard")))) continue;
    const float Frame=HatchOpen*(Track.Frames.Num()-1);
