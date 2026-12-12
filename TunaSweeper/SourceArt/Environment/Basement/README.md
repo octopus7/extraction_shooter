@@ -2,7 +2,22 @@
 
 레벨: `/Game/Environment/Basement/Maps/L_Basement`
 
-사다리실을 중심으로 북쪽(+X)에 사격장, 동·서·남쪽에 시설 확장용 통로를 배치했다. 기존 벙커 레벨과 별개인 편집 가능한 레벨이며, 통로와 방 입구에 문·문틀·문턱·천장이 없다. 사다리는 기존 FacilityRooms 메시를 재사용한다. 상부 발판 `Hub_HatchLanding200`은 제거했고, 사다리 바닥 위치의 메시 없는 `Hub_TravelToBunker`가 200cm 거리에서 기존 레벨 이동 상호작용으로 벙커에 연결된다. 상호작용은 `ui.interaction.travel` 키를 사용하고, 목적지 `Bunker`의 맵 및 전환 연출은 기존 중앙 설정을 따른다. 사다리와 이동 액터 모두 `ROOT_LadderHub`에 연결된다. 발판 메시 에셋은 별도 `L_Facility_Basement` 샘플에서도 사용하므로 보존했다.
+사다리실에서 북쪽(+X)으로 가면 사격장이 있고 동·서·남쪽에는 시설 확장용 통로가 있다. 통로와 방 입구에는 문·문틀·문턱·천장이 없다. 바닥 중앙의 참치 문양과 노란 화살표에서 사격장 방향을 확인할 수 있다. 전용 사다리 `SM_Basement_ServiceLadder` 아래의 메시 없는 `Hub_TravelToBunker`가 200cm 안에서 기지로 연결된다. 상호작용은 `ui.interaction.travel` 키를 사용하고, 목적지 `Bunker`의 맵 및 전환 연출은 기존 중앙 설정을 따른다. 사다리와 이동 액터, 옆의 디버그 보급 액터는 모두 `ROOT_LadderHub`에 연결된다. 상부 발판은 배치하지 않았다. 별도 `L_Facility_Basement` 샘플의 공용 에셋은 유지했다.
+
+## 현행 환경 모델
+
+해양 연구 시설을 테마로 한 환경 메시 37종의 편집 원본은 `Pelagic/`에 있다. 각 폴더의 Blender 파일에는 원점 피벗을 유지한 원본과 배치 확인용 인스턴스가 있다. `Models/`에는 메시별 GLB를, `manifest.json`에는 각 파일의 형상 정보와 SHA-256을 보관한다.
+
+| 편집 원본 | 메시 수 | 구성 |
+| --- | ---: | --- |
+| [Hub.blend](Pelagic/Hub/Hub.blend) | 9 | 사다리실·통로 공용 벽, 바닥, 양쪽 코너, 모서리 채움, 끝벽 |
+| [Gallery.blend](Pelagic/Gallery/Gallery.blend) | 6 | 사격장 외곽, 바닥과 다섯 사로의 선, 후면 패널, 표적 받침 |
+| [Stations.blend](Pelagic/Stations/Stations.blend) | 11 | 책상, 칸막이, 수납 가구와 소품 |
+| [Outfit.blend](Pelagic/Outfit/Outfit.blend) | 11 | 사다리, 바닥 문양과 유도선, 조명, 배관, 표지, 모니터, 진열대 |
+
+UE에서 공용 도장 재질 `M_Pelagic_Enamel`은 버텍스 색에 콘크리트의 미세한 명암을 더한다. 발광부는 `M_Pelagic_Lens`를 쓴다. 모니터의 두 번째 슬롯에는 기존 화면 재질 `MI_Range_Props`를 연결했다. 사로별 드론 BP와 진열 소품, 삼각형 표시, 화면 그림은 유지했다. 바닥 문양과 조명 등 추가 배치는 [placement.json](Pelagic/placement.json), 전체 임포트 경로는 [source_references.json](source_references.json)에서 확인할 수 있다.
+
+[플레이 시점](Previews/UE_Basement_RangeGameplay.png) · [사다리실](Previews/UE_Basement_Hub.png) · [전체 배치](Previews/UE_Basement_Overview.png) · [모니터 확대](RangeMonitor/Previews/UE_Basement_Range.png)
 
 ## 연습용 드론 표적
 
@@ -32,20 +47,20 @@ Shipping에서는 선반 메시와 충돌만 남는다. 상호작용 컴포넌�
 
 컨트롤 모니터는 현재 표적 수와 같은 `01 READY`~`05 READY` 다섯 줄을 표시한다. 기존 Props 아틀라스의 512×512 screen 영역에서 BaseColor와 Emissive만 갱신했으며 다른 가구 영역·Normal·ORM은 유지했다. 이는 실시간 상태 UI가 아닌 모델의 정적 화면 그림이다. `RangeMonitor/`에 화면 원본·생성 프롬프트·영역별 무변경 해시와 확대 캡처를 보관한다. `verify_monitor.py`는 실제 표적 수와 표시 행 수, 저장 재질의 두 텍스처 연결을 검사한다.
 
-방은 오른쪽(UE +Y)으로 **사로 210cm + 별도 이동 공간 140cm = 350cm** 확장했다. 내부 폭은 10.8m에서 14.3m이며 기존 입구 위치·폭과 방 깊이는 유지한다. 오른쪽 통로를 따라 사격대 옆으로 돌아 표적 앞까지 걸어갈 수 있다. 우측 벽·수납품·배관·조명도 외곽으로 옮겼고, 다섯 번째 표적·바닥 패드·후면 방탄판·조명을 추가했다. 사로 앞 표시는 01~05 숫자 대신 모두 동일한 노란 삼각형이며, 기존 숫자 한 글자 수준인 약45cm 폭으로 꼭짓점이 표적(+X)을 향한다. 숫자 배경판도 제거했다. 공용 256×256 투명 PNG·마스크 재질·충돌 없는 평면 메시를 재사용하며 RangeMarkers/에 원본과 배치·검증 정보를 보관한다. 원래 숫자 메시/GLB는 이전 원본으로만 남고 레벨에서는 사용하지 않는다. 확장 바닥은 기존 1.2m 타일 크기를 유지한다. 편집 원본과 변경 배치는 `RangeExpansion/RangeExpansion.blend`, `Models/`, `layout_manifest.json`에 있다.
+사격장 내부는 폭 14.3m, 깊이 11.6m다. 오른쪽(UE +Y)에 다섯 번째 사로 210cm와 별도 이동 공간 140cm가 있다. 이 통로로 사격대 옆을 돌아 표적 앞까지 걸어갈 수 있다. 바닥에 통합한 다섯 사로의 안내선 위에는 각각 노란 삼각형을 놓았다. 삼각형의 폭은 약 45cm이고 꼭짓점이 표적(+X)을 향한다. 공용 256×256 투명 PNG·마스크 재질·충돌 없는 평면 메시를 재사용하며 `RangeMarkers/`에 원본과 배치·검증 정보를 보관한다. 방 외곽과 우측 이동 공간 치수는 `RangeExpansion/layout_manifest.json`에 있다.
 
-`FiringBench_001`~`005`는 표적 01~05와 중심을 맞춘 5개 사수 자리다. 사로 간격은 210cm이며, `LanePartition_001`~`004`이 사수 사이를 구획한다. 칸막이는 높이 170cm, 본체 두께 10.5cm, 받침 포함 길이 110cm인 독립 메시다. 중심을 원본 Y=-4.09m에 두어 서 있는 사수 자리만 보호하고, 앞쪽 받침도 테이블 뒤끝보다 8cm 뒤에서 끝나므로 테이블 사이를 가리지 않는다. 모서리는 3단 베벨로 마감했고 기존 `MI_Range_Props` 아틀라스를 사용한다. 탄환과 캐릭터 충돌을 모두 유지한다.
+`FiringBench_001`~`005`는 표적 01~05와 중심을 맞춘 5개 사수 자리다. 사로 간격은 210cm이며, `LanePartition_001`~`004`가 사수 사이를 구획한다. 칸막이는 높이 170cm, 받침 포함 길이 110cm인 독립 메시다. 중심을 원본 Y=-4.09m에 두어 사수가 서는 자리만 보호한다. 받침과 테이블 사이에는 8cm를 띄웠고 입구 쪽 패널은 받침 끝에서 9.8cm 안쪽으로 물렸다. 탄환과 캐릭터 충돌을 모두 유지한다.
 
 사격대 위 장식 탄약 상자 `AmmoBox_001`~`003`은 렌더링을 유지하되 인스턴스 컴포넌트를 `NoCollision`으로 설정하고 overlap도 끈다. 탄환·조준 및 캐릭터 충돌에 관여하지 않는다. 공유 `SM_AmmoBox` 메시와 다른 위치의 상자, 사격대·칸막이 충돌은 유지한다.
 
 모니터 `ControlConsole_001`은 왼쪽 전용 책상 `RangeControlDesk_001`에 연결되어 책상을 옮기면 함께 이동한다. 책상은 기존 사격대와 같은 높이 93.5cm, 폭 120cm이며 공유 재질을 사용한다. 사로 뒤쪽에는 116cm 깊이의 진입 통로가 남는다. 칸막이·사격대는 각각 이동할 수 있고 모두 `ROOT_Range`에 속한다.
 
-`RangeStations/RangeStations.blend`, `Models/`, 메시·배치 manifest가 편집 원본이다. 원래 `Range/Scene/placement_manifest.json`은 최초 사격장 자료이며 최신 사격대 배치는 `RangeStations/placement_manifest.json`을 참고한다. `Tools/Basement/verify_stations.py`를 별도 렌더 에디터의 `-ExecutePythonScript`로 실행하면 저장된 레벨의 10개 사로 진입 경로와 7개 표적 접근 경로, 5개 사격 시야, 칸막이 충돌, 테이블 구간 24개 투시선과 8cm 이격, 표적 정렬과 모니터 받침을 검사한다.
+최신 사격대 배치는 `RangeStations/placement_manifest.json`을 참고한다. `Tools/Basement/verify_stations.py`를 별도 렌더 에디터의 `-ExecutePythonScript`로 실행하면 저장된 레벨의 10개 사로 진입 경로와 7개 표적 접근 경로, 무기고 접근, 5개 사격 시야, 칸막이 충돌, 테이블 구간 24개 투시선과 8cm 이격, 표적 정렬과 모니터 받침을 검사한다.
 
 ## 이동과 확장
 
 - Outliner `Basement/` 아래의 `ROOT_Range`, `ROOT_LadderHub`, 각 통로 `ROOT_*`를 이동하면 연결된 자식 액터가 함께 이동한다. 공유 Static Mesh를 사용하므로 개별 부품도 교체할 수 있다.
-- `ROOT_Connector_East`, `ROOT_Connector_West`, `ROOT_Connector_South`는 끝단의 바닥 중앙 스냅 기준이다. 새 시설 바닥의 Z=0과 출입구 중심을 이 기준에 맞춘다.
+- `ROOT_Connector_East`, `ROOT_Connector_West`, `ROOT_Connector_South`는 끝단의 바닥 중앙 스냅 기준이다. 초기 UE 좌표는 각각 (0, 960, 0), (0, -960, 0), (-800, 0, 0)cm다. 새 시설 바닥의 Z=0과 출입구 중심을 해당 커넥터에 맞춘다.
 - 연결 기준점과 임시 끝벽 묶음은 해당 통로 루트의 자식이고, 시설 조명도 각 시설 루트에 연결되어 함께 이동한다. 통로 루트 피벗은 사다리실 쪽 연결부 중앙이다.
 - 연결부는 240cm 유효 폭이며, 모듈 배치 기준은 40cm이다. 임시 막음벽은 `*_RemovableCap` 묶음으로 분리되어 있어 확장 시 해당 묶음만 제거한다. 문은 없다.
 - 기본 벽 길이는 40/80/160/240cm, 높이는 280cm, 두께는 26cm이다. 바닥은 80cm 단위, 두께 22cm, 완성 상면 Z=0이다. 북쪽 통로의 마지막 바닥만 길이 40cm로 조정한다.
@@ -66,15 +81,14 @@ Shipping에서는 선반 메시와 충돌만 남는다. 상호작용 컴포넌�
 
 ## 원본과 텍스처
 
-- `Basement_Modules.blend`: 개별 모듈을 분리해 보관한 편집 원본.
-- `Models/`: 독립적으로 재사용할 수 있는 GLB 9종. 오목 코너의 둥근 부분 아래까지 바닥을 채우는 `FloorCornerFill`을 포함한다.
-- `Range/`: `TempFormChat/TunaSweeper_Range`에서 복사한 사격장 개별 모델, 공유 텍스처, 원래 배치 정보. 임시 입력 폴더 없이도 원본 에셋을 사용할 수 있다.
-- `Textures/T_Basement_Concrete.png`: 내장 image generation으로 생성한 콘크리트 BaseColor. 벽/바닥은 같은 표면을 공유하고 재질 인스턴스의 Tint와 Roughness로 구분한다. 바닥에는 조금 더 어두운 청회색을 적용했다.
+- `Basement_Modules.blend`, 기존 `Models/`와 `RangeExpansion/`, `RangeStations/` 안의 예전 형상은 이전 버전 보관용이다. 환경 모델을 수정할 때는 위의 `Pelagic/` 원본을 사용한다.
+- `Range/`에는 최초 사격장의 모델, 공유 텍스처, 원래 배치 정보가 있다. 임시 입력 폴더가 없어도 된다.
+- `Textures/T_Basement_Concrete.png`는 벽·바닥·가구 도장의 미세한 표면 변화에 사용하는 기존 콘크리트 텍스처다.
 
 생성 프롬프트: “Use case: stylized-concept. Asset type: seamless base color texture for modular underground corridor walls and floors in an Unreal Engine stylized game. Generate a square, completely flat orthographic albedo texture of pale desaturated blue-grey smooth cast concrete matching a clean softly stylized shooting range. Target average color approximately sRGB #A8BCC9. Very subtle broad cloudy tonal variation, sparse shallow tiny concrete pores, quiet low-contrast surface. Smooth matte poured concrete. No panels, no seams, no edge borders, no bolts, no stripes, no cracks, no text, no lighting, no shadows, no perspective, no objects. Seamless tile on all edges, restrained clean readable game material. Surface should look almost flat and quiet, not gritty or photorealistically busy. Opaque square texture.”
 
 ## 검증
 
-`source_validation.json`은 메시 연결·체적·UV·코너 분할 검증 결과다. `Tools/Basement/verify_unreal.py`는 저장된 레벨을 다시 열어 재질·메시·부모 관계·캐릭터 크기 통로·투명벽 충돌·바닥 연결을 검사한다. `Tools/Basement/capture_unreal.py`는 실제 에디터 뷰포트를 캡처한다. 임포트와 생성 스크립트는 일회성 작업 후 제거하며, 시작 시 자동 생성하는 코드는 없다.
+`Tools/Basement/verify_source.py`는 Blender 원본 4개를 다시 열어 메시, 버텍스 색, UV와 GLB 해시를 검사하고, 허브 모듈의 체적과 코너 분할을 확인한다. 결과는 `source_validation.json`에 저장한다. `Tools/Basement/verify_unreal.py`는 저장된 레벨을 다시 열어 37종의 실제 사용 여부와 재질, 부모 관계, 통로 중앙과 양 가장자리, 투명벽 충돌과 바닥 연결을 확인한다. 6개 루트를 각각 이동·회전하고 원위치로 되돌려 하위 그룹도 확인한다. 결과는 `unreal_validation.json`에 저장한다. `Tools/Basement/capture_unreal.py`는 실제 에디터 뷰포트를 캡처한다. 임포트와 생성 스크립트는 일회성 작업 후 제거하며, 시작 시 자동 생성하는 코드는 없다.
 
 `Tools/Basement/verify_target.py`는 저장된 BP의 상속·부위·재질·충돌 기본값과 절반 높이 귀를, `verify_target_runtime.py`는 5개 배치의 센서·몸체·양쪽 짧은 귀 충돌, 원래 긴 귀 끝 위치의 빈 공간, PIE 피해·체력바·최저 체력·회복을 검증한다. 결과는 `target_asset_validation.json`, `target_runtime_validation.json`에 저장한다. 헤드샷 조준 의도 규칙은 기존 네이티브 자동화 테스트 `TunaSweeper.Combat.PracticeDummy.HitDamage`로 함께 검증한다.

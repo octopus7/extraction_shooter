@@ -1,0 +1,434 @@
+{
+  "source": "Hub.blend",
+  "blender": "5.2.0 LTS",
+  "units": "metres",
+  "source_axes": "X right, Y forward, Z up",
+  "glb_axes": "Y up, -Z forward",
+  "origin_m": [
+    0,
+    0,
+    0
+  ],
+  "object_scale": [
+    1,
+    1,
+    1
+  ],
+  "layout": "../../layout_manifest.json",
+  "assembly_instances": 221,
+  "hidden_collision_instances": 22,
+  "grid_cm": 40,
+  "corridor_width_cm": 240,
+  "floor_z_cm": 0,
+  "wall_height_cm": 280,
+  "wall_thickness_cm": 26,
+  "connectors": [
+    {
+      "id": "East",
+      "position_m": [
+        9.6,
+        0,
+        0
+      ],
+      "outward_author": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "West",
+      "position_m": [
+        -9.6,
+        0,
+        0
+      ],
+      "outward_author": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "South",
+      "position_m": [
+        0,
+        -8,
+        0
+      ],
+      "outward_author": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "range_entrance_m": [
+    0,
+    9.2,
+    0
+  ],
+  "uv0": "Metre-scale planar and developed surface projections",
+  "uv1": "Packed lightmap, distinct islands in [0,1]",
+  "vertex_colors": "sRGB palette converted to linear floats in COLOR_0. OPAQUE with implicit alpha 1.",
+  "validation": "Reloaded .blend and independently checked GLB triangle data, winding, UV areas, lightmap overlap, vertex colors, transforms and bounds.",
+  "assets": {
+    "SM_Basement_Wall40": {
+      "file": "Models/SM_Basement_Wall40.glb",
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          0.4,
+          0.0,
+          2.8
+        ]
+      ],
+      "triangles": 552,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 278,
+      "glb_vertices": 800,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.28847576,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 35,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 4.3130105e-05,
+      "minimum_triangle_area_uv0": 2.9461449e-05,
+      "minimum_triangle_area_uv1": 3.492613e-06,
+      "sha256": "292a47bb2ce343c9c4eba36a942bdb74e4c5130014538db7135d43a1f16fac38"
+    },
+    "SM_Basement_Wall80": {
+      "file": "Models/SM_Basement_Wall80.glb",
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          0.8,
+          0.0,
+          2.8
+        ]
+      ],
+      "triangles": 952,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 478,
+      "glb_vertices": 1393,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.57681193,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 74,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 1.4249978e-05,
+      "minimum_triangle_area_uv0": 7.643833e-06,
+      "minimum_triangle_area_uv1": 7.06273e-07,
+      "sha256": "ad3464e98e366cf128d5b7339c3b74013fcf6550f71feec7f359c78ec0faca3d"
+    },
+    "SM_Basement_Wall160": {
+      "file": "Models/SM_Basement_Wall160.glb",
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          1.6,
+          0.0,
+          2.8
+        ]
+      ],
+      "triangles": 1704,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 854,
+      "glb_vertices": 2529,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 1.15093523,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 84,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 6.569942e-06,
+      "minimum_triangle_area_uv0": 3.519599e-06,
+      "minimum_triangle_area_uv1": 1.89101e-07,
+      "sha256": "1a26b4be2b8b532fe2ee5d4c40feb14ad6e54c58dc7541701c0372553fc1304f"
+    },
+    "SM_Basement_Wall240": {
+      "file": "Models/SM_Basement_Wall240.glb",
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          2.4,
+          0.0,
+          2.8
+        ]
+      ],
+      "triangles": 2296,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 1150,
+      "glb_vertices": 3414,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 1.72761941,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 84,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 6.569869e-06,
+      "minimum_triangle_area_uv0": 3.519378e-06,
+      "minimum_triangle_area_uv1": 9.7084e-08,
+      "sha256": "7dacda17772af7917d970355a69614ac5d801a7f059e973a7e5f2597733e8111"
+    },
+    "SM_Basement_Floor80": {
+      "file": "Models/SM_Basement_Floor80.glb",
+      "bounds_m": [
+        [
+          0.0,
+          0.0,
+          -0.22
+        ],
+        [
+          0.8,
+          0.8,
+          0.0
+        ]
+      ],
+      "triangles": 212,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "walk_surface_z_m": 0.0,
+      "deck_span_m": [
+        0.8,
+        0.8
+      ],
+      "flush_grip_inlays": 6,
+      "lightmap_chart_count": 4,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 108,
+      "glb_vertices": 264,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.1408,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 45,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 5.24982e-06,
+      "minimum_triangle_area_uv0": 5.249876e-06,
+      "minimum_triangle_area_uv1": 1.774184e-06,
+      "sha256": "1fc9657b7d7a5ec9bc1395de9c3832efb500e43b2557336cd3b675eb11397f4a"
+    },
+    "SM_Basement_EndCap240": {
+      "file": "Models/SM_Basement_EndCap240.glb",
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          2.4,
+          0.0,
+          2.8
+        ]
+      ],
+      "triangles": 2792,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 1398,
+      "glb_vertices": 4198,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 1.69380648,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 42,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 1.5305839e-05,
+      "minimum_triangle_area_uv0": 8.199637e-06,
+      "minimum_triangle_area_uv1": 2.26195e-07,
+      "sha256": "a4f762060f3698a5d7a8a9b6412ae14d927ff5f34d75ef74a514ab517facf60d"
+    },
+    "SM_Basement_CornerConvex": {
+      "file": "Models/SM_Basement_CornerConvex.glb",
+      "bounds_m": [
+        [
+          -0.4,
+          -0.26,
+          0.0
+        ],
+        [
+          0.26,
+          0.4,
+          2.8
+        ]
+      ],
+      "triangles": 584,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "corner_segments": 3,
+      "inner_radius_cm": 40,
+      "wall_thickness_cm": 26,
+      "turn_degrees": 90,
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 294,
+      "glb_vertices": 892,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.57764907,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 31,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 9.778146e-06,
+      "minimum_triangle_area_uv0": 6.590987e-06,
+      "minimum_triangle_area_uv1": 4.76302e-07,
+      "sha256": "635ee6637f3b16f94b547530029dca7e2a46b3780b3d1e9c551984a8add81054"
+    },
+    "SM_Basement_CornerConcave": {
+      "file": "Models/SM_Basement_CornerConcave.glb",
+      "bounds_m": [
+        [
+          -0.4,
+          -0.4,
+          0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          2.8
+        ]
+      ],
+      "triangles": 584,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "corner_segments": 3,
+      "inner_radius_cm": 40,
+      "wall_thickness_cm": 26,
+      "turn_degrees": -90,
+      "height_m": 2.8,
+      "wall_depth_m": 0.26,
+      "lightmap_chart_count": 6,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 294,
+      "glb_vertices": 896,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.29375413,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 31,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 1.1287929e-05,
+      "minimum_triangle_area_uv0": 6.590987e-06,
+      "minimum_triangle_area_uv1": 7.81324e-07,
+      "sha256": "ef7470b89cb9d2cc45a110b4b6a7fe88b880089b3d673a8496243fff2a61005d"
+    },
+    "SM_Basement_FloorCornerFill": {
+      "file": "Models/SM_Basement_FloorCornerFill.glb",
+      "bounds_m": [
+        [
+          -0.4,
+          -0.4,
+          -0.22
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "triangles": 46,
+      "collision": "complex",
+      "lightmap_resolution": 128,
+      "material": "M_Pelagic_Hub",
+      "walk_surface_z_m": 0.0,
+      "corner_segments": 3,
+      "lightmap_chart_count": 3,
+      "lightmap_gutter_uv": 0.034,
+      "source_vertices": 25,
+      "glb_vertices": 90,
+      "closed_manifold": true,
+      "connected_components": 1,
+      "positive_volume_m3": 0.0088,
+      "material_slots": 1,
+      "vertex_color": "COLOR_0",
+      "linear_color_count": 5,
+      "alpha": 1,
+      "uv_channels": 2,
+      "uv1_overlaps": 0,
+      "minimum_triangle_area_m2": 0.002070552379,
+      "minimum_triangle_area_uv0": 0.002070550136,
+      "minimum_triangle_area_uv1": 0.000952821302,
+      "sha256": "0f28e93b552cbaeacb86bef8ed0584f583960e8e1c132f4f820ce5cc2ae69366"
+    }
+  },
+  "triangles_total": 9722,
+  "assembly_triangles": 105008,
+  "passed": true
+}

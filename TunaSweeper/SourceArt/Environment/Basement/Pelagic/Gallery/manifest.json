@@ -1,0 +1,303 @@
+{
+  "authoring_file": "Gallery.blend",
+  "blender_version": "5.2.0 LTS",
+  "coordinates": "Metres. Blender X right, Y forward, Z up. glTF X right, Y up, Z backward.",
+  "material": "M_Pelagic_Gallery",
+  "vertex_color": "COLOR_0 linear RGB from sRGB palette, opaque alpha 1",
+  "uv_layers": [
+    "UVMap (UV0, planar one metre repeat)",
+    "Lightmap (UV1, unique atlas)"
+  ],
+  "layout": {
+    "entry_x_m": [
+      -1.2,
+      1.2
+    ],
+    "entry_y_m": -5.8,
+    "lane_centers_x_m": [
+      -3.15,
+      -1.05,
+      1.05,
+      3.15,
+      5.25
+    ],
+    "aisle_x_m": [
+      6.25,
+      7.65
+    ],
+    "pads_y_m": 3.47,
+    "bays_y_m": 5.52,
+    "marker_y_m": 2.185,
+    "wall_front": "-Y",
+    "floor_z_m": 0.0,
+    "cutaway_preview": "Collection instances use the stage layout. Enable Modules | Local origins for source meshes."
+  },
+  "assets": {
+    "SM_BackstopPanel": {
+      "file": "Models/SM_BackstopPanel.glb",
+      "triangles": 2396,
+      "source_vertices": 1314,
+      "glb_vertices": 4390,
+      "bounds_m": [
+        [
+          -0.96,
+          -0.165,
+          0.02
+        ],
+        [
+          0.96,
+          0.135,
+          2.25
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.53319,
+      "lightmap_charts": 997,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.1139879,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 24,
+      "closed_shells": true,
+      "sha256": "22fece1509b4f19edc71e8e75c21bc875f84661f654b1edfd0a3414fac60e584"
+    },
+    "SM_RangeFloorMarkings_NoNumbers": {
+      "file": "Models/SM_RangeFloorMarkings_NoNumbers.glb",
+      "triangles": 846,
+      "source_vertices": 1392,
+      "glb_vertices": 1392,
+      "bounds_m": [
+        [
+          -4.311,
+          -4.877,
+          0.006
+        ],
+        [
+          7.634,
+          4.971,
+          0.008
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.11725,
+      "lightmap_charts": 273,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.0956684,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 16,
+      "closed_shells": false,
+      "sha256": "819682e69b90b9d776e78b31ce49b258c229f9433ae32efa9b45046dc2036281"
+    },
+    "SM_RangeFloor_Expanded": {
+      "file": "Models/SM_RangeFloor_Expanded.glb",
+      "triangles": 2468,
+      "source_vertices": 1236,
+      "glb_vertices": 2728,
+      "bounds_m": [
+        [
+          -5.4,
+          -5.8,
+          -0.22
+        ],
+        [
+          8.9,
+          5.8,
+          0.0
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.54782,
+      "lightmap_charts": 162,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.0406511,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 22,
+      "closed_shells": true,
+      "sha256": "2dbba25d26946d57f6ed10310c64e6ae1dbb5aa77bbca7574dc2f1e070f9438b"
+    },
+    "SM_TargetPad": {
+      "file": "Models/SM_TargetPad.glb",
+      "triangles": 1436,
+      "source_vertices": 720,
+      "glb_vertices": 1744,
+      "bounds_m": [
+        [
+          -0.94,
+          -1.0,
+          0.0
+        ],
+        [
+          0.94,
+          1.0,
+          0.014
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.49533,
+      "lightmap_charts": 98,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.2587702,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 13,
+      "closed_shells": true,
+      "sha256": "0ff0bd71f3a6a50e9ca9ea16c32253ae725147f2b8a9f13637da33383839079c"
+    },
+    "SM_WallCorner_45": {
+      "file": "Models/SM_WallCorner_45.glb",
+      "triangles": 90,
+      "source_vertices": 47,
+      "glb_vertices": 154,
+      "bounds_m": [
+        [
+          0.0,
+          -0.26,
+          0.0
+        ],
+        [
+          0.183848,
+          0.0,
+          2.8
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.22909,
+      "lightmap_charts": 32,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.3557499,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 7,
+      "closed_shells": true,
+      "sha256": "fceaa499b1188e60be4dbdf794dd9d01a8b62cc04d7e7c1fe6b80d6926d1475b"
+    },
+    "SM_WallPanel_160": {
+      "file": "Models/SM_WallPanel_160.glb",
+      "triangles": 588,
+      "source_vertices": 328,
+      "glb_vertices": 1008,
+      "bounds_m": [
+        [
+          -0.8,
+          -0.13,
+          0.0
+        ],
+        [
+          0.8,
+          0.13,
+          2.8
+        ]
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "uv_channels": 2,
+      "degenerate_uv_triangles": [
+        0,
+        0
+      ],
+      "lightmap_overlap_pairs": 0,
+      "lightmap_coverage": 0.78053,
+      "lightmap_charts": 210,
+      "lightmap_margin": 0.00195,
+      "lightmap_scale": 0.188702,
+      "material_slots": 1,
+      "opaque": true,
+      "vertex_colors": 15,
+      "closed_shells": true,
+      "sha256": "eadef219792238c30b11cca6112df80d1b273d2cfcfe50fb6b33f55496986cc8"
+    }
+  },
+  "validation": {
+    "blend_reopened": true,
+    "glb_files_reimported": 6,
+    "triangle_count": 7824,
+    "marker_clearances_checked": 5,
+    "marker_clearance_width_m": 0.6,
+    "floor_top_area_m2": 160.76
+  }
+}

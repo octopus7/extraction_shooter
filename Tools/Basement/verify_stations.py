@@ -22,11 +22,11 @@ def validate(world):
     for name,data in meta['assets'].items():
         mesh=u.load_asset(DEST+'/Meshes/'+name)
         assert mesh.get_num_triangles(0)==data['triangles'],(name,mesh.get_num_triangles(0),data['triangles'])
-        assert sm.get_num_uv_channels(mesh,0)==2,name
-        assert mesh.get_material(0).get_name()=='MI_Range_Props',name
+        assert mesh.get_num_tex_coords(0)==2,name
+        assert mesh.get_material(0).get_name()==data['material'],name
         assert not sm.get_nanite_settings(mesh).enabled,name
         assert mesh.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
-        assert Path(mesh.get_editor_property('asset_import_data').get_first_filename()).resolve()==(SOURCE/'RangeStations/Models'/f'{name}.glb').resolve()
+        assert Path(mesh.get_editor_property('asset_import_data').get_first_filename()).resolve()==(SOURCE/'RangeStations'/data['file']).resolve()
     render_only=[]
     for p in layout['placements']:
         a=labels[p['label']]
@@ -42,7 +42,7 @@ def validate(world):
             assert not c.get_editor_property('generate_overlap_events')
             center,extent=a.get_actor_bounds(False)
             delta=u.Vector(extent.x+30,0,0)
-            trace=u.SystemLibrary.line_trace_single(world,center-delta,center+delta,u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[o for o in actors if o!=a],u.DrawDebugTrace.NONE,True)
+            trace=u.SystemLibrary.line_trace_single(world,center-delta,center+delta,u.TraceTypeQuery.ECC_VISIBILITY,True,[o for o in actors if o!=a],u.DrawDebugTrace.NONE,True)
             assert not hit(trace),p['label']+' still blocks shots'
             render_only.append(p['label'])
     assert sorted(render_only)==['AmmoBox_001','AmmoBox_002','AmmoBox_003']
@@ -56,7 +56,7 @@ def validate(world):
         assert abs(bench.get_actor_location().y-target.get_actor_location().y)<.1
         clear(f'lane_{i}_rear_walkway',(0,-5.2,.95),(x,-5.2,.95))
         clear(f'lane_{i}_entry',(x,-5.2,.95),(x,-4.05,.95))
-        shot=u.SystemLibrary.line_trace_single(world,pos(x,-4.05,1.25),pos(x,2.5,1.25),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[],u.DrawDebugTrace.NONE,True)
+        shot=u.SystemLibrary.line_trace_single(world,pos(x,-4.05,1.25),pos(x,2.5,1.25),u.TraceTypeQuery.ECC_VISIBILITY,True,[],u.DrawDebugTrace.NONE,True)
         assert not hit(shot),f'lane_{i} firing line obstructed'
     side_layout=json.loads((SOURCE/'side_furniture_placement.json').read_text())
     swapped=[]
@@ -80,11 +80,11 @@ def validate(world):
         # The entire tabletop depth stays open between adjacent benches.
         for y in [-3.4,-3.07,-2.7]:
             for z in [.7,1.4]:
-                result=u.SystemLibrary.line_trace_single(world,pos(x-.6,y,z),pos(x+.6,y,z),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,ignore,u.DrawDebugTrace.NONE,True)
+                result=u.SystemLibrary.line_trace_single(world,pos(x-.6,y,z),pos(x+.6,y,z),u.TraceTypeQuery.ECC_VISIBILITY,True,ignore,u.DrawDebugTrace.NONE,True)
                 assert not hit(result),('Partition blocks table gap',i,y,z)
         table_clearances.append(round(gap,2))
         for z in [.7,1.4]:
-            result=u.SystemLibrary.line_trace_single(world,pos(x-.6,-3.9,z),pos(x+.6,-3.9,z),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,ignore,u.DrawDebugTrace.NONE,True)
+            result=u.SystemLibrary.line_trace_single(world,pos(x-.6,-3.9,z),pos(x+.6,-3.9,z),u.TraceTypeQuery.ECC_VISIBILITY,True,ignore,u.DrawDebugTrace.NONE,True)
             assert hit(result),(i,z)
         result=u.SystemLibrary.capsule_trace_single_by_profile(world,pos(x-.8,-3.9,.95),pos(x+.8,-3.9,.95),42,90,'Pawn',False,ignore,u.DrawDebugTrace.NONE,True)
         assert hit(result),i
@@ -93,7 +93,7 @@ def validate(world):
     desk=labels['RangeControlDesk_001'];screen=labels['ControlConsole_001']
     assert abs(screen.get_actor_location().z-93.5)<.1
     assert screen.get_actor_location().y < labels['FiringBench_001'].get_actor_location().y-100
-    floor=u.SystemLibrary.line_trace_single(world,pos(-4.45,-3.9,1.0),pos(-4.45,-3.9,.8),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[screen],u.DrawDebugTrace.NONE,True)
+    floor=u.SystemLibrary.line_trace_single(world,pos(-4.45,-3.9,1.0),pos(-4.45,-3.9,.8),u.TraceTypeQuery.ECC_VISIBILITY,True,[screen],u.DrawDebugTrace.NONE,True)
     assert hit(floor) and abs(floor.to_tuple()[5].z-93.5)<.2,'Desk does not support monitor'
     # Walk around the last booth, down the dedicated side aisle and up to each target.
     expansion=json.loads((SOURCE/'RangeExpansion/layout_manifest.json').read_text())
@@ -110,10 +110,15 @@ def validate(world):
     assert (armory.get_actor_location()-pos(7.45,.28,0)).length()<armory.get_interactable_component().get_editor_property('interaction_distance')
     for p in expansion['changed_actors']:
         assert (labels[p['label']].get_actor_location()-u.Vector(*p['location_cm'])).length()<.1,p['label']
+    # The outer row extends below the furniture plinths. Isolate the slab for
+    # these height probes, keeping every obstacle in the aisle sweeps above.
+    slab=labels['FloorShell']
+    assert slab.static_mesh_component.static_mesh.get_name()=='SM_RangeFloor_Expanded'
+    ignore_props=[a for a in actors if a!=slab]
     for x in [5.5,6.95,8.2]:
         for y in [-3,0,3]:
-            ground=u.SystemLibrary.line_trace_single(world,pos(x,y,.2),pos(x,y,-.2),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[],u.DrawDebugTrace.NONE,True)
-            assert hit(ground) and abs(ground.to_tuple()[5].z)<.2,('Expansion floor gap',x,y)
+            ground=u.SystemLibrary.line_trace_single(world,pos(x,y,.2),pos(x,y,-.2),u.TraceTypeQuery.ECC_VISIBILITY,True,ignore_props,u.DrawDebugTrace.NONE,True)
+            assert hit(ground) and abs(ground.to_tuple()[5].z)<.2,('Expansion floor gap',x,y,str(ground))
     report={'passed':True,'lanes':len(layout['lane_centers_m']),'bench_target_alignment':True,'partition_collision_checks':barriers,'capsule_radius_cm':42,'capsule_half_height_cm':90,'clear_routes':routes,'clear_firing_lines':len(layout['lane_centers_m']),'side_aisle_clear_width_cm':140,'screen_on_separate_desk':True,'asset_triangles':{k:v['triangles'] for k,v in meta['assets'].items()}}
     report['render_only_ammo_boxes']=render_only
     report['partition_table_clearance_cm']=table_clearances

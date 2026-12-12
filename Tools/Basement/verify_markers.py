@@ -19,8 +19,12 @@ def validate():
     assert isinstance(mask,u.MaterialExpressionTextureSample) and mask.texture==texture
     mesh=u.load_asset(DEST+'/Meshes/SM_RangeLaneTriangle')
     assert mesh.get_material(0)==material and mesh.get_num_triangles(0)==2
-    assert labels[meta['floor_marking_actor']].static_mesh_component.static_mesh.get_name()=='SM_RangeFloorMarkings_NoNumbers'
-    assert labels[meta['floor_marking_actor']].static_mesh_component.static_mesh.get_num_triangles(0)==10
+    stripes=labels[meta['floor_marking_actor']].static_mesh_component
+    assert stripes.static_mesh.get_name()=='SM_RangeFloorMarkings_NoNumbers'
+    assert stripes.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION
+    lines=json.loads((SOURCE/'Pelagic/Gallery/manifest.json').read_text())['assets'][stripes.static_mesh.get_name()]
+    assert stripes.static_mesh.get_num_triangles(0)==lines['triangles']
+    assert lines['bounds_m'][1][0] > max(meta['lane_centers_author_x_m'])
     for a in actors:
         c=a.get_component_by_class(u.StaticMeshComponent)
         assert not(c and c.static_mesh and c.static_mesh.get_name() in ['SM_FloorMarkings','SM_RangeLane05Marking']),a.get_actor_label()

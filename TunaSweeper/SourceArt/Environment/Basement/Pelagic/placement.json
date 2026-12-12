@@ -1,0 +1,286 @@
+{
+  "Hub_DirectionInlay": {
+    "module": "LadderHub",
+    "mesh": "SM_Basement_HubInlay",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_01": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      360,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_02": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      440,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_03": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      520,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_04": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      600,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_05": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      680,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_06": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      760,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_07": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      840,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RangeLink_Inlay_08": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_PathInlay",
+    "position": [
+      900,
+      0,
+      0
+    ],
+    "yaw": 90,
+    "scale_y": 0.5
+  },
+  "RecessLight_01": {
+    "module": "LadderHub",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      312,
+      225,
+      222
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RecessLight_02": {
+    "module": "LadderHub",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      218,
+      -312,
+      231
+    ],
+    "yaw": 0,
+    "scale_y": 1
+  },
+  "RecessLight_03": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      480,
+      112,
+      229
+    ],
+    "yaw": 180,
+    "scale_y": 1
+  },
+  "RecessLight_04": {
+    "module": "North_RangeLink",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      720,
+      112,
+      229
+    ],
+    "yaw": 180,
+    "scale_y": 1
+  },
+  "RecessLight_05": {
+    "module": "West_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      112,
+      -480,
+      225
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RecessLight_06": {
+    "module": "West_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      112,
+      -720,
+      225
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RecessLight_07": {
+    "module": "East_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      112,
+      600,
+      225
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RecessLight_08": {
+    "module": "East_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      112,
+      840,
+      225
+    ],
+    "yaw": 90,
+    "scale_y": 1
+  },
+  "RecessLight_09": {
+    "module": "South_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      -480,
+      112,
+      225
+    ],
+    "yaw": 180,
+    "scale_y": 1
+  },
+  "RecessLight_10": {
+    "module": "South_Expansion",
+    "mesh": "SM_Basement_BulkheadLight",
+    "position": [
+      -680,
+      -112,
+      225
+    ],
+    "yaw": 0,
+    "scale_y": 1
+  },
+  "Hub_LadderGlow": {
+    "module": "LadderHub",
+    "position": [
+      171,
+      -206,
+      232
+    ],
+    "color": [
+      255,
+      204,
+      136
+    ],
+    "intensity": 31,
+    "radius": 345
+  },
+  "Hub_EntryGlow": {
+    "module": "LadderHub",
+    "position": [
+      294,
+      145,
+      216
+    ],
+    "color": [
+      108,
+      235,
+      244
+    ],
+    "intensity": 16,
+    "radius": 320
+  },
+  "RangeLink_ArrivalGlow": {
+    "module": "North_RangeLink",
+    "position": [
+      889,
+      6,
+      246
+    ],
+    "color": [
+      255,
+      211,
+      151
+    ],
+    "intensity": 16,
+    "radius": 348
+  },
+  "Range_ServiceGlow": {
+    "module": "Range",
+    "position": [
+      1590,
+      586,
+      362
+    ],
+    "color": [
+      255,
+      211,
+      160
+    ],
+    "intensity": 42,
+    "radius": 578
+  },
+  "Range_ConsoleGlow": {
+    "module": "Range",
+    "position": [
+      1208,
+      -408,
+      303
+    ],
+    "color": [
+      144,
+      227,
+      247
+    ],
+    "intensity": 23,
+    "radius": 491
+  }
+}

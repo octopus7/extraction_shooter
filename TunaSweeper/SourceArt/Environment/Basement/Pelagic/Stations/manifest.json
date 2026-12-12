@@ -1,0 +1,277 @@
+{
+  "source": "Stations.blend",
+  "units": "metres",
+  "author_axes": "Blender X across lanes, Y along lanes, Z up",
+  "glb_axes": "X across lanes, Y up, -Z along lanes",
+  "layout": "The Layout instances collection is a display arrangement only. Each hidden source collection contains a single editable mesh with an identity transform.",
+  "material": "M_Pelagic_Stations",
+  "base_color": "COLOR_0, linear RGB exported from sRGB palette, opaque alpha",
+  "uv0": "Metric planar projection in metres for a repeating finish",
+  "assets": {
+    "SM_AmmoBox": {
+      "glb": "Models/SM_AmmoBox.glb",
+      "triangles": 3064,
+      "vertices": 3376,
+      "bounds_min_m": [
+        -0.1875,
+        -0.132,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1875,
+        0.132,
+        0.3085
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 2.7548e-06,
+      "vertex_color_count": 7,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "0ad9208c326a8b71e0ac71409e3ab5abbe40b7f4d6a87c3224f4fac8704803b0"
+    },
+    "SM_CableReel": {
+      "glb": "Models/SM_CableReel.glb",
+      "triangles": 11304,
+      "vertices": 11556,
+      "bounds_min_m": [
+        -0.34,
+        -0.34,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.34,
+        0.34,
+        0.647
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 4.02623e-06,
+      "vertex_color_count": 10,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "4154c8dcb2c993285d9935268b03238c12ebfe4fc9bb288bbaf78d375714dbd9"
+    },
+    "SM_Clipboard": {
+      "glb": "Models/SM_Clipboard.glb",
+      "triangles": 1748,
+      "vertices": 2096,
+      "bounds_min_m": [
+        -0.135,
+        -0.185,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.135,
+        0.185,
+        0.0425
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 5.8574e-07,
+      "vertex_color_count": 10,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "ac168a0660e69d18be630c987761d0ecee821de601a05fd0bff51ff610c04426"
+    },
+    "SM_FiringBench": {
+      "glb": "Models/SM_FiringBench.glb",
+      "triangles": 7844,
+      "vertices": 7682,
+      "bounds_min_m": [
+        -0.75,
+        -0.39,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.75,
+        0.39,
+        0.935
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 4.3934e-07,
+      "vertex_color_count": 12,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "293c52557485fdc420f41819eeb10b7975bf32aeeac5d076f64314610f6d4fb9"
+    },
+    "SM_RangeControlDesk": {
+      "glb": "Models/SM_RangeControlDesk.glb",
+      "triangles": 7708,
+      "vertices": 7540,
+      "bounds_min_m": [
+        -0.6,
+        -0.39,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.6,
+        0.39,
+        0.935
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 4.3937e-07,
+      "vertex_color_count": 14,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "20be2183f04345a44b74d4b6b7443aa3c775115dc6dafe6541a584b886a4217d"
+    },
+    "SM_RangeLanePartition": {
+      "glb": "Models/SM_RangeLanePartition.glb",
+      "triangles": 5480,
+      "vertices": 6770,
+      "bounds_min_m": [
+        -0.16,
+        -0.55,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.16,
+        0.55,
+        1.7
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 1.36834e-06,
+      "vertex_color_count": 11,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "cebdfe7a1138e453e616ff450402d7e576b012e3842119922bcaf8b1f5561504",
+      "rear_panel_setback_from_foot_m": 0.098
+    },
+    "SM_ServiceDrum": {
+      "glb": "Models/SM_ServiceDrum.glb",
+      "triangles": 6216,
+      "vertices": 6396,
+      "bounds_min_m": [
+        -0.315,
+        -0.315,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.315,
+        0.315,
+        0.87
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 3.52121e-06,
+      "vertex_color_count": 10,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "1ce56b3cddd947ded33ba1f28050880d383f6d49eb6f1e260ce2365195593cdb"
+    },
+    "SM_Stool": {
+      "glb": "Models/SM_Stool.glb",
+      "triangles": 5080,
+      "vertices": 5072,
+      "bounds_min_m": [
+        -0.275,
+        -0.275,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.275,
+        0.275,
+        0.57
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 1.071682e-05,
+      "vertex_color_count": 10,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "d662f68090ce4fac8885fec2759eff5eab47c8bec0d91108ad239738ca527c53"
+    },
+    "SM_StorageCabinet": {
+      "glb": "Models/SM_StorageCabinet.glb",
+      "triangles": 7496,
+      "vertices": 7676,
+      "bounds_min_m": [
+        -0.565,
+        -0.31,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.565,
+        0.31,
+        1.82
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 1.19073e-06,
+      "vertex_color_count": 13,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "2cb07b0fc4eb81635094d49da7228435e5f8d96ea0a00c557fd2c39d6e1e24db"
+    },
+    "SM_SupplyCrate": {
+      "glb": "Models/SM_SupplyCrate.glb",
+      "triangles": 9152,
+      "vertices": 7984,
+      "bounds_min_m": [
+        -0.486,
+        -0.345,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.486,
+        0.345,
+        0.76
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 3.32354e-06,
+      "vertex_color_count": 10,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "9644bb0a8925bba8feb3a57e177a1298eb31b36be715975f5bbc5ef5c5f66eed"
+    },
+    "SM_UtilityCase": {
+      "glb": "Models/SM_UtilityCase.glb",
+      "triangles": 8232,
+      "vertices": 7268,
+      "bounds_min_m": [
+        -0.425,
+        -0.355,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.425,
+        0.32,
+        0.55
+      ],
+      "uv_channels": 1,
+      "degenerate_uv_triangles": 0,
+      "minimum_uv_triangle_area": 4.89661e-06,
+      "vertex_color_count": 9,
+      "material_slots": 1,
+      "source_mesh_closed": true,
+      "sha256": "0513efc767bb2d671882103e512aa7ea14477b807ec26ab5de4d595a509c6124"
+    }
+  },
+  "validation": {
+    "blend_reopened": true,
+    "glb_buffers_read_back": true,
+    "all_source_and_export_transforms_identity": true,
+    "all_vertex_colors_match_blender": true,
+    "opaque_alpha": true,
+    "mesh_objects_per_glb": 1,
+    "bench_and_console_contact_height_m": 0.935,
+    "partition_to_bench_gap_m": 0.08,
+    "partition_hit_heights_m": [
+      0.7,
+      1.4
+    ],
+    "stack_support_heights_m": {
+      "SM_SupplyCrate": 0.76,
+      "SM_UtilityCase": 0.55
+    },
+    "ground_contact_z_m": 0,
+    "triangle_count": 73324,
+    "blender_glb_reimport": true,
+    "uv_triangles_collapsed_at_float16": 0
+  }
+}

@@ -1,68 +1,74 @@
 {
   "passed": true,
+  "source_meshes": {
+    "Gallery": 6,
+    "Stations": 11,
+    "Outfit": 11,
+    "Hub": 9
+  },
   "assets": [
     {
       "name": "SM_Basement_Wall40",
       "closed_manifold": true,
-      "positive_volume_m3": 0.2911999886989593,
+      "positive_volume_m3": 0.288475759520379,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 552
     },
     {
       "name": "SM_Basement_Wall80",
       "closed_manifold": true,
-      "positive_volume_m3": 0.5823999773979186,
+      "positive_volume_m3": 0.5768119318352699,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 952
     },
     {
       "name": "SM_Basement_Wall160",
       "closed_manifold": true,
-      "positive_volume_m3": 1.1647999547958372,
+      "positive_volume_m3": 1.1509352254957383,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 1704
     },
     {
       "name": "SM_Basement_Wall240",
       "closed_manifold": true,
-      "positive_volume_m3": 1.7471999755859347,
+      "positive_volume_m3": 1.7276194119062644,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 2296
     },
     {
       "name": "SM_Basement_Floor80",
       "closed_manifold": true,
       "positive_volume_m3": 0.14080000343322754,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 212
     },
     {
       "name": "SM_Basement_EndCap240",
       "closed_manifold": true,
-      "positive_volume_m3": 1.7471999755859347,
+      "positive_volume_m3": 1.6938064754605326,
       "uv_channels": 2,
-      "triangles": 12
+      "triangles": 2792
     },
     {
       "name": "SM_Basement_CornerConvex",
       "closed_manifold": true,
-      "positive_volume_m3": 0.578760039716213,
+      "positive_volume_m3": 0.5776490738255851,
       "uv_channels": 2,
-      "triangles": 28
+      "triangles": 584
     },
     {
       "name": "SM_Basement_CornerConcave",
       "closed_manifold": true,
-      "positive_volume_m3": 0.294839989011347,
+      "positive_volume_m3": 0.2937541344507274,
       "uv_channels": 2,
-      "triangles": 28
+      "triangles": 584
     },
     {
       "name": "SM_Basement_FloorCornerFill",
       "closed_manifold": true,
-      "positive_volume_m3": 0.008800001081800683,
+      "positive_volume_m3": 0.00879999710712696,
       "uv_channels": 2,
-      "triangles": 16
+      "triangles": 46
     }
   ],
   "placements": 221,

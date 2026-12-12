@@ -212,7 +212,8 @@ class BasementCapture:
             'component_location':vector(self.camera.camera_component.get_world_location()),
             'component_rotation':rotation(self.camera.camera_component.get_world_rotation()),
             'fov':self.camera.camera_component.get_editor_property('field_of_view')})
-        self.level_editor.editor_set_viewport_realtime(True)
+        # In UE 5.8 True removes a prior subsystem override. This dedicated
+        # session has none, and warmup / capture already redraw on every tick.
         self.level_editor.editor_set_game_view(True)
         self.level_editor.pilot_level_actor(self.camera)
         self.level_editor.set_exact_camera_view(True)

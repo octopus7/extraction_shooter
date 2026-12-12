@@ -1,7 +1,7 @@
 {
   "passed": true,
-  "started_at_utc": "2026-10-07T15:03:50.738604+00:00",
-  "engine_version": "5.7.4-51494982+++UE5+Release-5.7",
+  "started_at_utc": "2026-12-12T00:23:00.803537+00:00",
+  "engine_version": "5.8.4-58902052+++UE5+Release-5.8",
   "level": "/Game/Environment/Basement/Maps/L_Basement",
   "requested_cameras": [
     "Basement_OverviewCamera",
@@ -19,24 +19,24 @@
       "path": "D:\\github\\extraction_shooter\\TunaSweeper\\SourceArt\\Environment\\Basement\\Previews\\UE_Basement_Overview.png",
       "width": 1600,
       "height": 900,
-      "bytes": 487158,
-      "sha256": "e22c2b9a329c1bcc39f4749ad68d82c88ef87d29ff14d318e2e9bd15a26e2fb5",
+      "bytes": 537215,
+      "sha256": "bfb6236e623bf33aec3a7052e4bc97e78b680f9013c2da7c800fd8d0ce5a2d2b",
       "camera_label": "Basement_OverviewCamera"
     },
     {
       "path": "D:\\github\\extraction_shooter\\TunaSweeper\\SourceArt\\Environment\\Basement\\Previews\\UE_Basement_Range.png",
       "width": 1600,
       "height": 900,
-      "bytes": 1042125,
-      "sha256": "7ae52dd53f9b6d26199b85973251505729cff72ae5cab0369e21f1effb30271b",
+      "bytes": 1194283,
+      "sha256": "4b7e9d1e2604a61cc1f6ac82eed5a1c1f4c399a4d7e374db3864aeab3e69240b",
       "camera_label": "Basement_RangeCamera"
     },
     {
       "path": "D:\\github\\extraction_shooter\\TunaSweeper\\SourceArt\\Environment\\Basement\\Previews\\UE_Basement_Hub.png",
       "width": 1600,
       "height": 900,
-      "bytes": 1173739,
-      "sha256": "ad1c9b059987dd3fe3fcdabd99c8d9471c3cd6204daeda00ea02f65bd66853a8",
+      "bytes": 1199435,
+      "sha256": "1ddb574872c36ccbb9d465914b79c802fa4656c6a6a89ec4a1aceed6b93d602b",
       "camera_label": "Basement_HubCamera"
     }
   ],
@@ -100,7 +100,7 @@
       "actor_rotation": [
         -51.84277341263093,
         0.0,
-        0.0
+        -0.0
       ],
       "component_location": [
         -1100.0,
@@ -115,8 +115,8 @@
       "fov": 60.0
     }
   ],
-  "asset_packages_checked": 70,
+  "asset_packages_checked": 76,
   "asset_packages_unchanged": true,
   "changed_asset_packages": [],
-  "elapsed_seconds": 50.86
+  "elapsed_seconds": 51.625
 }

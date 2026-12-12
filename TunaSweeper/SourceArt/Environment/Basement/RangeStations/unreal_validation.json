@@ -34,8 +34,8 @@
   "side_aisle_clear_width_cm": 140,
   "screen_on_separate_desk": true,
   "asset_triangles": {
-    "SM_RangeControlDesk": 756,
-    "SM_RangeLanePartition": 1692
+    "SM_RangeControlDesk": 7708,
+    "SM_RangeLanePartition": 5480
   },
   "render_only_ammo_boxes": [
     "AmmoBox_001",

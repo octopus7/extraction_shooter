@@ -3,7 +3,8 @@
 Run in UE 5.8 with -ExecutePythonScript (a rendered editor is required for
 physics registration). This verifier never imports, generates, or saves assets.
 """
-import json,time,traceback,math,sys
+import hashlib,json,time,traceback,math,sys
+from collections import Counter
 from pathlib import Path
 import unreal as u
 
@@ -23,6 +24,48 @@ def world_pos(author):
     x,y,z=author
     return u.Vector(y*100,x*100,z*100)
 
+def validate_kits(labels,source_refs,mesh_editor):
+    folder=SOURCE/'Pelagic'
+    references={item['asset']:item['source'] for item in source_refs['references'] if '/Pelagic/' in item['source']}
+    used=Counter()
+    for a in labels.values():
+        for c in a.get_components_by_class(u.StaticMeshComponent):
+            mesh=c.static_mesh
+            if mesh and mesh.get_path_name().split('.')[0] in references:
+                used[mesh.get_name()]+=1
+                assert c.get_material(0)==mesh.get_material(0),a.get_actor_label()
+    kits={}
+    for kit in ('Hub','Gallery','Stations','Outfit'):
+        specs=json.loads((folder/kit/'manifest.json').read_text())['assets']
+        kits[kit]=len(specs)
+        for name,spec in specs.items():
+            asset=DEST+('/Meshes/' if name.startswith('SM_Basement_') else '/Range/Meshes/')+name
+            src=folder/kit/'Models'/(name+'.glb')
+            assert (ROOT/references.pop(asset)).resolve()==src.resolve(),name
+            assert hashlib.sha256(src.read_bytes()).hexdigest()==spec['sha256'],name
+            mesh=u.load_asset(asset)
+            assert used[name]>0 and mesh.get_num_triangles(0)==spec['triangles'],name
+            assert mesh_editor.has_vertex_colors(mesh) and mesh.get_num_tex_coords(0)>=2,name
+            materials=[mesh.get_material(i).get_name() for i in range(len(mesh.static_materials))]
+            assert materials==spec.get('materials',['M_Pelagic_Enamel']), (name,materials)
+    assert not references,references
+    props=json.loads((folder/'placement.json').read_text())
+    for name,spec in props.items():
+        a=labels[name]
+        assert a.get_attach_parent_actor()==labels['ROOT_'+spec['module']],name
+        assert (a.get_actor_location()-u.Vector(*spec['position'])).length()<.1,name
+        if 'mesh' in spec:
+            c=a.static_mesh_component
+            assert c.static_mesh.get_name()==spec['mesh'] and c.get_editor_property('visible'),name
+            assert c.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION,name
+            assert abs((a.get_actor_rotation().yaw-spec['yaw']+180)%360-180)<.1,name
+            assert abs(a.get_actor_scale3d().y-spec['scale_y'])<.001,name
+        else:
+            c=a.get_component_by_class(u.PointLightComponent)
+            assert abs(c.intensity-spec['intensity'])<.1 and abs(c.attenuation_radius-spec['radius'])<.1,name
+    assert labels['BP_DebugRifleSupply'].get_attach_parent_actor()==labels['ROOT_LadderHub']
+    return {'meshes':kits,'placed_components':dict(sorted(used.items())),'added_props_and_lights':len(props)}
+
 def validate(world=None):
     world=world or u.EditorLoadingAndSavingUtils.load_map(MAP)
     assert world
@@ -39,6 +82,7 @@ def validate(world=None):
         obj=u.load_asset(entry['asset'])
         actual=Path(obj.get_editor_property('asset_import_data').get_first_filename()).resolve()
         assert actual==(ROOT/entry['source']).resolve() and actual.is_file(),entry['asset']
+    kit_report=validate_kits(labels,source_refs,mesh_editor)
     assert not u.EditorAssetLibrary.does_asset_exist(DEST+'/Range/Calibration/SM_AxisCalibration')
     for atlas in ('Architecture','Props','Robot'):
         mi=u.load_asset(DEST+'/Range/Materials/MI_Range_'+atlas)
@@ -62,6 +106,9 @@ def validate(world=None):
         a=labels[inst['id']];c=a.static_mesh_component
         assert c.get_editor_property('static_mesh').get_name()==inst['asset'],inst['id']
         assert (a.get_actor_location()-world_pos(inst['location_m'])).length()<.1,inst['id']
+        assert (a.get_actor_scale3d()-u.Vector(*inst['scale'])).length()<.001,inst['id']
+        yaw=90-inst['rotation_xyz_deg'][2]
+        assert abs((a.get_actor_rotation().yaw-yaw+180)%360-180)<.1,inst['id']
         assert a.get_attach_parent_actor().get_actor_label()=='ROOT_'+inst['zone'],inst['id']
         assert str(c.get_collision_profile_name())=='BlockAll',inst['id']
         if inst['collision_only']:
@@ -79,9 +126,18 @@ def validate(world=None):
     target_bp=u.load_asset(DEST+'/Range/Blueprints/BP_RangePracticeTarget')
     assert all(a.get_class()==target_bp.generated_class() for a in ranges)
     assert len({a.get_editor_property('body_mesh').static_mesh for a in ranges})==1
+    for tier in range(5):
+        target=labels[f'Target_{tier+1:02}']
+        assert target in ranges and target.get_attach_parent_actor()==labels['ROOT_Range']
+        assert target.get_editor_property('body_armor_tier')==target.get_editor_property('head_armor_tier')==tier
     connectors=[a for a in actors if 'BasementExpansionConnector' in [str(t) for t in a.tags]]
     assert len(connectors)==3
-    for side in ('East','West','South'):
+    assert layout['grid_cm']==40 and layout['corridor_width_cm']==240
+    assert {item['id'] for item in layout['connectors']}=={'East','West','South'}
+    for item in layout['connectors']:
+        side=item['id']
+        anchor=labels['ROOT_Connector_'+side]
+        assert anchor in connectors and (anchor.get_actor_location()-world_pos(item['position_m'])).length()<.1,side
         parent='ROOT_'+side+'_Expansion'
         for child in ('ROOT_'+side+'_Expansion_RemovableCap','ROOT_Connector_'+side):
             assert labels[child].get_attach_parent_actor()==labels[parent],child
@@ -98,12 +154,25 @@ def validate(world=None):
     from verify_monitor import validate as validate_monitor
     monitor_report=validate_monitor()
     sweeps=[]
-    # Capsule dimensions are deliberately larger than the 2.4 m entry needs.
-    for name,start,end in [('hub_to_range',(0,0,.95),(0,10,.95)),('east',(0,0,.95),(9,0,.95)),('west',(0,0,.95),(-9,0,.95)),('south',(0,0,.95),(0,-7.4,.95))]:
+    # Cover the centre line and both edges of the nominal 240 cm passages.
+    routes=[('hub_to_range',(0,0,.95),(0,10,.95)),('east',(0,0,.95),(9,0,.95)),('west',(0,0,.95),(-9,0,.95)),('south',(0,0,.95),(0,-7.4,.95))]
+    for name,start,end in routes.copy():
+        for offset in (-.77,.77):
+            x,y,z=end
+            if x:
+                routes.append((name+str(offset),(math.copysign(3.3,x),offset,z),(x,offset,z)))
+            else:
+                routes.append((name+str(offset),(offset,math.copysign(3.3,y),z),(offset,y,z)))
+    routes.extend([('hub_to_ladder',(0,0,.95),(-1.1,1.8,.95)),('ladder_approach',(-1.1,1.8,.95),(-2.1,1.8,.95))])
+    for name,start,end in routes:
         result=u.SystemLibrary.capsule_trace_single_by_profile(world,world_pos(start),world_pos(end),42,90,'Pawn',False,[],u.DrawDebugTrace.NONE,True)
         hit,detail=blocking(result)
         assert not hit,(name,detail.to_tuple() if detail else None)
         sweeps.append({'route':name,'capsule_radius_cm':42,'capsule_half_height_cm':90,'clear':True})
+    ladder=labels['Hub_Ladder300']
+    assert ladder.static_mesh_component.static_mesh.get_name()=='SM_Basement_ServiceLadder'
+    hit,_=blocking(u.SystemLibrary.capsule_trace_single_by_profile(world,u.Vector(180,-210,95),u.Vector(300,-210,95),42,90,'Pawn',False,[a for a in actors if a!=ladder],u.DrawDebugTrace.NONE,True))
+    assert hit,'Ladder collision missing'
     # Test every collision-only modular wall across its centre; ignore all other
     # actors so a floor, neighbouring wall, or prop cannot make a false positive.
     wall_hits=[]
@@ -139,7 +208,7 @@ def validate(world=None):
             wall_hits.append(inst['id']+'_segment'+str(segment))
     for p in [(0,0,0),(0,3.2,0),(0,9.19,0),(0,9.21,0),(0,10,0),(-8,0,0),(8,0,0),(0,-6,0)]:
         top=list(p);top[2]=.5;bottom=list(p);bottom[2]=-.5
-        hit,detail=blocking(u.SystemLibrary.line_trace_single(world,world_pos(top),world_pos(bottom),u.TraceTypeQuery.TRACE_TYPE_QUERY1,False,[],u.DrawDebugTrace.NONE,True))
+        hit,detail=blocking(u.SystemLibrary.line_trace_single(world,world_pos(top),world_pos(bottom),u.TraceTypeQuery.ECC_VISIBILITY,False,[],u.DrawDebugTrace.NONE,True))
         assert hit,('floor missing',p)
         assert abs(detail.to_tuple()[5].z)<.2,('floor step',p,detail.to_tuple()[5])
     # Verify the complete recursive hierarchy, including nested caps and anchors.
@@ -163,6 +232,7 @@ def validate(world=None):
         moved_groups.append({'root':name,'descendants':len(children),'translation_verified':True,'rotation_90_degrees_verified':True})
     report={'passed':True,'map':MAP,'engine':u.SystemLibrary.get_engine_version(),'assets':assets,'range_materials':material_report,'range_targets':len(ranges),'module_placements':len(layout['instances']),'hidden_collision_actors':hidden,'physical_invisible_wall_tests':wall_hits,'capsule_routes':sweeps,'floor_join_gap_cm':0,'expansion_connectors':3}
     report['module_group_movement']=moved_groups
+    report['pelagic']=kit_report
     report['range_stations']=station_report
     report['range_markers']=marker_report
     report['range_monitor']=monitor_report

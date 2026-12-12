@@ -1,51 +1,51 @@
 {
   "passed": true,
   "map": "/Game/Environment/Basement/Maps/L_Basement",
-  "engine": "5.7.4-51494982+++UE5+Release-5.7",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
   "assets": [
     {
       "name": "SM_Basement_Wall40",
-      "triangles": 12,
+      "triangles": 552,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_Wall80",
-      "triangles": 12,
+      "triangles": 952,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_Wall160",
-      "triangles": 12,
+      "triangles": 1704,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_Wall240",
-      "triangles": 12,
+      "triangles": 2296,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_Floor80",
-      "triangles": 12,
+      "triangles": 212,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_EndCap240",
-      "triangles": 12,
+      "triangles": 2792,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_CornerConvex",
-      "triangles": 28,
+      "triangles": 584,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_CornerConcave",
-      "triangles": 28,
+      "triangles": 584,
       "uv_channels": 2
     },
     {
       "name": "SM_Basement_FloorCornerFill",
-      "triangles": 16,
+      "triangles": 46,
       "uv_channels": 2
     }
   ],
@@ -197,6 +197,66 @@
       "capsule_radius_cm": 42,
       "capsule_half_height_cm": 90,
       "clear": true
+    },
+    {
+      "route": "hub_to_range-0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "hub_to_range0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "east-0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "east0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "west-0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "west0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "south-0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "south0.77",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "hub_to_ladder",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
+    },
+    {
+      "route": "ladder_approach",
+      "capsule_radius_cm": 42,
+      "capsule_half_height_cm": 90,
+      "clear": true
     }
   ],
   "floor_join_gap_cm": 0,
@@ -204,41 +264,89 @@
   "module_group_movement": [
     {
       "root": "LadderHub",
-      "descendants": 103,
+      "descendants": 109,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     },
     {
       "root": "Range",
-      "descendants": 145,
+      "descendants": 147,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     },
     {
       "root": "North_RangeLink",
-      "descendants": 31,
+      "descendants": 42,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     },
     {
       "root": "East_Expansion",
-      "descendants": 36,
+      "descendants": 38,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     },
     {
       "root": "West_Expansion",
-      "descendants": 36,
+      "descendants": 38,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     },
     {
       "root": "South_Expansion",
-      "descendants": 28,
+      "descendants": 30,
       "translation_verified": true,
       "rotation_90_degrees_verified": true
     }
   ],
+  "pelagic": {
+    "meshes": {
+      "Hub": 9,
+      "Gallery": 6,
+      "Stations": 11,
+      "Outfit": 11
+    },
+    "placed_components": {
+      "SM_AmmoBox": 6,
+      "SM_BackstopPanel": 5,
+      "SM_Basement_BulkheadLight": 10,
+      "SM_Basement_CornerConcave": 8,
+      "SM_Basement_CornerConvex": 4,
+      "SM_Basement_EndCap240": 3,
+      "SM_Basement_Floor80": 154,
+      "SM_Basement_FloorCornerFill": 8,
+      "SM_Basement_HubInlay": 1,
+      "SM_Basement_PathInlay": 8,
+      "SM_Basement_ServiceLadder": 1,
+      "SM_Basement_Wall160": 2,
+      "SM_Basement_Wall240": 14,
+      "SM_Basement_Wall40": 14,
+      "SM_Basement_Wall80": 14,
+      "SM_CableReel": 1,
+      "SM_Clipboard": 2,
+      "SM_Conduit_160": 17,
+      "SM_ControlConsole": 1,
+      "SM_FiringBench": 5,
+      "SM_JunctionBox": 2,
+      "SM_LEDBar": 9,
+      "SM_RangeControlDesk": 1,
+      "SM_RangeFloorMarkings_NoNumbers": 1,
+      "SM_RangeFloor_Expanded": 1,
+      "SM_RangeLanePartition": 4,
+      "SM_SafetySign": 2,
+      "SM_ServiceDrum": 2,
+      "SM_Stool": 2,
+      "SM_StorageCabinet": 1,
+      "SM_SupplyCrate": 4,
+      "SM_TargetPad": 5,
+      "SM_UtilityCase": 4,
+      "SM_VentPanel": 2,
+      "SM_WallCorner_45": 8,
+      "SM_WallPanel_160": 29,
+      "SM_WeaponRack": 1
+    },
+    "added_props_and_lights": 24
+  },
   "range_stations": {
     "passed": true,
     "lanes": 5,
@@ -275,8 +383,8 @@
     "side_aisle_clear_width_cm": 140,
     "screen_on_separate_desk": true,
     "asset_triangles": {
-      "SM_RangeControlDesk": 756,
-      "SM_RangeLanePartition": 1692
+      "SM_RangeControlDesk": 7708,
+      "SM_RangeLanePartition": 5480
     },
     "render_only_ammo_boxes": [
       "AmmoBox_001",

@@ -1,0 +1,221 @@
+{
+  "source": "Outfit.blend",
+  "units": "metres",
+  "axes": "Blender X across, Y inward, Z up. Export glTF Y up.",
+  "assets": {
+    "SM_LEDBar": {
+      "bounds_m": [
+        [
+          -0.69,
+          -0.141,
+          -0.1275
+        ],
+        [
+          0.69,
+          0.185,
+          0.135
+        ]
+      ],
+      "triangles": 3616,
+      "materials": [
+        "M_Pelagic_Enamel",
+        "M_Pelagic_Lens"
+      ],
+      "sha256": "4523954ddd3866f7703caa9b3fa02189dbe89a17971b1e26385325a6c253260a"
+    },
+    "SM_Conduit_160": {
+      "bounds_m": [
+        [
+          -0.8,
+          -0.053545,
+          -0.053545
+        ],
+        [
+          0.8,
+          0.053545,
+          0.053545
+        ]
+      ],
+      "triangles": 3824,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "54cb51d653c601e4c36366b28ce6f21f5c61c537a0450d1410be4461c054209d"
+    },
+    "SM_JunctionBox": {
+      "bounds_m": [
+        [
+          -0.195,
+          -0.099,
+          -0.255
+        ],
+        [
+          0.195,
+          0.065,
+          0.255
+        ]
+      ],
+      "triangles": 1524,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "2cb6a7189528c8172e19b74ed776ba6bfb8f9709d100a9205f2346a6c89cfe21"
+    },
+    "SM_VentPanel": {
+      "bounds_m": [
+        [
+          -0.44,
+          -0.070111,
+          -0.285
+        ],
+        [
+          0.44,
+          0.0345,
+          0.285
+        ]
+      ],
+      "triangles": 2512,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "8f38678723a472366675369215fe9d93e987b7b2473007e7d27da62c793d9c43"
+    },
+    "SM_SafetySign": {
+      "bounds_m": [
+        [
+          -0.285,
+          -0.0415,
+          -0.285
+        ],
+        [
+          0.285,
+          0.015,
+          0.285
+        ]
+      ],
+      "triangles": 2272,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "962fa7797025fb9764a792471375f17c6bbec57a4e0fccdd54986ae9a676e67d"
+    },
+    "SM_WeaponRack": {
+      "bounds_m": [
+        [
+          -1.31,
+          -0.38,
+          0.0
+        ],
+        [
+          1.31,
+          0.205,
+          2.06
+        ]
+      ],
+      "triangles": 9984,
+      "materials": [
+        "M_Pelagic_Enamel",
+        "M_Pelagic_Lens"
+      ],
+      "sha256": "5414603fa236c2c5cf4ff45d3885b2d0625a07dde755ed3a9e6d016bfcf51f52"
+    },
+    "SM_ControlConsole": {
+      "bounds_m": [
+        [
+          -0.325,
+          -0.185,
+          0.0
+        ],
+        [
+          0.325,
+          0.185,
+          0.63
+        ]
+      ],
+      "triangles": 3174,
+      "materials": [
+        "M_Pelagic_Enamel",
+        "MI_Range_Props"
+      ],
+      "sha256": "22a57e50f94b830a3e7ff3264bde2225cd5763e157b2a17280a683826d886305"
+    },
+    "SM_Basement_ServiceLadder": {
+      "bounds_m": [
+        [
+          -0.4985,
+          -0.4785,
+          0.0
+        ],
+        [
+          0.4985,
+          0.7,
+          3.3
+        ]
+      ],
+      "triangles": 17808,
+      "materials": [
+        "M_Pelagic_Enamel",
+        "M_Pelagic_Lens"
+      ],
+      "sha256": "0c248759914f9b353cb861c14d6356008dc472b9f894801e974b2df15610f61f"
+    },
+    "SM_Basement_HubInlay": {
+      "bounds_m": [
+        [
+          -1.283,
+          -1.283,
+          0.002
+        ],
+        [
+          1.283,
+          2.193834,
+          0.0155
+        ]
+      ],
+      "triangles": 4576,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "e4011b0f99f989f9ea6ceee79edc8f30f08038143a511457ba45f71aef497ec0"
+    },
+    "SM_Basement_PathInlay": {
+      "bounds_m": [
+        [
+          -1.0995,
+          -0.4,
+          0.002
+        ],
+        [
+          1.0995,
+          0.4,
+          0.0125
+        ]
+      ],
+      "triangles": 672,
+      "materials": [
+        "M_Pelagic_Enamel"
+      ],
+      "sha256": "ceaedea03249471bd0ec8785d8f32fdce23f5dff277c3bcd9f498cb9196de990"
+    },
+    "SM_Basement_BulkheadLight": {
+      "bounds_m": [
+        [
+          -0.4245,
+          -0.1125,
+          -0.128
+        ],
+        [
+          0.4245,
+          0.0805,
+          0.132
+        ]
+      ],
+      "triangles": 1200,
+      "materials": [
+        "M_Pelagic_Enamel",
+        "M_Pelagic_Lens"
+      ],
+      "sha256": "b2fa033debdb431433310b956bbebf62fe98efad67fba29c04c4d6ee5f5d914d"
+    }
+  }
+}

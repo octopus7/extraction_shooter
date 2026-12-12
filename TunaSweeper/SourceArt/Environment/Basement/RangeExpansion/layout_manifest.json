@@ -44,12 +44,14 @@
   ],
   "assets": {
     "SM_RangeFloor_Expanded": {
-      "triangles": 266,
-      "material": "MI_Range_Architecture"
+      "triangles": 2468,
+      "material": "M_Pelagic_Enamel",
+      "file": "../Pelagic/Gallery/Models/SM_RangeFloor_Expanded.glb"
     },
-    "SM_RangeLane05Marking": {
-      "triangles": 172,
-      "material": "MI_Range_Architecture"
+    "SM_RangeFloorMarkings_NoNumbers": {
+      "triangles": 846,
+      "material": "M_Pelagic_Enamel",
+      "file": "../Pelagic/Gallery/Models/SM_RangeFloorMarkings_NoNumbers.glb"
     }
   },
   "changed_actors": [
@@ -288,16 +290,16 @@
     {
       "label": "UtilityCase_001",
       "location_cm": [
-        1321.0,
-        -461.9999999999999,
+        1333.0,
+        -462.0,
         0.0
       ]
     },
     {
       "label": "UtilityCase_002",
       "location_cm": [
-        1251.0,
-        -459.9999999999998,
+        1241.0,
+        -460.0,
         0.0
       ]
     },

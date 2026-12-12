@@ -1,7 +1,7 @@
 {
   "assets": {
     "SM_Basement_Wall40": {
-      "file": "Models/SM_Basement_Wall40.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_Wall40.glb",
       "bounds_m": [
         [
           0.0,
@@ -14,13 +14,13 @@
           2.799999952316284
         ]
       ],
-      "triangles": 12,
+      "triangles": 552,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_Wall80": {
-      "file": "Models/SM_Basement_Wall80.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_Wall80.glb",
       "bounds_m": [
         [
           0.0,
@@ -33,13 +33,13 @@
           2.799999952316284
         ]
       ],
-      "triangles": 12,
+      "triangles": 952,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_Wall160": {
-      "file": "Models/SM_Basement_Wall160.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_Wall160.glb",
       "bounds_m": [
         [
           0.0,
@@ -52,13 +52,13 @@
           2.799999952316284
         ]
       ],
-      "triangles": 12,
+      "triangles": 1704,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_Wall240": {
-      "file": "Models/SM_Basement_Wall240.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_Wall240.glb",
       "bounds_m": [
         [
           0.0,
@@ -71,13 +71,13 @@
           2.799999952316284
         ]
       ],
-      "triangles": 12,
+      "triangles": 2296,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_Floor80": {
-      "file": "Models/SM_Basement_Floor80.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_Floor80.glb",
       "bounds_m": [
         [
           0.0,
@@ -90,13 +90,13 @@
           0.0
         ]
       ],
-      "triangles": 12,
+      "triangles": 212,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_EndCap240": {
-      "file": "Models/SM_Basement_EndCap240.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_EndCap240.glb",
       "bounds_m": [
         [
           0.0,
@@ -109,13 +109,13 @@
           2.799999952316284
         ]
       ],
-      "triangles": 12,
+      "triangles": 2792,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     },
     "SM_Basement_CornerConvex": {
-      "file": "Models/SM_Basement_CornerConvex.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_CornerConvex.glb",
       "bounds_m": [
         [
           -0.4000000059604645,
@@ -128,17 +128,17 @@
           2.799999952316284
         ]
       ],
-      "triangles": 28,
+      "triangles": 584,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete",
+      "material": "M_Pelagic_Enamel",
       "corner_segments": 3,
       "inner_radius_cm": 40,
       "wall_thickness_cm": 26,
       "turn_degrees": 90
     },
     "SM_Basement_CornerConcave": {
-      "file": "Models/SM_Basement_CornerConcave.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_CornerConcave.glb",
       "bounds_m": [
         [
           -0.4000000059604645,
@@ -151,17 +151,17 @@
           2.799999952316284
         ]
       ],
-      "triangles": 28,
+      "triangles": 584,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete",
+      "material": "M_Pelagic_Enamel",
       "corner_segments": 3,
       "inner_radius_cm": 40,
       "wall_thickness_cm": 26,
       "turn_degrees": -90
     },
     "SM_Basement_FloorCornerFill": {
-      "file": "Models/SM_Basement_FloorCornerFill.glb",
+      "file": "Pelagic/Hub/Models/SM_Basement_FloorCornerFill.glb",
       "bounds_m": [
         [
           -0.4000000059604645,
@@ -174,10 +174,10 @@
           0.0
         ]
       ],
-      "triangles": 16,
+      "triangles": 46,
       "collision": "complex",
       "lightmap_resolution": 128,
-      "material": "Concrete"
+      "material": "M_Pelagic_Enamel"
     }
   },
   "instances": [
