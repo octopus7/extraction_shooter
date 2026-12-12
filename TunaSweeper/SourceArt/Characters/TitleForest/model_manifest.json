@@ -1,0 +1,271 @@
+{
+  "blender": "5.2.0 LTS",
+  "source": "TitleForest_Companions.blend",
+  "projection": {
+    "camera": "Title  |  16x9",
+    "source_pixels": [
+      1280,
+      720
+    ],
+    "ortho_width_m": 3.2,
+    "downward_degrees": 8
+  },
+  "units": "m",
+  "fbx_pivot_m": [
+    0,
+    0,
+    0
+  ],
+  "assets": [
+    {
+      "group": "Rocks",
+      "source_meshes": 1,
+      "controller": "CTRL_Rocks",
+      "controller_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fbx": "Models/SM_TitleForest_Rocks.fbx",
+      "triangles": 206144,
+      "vertices": 102324,
+      "bounds_m": [
+        [
+          -0.696707,
+          -0.906888,
+          -0.052
+        ],
+        [
+          0.714205,
+          0.415178,
+          0.427604
+        ]
+      ],
+      "material_slots": 1,
+      "texture_size": 2048,
+      "textures": {
+        "BaseColor": "Textures/T_TitleForest_Rocks_BaseColor.png",
+        "ORM": "Textures/T_TitleForest_Rocks_ORM.png"
+      }
+    },
+    {
+      "group": "Girl",
+      "source_meshes": 34,
+      "controller": "CTRL_Girl",
+      "controller_m": [
+        -0.07,
+        0.0,
+        0.423
+      ],
+      "fbx": "Models/SM_TitleForest_Girl.fbx",
+      "triangles": 370888,
+      "vertices": 180040,
+      "bounds_m": [
+        [
+          -0.695726,
+          -0.732242,
+          -0.002901
+        ],
+        [
+          0.443314,
+          0.277377,
+          1.575752
+        ]
+      ],
+      "material_slots": 1,
+      "texture_size": 4096,
+      "textures": {
+        "BaseColor": "Textures/T_TitleForest_Girl_BaseColor.png",
+        "ORM": "Textures/T_TitleForest_Girl_ORM.png"
+      }
+    },
+    {
+      "group": "PropGirl",
+      "source_meshes": 1,
+      "controller": "CTRL_PropGirl",
+      "controller_m": [
+        -0.395,
+        -0.2375,
+        1.159336
+      ],
+      "fbx": "Models/SM_TitleForest_PropGirl.fbx",
+      "triangles": 21520,
+      "vertices": 11060,
+      "bounds_m": [
+        [
+          -0.597307,
+          -0.289002,
+          0.966459
+        ],
+        [
+          -0.174373,
+          -0.172932,
+          1.539981
+        ]
+      ],
+      "material_slots": 1,
+      "texture_size": 1024,
+      "textures": {
+        "BaseColor": "Textures/T_TitleForest_PropGirl_BaseColor.png",
+        "ORM": "Textures/T_TitleForest_PropGirl_ORM.png"
+      }
+    },
+    {
+      "group": "PropMole",
+      "source_meshes": 1,
+      "controller": "CTRL_PropMole",
+      "controller_m": [
+        0.6,
+        -0.0825,
+        0.695753
+      ],
+      "fbx": "Models/SM_TitleForest_PropMole.fbx",
+      "triangles": 8296,
+      "vertices": 4258,
+      "bounds_m": [
+        [
+          0.541348,
+          -0.182415,
+          0.657024
+        ],
+        [
+          0.743116,
+          -0.046436,
+          0.839176
+        ]
+      ],
+      "material_slots": 1,
+      "texture_size": 1024,
+      "textures": {
+        "BaseColor": "Textures/T_TitleForest_PropMole_BaseColor.png",
+        "ORM": "Textures/T_TitleForest_PropMole_ORM.png"
+      }
+    },
+    {
+      "group": "Mole",
+      "source_meshes": 1,
+      "controller": "CTRL_Mole",
+      "controller_m": [
+        0.435,
+        0.158,
+        0.24
+      ],
+      "fbx": "Models/SM_TitleForest_Mole.fbx",
+      "triangles": 100820,
+      "vertices": 50410,
+      "bounds_m": [
+        [
+          0.152634,
+          -0.182235,
+          0.263326
+        ],
+        [
+          0.692833,
+          0.303587,
+          1.011503
+        ]
+      ],
+      "material_slots": 1,
+      "texture_size": 2048,
+      "textures": {
+        "BaseColor": "Textures/T_TitleForest_Mole_BaseColor.png",
+        "ORM": "Textures/T_TitleForest_Mole_ORM.png"
+      }
+    }
+  ],
+  "triangles": 707668,
+  "source_meshes": 38,
+  "head": {
+    "parent": "CTRL_Girl",
+    "controller": "CTRL_Head",
+    "preview_control": "Blink",
+    "source_face": "SK_FaceBlink",
+    "source_hair": "tuna_title",
+    "face": {
+      "vertices": 12557,
+      "quads": 10010,
+      "triangles": 2004,
+      "texture": "Textures/T_TitleForest_FaceSource.png"
+    },
+    "hair": {
+      "vertices": 48051,
+      "quads": 35564,
+      "triangles": 22240,
+      "texture": "Textures/T_TitleForest_HairSource.jpg"
+    }
+  },
+  "body": {
+    "name": "Girl_Body_Retopo",
+    "source_model": "tuna_title",
+    "vertices": 119432,
+    "quads": 68940,
+    "triangles": 117616,
+    "triangle_equivalent": 255496,
+    "vertex_groups": [
+      "Dress | Light fabric",
+      "Dress | Black fabric",
+      "Skin",
+      "Mary Janes",
+      "Collar | Lining",
+      "Sole | Inset"
+    ],
+    "materials": [
+      "Girl_Dress_Linen",
+      "Girl_Linen_Seams",
+      "Girl_Peach_Seams",
+      "Girl_InnerFolds",
+      "Girl_SoleLeather",
+      "Girl_Dress_Midnight",
+      "Girl_Skin_Retopo",
+      "Girl_RibbonShoes_Leather",
+      "Girl_RibbonShoes_Gold",
+      "Girl_Collar_Lining"
+    ],
+    "texture_sources": [
+      "Textures/T_TitleForest_HairSource.jpg",
+      "Textures/T_TitleForest_Weave.png",
+      "Textures/T_TitleForest_Silk.png"
+    ]
+  },
+  "rocks": {
+    "name": "Rock_Ruins",
+    "source_model": "tuna_title",
+    "vertices": 102324,
+    "quads": 0,
+    "triangles": 206144,
+    "triangle_equivalent": 206144,
+    "vertex_groups": [
+      "Vegetation",
+      "Infills"
+    ],
+    "materials": [
+      "Rock_Granite",
+      "Rock_ForestFoliage",
+      "Rock_Wildflowers"
+    ],
+    "texture_sources": [
+      "Textures/T_TitleForest_Stone.png",
+      "Textures/T_TitleForest_HairSource.jpg"
+    ]
+  },
+  "mole": {
+    "name": "Mole_Retopo",
+    "source_model": "tuna_title",
+    "vertices": 50410,
+    "quads": 50410,
+    "triangles": 0,
+    "triangle_equivalent": 100820,
+    "vertex_groups": [
+      "Rosy",
+      "Eyelids"
+    ],
+    "materials": [
+      "Mole_ChestnutFur",
+      "Mole_RoseNose",
+      "Mole_Freckles"
+    ],
+    "texture_sources": [
+      "Textures/T_TitleForest_Fur.png"
+    ]
+  }
+}

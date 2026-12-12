@@ -1,0 +1,26 @@
+{
+  "tool": "imagegen",
+  "transparent_background": false,
+  "images": [
+    {
+      "file": "T_TitleForest_Stone.png",
+      "prompt": "Use case: stylized-concept. Asset type: a square, SEAMLESS repeating diffuse ALBEDO texture for one single surface: a weathered gray forest granite block, for a high end anime fantasy diorama. 1024 by 1024. Completely flat orthographic head-on material scan of the face of a single stone slab, edge-to-edge wall of solid stone. Softly hand-painted mineral facets in warm smoky taupe gray and desaturated slate blue gray; small cool gray mineral freckles, a few very fine short organic hairline fissures, tiny occasional islands of desaturated yellow-green crustose lichen, delicate angular gouache brushwork and soft mottling. A quiet elegant woodland ruin material with mid value, moderate variation, painterly Japanese animation background detailing. Even diffuse color without any cast shadows or directional highlights. All four edges tile naturally. NO separate stones, paving, bricks, mortar, ledges, boundary lines, edges of slab, vines, leaves, landscape, moss blanket, lighting gradient, white space, labels, icons, frame or text."
+    },
+    {
+      "file": "T_TitleForest_Fur.png",
+      "prompt": "Use case: stylized-concept. Asset type: a square 1024 by 1024 seamless video game albedo tile, the soft short, dense cocoa-brown fur of a cute plush mole in a poetic forest anime illustration. One continuous field of soft short fur fills the entire square. A straight on orthographic flat surface sample with the nap running from top to bottom. Cluster the small soft tapered brushstrokes into fine overlapping tufts, very short broken strands, slightly varying directions, subtle midtone chestnut, toasted cocoa and darker umber, warm tiny honey brown accents. Painterly premium Japanese animation art, short and silky rather than shaggy. Very fine scale, about 70 tiny tufts across the width. Refined low contrast, color texture only, uniform even diffuse lighting throughout. Tile seamlessly in both axes. No animal, face, ears, contours, object, seams, borders, labels, text, cast shadows, highlights, bald spots or big locks."
+    },
+    {
+      "file": "T_TitleForest_Silk.png",
+      "prompt": "Use case: stylized-concept. Asset type: 1024x1024 square seamless hand-painted anime game albedo tile for silver lilac hair strands, silk ribbons and satin. A contiguous surface of extremely fine straight flowing silver-lavender hair fibers running exactly vertically from the top edge off the bottom edge, seamless repeat. Luminous pale pearlescent silver with subtle cool soft violet shadows in separated locks and occasional ivory and delicate warm champagne lines. Long extremely fine tapered individual painted streaks gathered in varying widths of faint grouped locks flowing parallel. Clean cel anime character texture style, soft gouache shading. Even diffuse lighting, subtle tonal variations and uniform brightness across image. Straight-on flat orthographic material. NO physical ends, curls, scalp, face, clothing, folds, bands, gradients, dramatic shine, cast shadows, perspective, frame, text or objects."
+    },
+    {
+      "file": "T_TitleForest_Weave.png",
+      "prompt": "Use case: stylized-concept. 1024x1024 square seamless repeating albedo texture swatch for a game character's finely woven cotton and velvet dress. Full bleed, one continuous field of slightly creamy oyster white dress fabric, crisp and delicate finely woven microtexture with a few hand painted slubs, pale gray-lavender in the low points, twisted white threads interlacing at tiny even scale, very subtle fibers. A quiet delicate surface suitable for an anime character costume, readable textile pattern but extremely fine. Flat orthographic scan, uniform indirect light, even brightness, seamless all edges. No folds or waves, seams, borders, trim, clothing silhouette, patterns, embroidery, letters, shadows, frame or objects."
+    },
+    {
+      "file": "T_TitleForest_Enamel.png",
+      "prompt": "Use case: stylized-concept. Asset type: square 1024x1024 tileable diffuse color material, painterly enamel for a stylized hard-surface accessory. One continuous slightly worn cool charcoal graphite gray satin metal surface fills the whole square in an orthographic scan, borderless. Very subtle fine scuffs, tiny occasional delicate pale blue-gray hairline scratches at varied angles, muted smoked bronze hints and soft understated charcoal blue gray painterly stipple across a uniformly mid-dark base, finely detailed yet restrained anime prop art. Homogeneous diffuse color without reflection or light gradient. Seamless edges in every direction. No object or silhouette, panel lines, edges, plates, bolts, holes, bevels, text, lettering, logos, grunge blobs, rust, cast shadows, vignette or framing."
+    }
+  ]
+}
