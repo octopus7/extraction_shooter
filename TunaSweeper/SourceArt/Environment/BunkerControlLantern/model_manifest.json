@@ -1,0 +1,118 @@
+{
+  "texture": "Textures/T_BunkerControlLantern_Atlas.png",
+  "displays": "Textures/T_BunkerControlLantern_Charts.png",
+  "texture_generation": "built-in imagegen",
+  "wall_count": 3,
+  "roof": false,
+  "spiral_steps": 16,
+  "spiral_rise_cm": 300,
+  "materials": {
+    "Floor": {
+      "name": "M_BunkerControlLantern_Floor",
+      "texture": "T_BunkerControlLantern_Atlas",
+      "metallic": 0,
+      "roughness": 0.56,
+      "emission": 0
+    },
+    "Wall": {
+      "name": "M_BunkerControlLantern_Wall",
+      "texture": "T_BunkerControlLantern_Atlas",
+      "metallic": 0,
+      "roughness": 0.57,
+      "emission": 0
+    },
+    "Steel": {
+      "name": "M_BunkerControlLantern_Steel",
+      "texture": "T_BunkerControlLantern_Atlas",
+      "metallic": 0.48,
+      "roughness": 0.33,
+      "emission": 0
+    },
+    "Screen": {
+      "name": "M_BunkerControlLantern_Screen",
+      "texture": "T_BunkerControlLantern_Charts",
+      "metallic": 0,
+      "roughness": 0.54,
+      "emission": 1.18
+    },
+    "Signal": {
+      "name": "M_BunkerControlLantern_Signal",
+      "texture": "T_BunkerControlLantern_Atlas",
+      "metallic": 0,
+      "roughness": 0.31,
+      "emission": 2.4
+    },
+    "Step": {
+      "name": "M_BunkerControlLantern_Step",
+      "texture": "T_BunkerControlLantern_Atlas",
+      "metallic": 0,
+      "roughness": 0.54,
+      "emission": 0,
+      "fill_emission": 0.14
+    }
+  },
+  "assets": [
+    {
+      "name": "SM_BunkerControlLantern_RoomShell",
+      "triangles": 32384,
+      "collision_boxes": 4,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Screen",
+        "M_BunkerControlLantern_Floor"
+      ],
+      "blender_bounds_cm": [
+        -359.0,
+        -312.0,
+        -20.0,
+        359.0,
+        300.0,
+        252.15
+      ],
+      "editable_meshes": 38
+    },
+    {
+      "name": "SM_BunkerControlLantern_Consoles",
+      "triangles": 37858,
+      "collision_boxes": 5,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Floor",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Screen"
+      ],
+      "blender_bounds_cm": [
+        -319.5508,
+        -283.2111,
+        0.0,
+        317.7907,
+        -42.8861,
+        233.9484
+      ],
+      "editable_meshes": 590
+    },
+    {
+      "name": "SM_BunkerControlLantern_SpiralStair",
+      "triangles": 30912,
+      "collision_boxes": 1,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Step"
+      ],
+      "blender_bounds_cm": [
+        -102.9,
+        -102.8896,
+        0.0,
+        102.8571,
+        104.043,
+        408.5
+      ],
+      "editable_meshes": 64
+    }
+  ]
+}

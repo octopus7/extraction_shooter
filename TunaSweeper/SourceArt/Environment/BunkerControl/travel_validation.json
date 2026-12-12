@@ -1,9 +1,10 @@
 {
   "passed": true,
   "saved_pairing_and_fade": true,
-  "meshless_interactions": true,
+  "invisible_interactions": true,
   "mesh_uv_collision_materials": true,
   "three_wall_room_same_level": true,
+  "cottage_visuals_with_original_collision": true,
   "outbound_fade_same_world_and_input_restore": true,
   "return_fade_and_safe_floor": true,
   "target_removed_mid_fade_recovers": true,

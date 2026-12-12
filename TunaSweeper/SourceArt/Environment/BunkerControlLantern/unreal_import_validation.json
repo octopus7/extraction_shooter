@@ -1,0 +1,92 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "meshes": [
+    {
+      "name": "SM_BunkerControlLantern_RoomShell",
+      "source": "Models/SM_BunkerControlLantern_RoomShell.fbx",
+      "source_uvs": 1,
+      "generated_lightmap_uv": 1,
+      "collisions": 4,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Screen",
+        "M_BunkerControlLantern_Floor"
+      ],
+      "bounds_cm": [
+        -359.0,
+        -300.0,
+        -20.0,
+        359.0,
+        312.0,
+        252.15
+      ]
+    },
+    {
+      "name": "SM_BunkerControlLantern_Consoles",
+      "source": "Models/SM_BunkerControlLantern_Consoles.fbx",
+      "source_uvs": 1,
+      "generated_lightmap_uv": 1,
+      "collisions": 5,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Floor",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Screen"
+      ],
+      "bounds_cm": [
+        -319.551,
+        42.886,
+        0.0,
+        317.791,
+        283.211,
+        233.948
+      ]
+    },
+    {
+      "name": "SM_BunkerControlLantern_SpiralStair",
+      "source": "Models/SM_BunkerControlLantern_SpiralStair.fbx",
+      "source_uvs": 1,
+      "generated_lightmap_uv": 1,
+      "collisions": 1,
+      "materials": [
+        "M_BunkerControlLantern_Wall",
+        "M_BunkerControlLantern_Steel",
+        "M_BunkerControlLantern_Signal",
+        "M_BunkerControlLantern_Step"
+      ],
+      "bounds_cm": [
+        -102.9,
+        -104.043,
+        0.0,
+        102.857,
+        102.89,
+        408.5
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "T_BunkerControlLantern_Atlas",
+      "source": "Textures/T_BunkerControlLantern_Atlas.png",
+      "srgb": true
+    },
+    {
+      "name": "T_BunkerControlLantern_Charts",
+      "source": "Textures/T_BunkerControlLantern_Charts.png",
+      "srgb": true
+    }
+  ],
+  "materials": [
+    "M_BunkerControlLantern_Floor",
+    "M_BunkerControlLantern_Wall",
+    "M_BunkerControlLantern_Steel",
+    "M_BunkerControlLantern_Screen",
+    "M_BunkerControlLantern_Signal",
+    "M_BunkerControlLantern_Step"
+  ],
+  "passed": true,
+  "placed_in_game": false
+}

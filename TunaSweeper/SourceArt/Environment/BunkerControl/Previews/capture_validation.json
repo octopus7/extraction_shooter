@@ -3,11 +3,15 @@
   "captures": [
     {
       "view": "Room",
-      "bytes": 1500612
+      "bytes": 1919493
+    },
+    {
+      "view": "Desk",
+      "bytes": 2673658
     },
     {
       "view": "Entrances",
-      "bytes": 1442711
+      "bytes": 3589382
     }
   ],
   "saved_map_unchanged": true
