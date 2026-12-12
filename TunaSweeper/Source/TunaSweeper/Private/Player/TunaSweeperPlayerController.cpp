@@ -3,6 +3,7 @@
 #include "Interaction/WallJibSeat.h"
 #include "UI/Astra/IconEditorGPT6Astra.h"
 #include "UI/Astra/EncyclopediaGPT6Astra.h"
+#include "UI/Astra/FloorClockGPT63Astra.h"
 
 #include "Blueprint/UserWidget.h"
 #include "HAL/IConsoleManager.h"
@@ -531,6 +532,7 @@ void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayRea
 	{
 		StartupLogoWidget->OnFinished.Unbind();
 		StartupLogoWidget->Stop();
+	CloseFloorClock();
 		StartupLogoWidget->RemoveFromParent();
 		StartupLogoWidget = nullptr;
 	}
@@ -749,7 +751,7 @@ void ATunaSweeperPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 	if (GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return;
-	if (EncyclopediaPanel) return;
+	if (EncyclopediaPanel || ClockPanel) return;
 	UpdateIconEditorInteraction();
 	if (IconEditorPanel) return;
 	UpdateWardrobeInteraction();
@@ -2572,10 +2574,10 @@ void ATunaSweeperPlayerController::ApplyDefaultGameInputModeInternal(bool bRelea
 		bShowMouseCursor = true;
 		return;
 	}
-	if (EncyclopediaPanel)
+	if (EncyclopediaPanel || ClockPanel)
 	{
 		FInputModeUIOnly Mode;
-		Mode.SetWidgetToFocus(EncyclopediaPanel->TakeWidget());
+		Mode.SetWidgetToFocus(ClockPanel ? ClockPanel->TakeWidget() : EncyclopediaPanel->TakeWidget());
 		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 		SetInputMode(Mode);
 		bShowMouseCursor = true;

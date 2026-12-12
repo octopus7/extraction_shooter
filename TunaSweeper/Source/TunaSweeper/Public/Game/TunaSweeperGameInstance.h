@@ -319,11 +319,21 @@ class TUNASWEEPER_API UTunaSweeperGameInstance : public UGameInstance, public IT
 	friend class FTunaSweeperOutfitUnlockTest;
 	friend class FTunaSweeperWardrobePanelTest;
 	friend class FTunaWardrobeInteractionTest;
+	friend class FFloorClockInteractionTest;
+	friend class ADaylightCycle;
+	friend class ATunaSweeperPlayerController;
+
+	// Minutes since midnight. The slot owns this value across world travel.
+	double DayMinutes = 720.0;
+	bool TryWaitUntil(int32 TargetMinute);
 	friend class FTunaQuestRewardLockerInteractionTest;
 	friend class FTunaDebugArmoryTest;
 
 public:
 	UTunaSweeperGameInstance();
+
+	UFUNCTION(BlueprintPure, Category="Time of Day")
+	double GetDayMinutes() const { return DayMinutes; }
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Outfits")
 	UTunaSweeperOutfitCatalog* GetOutfitCatalog() const;

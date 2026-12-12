@@ -78,7 +78,10 @@ class TUNASWEEPER_API UTunaSweeperSaveGame : public USaveGame
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TunaSweeper|Save")
-	int32 SaveVersion = 22;
+	int32 SaveVersion = 23;
+
+	UPROPERTY()
+	double DayMinutes = 720.0;
 
 	UPROPERTY() TMap<FName, FWaveDefenseProgress> WaveDefenseProgress;
 

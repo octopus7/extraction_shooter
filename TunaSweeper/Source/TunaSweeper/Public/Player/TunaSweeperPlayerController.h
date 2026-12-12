@@ -39,6 +39,8 @@ class AIconEditorTerminal;
 class UIconEditorGPT6Astra;
 class UEncyclopediaPanelGPT6Astra;
 class AEncyclopediaTerminal;
+class AGrandfatherClock;
+class UFloorClockGPT63Astra;
 
 UCLASS(BlueprintType, Blueprintable)
 class TUNASWEEPER_API ATunaSweeperPlayerController : public APlayerController, public IGenericTeamAgentInterface
@@ -72,7 +74,7 @@ public:
 	void TogglePauseMenu();
 	void ResumeFromPauseMenu();
 	void ExitFromPauseMenu(bool bQuitGame);
-	bool IsPauseMenuOpen() const { return PauseMenuWidget != nullptr || IconEditorPanel != nullptr || EncyclopediaPanel != nullptr; }
+	bool IsPauseMenuOpen() const { return PauseMenuWidget != nullptr || IconEditorPanel != nullptr || EncyclopediaPanel != nullptr || ClockPanel != nullptr; }
 
 	static bool IsPauseMenuKey(const FKey& Key, const UWorld* World);
 
@@ -151,6 +153,10 @@ public:
 	UFUNCTION()
 	void CloseIconEditorPanel();
 	bool OpenEncyclopedia(AEncyclopediaTerminal* Terminal);
+	bool OpenFloorClock(AGrandfatherClock* Clock);
+	bool IsFloorClockOpen() const { return ClockPanel != nullptr; }
+	void CloseFloorClock();
+	bool ConfirmFloorClock(int32 TargetMinute);
 	UFUNCTION(BlueprintCallable, Category = "Encyclopedia") void CloseEncyclopedia();
 	bool IsEncyclopediaOpen() const { return EncyclopediaPanel != nullptr; }
 	bool IsIconEditorOpen() const { return IconEditorPanel != nullptr; }
@@ -369,6 +375,13 @@ private:
 	TWeakObjectPtr<AEncyclopediaTerminal> ActiveEncyclopediaTerminal;
 	bool bEncyclopediaPausedGame = false;
 	void UpdateEncyclopedia();
+
+	UPROPERTY(Transient) TObjectPtr<UFloorClockGPT63Astra> ClockPanel;
+	TWeakObjectPtr<AGrandfatherClock> ActiveClock;
+	bool bClockPausedGame = false;
+	bool CanUseFloorClock(const AGrandfatherClock* Clock) const;
+	void UpdateFloorClock();
+	friend class FFloorClockInteractionTest;
 	void ApplyDefaultGameInputModeInternal(bool bReleaseGameplayInputLocks);
 
 	void EnsureGameHudWidget();

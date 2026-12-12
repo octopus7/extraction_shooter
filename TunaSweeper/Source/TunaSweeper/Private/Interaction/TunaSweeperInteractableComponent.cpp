@@ -73,6 +73,8 @@ namespace TunaSweeperInteractionMarkerLayout
 			return FName(TEXT("ui.interaction.difficulty_adjustment"));
 		case ETunaSweeperInteractionType::Research:
 			return FName(TEXT("ui.interaction.research"));
+		case ETunaSweeperInteractionType::FloorClock:
+			return FName(TEXT("ui.interaction.floor_clock"));
 		case ETunaSweeperInteractionType::WardrobeOpen:
 			return FName(TEXT("ui.interaction.wardrobe_open"));
 		case ETunaSweeperInteractionType::IconEditor:

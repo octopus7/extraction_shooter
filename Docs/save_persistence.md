@@ -177,10 +177,18 @@ To author a pack, launch the game once with `-ExportLanguageTemplate`. Copy `Sav
 
 
 - Save object: `UTunaSweeperSaveGame`
-- Current save version: `22` (versions `20` and `21` remain readable)
+- Current save version: `23` (versions `20` through `22` remain readable)
 - Runtime owner: `UTunaSweeperGameInstance`
 - Save entry point: `UTunaSweeperGameInstance::SaveGameStateInternal()`
 - Load entry point: `UTunaSweeperGameInstance::LoadGameState()`
+
+## Time of day and the bedroom clock
+
+`UTunaSweeperSaveGame::DayMinutes` stores the slot's time of day in fractional minutes since midnight in the range [0, 1440). New slots, saves from versions 20 through 22 and invalid time values start at noon. The game instance carries the clock across map travel. Regular gameplay saves include its current value. There is no offline catch-up or per-frame disk write.
+
+The freestanding clock in the bedroom opens the time selection panel. Confirming a later time, including the next occurrence after midnight, saves the active slot immediately. Cancellation and failed writes leave the prior time intact. A failed write keeps the panel open. No day counter, progression reset or elapsed simulation is involved. Research continues to use its existing UTC deadlines. Raid duration and playtime retain their existing sources.
+
+For lighting and editor controls see [Time of day](time_of_day.md).
 
 ## Outfit Selection and Global Unlocks
 

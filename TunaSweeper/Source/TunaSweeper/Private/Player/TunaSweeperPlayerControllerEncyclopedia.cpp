@@ -49,6 +49,7 @@ void ATunaSweeperPlayerController::Tick(float DeltaTime)
     Super::Tick(DeltaTime);
     // UE runs Actor Tick during pause but skips PlayerTick. Keep modal lifetime checks active.
     UpdateEncyclopedia();
+    UpdateFloorClock();
 }
 
 void ATunaSweeperPlayerController::UpdateEncyclopedia()

@@ -1,5 +1,7 @@
 #include "Game/TunaSweeperGameMode.h"
 #include "Game/VillageTunnelPlayerStart.h"
+#include "Environment/DaylightCycle.h"
+#include "Scenario/TrailerGameMode.h"
 
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Player/TunaSweeperPlayerController.h"
@@ -18,10 +20,11 @@ ATunaSweeperGameMode::ATunaSweeperGameMode()
 	PlayerControllerClass = ATunaSweeperPlayerController::StaticClass();
 }
 
-#if WITH_EDITOR
 void ATunaSweeperGameMode::StartPlay()
 {
+	if (!IsA<ATrailerGameMode>()) ADaylightCycle::StartForWorld(GetWorld());
 	Super::StartPlay();
+#if WITH_EDITOR
 	// Direct PIE duplicates the open map without broadcasting PostLoadMapWithWorld.
 	UWorld* World = GetWorld();
 	if (World->WorldType == EWorldType::PIE)
@@ -31,8 +34,8 @@ void ATunaSweeperGameMode::StartPlay()
 			Placement->EnsureRaidPlacementActorsSpawnedForWorld(World);
 		}
 	}
-}
 #endif
+}
 
 AActor* ATunaSweeperGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {

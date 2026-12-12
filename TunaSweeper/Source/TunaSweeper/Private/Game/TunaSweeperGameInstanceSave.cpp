@@ -583,6 +583,8 @@ bool UTunaSweeperGameInstance::LoadGameState()
 	}
 	RestoreVehicleFuel(SaveGame->VehicleFuelByPlacement);
 	SelectedOutfitId = TunaSweeperOutfits::SanitizePersistedOutfitId(SaveGame->SelectedOutfitId);
+	DayMinutes = SaveGame->SaveVersion >= 23 && SaveGame->DayMinutes >= 0.0 && SaveGame->DayMinutes < 1440.0
+		? SaveGame->DayMinutes : 720.0;
 	LoadedSlotTotalPlaySeconds = FMath::Max(0.0f, SaveGame->TotalPlaySeconds);
 	ActiveSlotStartTimeSeconds = FPlatformTime::Seconds();
 	ActiveSaveSlotDifficultyStage = TunaSweeperSave::SanitizeDifficultyStage(SaveGame->DifficultyStage);
@@ -876,6 +878,25 @@ bool UTunaSweeperGameInstance::SaveMapMarkerState() const
 	return true;
 }
 
+bool UTunaSweeperGameInstance::TryWaitUntil(int32 TargetMinute)
+{
+	if (TargetMinute < 0 || TargetMinute >= 1440) return false;
+	EnsureInventoryStateInitialized();
+	if (TargetMinute == FMath::FloorToInt(DayMinutes)) return false;
+
+	const double Previous = DayMinutes;
+	DayMinutes = TargetMinute;
+	const auto Mode = bPendingBunkerItemStateSave
+		? EUsableQuickSlotSaveMode::PersistRuntime : EUsableQuickSlotSaveMode::PreserveExisting;
+	if (!SaveGameStateInternal(Mode))
+	{
+		DayMinutes = Previous;
+		return false;
+	}
+	bPendingBunkerItemStateSave = false;
+	return true;
+}
+
 bool UTunaSweeperGameInstance::SaveGameStateInternal(
 	UTunaSweeperGameInstance::EUsableQuickSlotSaveMode UsableQuickSlotSaveMode) const
 {
@@ -944,6 +965,7 @@ bool UTunaSweeperGameInstance::SaveGameStateInternal(
 	SaveGame->WaveDefenseProgress = WaveDefenseProgress;
 	SaveGame->SaveVersion = TunaSweeperSave::CurrentSaveVersion;
 	SaveGame->SelectedOutfitId = SelectedOutfitId;
+	SaveGame->DayMinutes = DayMinutes;
 	SaveGame->SaveSlotIndex = ActiveSaveSlotIndex;
 	SaveGame->BuildFlavor = TunaSweeperBuildFlavor::GetName();
 	SaveGame->TotalPlaySeconds = GetCurrentActiveSlotTotalPlaySeconds();
@@ -1151,6 +1173,7 @@ void UTunaSweeperGameInstance::ResetRuntimeStateForSaveSlotSelection()
 	bWaveDefenseInterruptedNeedsSave = false;
 	ResetVehicleFuelSession();
 	SelectedOutfitId = TEXT("Maid");
+	DayMinutes = 720.0;
 	TGuardValue<bool> InitializationGuard(bInventoryStateInitializing, true);
 	DespawnPetCompanion();
 
@@ -1235,6 +1258,7 @@ void UTunaSweeperGameInstance::GenerateDefaultInventoryState()
 	bWaveDefenseInterruptedNeedsSave = false;
 	ResetVehicleFuelSession();
 	SelectedOutfitId = TEXT("Maid");
+	DayMinutes = 720.0;
 	ItemInstancesByUid.Reset();
 	ActiveSaveSlotDifficultyStage = TunaSweeperSave::DefaultDifficultyStage;
 	bActiveSaveSlotDifficultySelected = false;

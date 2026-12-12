@@ -1011,3 +1011,19 @@ ui.training.key.mouse_left,왼쪽 클릭,LMB,左クリック,鼠标左键,滑鼠
 ui.training.key.mouse_right,오른쪽 클릭,RMB,右クリック,鼠标右键,滑鼠右鍵,ПКМ
 ui.training.key.shift_left,왼쪽 Shift,Left Shift,左 Shift,左 Shift,左 Shift,Левый Shift
 ui.training.key.shift_right,오른쪽 Shift,Right Shift,右 Shift,右 Shift,右 Shift,Правый Shift
+ui.interaction.floor_clock,괘종시계 보기,Check grandfather clock,大きな振り子時計を見る,查看落地钟,查看落地鐘,Посмотреть на напольные часы
+ui.floor_clock.title,시간 보내기,Pass time,時間を進める,消磨时间,消磨時間,Скоротать время
+ui.floor_clock.now,현재 시각,Current time,現在時刻,当前时间,目前時間,Текущее время
+ui.floor_clock.target,목표 시각,Wait until,目標時刻,等到,等到,Ждать до
+ui.floor_clock.confirm,기다리기,Wait,待つ,等待,等待,Ждать
+ui.floor_clock.tomorrow,다음 날,Next day,翌日,次日,隔天,Следующий день
+ui.floor_clock.duration,{Hours}시간 {Minutes}분 후,In {Hours}h {Minutes}m,{Hours}時間{Minutes}分後,{Hours}小时{Minutes}分钟后,{Hours}小時{Minutes}分鐘後,Через {Hours} ч {Minutes} мин
+ui.floor_clock.time,{Hour}:{Minute},{Hour}:{Minute},{Hour}:{Minute},{Hour}:{Minute},{Hour}:{Minute},{Hour}:{Minute}
+ui.floor_clock.failed,시간을 저장하지 못했습니다.,Couldn’t save the time.,時刻を保存できませんでした。,无法保存时间。,無法儲存時間。,Не удалось сохранить время.
+ui.floor_clock.dawn,새벽,Dawn,夜明け,黎明,黎明,Рассвет
+ui.floor_clock.morning,아침,Morning,朝,早晨,早晨,Утро
+ui.floor_clock.noon,한낮,Noon,正午,正午,正午,Полдень
+ui.floor_clock.afternoon,오후,Afternoon,午後,下午,下午,После полудня
+ui.floor_clock.sunset,노을,Sunset,夕焼け,晚霞,晚霞,Закат
+ui.floor_clock.dusk,해 질 녘,Dusk,夕暮れ,黄昏,黃昏,Сумерки
+ui.floor_clock.night,밤,Night,夜,夜晚,夜晚,Ночь
