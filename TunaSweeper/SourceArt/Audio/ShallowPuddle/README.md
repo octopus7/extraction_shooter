@@ -1,7 +1,7 @@
 # Shallow puddle footstep
 
-- `SW_ShallowPuddle_Footstep.wav`: 새로 합성한 얕은 물 발걸음 one-shot. 젖은 발바닥 충격, 짧은 물살 잡음, 감쇠하는 작은 기포 성분을 혼합했다.
-- 0.42초, mono, 48kHz, PCM 24-bit, 샘플 피크 약 -4dBFS, 비루프.
+- `SW_ShallowPuddle_Footstep.wav`는 뒤꿈치와 앞꿈치가 닿는 두 번의 충격에 물이 퍼졌다 돌아오는 소리와 기포·물방울의 잔향을 겹쳤다.
+- 0.42초, mono, 48kHz, PCM 24-bit, 샘플 피크 약 -8.5dBFS, 비루프.
 - 녹음 샘플이나 외부 음원을 사용하지 않은 원본 합성이다. 실제 물 발걸음 녹음이라고 주장하지 않는다.
 - 게임 에셋: `/Game/Environment/ShallowPuddle/Audio/SW_ShallowPuddle_Footstep`.
 - 연결: `BP_ShallowPuddle`의 `Puddle > Footstep > Water Footstep Sound`와 기본 C++ 액터. 검토 맵의 세 인스턴스도 같은 사운드를 사용한다.

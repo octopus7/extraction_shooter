@@ -1,7 +1,7 @@
 """Deterministic offline gasoline ATV sound design. Requires Python 3.10+ and NumPy.
 
 This is source-audio tooling, not an Unreal Editor asset generator. It neither
-launches Unreal nor imports assets. See the generated README for playback notes.
+launches Unreal nor imports assets. See SourceArt/Audio/ATV for playback notes.
 """
 from pathlib import Path
 import json
@@ -30,52 +30,63 @@ def shaped_noise(n, seed, low, high):
     return y / rms(y)
 
 
-def filter_exhaust(x):
-    f = np.fft.rfftfreq(len(x), 1 / SR)
-    response = 0.28 + 1.1 / (1 + ((f - 112) / 55) ** 2)
-    response += 0.8 / (1 + ((f - 255) / 110) ** 2)
-    response += 0.32 / (1 + ((f - 570) / 190) ** 2)
-    response *= f * f / (f * f + 28 ** 2)
-    response *= 1 / np.sqrt(1 + (f / 2600) ** 6)
-    return np.fft.irfft(np.fft.rfft(x) * response, n=len(x))
+def resonator(signal, modes):
+    """Circular convolution with a short impulse response, including the loop join."""
+    t = np.arange(round(.18 * SR)) / SR
+    h = sum(gain * np.sin(TAU * freq * t) * np.exp(-t / decay)
+            for freq, decay, gain in modes)
+    y = np.fft.irfft(np.fft.rfft(signal) * np.fft.rfft(h, n=len(signal)), n=len(signal))
+    return y / rms(y)
 
 
 def engine(rpm, seed, load=0.5, periodic=False):
-    """Single-cylinder four-stroke: one firing per two crankshaft revolutions.
-
-    Includes uneven firing energy, exhaust formants, intake turbulence, valve
-    ticks and twice-firing-frequency crank mechanics. No recorded material.
-    """
+    """An uneven four-stroke single, with separate cylinder, intake and case sounds."""
     n = len(rpm)
-    t = np.arange(n) / SR
-    duration = n / SR
-    cycles = np.cumsum(rpm / (120 * SR))
+    rng = np.random.default_rng(seed)
+    # Small combustion-speed changes and a slower throttle wander. Both wrap.
+    slow = shaped_noise(n, seed+1, .45, 2.1)
+    flutter = shaped_noise(n, seed+2, 3, 13)
+    cycles = np.cumsum(rpm * (1 + (.013 - .009*load)*slow + .004*flutter) / (120*SR))
+    count = max(1, round(cycles[-1]))
     if periodic:
-        cycles *= round(cycles[-1]) / cycles[-1]
+        cycles *= count / cycles[-1]
+    # Settle through compression, then accelerate on the power stroke.
+    cycles += .011 * np.sin(TAU * (cycles - .12))
     p = TAU * cycles
-    slow = (0.045 * np.sin(TAU * 3 * t / duration + 0.7)
-            + 0.022 * np.sin(TAU * 11 * t / duration))
-    # A short pressure rise and longer decay creates the exhaust's uneven growl.
-    pressure = np.zeros(n)
-    for harmonic in range(1, 65):
-        pressure += np.cos(harmonic * p - 0.32 * np.log1p(harmonic)) * (
-            np.exp(-harmonic / (12 + 12 * load)) / harmonic ** 0.48
-        )
-    pressure *= 1 + slow + 0.045 * np.sin(0.5 * p)
-    exhaust = filter_exhaust(np.tanh(pressure * (0.75 + load * 0.3)))
-    exhaust /= rms(exhaust)
-    pulse = (0.5 + 0.5 * np.cos(p - 0.4)) ** 6
-    intake = shaped_noise(n, seed, 120, 2400) * (0.32 + 0.68 * pulse)
-    valves = shaped_noise(n, seed + 1, 1400, 6500)
-    valves *= (0.5 + 0.5 * np.cos(p * 2 + 0.9)) ** 20
-    crank = (np.sin(p * 2 + 0.35 * np.sin(p))
-             + 0.25 * np.sin(p * 6))
-    y = exhaust + (0.17 + 0.15 * load) * intake + 0.10 * valves + 0.075 * crank
-    y = np.tanh(y * 0.57)
-    # Periodic high-pass / low-pass also removes any soft-clip DC offset.
-    f = np.fft.rfftfreq(n, 1 / SR)
-    response = f * f / (f * f + 24 ** 2) / np.sqrt(1 + (f / 7000) ** 8)
-    return np.fft.irfft(np.fft.rfft(y) * response, n=n)
+    force = np.clip(rng.normal(1, .18-.09*load, count), .52, 1.4)
+    if load < .3:
+        force[::9] *= .78
+    # Widths stay in milliseconds as RPM rises. Use fractional sample placement
+    # for the exhaust pulse and its much quieter return off the muffler.
+    exhaust = np.zeros(n)
+    valve = np.zeros(n)
+    for phase, gain, dest in [(0, 1, exhaust), (.27, .24, valve), (.72, .40, valve)]:
+        locations = np.interp(np.arange(count) + phase, cycles, np.arange(n))
+        indices = locations.astype(int)
+        fract = locations - indices
+        energy = gain * force * rng.uniform(.91, 1.09, count)
+        np.add.at(dest, indices % n, energy * (1-fract))
+        np.add.at(dest, (indices+1) % n, energy * fract)
+    pulses = exhaust + .28*np.roll(exhaust, 187) - .18*np.roll(exhaust, 329)
+    pipe = resonator(pulses, [(93, .021, 1), (147, .014, .87), (238, .011, .50),
+                              (413, .007, .30), (741, .004, .12+.18*load)])
+    shell = resonator(valve, [(315, .011, .46), (620, .006, .75),
+                              (1140, .004, .35), (2230, .002, .24)])
+    combustion = (.5 + .5*np.cos(p - .60))**4
+    suction = (.5 + .5*np.cos(p - 3.40))**3
+    intake = shaped_noise(n, seed+3, 75, 870+680*load) * (.35 + suction)
+    rush = shaped_noise(n, seed+4, 330, 3200+1600*load) * (.20 + combustion)
+    ticking = shaped_noise(n, seed+5, 1400, 6800) * (.5+.5*np.cos(2*p-2.4))**14
+    shaft = np.sin(2*p+.32) + .45*np.sin(4*p) + .23*np.cos(8*p)
+    # The exhaust saturates before the clatter and intake are mixed in.
+    dry = np.tanh((.69+.21*load) * (pipe + .16*shaft + .24*intake))
+    dry = dry + (.065-.028*load)*shell + (.087+.13*load)*rush + .073*ticking
+    dry *= 1 + .034*slow
+    # Mild body reflection. The final high pass removes DC from saturation.
+    dry += .09*np.roll(dry, 573) + .047*np.roll(dry, 881)
+    f = np.fft.rfftfreq(n, 1/SR)
+    response = f*f / (f*f+37**2) / np.sqrt(1+(f/6250)**8)
+    return np.fft.irfft(np.fft.rfft(dry)*response, n=n)
 
 
 def level(x, target_db):
@@ -164,14 +175,11 @@ def render():
                            nominal_rpm=rpm, intended_playback=usage, **extra))
 
     for name, rpm, db, load, seed in [
-        ('SW_ATV_Idle_Loop', 1560, -21, 0.15, 41),
-        ('SW_ATV_Drive_Loop', 4200, -19, 0.62, 51),
-        ('SW_ATV_Boost_Loop', 6840, -17, 0.97, 61),
+        ('SW_ATV_Idle_Loop', 1560, -22.8, 0.15, 41),
+        ('SW_ATV_Drive_Loop', 4200, -19.5, 0.62, 51),
+        ('SW_ATV_Boost_Loop', 6840, -17.6, 0.97, 61),
     ]:
-        t = np.arange(SR * 8) / SR
-        # All modulation has integer cycles across the eight-second loop.
-        varying = rpm * (1 + 0.007*np.sin(TAU*3*t/8) + 0.003*np.sin(TAU*13*t/8))
-        x = level(engine(varying, seed, load, periodic=True), db)
+        x = level(engine(np.full(SR * 8, rpm), seed, load, periodic=True), db)
         # Rotate the periodic signal to its gentlest zero crossing. This keeps
         # direct first playback quiet without a loop-boundary fade or dropout.
         crossings = np.flatnonzero(x[:-1] * x[1:] < 0) + 1
@@ -182,41 +190,48 @@ def render():
 
     t = np.arange(round(SR * 3.8)) / SR
     n = len(t)
-    rpm = np.interp(t, [0, .22, .93, 1.12, 1.40, 2.15, 3.8],
-                    [180, 280, 300, 1100, 2200, 1560, 1560])
-    body = engine(rpm, 71, .35)
-    amplitude = np.interp(t, [0, .15, .80, .91, 1.16, 1.45, 2.1, 3.8],
-                          [0, .10, .13, .12, .85, 1, .68, .68])
-    starter_phase = TAU * np.cumsum(np.interp(t, [0,.9,1.2,3.8], [70,95,110,110])) / SR
-    starter = (np.sin(starter_phase) + .25*np.sin(3*starter_phase))
-    starter += .22 * shaped_noise(n, 72, 350, 2600)
-    starter *= np.interp(t, [0,.08,.20,.90,1.15,1.22,3.8], [0,0,.24,.28,.15,0,0])
-    start = body * amplitude + starter
-    start += .18 * event(n, .045, .12, 73, 420, 500, 5500)
-    start += .25 * event(n, 1.03, .18, 74, 95)
-    start = level(start, -20)
-    # Tail explicitly becomes the same idle recording used by the runtime loop.
-    tail_n = round(.8 * SR)
-    w = np.linspace(0,1,tail_n)
+    # Relay, gear engagement and pulsed cranking before the first ignition.
+    crank = np.interp(t, [0, .12, .75, 1.02, 1.4], [120, 194, 307, 376, 0])
+    turns = np.cumsum(crank) / (SR*60)
+    gear = TAU*(turns*29 + .22*np.sin(TAU*turns/2))
+    starter = (.28*np.sin(gear) + .13*np.sin(gear*2.04) + .10*np.sin(gear*3)
+               + .36*shaped_noise(n, 72, 380, 2500))
+    starter *= (.45 + .55*np.sin(np.pi*turns/2)**2)
+    starter *= np.interp(t, [0,.08,.12,.79,.90,1.02], [0,0,.51,.56,.39,0])
+    rpm = np.interp(t, [0,.70,.86,1.15,1.42,1.95,2.50,3.8],
+                    [360,410,880,2430,2120,1480,1610,1560])
+    body = engine(rpm, 71, .42)
+    body *= np.interp(t, [0,.64,.73,.78,.84,1.1,1.45,2.2,3.8],
+                      [0,0,.25,.12,.72,1,.78,.55,.55])
+    start = body + starter + .29*event(n,.023,.12,73,410,700,5300)
+    start += .27*event(n,.083,.17,74,148,300,2600)
+    start += .47*event(n,.819,.19,75,97,80,900)
+    start += .18*event(n,1.016,.14,76,633,800,4100)
+    start = level(finish_one_shot(start, .008, .02), -22.6)
     idle = signals['SW_ATV_Idle_Loop']
-    start[-tail_n:] = start[-tail_n:] * np.cos(w*np.pi/2) + idle[:tail_n] * np.sin(w*np.pi/2)
-    start = finish_one_shot(start, .01, .06)
+    # Game switches at the end of the one-shot. Land on the final cycle
+    # of the actual idle loop, at the running 0.75 gain, with no silent gap.
+    tail_n = round(.83 * SR)
+    w = np.linspace(0, np.pi/2, tail_n)
+    start[-tail_n:] = start[-tail_n:]*np.cos(w) + .75*idle[-tail_n:]*np.sin(w)
     save('SW_ATV_Mount_Start', start,
-         'Mounting triggers starter crank, ignition catch, rev settle. Crossfade to Idle at 3.50 seconds for 0.30 seconds.',
-         transition_to='SW_ATV_Idle_Loop.wav', transition_start_seconds=3.5,
-         transition_crossfade_seconds=.3)
+         'Relay, starter, ignition and idle settle. Start idle immediately on completion.',
+         transition_to='SW_ATV_Idle_Loop.wav', transition_start_seconds=3.8,
+         transition_crossfade_seconds=0)
 
     t = np.arange(round(SR * 2.4)) / SR
     n = len(t)
-    rpm = np.interp(t, [0,.28,.48,1.15,1.65,2.4], [1560,1560,1350,630,90,0])
-    stop = engine(rpm, 81, .15)
-    stop *= np.interp(t, [0,.18,.35,.65,1.1,1.55,1.78,2.4], [.62,.62,.60,.5,.32,.12,0,0])
-    stop += .09 * event(n, .31, .10, 82, 460, 700, 4600)
-    stop += .12 * event(n, 1.58, .30, 83, 155, 100, 1300)
-    stop = finish_one_shot(level(stop, -23), .03, .14)
+    rpm = np.interp(t, [0,.18,.46,.80,1.18,1.46,2.4], [1550,1490,1280,810,413,150,20])
+    stop = engine(rpm, 81, .19)
+    stop *= np.interp(t, [0,.19,.29,.59,.98,1.21,1.41,2.4], [.65,.62,.46,.36,.23,.12,0,0])
+    stop += .17*event(n,.18,.115,82,470,1400,5100)
+    stop += .22*event(n,1.23,.29,83,112,85,760)
+    stop += .15*event(n,1.39,.30,84,167,200,1480)
+    stop += .055*event(n,1.68,.26,85,710,850,4600)
+    stop += .026*event(n,2.05,.24,86,936,960,4400)
+    stop = level(finish_one_shot(stop, .015, .10), -27.3)
     save('SW_ATV_Dismount_Stop', stop,
-         'Use when dismounting also switches the engine off; fade out the active loop over 0.18 seconds while playing this shutdown once.',
-         transition_crossfade_seconds=.18)
+         'Ignition cut, spin-down, final compression and cooling ticks on dismount.')
 
     n = round(SR * .95)
     dismount = .28*event(n, .08, .38, 91, 120, 120, 3000)
@@ -227,18 +242,18 @@ def render():
          'Optional engine-on dismount: footrest/seat suspension movement only. Keep Idle running; do not play Dismount_Stop.',
          optional=True)
 
-    preview = start
-    for name, seconds, blend in [
-        ('SW_ATV_Idle_Loop', 4.0, .3), ('SW_ATV_Drive_Loop', 5.0, .4),
-        ('SW_ATV_Boost_Loop', 5.0, .4), ('SW_ATV_Drive_Loop', 2.0, .4),
-        ('SW_ATV_Idle_Loop', 2.0, .4), ('SW_ATV_Dismount_Stop', 2.4, .18),
+    preview = np.concatenate((start, .75*idle[:round(3.7*SR)]))
+    for name, seconds, blend, gain in [
+        ('SW_ATV_Drive_Loop', 5, .4, .8), ('SW_ATV_Boost_Loop', 5, .4, .85),
+        ('SW_ATV_Drive_Loop', 2, .4, .8), ('SW_ATV_Idle_Loop', 2, .4, .75),
+        ('SW_ATV_Dismount_Stop', 2.4, .18, 1),
     ]:
-        preview = crossfade(preview, signals[name][:round(seconds*SR)], blend)
+        preview = crossfade(preview, gain*signals[name][:round(seconds*SR)], blend)
     write_wav(OUT / 'ATV_Audition_Sequence.wav', preview)
-    manifest = dict(version=1, origin='Original deterministic procedural synthesis; not field recordings or generated by a sound model.',
-                    engine_design='Single-cylinder four-stroke gasoline ATV',
+    manifest = dict(version=2, origin='Original deterministic procedural synthesis.',
+                    engine_design='Single-cylinder four-stroke gasoline ATV with separate valve and exhaust resonances',
                     generator='Tools/ATVAudio/render_atv_audio.py',
-                    audible_review='Not performed: no audio listening/understanding tool available to the agent. Human audition required.',
+                    audible_review='Human audition pending.',
                     assets=assets, preview='ATV_Audition_Sequence.wav')
     (OUT / 'audio_manifest.json').write_text(json.dumps(manifest, indent=2)+'\n', encoding='utf-8')
     print(f'Rendered {len(assets)} assets and audition sequence to {OUT}')

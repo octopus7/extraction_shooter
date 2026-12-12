@@ -28,29 +28,42 @@ def band_noise(length, rng, low, high):
 
 
 def render():
-    rng = np.random.default_rng(2026091907)
+    rng = np.random.default_rng(121240)
     count = round(DURATION * RATE)
     t = np.arange(count) / RATE
-    # Soft sole impact underneath the water, followed by a broad wet slap.
-    body = np.sin(TAU * (125 * t - 50 * t * t))
-    body *= (1 - np.exp(-t / 0.003)) * np.exp(-t / 0.028)
-    splash = band_noise(count, rng, 260, 5300)
-    splash *= (1 - np.exp(-t / 0.0018)) * np.exp(-t / 0.045)
-    liquid = band_noise(count, rng, 110, 1800)
-    liquid *= (1 - np.exp(-t / 0.012)) * np.exp(-t / 0.080)
-    x = 0.32 * body + 0.50 * splash + 0.30 * liquid
-    # Short, irregular resonances add liquid texture without a sustained note.
-    for when in (0.024, 0.041, 0.067, 0.092, 0.128, 0.165, 0.217, 0.276):
-        start = round((when + rng.uniform(-0.004, 0.004)) * RATE)
-        remaining = count - start
-        q = np.arange(remaining) / RATE
-        frequency = rng.uniform(650, 2450)
-        decay = rng.uniform(0.006, 0.014)
-        phase = TAU * frequency * (q + 2.5 * q * q)
-        envelope = (1 - np.exp(-q / 0.0009)) * np.exp(-q / decay)
-        amplitude = rng.uniform(0.06, 0.14) * np.exp(-when / 0.17)
-        bubble = np.sin(phase) + 0.22 * band_noise(remaining, rng, 700, 7500)
-        x[start:] += amplitude * bubble * envelope
+
+    def burst(onset, rise, decay):
+        local = np.maximum(t-onset, 0)
+        return (1 - np.exp(-local/rise)) * np.exp(-local/decay)
+
+    # A descending heel thud transfers weight to a second, quieter toe slap.
+    sole = np.sin(TAU*(83*t + 2.1*(1-np.exp(-t/.023))))
+    x = .54*sole*burst(0,.003,.037)
+    x += .29*band_noise(count,rng,72,465)*burst(.011,.003,.042)
+    x += .18*band_noise(count,rng,113,760)*burst(.083,.005,.049)
+    # Two edges of the displaced sheet, followed by the returning wash.
+    sheet = band_noise(count,rng,350,3450)
+    spray = band_noise(count,rng,1600,8200)
+    x += sheet*(.36*burst(.007,.002,.033) + .20*burst(.032,.006,.040))
+    x += spray*(.18*burst(.015,.004,.026) + .08*burst(.079,.003,.032))
+    x += .15*band_noise(count,rng,210,1550)*burst(.097,.014,.054)
+
+    # Air pockets chirp upward as they collapse. Small droplets arrive later,
+    # with individual impact times so the spray never becomes a steady hiss.
+    for onset, spread, amount, low, high, level in [
+        (.014,.064,21,340,1570,.175), (.072,.075,16,480,2200,.117),
+        (.128,.158,26,720,4250,.065), (.252,.085,7,950,3820,.029)
+    ]:
+        for _ in range(amount):
+            start = round((onset+spread*rng.random())*RATE)
+            q = t[:min(round(.075*RATE),count-start)]
+            hz = np.exp(rng.uniform(np.log(low),np.log(high)))
+            life = rng.uniform(.006,.013)*np.sqrt(750/hz)
+            phase = TAU*hz*(q+rng.uniform(.08,.25)*q*q/(q+life))
+            env = (1-np.exp(-q/.00045))*np.exp(-q/life)
+            splash = np.sin(phase) + .25*rng.standard_normal(len(q))
+            x[start:start+len(q)] += level*rng.uniform(.45,1)*splash*env
+    x = np.tanh(1.42*x)
     # Remove subsonic drift after mixing, then fade both ends before PCM export.
     padded = np.pad(x, (4096, 4096))
     freq = np.fft.rfftfreq(len(padded), 1 / RATE)
@@ -59,7 +72,7 @@ def render():
     fade_in, fade_out = round(0.002 * RATE), round(0.055 * RATE)
     x[:fade_in] *= np.sin(np.linspace(0, np.pi / 2, fade_in)) ** 2
     x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out)) ** 2
-    x *= 10 ** (-4 / 20) / np.max(np.abs(x))
+    x *= 10 ** (-8.5 / 20) / np.max(np.abs(x))
     x[0] = x[-1] = 0
     pcm = np.rint(x * 8388607 + rng.random(count) - rng.random(count)).astype(np.int32)
     pcm[0] = pcm[-1] = 0

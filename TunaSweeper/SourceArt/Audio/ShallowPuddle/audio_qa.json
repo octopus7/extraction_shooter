@@ -6,12 +6,12 @@
   "channels": 1,
   "bits_per_sample": 24,
   "looping": false,
-  "peak_dbfs": -4.000001358084259,
-  "rms_dbfs": -23.909521960390823,
-  "estimated_true_peak_dbfs_4x": -3.9999987017001013,
+  "peak_dbfs": -8.50000180815494,
+  "rms_dbfs": -22.782876136634016,
+  "estimated_true_peak_dbfs_4x": -8.497832859657121,
   "clipped_samples": 0,
-  "dc_offset": 6.118759158111754e-05,
-  "sha256": "fedd7a23b620f0718c035d9e245b5cc1c2f798f7d912854dc0a00af6d3462f22",
+  "dc_offset": 1.7783294121424357e-06,
+  "sha256": "d017ced3d3e92a43c460cd6cfc9d43c68ffe8ffdeeaf27fa5c5dd354466966d3",
   "provenance": "Original deterministic synthesis; no sampled recordings.",
   "validation": "Signal/file checks only; not a human listening acceptance test."
 }

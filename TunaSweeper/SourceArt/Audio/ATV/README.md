@@ -17,16 +17,14 @@ speech, music, or third-party media were used. All WAV files are lossless 48 kHz
 
 ## Playback
 
-- Mounting sound is the engine start, not a seat/footstep cue. Begin Idle at
-  3.50 seconds into Mount_Start and crossfade over 0.30 seconds.
-- Fade between running states over 0.25–0.40 seconds. Their levels intentionally
-  rise with load: idle -21, drive -19, boost -17 dBFS RMS. Keep a shared gain and
-  reserve at least 3 dB of mixer headroom for overlaps. Avoid stacking all three
-  loops at full volume. Modest pitch variation can fill RPM gaps; these are three
-  anchor recordings rather than a complete continuous RPM system.
-- Dismount_Stop is an engine-off transition. Fade the current loop out over
-  0.18 seconds while starting it. If dismounting leaves the engine on, retain
-  Idle and optionally play Dismount_Mechanical instead. Never layer both exits.
+- Play Mount_Start once. Its final 0.83 s blends into the tail of the idle
+  loop. At 3.80 s the game switches directly to Idle at 0.75 gain.
+- Idle, Drive and Boost have source RMS levels of -22.8, -19.5 and -17.6 dBFS.
+  The vehicle blends these loops by speed and boost state and adjusts the
+  pitch of Drive and Boost with engine speed.
+- Dismount_Stop includes ignition cutoff, deceleration and cooling ticks.
+  The separate Dismount_Mechanical recording remains an optional alternative
+  for leaving the engine running.
 - Engine loops have full-file forward `smpl` loop metadata, inclusive end sample
   383,999. Their underlying signal and noise are periodic; do not add fades at
   the loop boundary. Explicitly enable `bLooping` in Unreal; WAV metadata alone
@@ -49,19 +47,12 @@ python Tools/ATVAudio/render_atv_audio.py
 python Tools/ATVAudio/validate_atv_audio.py
 ```
 
-The renderer uses deterministic seeds, combustion harmonics, exhaust resonances,
-load-dependent intake noise, valve ticks, and crank/starter mechanics. It creates
-source WAVs and the machine-readable `audio_manifest.json`; it does not launch
-Unreal or modify project code. `audio_qa.json` records file hashes, format,
-duration, peak, RMS, DC, clipping counts, and loop-boundary checks. RMS figures
-are signal measurements, not LUFS loudness certification.
+The renderer varies the crank speed and strength of each exhaust pulse, then
+models exhaust resonances, valve clatter, intake turbulence and starter gears.
+Fixed seeds keep the renders reproducible. The source checks in `audio_qa.json`
+cover file hashes, format, duration, peak, RMS, DC, clipping and loop boundaries.
 
-Audible QA remains unverified: no audio listening/understanding tool was
-available to the authoring agent. The preview is provided for human audition.
-Objective QA verifies technical usability, not recorded-engine realism.
-
-The six SoundWaves are imported under `TunaSweeper/Content/Audio/ATV` using the
-existing native importer, with no new editor generator or startup code.
-`unreal_audio_validation.json` records a fresh UE 5.7 process reloading and
-checking their duration, channel count, sample rate, and saved looping flag.
-`Tools/ATVAudio/verify_unreal_audio.py` is a read-only verification script.
+All six SoundWaves are stored under `TunaSweeper/Content/Audio/ATV`.
+`Tools/ATVAudio/verify_unreal_audio.py` checks their saved duration, channel
+count, sample rate and loop flags in a fresh UE 5.8 process and writes
+`unreal_audio_validation.json`. Listen to the preview to assess the mix.
