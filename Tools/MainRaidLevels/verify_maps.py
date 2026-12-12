@@ -55,10 +55,12 @@ MAPS = {
     },
     "RaidPlains": {
         "path": "/Game/MainRaid/RaidPlains",
+        "material": "/Game/MainRaid/PlainsStrata/M_PlainsRegolith.M_PlainsRegolith",
         "size_cm": 20000.0,
         "required_labels": {
             "TS_Plains_Landscape",
             "TS_Plains_PlayerStart",
+            "LiftArrival_PLAINS_South",
             "TS_Plains_SSTOLander",
             "TS_Plains_SSTO_Entry",
             "TS_Plains_SSTO_Exit",
@@ -137,6 +139,39 @@ def ground_trace(world, x, y, top, bottom, ignored_actors):
         if blocking_hit(result)[0]:
             return result
     return None
+
+
+def validate_plains_pass(world, route, landscape):
+    """Sweep a pawn along the southern road and check the walls on both sides."""
+    sections = []
+    previous = None
+    for point in route:
+        x, y = point["xy_cm"]
+        if x > -4500:
+            break
+        origin = unreal.Vector(x, y, point["ground_z_cm"] + 105)
+        if previous is not None:
+            sweep = unreal.SystemLibrary.capsule_trace_single_by_profile(
+                world, previous, origin, 42.0, 90.0, "Pawn", False, [], unreal.DrawDebugTrace.NONE, True,
+            )
+            assert not blocking_hit(sweep)[0], f"RaidPlains: pass blocked near {(x, y)}"
+        previous = origin
+        walls = []
+        for direction in (-1, 1):
+            # The terrain rises toward the southern boundary. Only the lateral
+            # wall probes ignore it; the pawn sweep above includes the floor.
+            trace = unreal.SystemLibrary.line_trace_single_by_profile(
+                world, origin, origin + unreal.Vector(0, direction * 2000, 0),
+                "Pawn", False, [landscape], unreal.DrawDebugTrace.NONE, True,
+            )
+            hit, result = blocking_hit(trace)
+            assert hit and result is not None, f"RaidPlains: missing pass wall at {(x, y, direction)}"
+            actor = result.to_tuple()[9]
+            assert actor and actor.get_actor_label().startswith("Strata_Pass_"), (x, y, actor)
+            walls.append(round(abs(result.to_tuple()[5].y - y), 1))
+        sections.append({"xy_cm": [x, y], "wall_distances_cm": walls})
+    assert sections, "RaidPlains: no southern pass samples"
+    return sections
 
 
 def validate_boundaries(name, world, all_actors, landscape):
@@ -348,7 +383,7 @@ class MainRaidVerifier:
         assert abs(landscape_extent.y * 2.0 - spec["size_cm"]) <= 1.0, f"{name}: wrong landscape depth"
         assert abs(landscape_origin.x) <= 1.0 and abs(landscape_origin.y) <= 1.0, f"{name}: landscape not centered"
         material = landscape.get_editor_property("landscape_material")
-        assert material and material.get_path_name() == EXPECTED_MATERIAL, (name, material)
+        assert material and material.get_path_name() == spec.get("material", EXPECTED_MATERIAL), (name, material)
         landscape_components = [
             component for component in landscape.get_components_by_class(unreal.PrimitiveComponent)
             if component.get_class().get_name() == "LandscapeComponent"
@@ -358,6 +393,11 @@ class MainRaidVerifier:
         assert layer_names == EXPECTED_LAYERS, f"{name}: landscape layers {sorted(layer_names)}"
 
         starts = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.PlayerStart)
+        if name == "RaidPlains":
+            # The lift arrival is also a PlayerStart. Test the free-standing start below.
+            lift = labels["LiftArrival_PLAINS_South"]
+            assert lift in starts and isinstance(lift, unreal.TunaSweeperRaidPlayerStart)
+            starts = [start for start in starts if start != lift]
         assert len(starts) == 1, f"{name}: expected one PlayerStart"
         assert starts[0].get_actor_label() in spec["required_labels"]
         assert unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight), f"{name}: no DirectionalLight"
@@ -466,6 +506,8 @@ class MainRaidVerifier:
             "boundaries": boundary_report,
             "map_check_requested": True,
         }
+        if name == "RaidPlains":
+            self.report["maps"][name]["south_pass"] = validate_plains_pass(world, route, landscape)
 
     def finish(self, error=None):
         if self.handle is not None:
