@@ -1,0 +1,417 @@
+{
+  "units": "m in Blender, cm in UE. FBX mesh-local axes are X, -Y, Z relative to UE. Blender gallery transforms for presentation only.",
+  "models": [
+    {
+      "fbx": "SM_CW_AIVendingMachine.fbx",
+      "source": "SM_AIVendingMachine",
+      "bounds_blender_cm": [
+        [
+          -50.0,
+          -50.0,
+          0.0
+        ],
+        [
+          50.0,
+          50.0,
+          150.0
+        ]
+      ],
+      "vertices": 13043,
+      "triangles": 24958,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "notes": "Quest_Vending_Base, VisualMesh. Front +X. Freestanding 100 x 100 x 150 cm. Original actor and visibility rules.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -50.0,
+          -50.0,
+          0.0
+        ],
+        [
+          50.0,
+          50.0,
+          150.0
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 8.5e-06,
+      "minimum_triangle_area_cm2": 0.0007759,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_SlidingDoorFrame.fbx",
+      "source": "SM_SlidingDoorFrame",
+      "bounds_blender_cm": [
+        [
+          -81.95974,
+          -17.36788,
+          0.0
+        ],
+        [
+          81.95974,
+          17.36788,
+          209.64882
+        ]
+      ],
+      "vertices": 5280,
+      "triangles": 9964,
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "notes": "DoorFrameMesh. Clear throat \u00b18.0 cm around sliding panels. Use normal door autofit and retain both DoorSignalOpen lamps on each side.",
+      "uv_adjusted_faces": 64,
+      "ue_bounds_cm": [
+        [
+          -81.95974,
+          -17.36788,
+          0.0
+        ],
+        [
+          81.95974,
+          17.36788,
+          209.64882
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 7.6e-06,
+      "minimum_triangle_area_cm2": 0.0115162,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_SlidingDoor_Left.fbx",
+      "source": "SM_SlidingDoor_Left",
+      "bounds_blender_cm": [
+        [
+          -32.90882,
+          -7.67438,
+          0.0
+        ],
+        [
+          32.90882,
+          7.67438,
+          195.25943
+        ]
+      ],
+      "vertices": 3868,
+      "triangles": 7512,
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "notes": "LeftDoorMesh. Local bottom centre, original auto-fit and movable panel root. Satin glass on both sides. Signal uses DoorSignalOpen.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -32.90882,
+          -7.67438,
+          0.0
+        ],
+        [
+          32.90882,
+          7.67438,
+          195.25943
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 3.3e-06,
+      "minimum_triangle_area_cm2": 0.0104129,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_SlidingDoor_Right.fbx",
+      "source": "SM_SlidingDoor_Right",
+      "bounds_blender_cm": [
+        [
+          -32.90882,
+          -7.228,
+          0.0
+        ],
+        [
+          32.90882,
+          7.228,
+          195.25943
+        ]
+      ],
+      "vertices": 3868,
+      "triangles": 7512,
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "notes": "RightDoorMesh. Local bottom centre, original auto-fit and movable panel root. Satin glass on both sides. Signal uses DoorSignalOpen.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -32.90882,
+          -7.228,
+          0.0
+        ],
+        [
+          32.90882,
+          7.228,
+          195.25943
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 3.3e-06,
+      "minimum_triangle_area_cm2": 0.0101344,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_BunkerLiftChair.fbx",
+      "source": "SM_BunkerLiftChair",
+      "bounds_blender_cm": [
+        [
+          2.0,
+          -30.8,
+          11.15
+        ],
+        [
+          52.95,
+          30.8,
+          107.13026
+        ]
+      ],
+      "vertices": 3732,
+      "triangles": 7168,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "notes": "Base_RaidLift VisualMesh. Independent moving chair, +X forward, 53.534 cm seat top, original 40 cm rise and character anchor retained.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          2.0,
+          -30.8,
+          11.15
+        ],
+        [
+          52.95,
+          30.8,
+          107.13026
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 6.9e-06,
+      "minimum_triangle_area_cm2": 0.0048798,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_BunkerLiftWallRail.fbx",
+      "source": "SM_BunkerLiftWallRail",
+      "bounds_blender_cm": [
+        [
+          -0.7,
+          -16.3,
+          2.3
+        ],
+        [
+          13.25,
+          13.05,
+          196.09999
+        ]
+      ],
+      "vertices": 2544,
+      "triangles": 4760,
+      "slots": [
+        "M_CW_Enamel",
+        "StatusLens",
+        "M_CW_Metal"
+      ],
+      "notes": "Base_RaidLift LeftRail. Single static rail. StatusLens initially MI_BunkerChairLift_Locked. Runtime changes it to MI_BunkerChairLift_Ready. Centre y=+9.5 cm in UE.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -0.7,
+          -13.05,
+          2.3
+        ],
+        [
+          13.25,
+          16.3,
+          196.09999
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 2.7e-06,
+      "minimum_triangle_area_cm2": 0.0094045,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_LevelTravel_Ladder.fbx",
+      "source": "SM_LevelTravel_Ladder",
+      "bounds_blender_cm": [
+        [
+          -130.843491,
+          -44.60207,
+          10.872473
+        ],
+        [
+          129.715332,
+          40.428539,
+          56.876362
+        ]
+      ],
+      "vertices": 5456,
+      "triangles": 10340,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "notes": "Same BP_Interact_LevelTravel VisualMesh pivot, original rail length and width, 7 rung centres, scale 0.75. Offset into the room and aligned to the wall facets in model space to clear the curved plasterwork.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -130.843491,
+          -40.428539,
+          10.872473
+        ],
+        [
+          129.715332,
+          44.60207,
+          56.876362
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 1.53e-05,
+      "minimum_triangle_area_cm2": 0.0134923,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_BunkerPipe_LowPoly_Normal.fbx",
+      "source": "SM_BunkerPipe_LowPoly_Normal",
+      "bounds_blender_cm": [
+        [
+          -18.0,
+          -18.0,
+          0.0
+        ],
+        [
+          18.0,
+          44.25,
+          107.1
+        ]
+      ],
+      "vertices": 718,
+      "triangles": 1280,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "notes": "BP_BunkerPipe_Broken intact state and repaired replacement. Rear elbow -Y in UE.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -18.0,
+          -44.25,
+          0.0
+        ],
+        [
+          18.0,
+          18.0,
+          107.1
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 6.9e-06,
+      "minimum_triangle_area_cm2": 0.0877491,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_BunkerPipe_LowPoly_Damaged.fbx",
+      "source": "SM_BunkerPipe_LowPoly_Damaged",
+      "bounds_blender_cm": [
+        [
+          -18.0,
+          -18.0,
+          0.0
+        ],
+        [
+          18.0,
+          44.25,
+          107.1
+        ]
+      ],
+      "vertices": 858,
+      "triangles": 1544,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "notes": "BP_BunkerPipe_Broken ProgressVisualMesh. Geometric split around existing DamageLeak point (0,11.6,49.5) cm in UE.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -18.0,
+          -44.25,
+          0.0
+        ],
+        [
+          18.0,
+          18.0,
+          107.1
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "roundtrip_max_vertex_error_cm": 6.9e-06,
+      "minimum_triangle_area_cm2": 0.0877491,
+      "uv_zero_area_faces_half_precision": 0
+    },
+    {
+      "fbx": "SM_CW_QuestRewardLocker.fbx",
+      "source": "BP_QuestRewardLocker",
+      "bounds_blender_cm": [
+        [
+          -10.0,
+          -177.02116,
+          70.0
+        ],
+        [
+          78.73446,
+          56.0,
+          184.0
+        ]
+      ],
+      "vertices": 3716,
+      "triangles": 7124,
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "notes": "Bunker_QuestRewardLocker. Entire 12-component assembly baked into actor-local coordinates, including the independently angled outlet. Mount directly on SceneRoot at identity. Existing collision and interaction remain with source actor. Do not use scaled VisualMesh transform.",
+      "uv_adjusted_faces": 0,
+      "ue_bounds_cm": [
+        [
+          -10.0,
+          -56.0,
+          70.0
+        ],
+        [
+          78.73446,
+          177.02116,
+          184.0
+        ]
+      ],
+      "nonmanifold_edges": 0,
+      "outlet_relative_ue_cm": [
+        41.52467,
+        144.35123,
+        0
+      ],
+      "outlet_relative_yaw_ue": -43.232788,
+      "roundtrip_max_vertex_error_cm": 2.29e-05,
+      "minimum_triangle_area_cm2": 0.0037488,
+      "uv_zero_area_faces_half_precision": 0
+    }
+  ]
+}

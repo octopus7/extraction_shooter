@@ -1,0 +1,682 @@
+{
+  "SM_CW_StudyDesk.fbx": {
+    "original_mesh": "SM_StudyDesk",
+    "name": "SM_CW_StudyDesk",
+    "description": "Rounded oak writing desk with brass cup pulls, carved flower apron and open storage",
+    "placement_notes": "Desktop at world Z 123.14474 cm. Inset ledges support workroom props 010, 013, 014.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        1.424604,
+        0.321561,
+        -6.529568
+      ],
+      "half": [
+        38.27495,
+        22.884725,
+        19.137485
+      ]
+    },
+    "vertices": 10068,
+    "triangles": 19744,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 8.2491e-06,
+    "uv_adjusted_faces": 64
+  },
+  "SM_CW_BunkerStudyBookcase.fbx": {
+    "original_mesh": "SM_BunkerStudyBookcase",
+    "name": "SM_CW_BunkerStudyBookcase",
+    "description": "Oak bookcase with brass medallion, woven basket, linen, two drawers and decorative cases",
+    "placement_notes": "Shelf supports at 40.14609, 112.11498, 175.81888 cm world Z for the separate book actors.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.670821,
+        0.167426,
+        -1.997439
+      ],
+      "half": [
+        23.687663,
+        12.579939,
+        29.576056
+      ]
+    },
+    "vertices": 11674,
+    "triangles": 22916,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 1.64027e-05,
+    "uv_adjusted_faces": 16
+  },
+  "SM_CW_BunkerStudyLowerBooks.fbx": {
+    "original_mesh": "SM_BunkerStudyLowerBooks",
+    "name": "SM_CW_BunkerStudyLowerBooks",
+    "description": "10 individual vintage cloth bindings with embossed foil bands, page blocks and bookmarks",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -1.311684,
+        0.38195,
+        -0.245473
+      ],
+      "half": [
+        22.616919,
+        12.579943,
+        12.847631
+      ]
+    },
+    "vertices": 8010,
+    "triangles": 15460,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 1.64486e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_BunkerStudyUpperBooks.fbx": {
+    "original_mesh": "SM_BunkerStudyUpperBooks",
+    "name": "SM_CW_BunkerStudyUpperBooks",
+    "description": "8 individual vintage cloth bindings with embossed foil bands, page blocks and bookmarks",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.130164,
+        0.100635,
+        -0.16244
+      ],
+      "half": [
+        20.609572,
+        11.6431,
+        8.163539
+      ]
+    },
+    "vertices": 6310,
+    "triangles": 12176,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 2.35165e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_BunkerStudyRoseFolios.fbx": {
+    "original_mesh": "SM_BunkerStudyRoseFolios",
+    "name": "SM_CW_BunkerStudyRoseFolios",
+    "description": "3 individual vintage cloth bindings with embossed foil bands, page blocks and bookmarks",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.312136,
+        -0.191427,
+        -0.354516
+      ],
+      "half": [
+        12.312256,
+        11.375417,
+        12.84763
+      ]
+    },
+    "vertices": 2350,
+    "triangles": 4532,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 2.85913e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_StudyDisplay.fbx": {
+    "original_mesh": "SM_StudyDisplay",
+    "name": "SM_CW_StudyDisplay",
+    "description": "Pivoting ivory and brass pen display with mint glass and an illuminated clover",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        1.061759,
+        1.140813,
+        4.121072
+      ],
+      "half": [
+        27.568698,
+        17.531478,
+        13.2491
+      ]
+    },
+    "vertices": 2120,
+    "triangles": 4136,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0002177545,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_StudyKeyboard.fbx": {
+    "original_mesh": "SM_StudyKeyboard",
+    "name": "SM_CW_StudyKeyboard",
+    "description": "Enamel mechanical keyboard with rose space bar and mint command keys",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.065902,
+        0.060567,
+        -0.619774
+      ],
+      "half": [
+        19.271256,
+        10.304785,
+        1.472098
+      ]
+    },
+    "vertices": 4512,
+    "triangles": 8668,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.005516618,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_StudyMouse.fbx": {
+    "original_mesh": "SM_StudyMouse",
+    "name": "SM_CW_StudyMouse",
+    "description": "Porcelain white ergonomic mouse with brass scroll wheel and pink blossom",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.042246,
+        -0.007318,
+        2.858425
+      ],
+      "half": [
+        4.416405,
+        6.825227,
+        3.613465
+      ]
+    },
+    "vertices": 918,
+    "triangles": 1796,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 2.67879e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_StudyTaskLamp.fbx": {
+    "original_mesh": "SM_StudyTaskLamp",
+    "name": "SM_CW_StudyTaskLamp",
+    "description": "Articulated brass desk light with ivory shade, turned base and green switch",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        1.36037,
+        1.868559,
+        -6.996655
+      ],
+      "half": [
+        8.163535,
+        10.438692,
+        23.152298
+      ]
+    },
+    "vertices": 2996,
+    "triangles": 5916,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0001420267,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_StudyPencilCup.fbx": {
+    "original_mesh": "SM_StudyPencilCup",
+    "name": "SM_CW_StudyPencilCup",
+    "description": "Clover-stamped porcelain pot with four colored pencils and a marked oak ruler",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.461513,
+        0.594634,
+        -2.958094
+      ],
+      "half": [
+        9.100376,
+        8.832571,
+        15.925603
+      ]
+    },
+    "vertices": 2756,
+    "triangles": 5308,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 4.9998e-06,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Stool.fbx": {
+    "original_mesh": "SM_Stool",
+    "name": "SM_CW_Stool",
+    "description": "Padded checked vanity stool with turned legs, porcelain piping and flower buttons",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.80603,
+        14.577131,
+        -2.18836
+      ],
+      "half": [
+        30.671793,
+        27.854826,
+        32.862535
+      ]
+    },
+    "vertices": 6388,
+    "triangles": 12556,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0001333683,
+    "uv_adjusted_faces": 8
+  },
+  "SM_CW_Agit_Workroom_010.fbx": {
+    "original_mesh": "SM_Agit_Workroom_010",
+    "name": "SM_CW_Agit_Workroom_010",
+    "description": "Stacked mint and teal stationery tins with pressed gold lids",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.052743,
+        -0.013323,
+        2.529622
+      ],
+      "half": [
+        7.360479,
+        7.226696,
+        13.650569
+      ]
+    },
+    "vertices": 1504,
+    "triangles": 2940,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 9.03614e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_Workroom_013.fbx": {
+    "original_mesh": "SM_Agit_Workroom_013",
+    "name": "SM_CW_Agit_Workroom_013",
+    "description": "Closed illustrated journal with embossed clover and gilt binding",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.260968,
+        0.01751,
+        -0.055448
+      ],
+      "half": [
+        14.319722,
+        16.059505,
+        3.345784
+      ]
+    },
+    "vertices": 1124,
+    "triangles": 2168,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 6.55489e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_Workroom_014.fbx": {
+    "original_mesh": "SM_Agit_Workroom_014",
+    "name": "SM_CW_Agit_Workroom_014",
+    "description": "Two stacked ribbon-bound floral paper boxes",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.202577,
+        -0.075511,
+        0.803823
+      ],
+      "half": [
+        7.494379,
+        8.966478,
+        11.643101
+      ]
+    },
+    "vertices": 1392,
+    "triangles": 2712,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 7.64043e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_Workroom_007.fbx": {
+    "original_mesh": "SM_Agit_Workroom_007",
+    "name": "SM_CW_Agit_Workroom_007",
+    "description": "Octagonal study lantern with opal panes and a small gilded hook",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.536723,
+        -0.155131,
+        -0.042778
+      ],
+      "half": [
+        9.10026,
+        8.832692,
+        19.405048
+      ]
+    },
+    "vertices": 4408,
+    "triangles": 8528,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 2.20877e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_F_004.fbx": {
+    "original_mesh": "SM_Agit_F_004",
+    "name": "SM_CW_Agit_F_004",
+    "description": "Bedroom wall lantern with scrolled bracket, fluted teal cap and opal panes",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        3.345678,
+        -0.726686,
+        1.565483
+      ],
+      "half": [
+        29.761751,
+        22.780744,
+        46.663506
+      ]
+    },
+    "vertices": 4808,
+    "triangles": 9312,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0001327009,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_F_005.fbx": {
+    "original_mesh": "SM_Agit_F_005",
+    "name": "SM_CW_Agit_F_005",
+    "description": "Hanging botanical portrait with gilded oak molding and sculpted pressed flowers",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.21345,
+        -0.006056,
+        1.207119
+      ],
+      "half": [
+        19.106252,
+        22.413244,
+        30.496759
+      ]
+    },
+    "vertices": 2134,
+    "triangles": 4148,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0009390018,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Agit_F_001.fbx": {
+    "original_mesh": "SM_Agit_F_001",
+    "name": "SM_CW_Agit_F_001",
+    "description": "Corked petrol-glaze bottle with relief blossom labels",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.086571,
+        0.047067,
+        4.459826
+      ],
+      "half": [
+        17.63649,
+        18.004252,
+        28.292006
+      ]
+    },
+    "vertices": 2840,
+    "triangles": 5552,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0004265149,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_BedsideCandlestick.fbx": {
+    "original_mesh": "SM_BedsideCandlestick",
+    "name": "SM_CW_BedsideCandlestick",
+    "description": "Brass chamberstick with curled finger loop, flowing wax and carbon wick",
+    "placement_notes": "BP flame anchor retained at local (0, 0, 20.8) cm.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.607277,
+        0.0,
+        10.400001
+      ],
+      "half": [
+        9.207278,
+        8.6,
+        10.400001
+      ]
+    },
+    "vertices": 5668,
+    "triangles": 11160,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 1.61815e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_CakePlate.fbx": {
+    "original_mesh": "SM_CakePlate",
+    "name": "SM_CW_CakePlate",
+    "description": "Porcelain dessert plate with fluted gilded lip and eight tiny blossoms",
+    "placement_notes": "Used by both existing plate actors at original scales.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.38811,
+        0.269647,
+        1.8514
+      ],
+      "half": [
+        7.687599,
+        7.771101,
+        0.835602
+      ]
+    },
+    "vertices": 3624,
+    "triangles": 7084,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 5.1121e-06,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Coaster.fbx": {
+    "original_mesh": "SM_Coaster",
+    "name": "SM_CW_Coaster",
+    "description": "Green stone-inlaid coffee coaster with gold piping",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.38076,
+        -0.027888,
+        1.851398
+      ],
+      "half": [
+        6.35055,
+        6.350601,
+        0.835602
+      ]
+    },
+    "vertices": 1196,
+    "triangles": 2380,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0068812994,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_CoffeeCup.fbx": {
+    "original_mesh": "SM_CoffeeCup",
+    "name": "SM_CW_CoffeeCup",
+    "description": "Pink porcelain cup with a rolled gilt lip, looping handle and flower latte",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        0.295915,
+        -0.52205,
+        -1.568942
+      ],
+      "half": [
+        14.48594,
+        13.412855,
+        10.730323
+      ]
+    },
+    "vertices": 4310,
+    "triangles": 8456,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0001538235,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Dessert_Rollcake.fbx": {
+    "original_mesh": "SM_Dessert_Rollcake",
+    "name": "SM_CW_Dessert_Rollcake",
+    "description": "Fresh strawberry Swiss roll with sculpted cream spirals and a fluted topping",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.196942,
+        0.063712,
+        20.787713
+      ],
+      "half": [
+        14.529385,
+        19.564349,
+        18.269698
+      ]
+    },
+    "vertices": 3646,
+    "triangles": 7104,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 5.05695e-05,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_Dessert_Tart.fbx": {
+    "original_mesh": "SM_Dessert_Tart",
+    "name": "SM_CW_Dessert_Tart",
+    "description": "Fluted custard tart with strawberries, blueberries, piped cream and mint",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        -0.825912,
+        0.204024,
+        19.103091
+      ],
+      "half": [
+        22.010001,
+        21.578355,
+        11.652282
+      ]
+    },
+    "vertices": 6868,
+    "triangles": 13216,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 0.0001061373,
+    "uv_adjusted_faces": 0
+  },
+  "SM_CW_NoteBook.fbx": {
+    "original_mesh": "SM_NoteBook",
+    "name": "SM_CW_NoteBook",
+    "description": "Open laptop with a teal shell, brass hinges, sculpted keyboard and matching mint glass",
+    "placement_notes": "Original actor transform and local bounds preserved.",
+    "materials": [
+      "M_CW_Enamel",
+      "M_CW_Metal",
+      "M_CW_Glow"
+    ],
+    "original_bounds_cm": {
+      "origin": [
+        1.0278,
+        -0.462338,
+        7.781357
+      ],
+      "half": [
+        18.912172,
+        19.85111,
+        19.582884
+      ]
+    },
+    "vertices": 5656,
+    "triangles": 10936,
+    "nonmanifold_edges": 0,
+    "minimum_triangle_area_cm2": 8.11178e-05,
+    "uv_adjusted_faces": 0
+  }
+}

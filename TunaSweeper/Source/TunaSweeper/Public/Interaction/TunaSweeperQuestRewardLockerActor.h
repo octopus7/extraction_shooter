@@ -21,4 +21,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> OutletRoot;
 
+	// Serialize per-instance visibility of the original screen and outlet parts.
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> PanelParts;
 };

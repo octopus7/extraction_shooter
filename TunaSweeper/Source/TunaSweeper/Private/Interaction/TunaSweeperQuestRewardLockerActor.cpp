@@ -27,6 +27,7 @@ ATunaSweeperQuestRewardLockerActor::ATunaSweeperQuestRewardLockerActor()
 	auto AddPanelPart = [&](const TCHAR* Name, FVector Location, FVector Scale, UMaterialInterface* Material)
 	{
 		UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+		PanelParts.Add(Part);
 		const bool bOutlet = FString(Name).StartsWith(TEXT("Outlet"));
 		Part->SetupAttachment(bOutlet ? OutletRoot.Get() : SceneRoot.Get());
 		if (bOutlet) Location.Y -= 145;

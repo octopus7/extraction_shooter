@@ -1,0 +1,442 @@
+{
+  "assets": [
+    {
+      "name": "SM_CW_BunkerControl_SpiralStair",
+      "previous": "SM_BunkerControl_SpiralStair",
+      "original_path": "/Game/Environment/BunkerControl/Meshes/SM_BunkerControl_SpiralStair",
+      "file": "Models/SM_CW_BunkerControl_SpiralStair.fbx",
+      "components": 423,
+      "triangles": 60876,
+      "size_cm": [
+        215.33986,
+        215.33994,
+        409.47791
+      ],
+      "bounds_cm": [
+        -107.6699,
+        -107.67,
+        0.0,
+        107.6699,
+        107.6699,
+        409.4779
+      ],
+      "ue_bounds_cm": [
+        [
+          -107.6699,
+          -107.6699,
+          0.0
+        ],
+        [
+          107.6699,
+          107.67,
+          409.4779
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -107.6699,
+          -107.6699,
+          0.0
+        ],
+        [
+          107.6699,
+          107.6699,
+          409.4779
+        ]
+      ],
+      "max_deviation_cm": 8e-05,
+      "tiles": [
+        "Gold",
+        "Ivory",
+        "Oak",
+        "Teal",
+        "Walnut"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_SM_LadderGrayHatch",
+      "previous": "SM_SM_LadderGrayHatch",
+      "original_path": "/Game/Environment/Bunker/Agit/Props/SM_SM_LadderGrayHatch",
+      "file": "Models/SM_CW_SM_LadderGrayHatch.fbx",
+      "components": 64,
+      "triangles": 12324,
+      "size_cm": [
+        99.11382,
+        100.89635,
+        31.80628
+      ],
+      "bounds_cm": [
+        -52.3899,
+        -47.8643,
+        -14.0414,
+        46.7239,
+        53.0321,
+        17.7649
+      ],
+      "ue_bounds_cm": [
+        [
+          -52.3899,
+          -53.0321,
+          -14.0414
+        ],
+        [
+          46.7239,
+          47.8643,
+          17.7649
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -52.3899,
+          -53.0321,
+          -14.0414
+        ],
+        [
+          46.7239,
+          47.8643,
+          17.7649
+        ]
+      ],
+      "max_deviation_cm": 1e-05,
+      "tiles": [
+        "Gold",
+        "Ivory",
+        "Oak",
+        "Teal",
+        "Walnut"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_SM_LadderGrayFrame",
+      "previous": "SM_SM_LadderGrayFrame",
+      "original_path": "/Game/Environment/Bunker/Agit/Props/SM_SM_LadderGrayFrame",
+      "file": "Models/SM_CW_SM_LadderGrayFrame.fbx",
+      "components": 31,
+      "triangles": 6148,
+      "size_cm": [
+        106.16014,
+        107.61877,
+        18.63235
+      ],
+      "bounds_cm": [
+        -55.536,
+        -51.1429,
+        -13.28,
+        50.6242,
+        56.4758,
+        5.3524
+      ],
+      "ue_bounds_cm": [
+        [
+          -55.536,
+          -56.4758,
+          -13.28
+        ],
+        [
+          50.6242,
+          51.1429,
+          5.3524
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -55.536,
+          -56.4758,
+          -13.28
+        ],
+        [
+          50.6242,
+          51.1429,
+          -5.5251
+        ]
+      ],
+      "max_deviation_cm": 10.87754,
+      "tiles": [
+        "Gold",
+        "Ivory",
+        "Oak",
+        "Teal",
+        "Walnut"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_SM_LadderGray",
+      "previous": "SM_SM_LadderGray",
+      "original_path": "/Game/Environment/Bunker/Agit/Props/SM_SM_LadderGray",
+      "file": "Models/SM_CW_SM_LadderGray.fbx",
+      "components": 28,
+      "triangles": 4352,
+      "size_cm": [
+        40.06696,
+        16.80232,
+        80.13383
+      ],
+      "bounds_cm": [
+        -21.0575,
+        -11.5756,
+        -49.153,
+        19.0095,
+        5.2267,
+        30.9808
+      ],
+      "ue_bounds_cm": [
+        [
+          -21.0575,
+          -5.2267,
+          -49.153
+        ],
+        [
+          19.0095,
+          11.5756,
+          30.9808
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -21.0575,
+          -5.2267,
+          -49.1531
+        ],
+        [
+          19.0095,
+          11.5756,
+          30.9808
+        ]
+      ],
+      "max_deviation_cm": 9e-05,
+      "tiles": [
+        "Gold",
+        "Oak",
+        "Teal",
+        "Walnut"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_AgitFloorVaultRoom_Shaft",
+      "previous": "SM_AgitFloorVaultRoom_Shaft",
+      "original_path": "/Game/Environment/Bunker/Agit/SM_AgitFloorVaultRoom_Shaft",
+      "file": "Models/SM_CW_AgitFloorVaultRoom_Shaft.fbx",
+      "components": 61,
+      "triangles": 5904,
+      "size_cm": [
+        169.86603,
+        184.137,
+        289.44141
+      ],
+      "bounds_cm": [
+        590.16,
+        -25.188,
+        -294.0374,
+        760.026,
+        158.949,
+        -4.596
+      ],
+      "ue_bounds_cm": [
+        [
+          590.16,
+          -158.949,
+          -294.0374
+        ],
+        [
+          760.026,
+          25.188,
+          -4.596
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          590.1596,
+          -158.9487,
+          -294.0374
+        ],
+        [
+          760.0258,
+          25.188,
+          -4.596
+        ]
+      ],
+      "max_deviation_cm": 0.00037,
+      "tiles": [
+        "Black",
+        "Gold",
+        "Oak",
+        "Walnut"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_BunkerControl_RoomShell",
+      "previous": "SM_BunkerControl_RoomShell",
+      "original_path": "/Game/Environment/BunkerControl/Meshes/SM_BunkerControl_RoomShell",
+      "file": "Models/SM_CW_BunkerControl_RoomShell.fbx",
+      "components": 469,
+      "triangles": 49736,
+      "size_cm": [
+        718.0,
+        612.0,
+        265.0
+      ],
+      "bounds_cm": [
+        -359.0,
+        -312.0,
+        -20.0,
+        359.0,
+        300.0,
+        245.0
+      ],
+      "ue_bounds_cm": [
+        [
+          -359.0,
+          -300.0,
+          -20.0
+        ],
+        [
+          359.0,
+          312.0,
+          245.0
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -359.0,
+          -300.0,
+          -20.0
+        ],
+        [
+          359.0,
+          312.0,
+          245.0
+        ]
+      ],
+      "max_deviation_cm": 3e-05,
+      "tiles": [
+        "Gold",
+        "Ivory",
+        "Marble",
+        "Mint",
+        "Oak",
+        "Paper",
+        "Teal",
+        "Walnut",
+        "White"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "SM_CW_BunkerControl_Consoles",
+      "previous": "SM_BunkerControl_Consoles",
+      "original_path": "/Game/Environment/BunkerControl/Meshes/SM_BunkerControl_Consoles",
+      "file": "Models/SM_CW_BunkerControl_Consoles.fbx",
+      "components": 359,
+      "triangles": 48460,
+      "size_cm": [
+        424.5,
+        203.0,
+        176.0
+      ],
+      "bounds_cm": [
+        -122.5,
+        -257.0,
+        0.0,
+        302.0,
+        -54.0,
+        176.0
+      ],
+      "ue_bounds_cm": [
+        [
+          -122.5,
+          54.0,
+          0.0
+        ],
+        [
+          302.0,
+          257.0,
+          176.0
+        ]
+      ],
+      "original_ue_bounds_cm": [
+        [
+          -122.5,
+          54.0,
+          0.0
+        ],
+        [
+          302.0,
+          257.0,
+          176.0
+        ]
+      ],
+      "max_deviation_cm": 3e-05,
+      "tiles": [
+        "Aqua",
+        "Black",
+        "Blue",
+        "Gingham",
+        "Gold",
+        "Ivory",
+        "Marble",
+        "Mint",
+        "Oak",
+        "Pink",
+        "Red",
+        "Teal",
+        "White"
+      ],
+      "materials": [
+        "M_CW_Enamel",
+        "M_CW_Glow",
+        "M_CW_Metal"
+      ],
+      "degenerate_triangles": 0,
+      "degenerate_uvs": 0,
+      "nonmanifold_edges": 0
+    }
+  ],
+  "notes": [
+    "Local FBX axes and pivots match the seven Unreal meshes. Restore each existing component transform, with original collision retained separately.",
+    "The Blender scene arranges modules for inspection. FBX files contain individual meshes at original local origins.",
+    "Stair tread outer radius 105 cm, first radial edge -90 degrees in Blender, clockwise sixteen 22.5 degree sectors at 18.75 cm rise.",
+    "The rebuilt frame includes upright hinges. Only this mesh increases its local maximum Z, by 10.878 cm, to connect with the existing elevated lid. The open shaft follows the four original floor aperture coordinates. The ladder, lid and frame use the original independent nonzero pivots.",
+    "Open-front cutaway room, three 240 cm walls, same floor at z=0, 245 cm crown. Console desk, chair, cabinet and displays at original stations."
+  ]
+}

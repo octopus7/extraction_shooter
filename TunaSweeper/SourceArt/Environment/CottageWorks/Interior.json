@@ -1,0 +1,65 @@
+{
+  "SM_CW_AgitFloorRest": {
+    "source": "/Game/Environment/Bunker/Agit/SM_AgitFloorRest",
+    "triangles": 7839,
+    "vertices": 7153,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Rose"
+    ]
+  },
+  "SM_CW_AgitFloorVaultRoom": {
+    "source": "/Game/Environment/Bunker/Agit/SM_AgitFloorVaultRoom",
+    "triangles": 299,
+    "vertices": 427,
+    "materials": [
+      "M_CW_Joinery"
+    ]
+  },
+  "SM_CW_AgitFloorHall": {
+    "source": "/Game/Environment/Bunker/Agit/SM_AgitFloorHall",
+    "triangles": 1751,
+    "vertices": 1284,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Metal",
+      "M_CW_Medallion"
+    ]
+  },
+  "SM_CW_AgitCircle": {
+    "source": "/Game/Environment/Bunker/Agit/Wall/SM_AgitCircle",
+    "triangles": 8768,
+    "vertices": 5280,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Metal"
+    ]
+  },
+  "SM_CW_AgitWall": {
+    "source": "/Game/Environment/Bunker/Agit/Wall/SM_AgitWall",
+    "triangles": 16376,
+    "vertices": 10030,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Metal"
+    ]
+  },
+  "SM_CW_BunkerWallCrown": {
+    "source": "/Game/Environment/Bunker/Agit/Wall/Crown/SM_BunkerWallCrown",
+    "triangles": 15476,
+    "vertices": 9416,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Metal"
+    ]
+  },
+  "SM_CW_WallCoping_Straight": {
+    "source": "/Game/Environment/Architecture/WallCoping/SM_WallCoping_Straight",
+    "triangles": 176,
+    "vertices": 96,
+    "materials": [
+      "M_CW_Joinery",
+      "M_CW_Metal"
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "level": "/Game/Maps/BunkerMap",
+  "map_sha256": "db63cd8af26221142a1e81e52fb30a04c29709dbdae5a8eddf1248d7f5e5f7d5",
+  "captures": [
+    {
+      "file": "CW_Exit.png",
+      "sha256": "8632599441f8608d266620ccd7a62c6086691d40fcec7dcbd253ba23a611313c",
+      "camera_offset_cm": [
+        270,
+        85,
+        157
+      ],
+      "target": [
+        -774,
+        -290,
+        97
+      ],
+      "fov": 57
+    },
+    {
+      "file": "CW_Overview.png",
+      "sha256": "3fdab4cd157df0ea9cc07560ccde5166b53553da204064bb67c46a6888dea563",
+      "camera_offset_cm": [
+        -1230,
+        0,
+        3030
+      ],
+      "target": [
+        0,
+        8,
+        45
+      ],
+      "fov": 55
+    },
+    {
+      "file": "CW_Hatch.png",
+      "sha256": "c1502bc330b68936fb8c97fb6b81bbd1fb6694ed7a45c24e92c83a8e180be12d",
+      "camera_offset_cm": [
+        -289,
+        -299,
+        456
+      ],
+      "target": [
+        -123,
+        669,
+        58
+      ],
+      "fov": 44
+    },
+    {
+      "file": "CW_Spiral.png",
+      "sha256": "f71371a637b16385ef63e7b667d878486e768c68f27e937b69218077c0998e1d",
+      "camera_offset_cm": [
+        -374,
+        -189,
+        355
+      ],
+      "target": [
+        2,
+        -462,
+        146
+      ],
+      "fov": 54
+    },
+    {
+      "file": "CW_Vending.png",
+      "sha256": "d2a877ffd817929aff0517a953168f43019dd5132b293b9af646ca5a96d8d649",
+      "camera_offset_cm": [
+        -123,
+        308,
+        155
+      ],
+      "target": [
+        47,
+        -260,
+        79
+      ],
+      "fov": 46
+    },
+    {
+      "file": "CW_Study.png",
+      "sha256": "a7c0bd5a2736ef2f30cd06273001cb7e0268a86a8563596e50b174ebfbada6c2",
+      "camera_offset_cm": [
+        -410,
+        437,
+        578
+      ],
+      "target": [
+        -147,
+        -634,
+        96
+      ],
+      "fov": 49
+    },
+    {
+      "file": "CW_Control.png",
+      "sha256": "a976be94e85d00d024f5f8bbdb5ed956f7344c9a85f9b41354fe0246478dcb27",
+      "camera_offset_cm": [
+        -915,
+        26,
+        865
+      ],
+      "target": [
+        -2800,
+        -2200,
+        65
+      ],
+      "fov": 50
+    },
+    {
+      "file": "CW_Radar.png",
+      "sha256": "21a5861fc5e370da37d0187f804b3380f07f8b29770a0129ab8e372001680f11",
+      "camera_offset_cm": [
+        -400,
+        50,
+        220
+      ],
+      "target": [
+        -2598,
+        -2195,
+        107
+      ],
+      "fov": 54
+    },
+    {
+      "file": "CW_Doors.png",
+      "sha256": "db2645065058509b6e318018ba7ab7342f3a70199e0a7580b18f0a3ec2f8bada",
+      "camera_offset_cm": [
+        -380,
+        -40,
+        281
+      ],
+      "target": [
+        364,
+        149,
+        94
+      ],
+      "fov": 49
+    },
+    {
+      "file": "CW_Chair.png",
+      "sha256": "4cb28052c17314c5feb4975583c7691229f57e265a80c4a63a375c85d7527c39",
+      "camera_offset_cm": [
+        -180,
+        -190,
+        184
+      ],
+      "target": [
+        -614,
+        -86,
+        106
+      ],
+      "fov": 59
+    },
+    {
+      "file": "CW_Locker.png",
+      "sha256": "32777c4540612e890b2fdbd62c743f7359694940b01bf734fa56fa0126d27909",
+      "camera_offset_cm": [
+        -270,
+        -103,
+        202
+      ],
+      "target": [
+        225,
+        256,
+        123
+      ],
+      "fov": 58
+    },
+    {
+      "file": "CW_Laundry.png",
+      "sha256": "f22a6de61574c77ec1ed64a427f3ed113a97efd5390c24b3076ae9d182dde437",
+      "camera_offset_cm": [
+        -368,
+        -21,
+        329
+      ],
+      "target": [
+        667,
+        128,
+        83
+      ],
+      "fov": 47
+    },
+    {
+      "file": "CW_Bedroom.png",
+      "sha256": "082b7c35890cc810e640fda7399e1eb9a579ee9f213e4448ceba109dc969a184",
+      "camera_offset_cm": [
+        -565,
+        32,
+        650
+      ],
+      "target": [
+        570,
+        -393,
+        67
+      ],
+      "fov": 53
+    },
+    {
+      "file": "CW_Lounge.png",
+      "sha256": "0d4e3c5bf07e63f21404df06c74f1dc2836ecdb0b75d1897ee550e9cb1ca9067",
+      "camera_offset_cm": [
+        -282,
+        -249,
+        365
+      ],
+      "target": [
+        44,
+        95,
+        65
+      ],
+      "fov": 47
+    },
+    {
+      "file": "CW_Kitchen.png",
+      "sha256": "6b843db691b1d9bd6fe53f75a8662b0b14d75c949fbb9b49bd707caf8776095e",
+      "camera_offset_cm": [
+        -673,
+        30,
+        1012
+      ],
+      "target": [
+        -454,
+        289,
+        60
+      ],
+      "fov": 47
+    }
+  ],
+  "power": "restored lights for capture only",
+  "saved_level_unchanged": true,
+  "passed": true
+}

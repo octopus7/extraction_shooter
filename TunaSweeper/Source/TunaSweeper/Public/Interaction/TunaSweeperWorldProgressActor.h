@@ -154,7 +154,8 @@ protected:
 private:
 	bool IsRepairUnlocked() const;
 
-	UPROPERTY()
+	// Keep the pre-repair appearance local to the placed pipe, just like ProgressVisualMesh.
+	UPROPERTY(EditInstanceOnly, Category = "World Progress|Presentation", meta = (EditCondition = "ProgressVisualMesh != nullptr", EditConditionHides))
 	TObjectPtr<UStaticMesh> IntactBunkerPipeMesh;
 
 	void ApplyBridgeVisualMesh();

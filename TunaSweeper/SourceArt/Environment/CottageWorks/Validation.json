@@ -1,0 +1,1595 @@
+{
+  "placed_level_sha": "c9853f5787fc13b47709ed1b624c2c3e6c522ea3bba39655b30b2ca014223715",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "level": "/Game/Maps/BunkerMap",
+  "before": "73859dff3f90a6c50e4769244776e0bb98682d3ede436c328efb4fed4d85e7d1",
+  "saved": "db63cd8af26221142a1e81e52fb30a04c29709dbdae5a8eddf1248d7f5e5f7d5",
+  "base_actors": 154,
+  "new_visible": 41,
+  "original_appearances_archived": 27,
+  "original_hidden_components": 53,
+  "placement_error_cm": 5.000000001587068e-06,
+  "archive_error_cm": 4.999999999810711e-06,
+  "door_travel_cm": {
+    "BP_SlidingDoor": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor2": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor3": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor4": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor5": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor6": [
+      72.0,
+      72.0
+    ],
+    "BP_SlidingDoor7": [
+      72.0,
+      72.0
+    ]
+  },
+  "lighting_unchanged": 15,
+  "pipe_states": [
+    "intact",
+    "damaged",
+    "repaired"
+  ],
+  "routes": 8,
+  "meshes": {
+    "SM_CW_AIVendingMachine": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -50.000003814697266,
+        -49.99999237060547,
+        0.0
+      ],
+      "hi": [
+        50.000003814697266,
+        49.99999237060547,
+        150.0
+      ],
+      "vertices": 26190
+    },
+    "SM_CW_AgitCircle": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -963.95654296875,
+        -915.953125,
+        0.0
+      ],
+      "hi": [
+        848.183349609375,
+        896.1868286132812,
+        216.4936981201172
+      ],
+      "vertices": 21030
+    },
+    "SM_CW_AgitFloorHall": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Metal",
+        "M_CW_Medallion"
+      ],
+      "lo": [
+        -427.47296142578125,
+        -369.4194641113281,
+        -4.5960001945495605
+      ],
+      "hi": [
+        347.6806640625,
+        425.6184997558594,
+        -3.4699997901916504
+      ],
+      "vertices": 4027
+    },
+    "SM_CW_AgitFloorRest": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Rose"
+      ],
+      "lo": [
+        -875.3338623046875,
+        -903.706298828125,
+        -4.690999984741211
+      ],
+      "hi": [
+        891.7277221679688,
+        857.2045288085938,
+        -4.275000095367432
+      ],
+      "vertices": 14840
+    },
+    "SM_CW_AgitFloorVaultRoom": {
+      "slots": [
+        "M_CW_Joinery"
+      ],
+      "lo": [
+        337.37139892578125,
+        -266.4173583984375,
+        -4.5960001945495605
+      ],
+      "hi": [
+        834.5089111328125,
+        285.70245361328125,
+        2.497999906539917
+      ],
+      "vertices": 512
+    },
+    "SM_CW_AgitFloorVaultRoom_Shaft": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        590.159912109375,
+        -158.94906616210938,
+        -294.037353515625
+      ],
+      "hi": [
+        760.0260009765625,
+        25.187942504882812,
+        -4.595975875854492
+      ],
+      "vertices": 5424
+    },
+    "SM_CW_AgitWall": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -925.3689575195312,
+        -871.529541015625,
+        0.0
+      ],
+      "hi": [
+        805.0195922851562,
+        859.661865234375,
+        224.92649841308594
+      ],
+      "vertices": 38061
+    },
+    "SM_CW_Agit_F_001": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -17.54991912841797,
+        -17.957185745239258,
+        -23.83218002319336
+      ],
+      "hi": [
+        17.723060607910156,
+        18.051319122314453,
+        32.7518310546875
+      ],
+      "vertices": 5645
+    },
+    "SM_CW_Agit_F_004": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -26.416072845458984,
+        -23.507429122924805,
+        -45.0980224609375
+      ],
+      "hi": [
+        33.10742950439453,
+        22.05405616760254,
+        48.22898864746094
+      ],
+      "vertices": 10297
+    },
+    "SM_CW_Agit_F_005": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -19.319704055786133,
+        -22.419300079345703,
+        -29.28963851928711
+      ],
+      "hi": [
+        18.892803192138672,
+        22.40718650817871,
+        31.703876495361328
+      ],
+      "vertices": 4399
+    },
+    "SM_CW_Agit_Workroom_007": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -9.636982917785645,
+        -8.987823486328125,
+        -19.447826385498047
+      ],
+      "hi": [
+        8.56353759765625,
+        8.677560806274414,
+        19.362268447875977
+      ],
+      "vertices": 9523
+    },
+    "SM_CW_Agit_Workroom_010": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -7.413221836090088,
+        -7.240018844604492,
+        -11.120946884155273
+      ],
+      "hi": [
+        7.307735919952393,
+        7.213372707366943,
+        16.180191040039062
+      ],
+      "vertices": 3025
+    },
+    "SM_CW_Agit_Workroom_013": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -14.5806884765625,
+        -16.041994094848633,
+        -3.4012322425842285
+      ],
+      "hi": [
+        14.05875301361084,
+        16.077014923095703,
+        3.2903358936309814
+      ],
+      "vertices": 2548
+    },
+    "SM_CW_Agit_Workroom_014": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -7.69695520401001,
+        -9.041988372802734,
+        -10.839278221130371
+      ],
+      "hi": [
+        7.291801452636719,
+        8.890966415405273,
+        12.446924209594727
+      ],
+      "vertices": 3031
+    },
+    "SM_CW_BedsideCandlestick": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -8.600001335144043,
+        -8.600000381469727,
+        0.0
+      ],
+      "hi": [
+        9.814555168151855,
+        8.600000381469727,
+        20.80000114440918
+      ],
+      "vertices": 10547
+    },
+    "SM_CW_BunkerControl_Consoles": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Glow",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -122.49998474121094,
+        53.999996185302734,
+        0.0
+      ],
+      "hi": [
+        302.0000305175781,
+        257.0,
+        176.0
+      ],
+      "vertices": 41359
+    },
+    "SM_CW_BunkerControl_RoomShell": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -358.9999694824219,
+        -300.0000305175781,
+        -19.999998092651367
+      ],
+      "hi": [
+        359.0000305175781,
+        312.0000305175781,
+        245.0
+      ],
+      "vertices": 45279
+    },
+    "SM_CW_BunkerControl_SpiralStair": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -107.669921875,
+        -107.669921875,
+        0.0
+      ],
+      "hi": [
+        107.669921875,
+        107.67000579833984,
+        409.4779052734375
+      ],
+      "vertices": 52932
+    },
+    "SM_CW_BunkerLiftChair": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        1.999998688697815,
+        -30.800003051757812,
+        11.149999618530273
+      ],
+      "hi": [
+        52.95000076293945,
+        30.799997329711914,
+        107.13026428222656
+      ],
+      "vertices": 6967
+    },
+    "SM_CW_BunkerLiftWallRail": {
+      "slots": [
+        "M_CW_Enamel",
+        "StatusLens",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -0.700001060962677,
+        -13.050000190734863,
+        2.299999713897705
+      ],
+      "hi": [
+        13.25,
+        16.299999237060547,
+        196.09999084472656
+      ],
+      "vertices": 5032
+    },
+    "SM_CW_BunkerPipe_LowPoly_Damaged": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -18.000003814697266,
+        -44.25,
+        0.0
+      ],
+      "hi": [
+        18.0,
+        18.0,
+        107.0999984741211
+      ],
+      "vertices": 2088
+    },
+    "SM_CW_BunkerPipe_LowPoly_Normal": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -18.000003814697266,
+        -44.25,
+        0.0
+      ],
+      "hi": [
+        18.0,
+        18.0,
+        107.0999984741211
+      ],
+      "vertices": 1734
+    },
+    "SM_CW_BunkerStudyBookcase": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -24.358484268188477,
+        -12.412510871887207,
+        -31.573495864868164
+      ],
+      "hi": [
+        23.016841888427734,
+        12.747364044189453,
+        27.578617095947266
+      ],
+      "vertices": 24475
+    },
+    "SM_CW_BunkerStudyLowerBooks": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -23.928604125976562,
+        -12.197991371154785,
+        -13.093103408813477
+      ],
+      "hi": [
+        21.305234909057617,
+        12.961891174316406,
+        12.602157592773438
+      ],
+      "vertices": 18192
+    },
+    "SM_CW_BunkerStudyRoseFolios": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -12.624391555786133,
+        -11.566843032836914,
+        -13.20214557647705
+      ],
+      "hi": [
+        12.00011920928955,
+        11.183989524841309,
+        12.493114471435547
+      ],
+      "vertices": 5309
+    },
+    "SM_CW_BunkerStudyUpperBooks": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -20.739734649658203,
+        -11.542463302612305,
+        -8.325979232788086
+      ],
+      "hi": [
+        20.479408264160156,
+        11.743733406066895,
+        8.0010986328125
+      ],
+      "vertices": 14113
+    },
+    "SM_CW_BunkerWallCrown": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -966.6436157226562,
+        -918.64013671875,
+        214.39369201660156
+      ],
+      "hi": [
+        850.8704223632812,
+        898.8739013671875,
+        235.56649780273438
+      ],
+      "vertices": 36644
+    },
+    "SM_CW_CakePlate": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -7.299488544464111,
+        -7.501453876495361,
+        1.0157979726791382
+      ],
+      "hi": [
+        8.075709342956543,
+        8.04074764251709,
+        2.687001943588257
+      ],
+      "vertices": 7579
+    },
+    "SM_CW_Coaster": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -5.969789981842041,
+        -6.378489017486572,
+        1.0157959461212158
+      ],
+      "hi": [
+        6.73130989074707,
+        6.322713375091553,
+        2.687000036239624
+      ],
+      "vertices": 2086
+    },
+    "SM_CW_CoffeeCup": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -14.190025329589844,
+        -13.934904098510742,
+        -12.299264907836914
+      ],
+      "hi": [
+        14.781855583190918,
+        12.8908052444458,
+        9.161380767822266
+      ],
+      "vertices": 8181
+    },
+    "SM_CW_Dessert_Rollcake": {
+      "slots": [
+        "M_CW_Enamel"
+      ],
+      "lo": [
+        -14.726327896118164,
+        -19.50063705444336,
+        2.518014907836914
+      ],
+      "hi": [
+        14.332444190979004,
+        19.628061294555664,
+        39.057411193847656
+      ],
+      "vertices": 7320
+    },
+    "SM_CW_Dessert_Tart": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -22.835912704467773,
+        -21.374330520629883,
+        7.450809478759766
+      ],
+      "hi": [
+        21.1840877532959,
+        21.782379150390625,
+        30.755373001098633
+      ],
+      "vertices": 15298
+    },
+    "SM_CW_LevelTravel_Ladder": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -130.84349060058594,
+        -40.428550720214844,
+        10.872472763061523
+      ],
+      "hi": [
+        129.71533203125,
+        44.60207748413086,
+        56.87636184692383
+      ],
+      "vertices": 10488
+    },
+    "SM_CW_NoteBook": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -17.884370803833008,
+        -20.31344985961914,
+        -11.80152702331543
+      ],
+      "hi": [
+        19.939970016479492,
+        19.38877296447754,
+        27.364242553710938
+      ],
+      "vertices": 11580
+    },
+    "SM_CW_QuestRewardLocker": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -10.000003814697266,
+        -56.0,
+        70.0
+      ],
+      "hi": [
+        78.7344741821289,
+        177.02114868164062,
+        183.99998474121094
+      ],
+      "vertices": 7082
+    },
+    "SM_CW_SM_LadderGray": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -21.057506561279297,
+        -5.226696491241455,
+        -49.15299987792969
+      ],
+      "hi": [
+        19.009450912475586,
+        11.5756254196167,
+        30.980831146240234
+      ],
+      "vertices": 3723
+    },
+    "SM_CW_SM_LadderGrayFrame": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -55.53596496582031,
+        -56.47583770751953,
+        -13.279952049255371
+      ],
+      "hi": [
+        50.624183654785156,
+        51.142940521240234,
+        5.352397441864014
+      ],
+      "vertices": 4788
+    },
+    "SM_CW_SM_LadderGrayHatch": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -52.389869689941406,
+        -53.03207778930664,
+        -14.04139518737793
+      ],
+      "hi": [
+        46.72394943237305,
+        47.8642692565918,
+        17.76488494873047
+      ],
+      "vertices": 9784
+    },
+    "SM_CW_SlidingDoorFrame": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -81.9597396850586,
+        -17.367877960205078,
+        0.0
+      ],
+      "hi": [
+        81.9597396850586,
+        17.367877960205078,
+        209.64881896972656
+      ],
+      "vertices": 10559
+    },
+    "SM_CW_SlidingDoor_Left": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -32.90882110595703,
+        -7.674378395080566,
+        0.0
+      ],
+      "hi": [
+        32.90882110595703,
+        7.674378395080566,
+        195.25942993164062
+      ],
+      "vertices": 7132
+    },
+    "SM_CW_SlidingDoor_Right": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_BunkerDoorSignal",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -32.90882110595703,
+        -7.227997779846191,
+        0.0
+      ],
+      "hi": [
+        32.90882110595703,
+        7.227997779846191,
+        195.25942993164062
+      ],
+      "vertices": 7144
+    },
+    "SM_CW_Stool": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -29.865760803222656,
+        -13.277694702148438,
+        -35.05089569091797
+      ],
+      "hi": [
+        31.477825164794922,
+        42.43195724487305,
+        30.674175262451172
+      ],
+      "vertices": 11583
+    },
+    "SM_CW_StudyDesk": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -36.850345611572266,
+        -22.563161849975586,
+        -25.66705322265625
+      ],
+      "hi": [
+        39.699554443359375,
+        23.206283569335938,
+        12.607916831970215
+      ],
+      "vertices": 21124
+    },
+    "SM_CW_StudyDisplay": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -26.506938934326172,
+        -16.390663146972656,
+        -9.12802791595459
+      ],
+      "hi": [
+        28.630455017089844,
+        18.67228889465332,
+        17.37017250061035
+      ],
+      "vertices": 4259
+    },
+    "SM_CW_StudyKeyboard": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -19.337158203125,
+        -10.244216918945312,
+        -2.091872215270996
+      ],
+      "hi": [
+        19.205354690551758,
+        10.365350723266602,
+        0.8523239493370056
+      ],
+      "vertices": 9064
+    },
+    "SM_CW_StudyMouse": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -4.37415885925293,
+        -6.832545280456543,
+        -0.7550400495529175
+      ],
+      "hi": [
+        4.458651065826416,
+        6.817909240722656,
+        6.471890449523926
+      ],
+      "vertices": 1675
+    },
+    "SM_CW_StudyPencilCup": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -8.638863563537598,
+        -8.237936973571777,
+        -18.883697509765625
+      ],
+      "hi": [
+        9.561888694763184,
+        9.427205085754395,
+        12.967509269714355
+      ],
+      "vertices": 5848
+    },
+    "SM_CW_StudyTaskLamp": {
+      "slots": [
+        "M_CW_Enamel",
+        "M_CW_Metal",
+        "M_CW_Glow"
+      ],
+      "lo": [
+        -6.803164005279541,
+        -8.570133209228516,
+        -30.14895248413086
+      ],
+      "hi": [
+        9.523904800415039,
+        12.3072509765625,
+        16.155641555786133
+      ],
+      "vertices": 5456
+    },
+    "SM_CW_WallCoping_Straight": {
+      "slots": [
+        "M_CW_Joinery",
+        "M_CW_Metal"
+      ],
+      "lo": [
+        -24.450000762939453,
+        -23.010000228881836,
+        0.0
+      ],
+      "hi": [
+        24.450000762939453,
+        23.010000228881836,
+        14.0
+      ],
+      "vertices": 320
+    }
+  },
+  "placements": {
+    "physical": [
+      [
+        "SM_Agit_Workroom_000",
+        "StaticMeshComponent0",
+        "StudyKeyboard",
+        "CW_StudyKeyboard"
+      ],
+      [
+        "SM_Agit_Workroom_001",
+        "StaticMeshComponent0",
+        "BunkerStudyBookcase",
+        "CW_BunkerStudyBookcase"
+      ],
+      [
+        "SM_Agit_Workroom_002",
+        "StaticMeshComponent0",
+        "BunkerStudyLowerBooks",
+        "CW_BunkerStudyLowerBooks"
+      ],
+      [
+        "SM_Agit_Workroom_003",
+        "StaticMeshComponent0",
+        "BunkerStudyUpperBooks",
+        "CW_BunkerStudyUpperBooks"
+      ],
+      [
+        "SM_Agit_Workroom_004",
+        "StaticMeshComponent0",
+        "BunkerStudyRoseFolios",
+        "CW_BunkerStudyRoseFolios"
+      ],
+      [
+        "SM_Agit_Workroom_005",
+        "StaticMeshComponent0",
+        "StudyDisplay",
+        "CW_StudyDisplay"
+      ],
+      [
+        "SM_Agit_Workroom_006",
+        "StaticMeshComponent0",
+        "StudyDesk",
+        "CW_StudyDesk"
+      ],
+      [
+        "SM_Agit_Workroom_007",
+        "StaticMeshComponent0",
+        "Agit_Workroom_007",
+        "CW_Agit_Workroom_007"
+      ],
+      [
+        "SM_Agit_Workroom_009",
+        "StaticMeshComponent0",
+        "StudyMouse",
+        "CW_StudyMouse"
+      ],
+      [
+        "SM_Agit_Workroom_010",
+        "StaticMeshComponent0",
+        "Agit_Workroom_010",
+        "CW_Agit_Workroom_010"
+      ],
+      [
+        "SM_Agit_Workroom_011",
+        "StaticMeshComponent0",
+        "StudyTaskLamp",
+        "CW_StudyTaskLamp"
+      ],
+      [
+        "SM_Agit_Workroom_012",
+        "StaticMeshComponent0",
+        "StudyPencilCup",
+        "CW_StudyPencilCup"
+      ],
+      [
+        "SM_Agit_Workroom_013",
+        "StaticMeshComponent0",
+        "Agit_Workroom_013",
+        "CW_Agit_Workroom_013"
+      ],
+      [
+        "SM_Agit_Workroom_014",
+        "StaticMeshComponent0",
+        "Agit_Workroom_014",
+        "CW_Agit_Workroom_014"
+      ],
+      [
+        "SM_AgitFloorVaultRoom",
+        "StaticMeshComponent0",
+        "AgitFloorVaultRoom",
+        "CW_AgitFloorVaultRoom"
+      ],
+      [
+        "SM_AgitFloorRest",
+        "StaticMeshComponent0",
+        "AgitFloorRest",
+        "CW_AgitFloorRest"
+      ],
+      [
+        "SM_AgitFloorVaultRoom_Shaft",
+        "StaticMeshComponent0",
+        "AgitFloorVaultRoom_Shaft",
+        "CW_AgitFloorVaultRoom_Shaft"
+      ],
+      [
+        "SM_AgitFloorHall",
+        "StaticMeshComponent0",
+        "AgitFloorHall",
+        "CW_AgitFloorHall"
+      ],
+      [
+        "SM_AgitFloorHall2",
+        "StaticMeshComponent0",
+        "AgitFloorHall",
+        "CW_AgitFloorHall2"
+      ],
+      [
+        "SM_Agit_F_005",
+        "StaticMeshComponent0",
+        "Agit_F_005",
+        "CW_Agit_F_005"
+      ],
+      [
+        "SM_Agit_F_004",
+        "StaticMeshComponent0",
+        "Agit_F_004",
+        "CW_Agit_F_004"
+      ],
+      [
+        "SM_Agit_F_001",
+        "StaticMeshComponent0",
+        "Agit_F_001",
+        "CW_Agit_F_001"
+      ],
+      [
+        "SM_SM_LadderGrayFrame",
+        "StaticMeshComponent0",
+        "SM_LadderGrayFrame",
+        "CW_SM_LadderGrayFrame"
+      ],
+      [
+        "SM_SM_LadderGrayHatch",
+        "StaticMeshComponent0",
+        "SM_LadderGrayHatch",
+        "CW_SM_LadderGrayHatch"
+      ],
+      [
+        "SM_SM_LadderGray",
+        "StaticMeshComponent0",
+        "SM_LadderGray",
+        "CW_SM_LadderGray"
+      ],
+      [
+        "SM_Stool",
+        "StaticMeshComponent0",
+        "Stool",
+        "CW_Stool"
+      ],
+      [
+        "SM_CakePlate",
+        "StaticMeshComponent0",
+        "CakePlate",
+        "CW_CakePlate"
+      ],
+      [
+        "SM_Coaster",
+        "StaticMeshComponent0",
+        "Coaster",
+        "CW_Coaster"
+      ],
+      [
+        "SM_Dessert_Rollcake",
+        "StaticMeshComponent0",
+        "Dessert_Rollcake",
+        "CW_Dessert_Rollcake"
+      ],
+      [
+        "SM_Dessert_Tart",
+        "StaticMeshComponent0",
+        "Dessert_Tart",
+        "CW_Dessert_Tart"
+      ],
+      [
+        "SM_CakePlate2",
+        "StaticMeshComponent0",
+        "CakePlate",
+        "CW_CakePlate2"
+      ],
+      [
+        "SM_CoffeeCup",
+        "StaticMeshComponent0",
+        "CoffeeCup",
+        "CW_CoffeeCup"
+      ],
+      [
+        "SM_NoteBook",
+        "StaticMeshComponent0",
+        "NoteBook",
+        "CW_NoteBook"
+      ],
+      [
+        "SM_AgitCircle",
+        "StaticMeshComponent0",
+        "AgitCircle",
+        "CW_AgitCircle"
+      ],
+      [
+        "SM_WallCoping_Straight",
+        "StaticMeshComponent0",
+        "WallCoping_Straight",
+        "CW_WallCoping_Straight"
+      ],
+      [
+        "Bunker_ControlRoomSpiralStair",
+        "StaticMeshComponent0",
+        "BunkerControl_SpiralStair",
+        "CW_BunkerControl_SpiralStair"
+      ],
+      [
+        "Bunker_WallTop_StoneCoping",
+        "StaticMeshComponent0",
+        "BunkerWallCrown",
+        "CW_BunkerWallCrown"
+      ],
+      [
+        "SM_AgitWall",
+        "StaticMeshComponent0",
+        "AgitWall",
+        "CW_AgitWall"
+      ],
+      [
+        "ControlRoom_ThreeWalls",
+        "StaticMeshComponent0",
+        "BunkerControl_RoomShell",
+        "CW_BunkerControl_RoomShell"
+      ],
+      [
+        "ControlRoom_Consoles",
+        "StaticMeshComponent0",
+        "BunkerControl_Consoles",
+        "CW_BunkerControl_Consoles"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "VisualMesh",
+        "QuestRewardLocker",
+        "CW_QuestRewardLocker"
+      ]
+    ],
+    "interactive": [
+      [
+        "BP_Interact_LevelTravel",
+        "VisualMesh",
+        "LevelTravel_Ladder",
+        "CW_Old_BP_Interact_LevelTravel_VisualMesh"
+      ],
+      [
+        "BP_SlidingDoor",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor2",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor2_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor2",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor2_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor2",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor2_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor3",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor3_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor3",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor3_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor3",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor3_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor4",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor4_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor4",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor4_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor4",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor4_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor5",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor5_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor5",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor5_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor5",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor5_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor6",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor6_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor6",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor6_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor6",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor6_RightDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor7",
+        "DoorFrameMesh",
+        "SlidingDoorFrame",
+        "CW_Old_BP_SlidingDoor7_DoorFrameMesh"
+      ],
+      [
+        "BP_SlidingDoor7",
+        "LeftDoorMesh",
+        "SlidingDoor_Left",
+        "CW_Old_BP_SlidingDoor7_LeftDoorMesh"
+      ],
+      [
+        "BP_SlidingDoor7",
+        "RightDoorMesh",
+        "SlidingDoor_Right",
+        "CW_Old_BP_SlidingDoor7_RightDoorMesh"
+      ],
+      [
+        "BP_BunkerPipe_Broken",
+        "VisualMesh",
+        "BunkerPipe_LowPoly_Normal",
+        "CW_Old_BP_BunkerPipe_Broken_VisualMesh"
+      ],
+      [
+        "Base_RaidLift",
+        "VisualMesh",
+        "BunkerLiftChair",
+        "CW_Old_Base_RaidLift_VisualMesh"
+      ],
+      [
+        "Base_RaidLift",
+        "LeftRail",
+        "BunkerLiftWallRail",
+        "CW_Old_Base_RaidLift_LeftRail"
+      ],
+      [
+        "Quest_Vending_Base",
+        "VisualMesh",
+        "AIVendingMachine",
+        "CW_Old_Quest_Vending_Base_VisualMesh"
+      ],
+      [
+        "Bedside Difficulty Candlestick",
+        "VisualMesh",
+        "BedsideCandlestick",
+        "CW_Old_Bedside_Difficulty_Candlestick_VisualMesh"
+      ]
+    ],
+    "hidden": [
+      [
+        "SM_Agit_Workroom_000",
+        "StaticMeshComponent0",
+        "SM_StudyKeyboard"
+      ],
+      [
+        "SM_Agit_Workroom_001",
+        "StaticMeshComponent0",
+        "SM_BunkerStudyBookcase"
+      ],
+      [
+        "SM_Agit_Workroom_002",
+        "StaticMeshComponent0",
+        "SM_BunkerStudyLowerBooks"
+      ],
+      [
+        "SM_Agit_Workroom_003",
+        "StaticMeshComponent0",
+        "SM_BunkerStudyUpperBooks"
+      ],
+      [
+        "SM_Agit_Workroom_004",
+        "StaticMeshComponent0",
+        "SM_BunkerStudyRoseFolios"
+      ],
+      [
+        "SM_Agit_Workroom_005",
+        "StaticMeshComponent0",
+        "SM_StudyDisplay"
+      ],
+      [
+        "SM_Agit_Workroom_006",
+        "StaticMeshComponent0",
+        "SM_StudyDesk"
+      ],
+      [
+        "SM_Agit_Workroom_007",
+        "StaticMeshComponent0",
+        "SM_Agit_Workroom_007"
+      ],
+      [
+        "SM_Agit_Workroom_009",
+        "StaticMeshComponent0",
+        "SM_StudyMouse"
+      ],
+      [
+        "SM_Agit_Workroom_010",
+        "StaticMeshComponent0",
+        "SM_Agit_Workroom_010"
+      ],
+      [
+        "SM_Agit_Workroom_011",
+        "StaticMeshComponent0",
+        "SM_StudyTaskLamp"
+      ],
+      [
+        "SM_Agit_Workroom_012",
+        "StaticMeshComponent0",
+        "SM_StudyPencilCup"
+      ],
+      [
+        "SM_Agit_Workroom_013",
+        "StaticMeshComponent0",
+        "SM_Agit_Workroom_013"
+      ],
+      [
+        "SM_Agit_Workroom_014",
+        "StaticMeshComponent0",
+        "SM_Agit_Workroom_014"
+      ],
+      [
+        "SM_AgitFloorVaultRoom",
+        "StaticMeshComponent0",
+        "SM_AgitFloorVaultRoom"
+      ],
+      [
+        "SM_AgitFloorRest",
+        "StaticMeshComponent0",
+        "SM_AgitFloorRest"
+      ],
+      [
+        "SM_AgitFloorVaultRoom_Shaft",
+        "StaticMeshComponent0",
+        "SM_AgitFloorVaultRoom_Shaft"
+      ],
+      [
+        "SM_AgitFloorHall",
+        "StaticMeshComponent0",
+        "SM_AgitFloorHall"
+      ],
+      [
+        "SM_AgitFloorHall2",
+        "StaticMeshComponent0",
+        "SM_AgitFloorHall"
+      ],
+      [
+        "SM_Agit_F_005",
+        "StaticMeshComponent0",
+        "SM_Agit_F_005"
+      ],
+      [
+        "SM_Agit_F_004",
+        "StaticMeshComponent0",
+        "SM_Agit_F_004"
+      ],
+      [
+        "SM_Agit_F_001",
+        "StaticMeshComponent0",
+        "SM_Agit_F_001"
+      ],
+      [
+        "SM_SM_LadderGrayFrame",
+        "StaticMeshComponent0",
+        "SM_SM_LadderGrayFrame"
+      ],
+      [
+        "SM_SM_LadderGrayHatch",
+        "StaticMeshComponent0",
+        "SM_SM_LadderGrayHatch"
+      ],
+      [
+        "SM_SM_LadderGray",
+        "StaticMeshComponent0",
+        "SM_SM_LadderGray"
+      ],
+      [
+        "SM_Stool",
+        "StaticMeshComponent0",
+        "SM_Stool"
+      ],
+      [
+        "SM_CakePlate",
+        "StaticMeshComponent0",
+        "SM_CakePlate"
+      ],
+      [
+        "SM_Coaster",
+        "StaticMeshComponent0",
+        "SM_Coaster"
+      ],
+      [
+        "SM_Dessert_Rollcake",
+        "StaticMeshComponent0",
+        "SM_Dessert_Rollcake"
+      ],
+      [
+        "SM_Dessert_Tart",
+        "StaticMeshComponent0",
+        "SM_Dessert_Tart"
+      ],
+      [
+        "SM_CakePlate2",
+        "StaticMeshComponent0",
+        "SM_CakePlate"
+      ],
+      [
+        "SM_CoffeeCup",
+        "StaticMeshComponent0",
+        "SM_CoffeeCup"
+      ],
+      [
+        "SM_NoteBook",
+        "StaticMeshComponent0",
+        "SM_NoteBook"
+      ],
+      [
+        "SM_AgitCircle",
+        "StaticMeshComponent0",
+        "SM_AgitCircle"
+      ],
+      [
+        "SM_WallCoping_Straight",
+        "StaticMeshComponent0",
+        "SM_WallCoping_Straight"
+      ],
+      [
+        "Bunker_ControlRoomSpiralStair",
+        "StaticMeshComponent0",
+        "SM_BunkerControl_SpiralStair"
+      ],
+      [
+        "Bunker_WallTop_StoneCoping",
+        "StaticMeshComponent0",
+        "SM_BunkerWallCrown"
+      ],
+      [
+        "SM_AgitWall",
+        "StaticMeshComponent0",
+        "SM_AgitWall"
+      ],
+      [
+        "ControlRoom_ThreeWalls",
+        "StaticMeshComponent0",
+        "SM_BunkerControl_RoomShell"
+      ],
+      [
+        "ControlRoom_Consoles",
+        "StaticMeshComponent0",
+        "SM_BunkerControl_Consoles"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "VisualMesh",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "ScreenGlass",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "ScreenStatus",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "ScreenLineTop",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "ScreenLineBottom",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletHousing",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletRecess",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletTopTrim",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletLeftTrim",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletRightTrim",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletTray",
+        "Cube"
+      ],
+      [
+        "Bunker_QuestRewardLocker",
+        "OutletIndicator",
+        "Cube"
+      ],
+      [
+        "BP_Workbench",
+        "VisualMesh",
+        "Cube"
+      ]
+    ]
+  },
+  "passed": true,
+  "automation_passed": [
+    "TunaSweeper.Interaction.SlidingDoor.AudioAndMotion",
+    "TunaSweeper.Quest.Vending.ProgressionAndPersistence",
+    "TunaSweeper.QuestRewardLocker.InteractionValidation",
+    "TunaSweeper.RaidLift.PlatformAndLockedInteraction",
+    "TunaSweeper.RaidLift.RepairMaterialsAndPersistence",
+    "TunaSweeper.WorldProgress.BunkerPipe"
+  ],
+  "route_check": "Pawn capsule sweeps, radius 34 cm, half height 88 cm, door actors omitted to simulate open doors; laundry uses the angled doorway on both maps.",
+  "concurrent_level_change": "Control room transfer arrival points and hidden return trigger independently adjusted. Rechecked all furniture, stairs and archived visuals on that revision.",
+  "verified_captures": 15,
+  "lighting_for_capture_only": "restored lights for capture only",
+  "placement_notes": [
+    "Level travel ladder rails fitted to the interior wall in local model space. Actor and component origins unchanged.",
+    "Original interactive meshes are archived in hidden CW_Old_ actors. Original interaction actors stay active."
+  ]
+}
