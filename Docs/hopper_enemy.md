@@ -44,9 +44,10 @@
 
 `DA_HopperVisualMk3`는 `Mk3/FX` 안의 전용 나이아가라 시스템 세 개와 섬광 머터리얼을 사용한다. [화염 원본](../TunaSweeper/SourceArt/Characters/Hopper/Mk3/FX)은 투명 배경의 4×4 시퀀스 두 장이다. 머터리얼에서 인접 프레임을 보간하므로 나이아가라 스프라이트의 Sub Image Size는 1×1로 둔다.
 
-- 실드가 깨질 때 `M_Mk3_IgnitionFlash`가 앞쪽 이음새에서 0.075초간 빛나며 `NS_Mk3_RadialBlast`가 중심부와 네 방향에 짧은 폭발을 만든다.
+- 실드가 깨질 때 `M_Mk3_IgnitionFlash`가 앞쪽 이음새에서 0.075초간 빛나며 `NS_Mk3_RadialBlast`가 중심부와 네 방향에 짧은 폭발을 만든다. `M_Mk3_PressureArc`는 팽창하는 가장자리를 불규칙하게 끊고, `M_Mk3_BreakBurst`는 불길이 흩어지는 자리에 그을린 연기를 남긴다.
 - 좌석이 분리되면 양쪽 분사구에 `NS_Mk3_SeatExhaust`가 하나씩 붙는다. 청백색 중심부와 빛의 마디, 주황색 불꽃, 점화 불티, 가는 불꽃선, 연기가 서로 다른 속도로 움직인다.
 - 좌석 분리 약 0.16초 뒤 `NS_Mk3_HullFire`가 빈 차체에서 타오른다. 양옆의 불길과 잔불, 뒤쪽 연기와 불씨가 남는 동안 도장이 약 8초에 걸쳐 바랜다.
+- 양쪽 통풍구의 `M_Mk3_EmberBed`는 짧은 밑불을 밝히고, `M_Mk3_HullFire`는 입자 위치와 수명에 따라 위로 흐르는 노이즈와 화염 시퀀스를 섞는다. `M_Mk3_Afterburn`은 뒤쪽에서 연기와 불씨를 올린다. 머터리얼 인스턴스에서 `FlameHeight`로 불길 높이, `SootDensity`로 연기 농도, `FlowSpeed`로 각 층의 흐름 속도를 조절할 수 있다.
 
 #### Mk3 도장과 웨더링
 
