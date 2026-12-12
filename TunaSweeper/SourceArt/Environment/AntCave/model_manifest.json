@@ -1,7 +1,7 @@
 {
   "source": "AntCave.blend",
-  "blender_version": "4.5.12 LTS",
-  "axis_convention": "Editable source is in metres, with -X facing out of the cave and +Z up. In the FBX render mesh the local Y coordinates are mirrored and winding reversed, matching the TutorialResearchFacility export convention (-Y forward, +Z up, FBX_SCALE_UNITS). Default UE scene conversion produces source-aligned local X/Y coordinates in centimetres. Both exterior assets have the same ground-level portal-center pivot.",
+  "blender_version": "5.2.0 LTS",
+  "axis_convention": "Source uses metres, local -X toward the approach, and +Z up. Entrance and sentinel share the threshold origin (0,0,0). Exported vertices and normals are reflected in Y and polygon winding reversed for Unreal left-handed scene conversion. FBX axes -Y forward, +Z up, unit scale FBX_SCALE_UNITS.",
   "exterior_assembly_bounds_source_m": [
     [
       -4.1826,
@@ -16,55 +16,52 @@
   ],
   "sentinel_planted_sole_centers_source_m": [
     [
-      -3.9797,
-      -5.4191,
+      -3.6866,
+      -5.7737,
       0.0
     ],
     [
-      -2.5419,
-      -6.6256,
+      -2.6702,
+      -2.2266,
       0.0
     ],
     [
-      -0.5651,
-      -6.885,
+      -2.4511,
+      -6.5269,
       0.0
     ],
     [
-      -2.6129,
-      -2.1964,
+      -1.1208,
+      -2.5413,
       0.0
     ],
     [
-      -0.8476,
-      -2.1116,
+      -0.2593,
+      -6.7662,
       0.0
     ],
     [
-      0.9568,
-      -3.3583,
+      0.7506,
+      -3.3064,
       0.0
     ]
   ],
-  "clearance": "50 source mesh BVH probes across 3.30 m width, from floor +0.11 m through 2.00 m, clear to 0.47 m inside the threshold.",
-  "verification": {
-    "method": "Reloaded the saved .blend and each binary FBX in Blender. Compared all vertex positions in both directions after undoing the FBX Y reflection using the source scene's evaluated transforms.",
-    "maximum_vertex_error_m": 0.000000716,
-    "hatch_lamp_sectors_on_reimport": 12,
-    "hatch_lens_z_range_m": [0.09, 0.101],
-    "preview_dimensions_px": [1200, 836]
-  },
+  "material_file": "materials.json",
   "previews": [
     "Previews/RidgeEntrance.png",
     "Previews/MechanicalSentinel.png",
     "Previews/ExtractionHatch.png"
   ],
-  "material_file": "materials.json",
   "assets": [
     {
       "name": "SM_AntCaveEntrance",
-      "role": "Exterior sandstone portal",
+      "role": "Fractured sandstone ridge with a recessed service drift",
       "fbx": "Models/SM_AntCaveEntrance.fbx",
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
       "source_bounds_m": [
         [
           -2.22533,
@@ -77,11 +74,22 @@
           4.95299
         ]
       ],
+      "authored_mesh_parts": 8,
+      "triangles": 8061,
+      "authored_triangles": 10959,
+      "material_slots": [
+        "M_AntCave_Atlas"
+      ],
+      "sha256": "5a3f04d49750e5b26d5f37b85a172fd16fa520fa5efc048d6ac8e26c9a155f60",
       "source_dimensions_m": [
         7.8075,
         13.459,
         5.12307
       ],
+      "maximum_vertex_error_m": 6.74e-07,
+      "zero_area_uv_triangles": 0,
+      "half_precision_zero_area_uv_triangles": 0,
+      "degenerate_triangles": 0,
       "fbx_blender_reimport_bounds_m": [
         [
           -2.22533,
@@ -90,33 +98,20 @@
         ],
         [
           5.58217,
-          6.6307,
+          6.630701,
           4.95299
         ]
-      ],
+      ]
+    },
+    {
+      "name": "SM_AntCaveSentinel",
+      "role": "Articulated mechanical ant guarding the left flank",
+      "fbx": "Models/SM_AntCaveSentinel.fbx",
       "origin_m": [
         0,
         0,
         0
       ],
-      "material_slots": [
-        "M_AntCave_Bedrock",
-        "M_AntCave_Sandstone",
-        "M_AntCave_HoneyStone",
-        "M_AntCave_MineralBand",
-        "M_AntCave_DeepRock",
-        "M_AntCave_TunnelDark"
-      ],
-      "triangles": 6422,
-      "authored_mesh_parts": 38,
-      "zero_area_uv_triangles": 0,
-      "blender_reimport_bounds_error_m": 0.0,
-      "sha256": "16664bef5b204069b4d5ae9c5c60b271e49562adb252d839fa1a920a129cf5b6"
-    },
-    {
-      "name": "SM_AntCaveSentinel",
-      "role": "Static mechanical guardian at the portal flank",
-      "fbx": "Models/SM_AntCaveSentinel.fbx",
       "source_bounds_m": [
         [
           -4.1826,
@@ -129,11 +124,22 @@
           2.4563
         ]
       ],
+      "authored_mesh_parts": 12,
+      "triangles": 13642,
+      "authored_triangles": 16616,
+      "material_slots": [
+        "M_AntCave_Atlas"
+      ],
+      "sha256": "8c893c7eec58a96cdebddd99008254d5fe4559ba2dfce5276afdf1f4d328cc67",
       "source_dimensions_m": [
         5.34894,
         5.18176,
         2.4563
       ],
+      "maximum_vertex_error_m": 6.74e-07,
+      "zero_area_uv_triangles": 0,
+      "half_precision_zero_area_uv_triangles": 0,
+      "degenerate_triangles": 0,
       "fbx_blender_reimport_bounds_m": [
         [
           -4.1826,
@@ -145,31 +151,17 @@
           7.09578,
           2.4563
         ]
-      ],
+      ]
+    },
+    {
+      "name": "SM_AntCaveExtractionHatch",
+      "role": "Flush two-leaf extraction hatch with recessed green guidance optics",
+      "fbx": "Models/SM_AntCaveExtractionHatch.fbx",
       "origin_m": [
         0,
         0,
         0
       ],
-      "material_slots": [
-        "M_AntCave_Gasket",
-        "M_AntCave_Gunmetal",
-        "M_AntCave_PetrolArmor",
-        "M_AntCave_PlateEdge",
-        "M_AntCave_BrushedSteel",
-        "M_AntCave_Ochre",
-        "M_AntCave_AmberOptic"
-      ],
-      "triangles": 13504,
-      "authored_mesh_parts": 230,
-      "zero_area_uv_triangles": 0,
-      "blender_reimport_bounds_error_m": 0.0,
-      "sha256": "3859313a6c9b97cf575c37d3377a01bf3c946850409ec8051110740530117def"
-    },
-    {
-      "name": "SM_AntCaveExtractionHatch",
-      "role": "Underground extraction floor overlay",
-      "fbx": "Models/SM_AntCaveExtractionHatch.fbx",
       "source_bounds_m": [
         [
           -1.32525,
@@ -182,11 +174,22 @@
           0.22123
         ]
       ],
+      "authored_mesh_parts": 6,
+      "triangles": 6392,
+      "authored_triangles": 7312,
+      "material_slots": [
+        "M_AntCave_Atlas"
+      ],
+      "sha256": "29f3739648453159d59150d8658d7aa497dfb258639ea016d9cd183cf6785143",
       "source_dimensions_m": [
         2.6505,
         2.6505,
         0.28523
       ],
+      "maximum_vertex_error_m": 1.69e-07,
+      "zero_area_uv_triangles": 0,
+      "half_precision_zero_area_uv_triangles": 0,
+      "degenerate_triangles": 0,
       "fbx_blender_reimport_bounds_m": [
         [
           -1.32525,
@@ -198,26 +201,37 @@
           1.32525,
           0.22123
         ]
-      ],
-      "origin_m": [
-        0,
-        0,
-        0
-      ],
-      "material_slots": [
-        "M_AntCave_Gasket",
-        "M_AntCave_Gunmetal",
-        "M_AntCave_PlateEdge",
-        "M_AntCave_BrushedSteel",
-        "M_AntCave_Ochre",
-        "M_AntCave_HatchPlate",
-        "M_AntCave_GreenLens"
-      ],
-      "triangles": 10276,
-      "authored_mesh_parts": 188,
-      "zero_area_uv_triangles": 0,
-      "blender_reimport_bounds_error_m": 0.0,
-      "sha256": "cef810b3c188c24f2cc72bb323b3f92673a2257177bae0923c46714cabbfb29d"
+      ]
     }
-  ]
+  ],
+  "verification": {
+    "source_and_fbx": "Reopened the saved source and each binary FBX. Verified one indexed mesh and atlas material per FBX, compared all retained surface vertices by nearest distance in both directions after undoing Y reflection, and compared UV swatch histograms for all retained triangles.",
+    "interior_face_culling": "Source faces marked Enclosed in assembly retain closed editable solids in the .blend. The FBX omits only polygons whose triangles are fully inside another watertight component, without touching its surface. Each containment test uses surface intersection and independent ray parities.",
+    "passage": {
+      "width_m": 3.3,
+      "probe_heights_m": [
+        0.11,
+        2.0
+      ],
+      "depth_m": [
+        -6,
+        4.6
+      ],
+      "rays": 861,
+      "blocked_rays": 0
+    },
+    "hatch_walk_surface": {
+      "sample_radius_m": 0.8,
+      "height_range_m": [
+        0.052,
+        0.133
+      ]
+    },
+    "grounded_sentinel_legs": 6,
+    "exterior_rock_sentinel_intersections": 0,
+    "preview_dimensions_px": [
+      1200,
+      836
+    ]
+  }
 }

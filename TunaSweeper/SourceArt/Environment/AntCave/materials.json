@@ -1,21 +1,394 @@
 {
-  "color_space": "sRGB hexadecimal",
-  "emission": "Multiply the linearized base color by emission_strength.",
-  "materials": [
-    { "name": "M_AntCave_Bedrock",      "srgb": "#9A7460", "metallic": 0.0,  "roughness": 0.92, "emission_strength": 0.0 },
-    { "name": "M_AntCave_Sandstone",    "srgb": "#B79374", "metallic": 0.0,  "roughness": 0.88, "emission_strength": 0.0 },
-    { "name": "M_AntCave_HoneyStone",   "srgb": "#C8A688", "metallic": 0.0,  "roughness": 0.88, "emission_strength": 0.0 },
-    { "name": "M_AntCave_MineralBand",  "srgb": "#D8BB98", "metallic": 0.0,  "roughness": 0.83, "emission_strength": 0.0 },
-    { "name": "M_AntCave_DeepRock",     "srgb": "#534640", "metallic": 0.0,  "roughness": 0.95, "emission_strength": 0.0 },
-    { "name": "M_AntCave_TunnelDark",   "srgb": "#201E20", "metallic": 0.0,  "roughness": 1.0,  "emission_strength": 0.0 },
-    { "name": "M_AntCave_Gasket",       "srgb": "#1C2629", "metallic": 0.12, "roughness": 0.72, "emission_strength": 0.0 },
-    { "name": "M_AntCave_Gunmetal",     "srgb": "#445258", "metallic": 0.65, "roughness": 0.39, "emission_strength": 0.0 },
-    { "name": "M_AntCave_PetrolArmor",  "srgb": "#426366", "metallic": 0.45, "roughness": 0.37, "emission_strength": 0.0 },
-    { "name": "M_AntCave_PlateEdge",    "srgb": "#668285", "metallic": 0.46, "roughness": 0.34, "emission_strength": 0.0 },
-    { "name": "M_AntCave_BrushedSteel", "srgb": "#A0ACA8", "metallic": 0.74, "roughness": 0.34, "emission_strength": 0.0 },
-    { "name": "M_AntCave_Ochre",        "srgb": "#CF8542", "metallic": 0.36, "roughness": 0.45, "emission_strength": 0.0 },
-    { "name": "M_AntCave_AmberOptic",   "srgb": "#FF9B2D", "metallic": 0.06, "roughness": 0.23, "emission_strength": 3.8 },
-    { "name": "M_AntCave_HatchPlate",   "srgb": "#697C7C", "metallic": 0.55, "roughness": 0.43, "emission_strength": 0.0 },
-    { "name": "M_AntCave_GreenLens",    "srgb": "#43F389", "metallic": 0.02, "roughness": 0.24, "emission_strength": 3.2 }
+  "slot": "M_AntCave_Atlas",
+  "grid": [
+    8,
+    8
+  ],
+  "size_px": [
+    128,
+    128
+  ],
+  "uv": "UV0, bottom-left origin in Blender; nearest texel and no mipmaps. Each triangle stays inside one swatch.",
+  "base_color": {
+    "file": "Textures/T_AntCave_Palette.png",
+    "srgb": true
+  },
+  "surface": {
+    "file": "Textures/T_AntCave_Surface.png",
+    "srgb": false,
+    "r": "metallic",
+    "g": "roughness",
+    "b": "emission strength / 8"
+  },
+  "emission": "linear base color * surface.b * 8",
+  "swatches": [
+    {
+      "index": 0,
+      "name": "shadow",
+      "srgb": "#171F28",
+      "metallic": 0.08,
+      "roughness": 0.82,
+      "emission_strength": 0
+    },
+    {
+      "index": 1,
+      "name": "rubber",
+      "srgb": "#26343B",
+      "metallic": 0.04,
+      "roughness": 0.71,
+      "emission_strength": 0
+    },
+    {
+      "index": 2,
+      "name": "gun",
+      "srgb": "#34434C",
+      "metallic": 0.58,
+      "roughness": 0.42,
+      "emission_strength": 0
+    },
+    {
+      "index": 3,
+      "name": "gun_light",
+      "srgb": "#51646A",
+      "metallic": 0.62,
+      "roughness": 0.39,
+      "emission_strength": 0
+    },
+    {
+      "index": 4,
+      "name": "steel",
+      "srgb": "#869690",
+      "metallic": 0.7,
+      "roughness": 0.35,
+      "emission_strength": 0
+    },
+    {
+      "index": 5,
+      "name": "silver",
+      "srgb": "#B8C4BC",
+      "metallic": 0.76,
+      "roughness": 0.32,
+      "emission_strength": 0
+    },
+    {
+      "index": 6,
+      "name": "white",
+      "srgb": "#E3D8B8",
+      "metallic": 0.31,
+      "roughness": 0.44,
+      "emission_strength": 0
+    },
+    {
+      "index": 7,
+      "name": "sand_paint",
+      "srgb": "#BEB493",
+      "metallic": 0.32,
+      "roughness": 0.46,
+      "emission_strength": 0
+    },
+    {
+      "index": 8,
+      "name": "marine",
+      "srgb": "#254C59",
+      "metallic": 0.42,
+      "roughness": 0.4,
+      "emission_strength": 0
+    },
+    {
+      "index": 9,
+      "name": "marine_light",
+      "srgb": "#487682",
+      "metallic": 0.43,
+      "roughness": 0.36,
+      "emission_strength": 0
+    },
+    {
+      "index": 10,
+      "name": "marine_dark",
+      "srgb": "#203B48",
+      "metallic": 0.4,
+      "roughness": 0.45,
+      "emission_strength": 0
+    },
+    {
+      "index": 11,
+      "name": "turquoise",
+      "srgb": "#69A6A2",
+      "metallic": 0.32,
+      "roughness": 0.4,
+      "emission_strength": 0
+    },
+    {
+      "index": 12,
+      "name": "orange",
+      "srgb": "#D56335",
+      "metallic": 0.27,
+      "roughness": 0.45,
+      "emission_strength": 0
+    },
+    {
+      "index": 13,
+      "name": "red",
+      "srgb": "#9F432C",
+      "metallic": 0.28,
+      "roughness": 0.47,
+      "emission_strength": 0
+    },
+    {
+      "index": 14,
+      "name": "ochre",
+      "srgb": "#E6AA54",
+      "metallic": 0.26,
+      "roughness": 0.43,
+      "emission_strength": 0
+    },
+    {
+      "index": 15,
+      "name": "brass",
+      "srgb": "#9C7954",
+      "metallic": 0.61,
+      "roughness": 0.42,
+      "emission_strength": 0
+    },
+    {
+      "index": 16,
+      "name": "amber",
+      "srgb": "#FF8F32",
+      "metallic": 0.04,
+      "roughness": 0.25,
+      "emission_strength": 3.7
+    },
+    {
+      "index": 17,
+      "name": "amber_core",
+      "srgb": "#FFCF72",
+      "metallic": 0.04,
+      "roughness": 0.22,
+      "emission_strength": 4.6
+    },
+    {
+      "index": 18,
+      "name": "amber_glass",
+      "srgb": "#754525",
+      "metallic": 0.19,
+      "roughness": 0.28,
+      "emission_strength": 0.2
+    },
+    {
+      "index": 19,
+      "name": "signal",
+      "srgb": "#22D66F",
+      "metallic": 0.06,
+      "roughness": 0.27,
+      "emission_strength": 3.0
+    },
+    {
+      "index": 20,
+      "name": "signal_core",
+      "srgb": "#8CF7B5",
+      "metallic": 0.04,
+      "roughness": 0.24,
+      "emission_strength": 4.0
+    },
+    {
+      "index": 21,
+      "name": "signal_glass",
+      "srgb": "#197451",
+      "metallic": 0.14,
+      "roughness": 0.31,
+      "emission_strength": 0.16
+    },
+    {
+      "index": 22,
+      "name": "hull",
+      "srgb": "#465E64",
+      "metallic": 0.49,
+      "roughness": 0.54,
+      "emission_strength": 0
+    },
+    {
+      "index": 23,
+      "name": "hull_light",
+      "srgb": "#60787A",
+      "metallic": 0.45,
+      "roughness": 0.52,
+      "emission_strength": 0
+    },
+    {
+      "index": 24,
+      "name": "stone_low",
+      "srgb": "#785F54",
+      "metallic": 0,
+      "roughness": 0.93,
+      "emission_strength": 0
+    },
+    {
+      "index": 25,
+      "name": "stone_mid",
+      "srgb": "#A68269",
+      "metallic": 0,
+      "roughness": 0.91,
+      "emission_strength": 0
+    },
+    {
+      "index": 26,
+      "name": "stone_high",
+      "srgb": "#B99578",
+      "metallic": 0,
+      "roughness": 0.9,
+      "emission_strength": 0
+    },
+    {
+      "index": 27,
+      "name": "stone_face",
+      "srgb": "#AF8D72",
+      "metallic": 0,
+      "roughness": 0.93,
+      "emission_strength": 0
+    },
+    {
+      "index": 28,
+      "name": "stone_warm",
+      "srgb": "#AA7F61",
+      "metallic": 0,
+      "roughness": 0.92,
+      "emission_strength": 0
+    },
+    {
+      "index": 29,
+      "name": "stone_rose",
+      "srgb": "#987764",
+      "metallic": 0,
+      "roughness": 0.94,
+      "emission_strength": 0
+    },
+    {
+      "index": 30,
+      "name": "stone_bed",
+      "srgb": "#C6A585",
+      "metallic": 0,
+      "roughness": 0.88,
+      "emission_strength": 0
+    },
+    {
+      "index": 31,
+      "name": "stone_band",
+      "srgb": "#B99A7F",
+      "metallic": 0,
+      "roughness": 0.92,
+      "emission_strength": 0
+    },
+    {
+      "index": 32,
+      "name": "stone_cut",
+      "srgb": "#896B59",
+      "metallic": 0,
+      "roughness": 0.94,
+      "emission_strength": 0
+    },
+    {
+      "index": 33,
+      "name": "stone_iron",
+      "srgb": "#96735E",
+      "metallic": 0,
+      "roughness": 0.93,
+      "emission_strength": 0
+    },
+    {
+      "index": 34,
+      "name": "stone_dark",
+      "srgb": "#6D5B51",
+      "metallic": 0,
+      "roughness": 0.96,
+      "emission_strength": 0
+    },
+    {
+      "index": 35,
+      "name": "tunnel",
+      "srgb": "#323B3D",
+      "metallic": 0.15,
+      "roughness": 0.79,
+      "emission_strength": 0
+    },
+    {
+      "index": 36,
+      "name": "tunnel_edge",
+      "srgb": "#565B54",
+      "metallic": 0.29,
+      "roughness": 0.61,
+      "emission_strength": 0
+    },
+    {
+      "index": 37,
+      "name": "tunnel_ceiling",
+      "srgb": "#3F4643",
+      "metallic": 0.18,
+      "roughness": 0.76,
+      "emission_strength": 0
+    },
+    {
+      "index": 38,
+      "name": "floor",
+      "srgb": "#414A49",
+      "metallic": 0.24,
+      "roughness": 0.72,
+      "emission_strength": 0
+    },
+    {
+      "index": 39,
+      "name": "oxide",
+      "srgb": "#946447",
+      "metallic": 0.28,
+      "roughness": 0.64,
+      "emission_strength": 0
+    },
+    {
+      "index": 40,
+      "name": "soil",
+      "srgb": "#85705D",
+      "metallic": 0,
+      "roughness": 0.97,
+      "emission_strength": 0
+    },
+    {
+      "index": 41,
+      "name": "stone_lamina",
+      "srgb": "#98745D",
+      "metallic": 0,
+      "roughness": 0.95,
+      "emission_strength": 0
+    },
+    {
+      "index": 42,
+      "name": "stone_bleach",
+      "srgb": "#CAAA8B",
+      "metallic": 0,
+      "roughness": 0.92,
+      "emission_strength": 0
+    },
+    {
+      "index": 43,
+      "name": "stone_fracture",
+      "srgb": "#735B4D",
+      "metallic": 0,
+      "roughness": 0.96,
+      "emission_strength": 0
+    },
+    {
+      "index": 44,
+      "name": "ember_glass",
+      "srgb": "#D75D2D",
+      "metallic": 0.12,
+      "roughness": 0.27,
+      "emission_strength": 0.65
+    },
+    {
+      "index": 45,
+      "name": "work_light",
+      "srgb": "#EFBD78",
+      "metallic": 0.03,
+      "roughness": 0.3,
+      "emission_strength": 1.75
+    }
   ]
 }
