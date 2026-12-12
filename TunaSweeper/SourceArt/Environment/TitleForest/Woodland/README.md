@@ -12,6 +12,14 @@ The 66 new FBX files have individual local pivots. Use the saved level transform
 
 The **Mossy threshold** collection contains three small groups of stones, moss and grass. They sit along the bottom edge of the central pedestal. When replacing the character mesh, use this collection to adjust the transition between the pedestal and forest floor.
 
+## Pool lighting
+
+In `GladeIntroMap`, the water, sun ripples and wet stones use component overrides from `Woodland/Materials`. The shared meshes retain their original materials. The three instances of `M_WoodlandPool` use `SurfaceLayer` values 0, 1 and 2 respectively. Keep those assignments when tuning the effect.
+
+Adjust `DeepLight` for the glow under the surface, `SunGlints` for the broken gold reflections and `Starlight` for the small four-point highlights. `DropRings` changes the strength of the elliptical ripples and their distortion. The material shares a coordinate system across the three meshes using their world positions and the original camera projection.
+
+`TransferReflection` controls the iridescent light during the character reveal. It follows `MPC_TitleTransfer.TransferSeconds`, fading out by 3.2 seconds. A negative clock value disables this layer, including during background snapshots. The color is calculated in the shader without a scene capture.
+
 ## Texture prompts
 
 Both files were created with the built-in ImageGen tool. The materials use the first three tiles of the surface texture for soil, fallen leaves and carved stone. The last tile is available for additional canopy detail.
