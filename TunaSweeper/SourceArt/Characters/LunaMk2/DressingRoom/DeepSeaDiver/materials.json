@@ -199,7 +199,8 @@
   },
   "Base": [
     "M_Luna_001",
-    "M_Luna"
+    "M_Luna",
+    "M_Luna_HairRibbon"
   ],
   "Clothing": [
     "M_Diver_Leather",
@@ -209,11 +210,11 @@
     "M_Diver_Harness",
     "M_Diver_AgedBrass",
     "M_Diver_PolishedBrass",
-    "M_Diver_Porcelain",
     "M_Diver_Copper",
     "M_Diver_Seal",
     "M_Diver_Hose",
     "M_Diver_SignalOrange",
-    "M_Diver_Verdigris"
+    "M_Diver_Verdigris",
+    "M_Diver_Porcelain"
   ]
 }

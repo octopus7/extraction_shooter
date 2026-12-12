@@ -149,10 +149,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 8247,
+      "base_triangles": 27941,
       "clothing_triangles": 102593,
       "clothing_material_slots": 10,
-      "ue_capture_sha256": "43a28442097cfe9ec3808ae6c94a285e5379c435d9d79aad8b3eea95655d57aa",
+      "ue_capture_sha256": "fce8c236fea15b38e6a7dea5dfe2db1d7ae6e8b7abdfdf4ebf63866e128120fa",
       "garment_icon": {
         "png_sha256": "1f144398c5924b5f21742e23be667cbc813be8d2db31485e68a48f65fc5d8ac1",
         "rgba": [
@@ -173,10 +173,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 7782,
+      "base_triangles": 25398,
       "clothing_triangles": 53424,
       "clothing_material_slots": 9,
-      "ue_capture_sha256": "db7669782411d2b9b52c2879fb93c6d4243ec09a3e1d0514482df2bd8069a54b",
+      "ue_capture_sha256": "44b7a7dbb2735be2884e6cff7cc1fddf9410ac770021888bfbe3eca90e86df5b",
       "garment_icon": {
         "png_sha256": "3c2908afcb0bea009513a0901b50afb9c4eb8d0ea2b73a3c5ce633981dea581a",
         "rgba": [
@@ -197,10 +197,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 7572,
-      "clothing_triangles": 56956,
+      "base_triangles": 25636,
+      "clothing_triangles": 54268,
       "clothing_material_slots": 10,
-      "ue_capture_sha256": "0089effa5bf945c927226a160d608485e3d3f38a86eb8442c3046be9853eb768",
+      "ue_capture_sha256": "700a6ce3ec8ea49ea39a1f35aab95970b08f416f16ac8920fe7362d0ca260dea",
       "garment_icon": {
         "png_sha256": "3adab77f3238e00c5bc31faa1fc8f71d0225d8923b615b5752a57e7a1f48c3db",
         "rgba": [
@@ -221,10 +221,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 7184,
-      "clothing_triangles": 75504,
+      "base_triangles": 25248,
+      "clothing_triangles": 72816,
       "clothing_material_slots": 6,
-      "ue_capture_sha256": "800baf80eecb78a08b1220fa88bdd692b27527a1289ca22781531aa722ddfe35",
+      "ue_capture_sha256": "ecf2b5a8252167e63098bb571d5a94813efdec547d0052876ed01dcd35994af4",
       "garment_icon": {
         "png_sha256": "e9ee56af37a26e19cf7bbf6383472d0a121bde47868c263f41c3dad551d8a389",
         "rgba": [
@@ -245,10 +245,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 4534,
+      "base_triangles": 12024,
       "clothing_triangles": 116528,
       "clothing_material_slots": 5,
-      "ue_capture_sha256": "16a8c9c6f188b95450535b0848e04f2d57cc6752f83a2551b279d6714e16ca93",
+      "ue_capture_sha256": "43960ca8d4760ede25341645d937f78bc34bf4ae39580e16c558db2d098b7be0",
       "garment_icon": {
         "png_sha256": "ddd0a1a4daacf9f25836c3de0e1fd08defb38d98a830e288f98f7cd93d4533b2",
         "rgba": [
@@ -269,10 +269,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 7968,
-      "clothing_triangles": 105418,
+      "base_triangles": 26032,
+      "clothing_triangles": 102730,
       "clothing_material_slots": 9,
-      "ue_capture_sha256": "ca9bf9137ddc53140abf2dd61deb0bcd590fb138a3ecb04a1b93f93fe80a30b9",
+      "ue_capture_sha256": "6adae29678dfd1a33d6bef30e5204d815c8db51685afedc48e949b0b52d14dbf",
       "garment_icon": {
         "png_sha256": "9cb115e23b180a4a6fc93af20815d948e87f950b1313c827866b7112f9327143",
         "rgba": [
@@ -293,10 +293,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 8149,
+      "base_triangles": 25765,
       "clothing_triangles": 138632,
       "clothing_material_slots": 11,
-      "ue_capture_sha256": "6d771d943cd366c13b564c3229bd1d76e5f94b0d6dbe61ead9be6cec99d5ebb1",
+      "ue_capture_sha256": "166cbd8736d0a74656212ed7f8e35880bd43dd682a4768d8be55dbb567eecce7",
       "garment_icon": {
         "png_sha256": "85a0305bf099e6ddd5f355372e4ece29981c3441c57ad090473994edc3bc8903",
         "rgba": [
@@ -317,10 +317,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 6026,
+      "base_triangles": 18642,
       "clothing_triangles": 93856,
       "clothing_material_slots": 7,
-      "ue_capture_sha256": "d992892d2321d053055c5f4ae4527a93b3e8bc34e6ca737583301e343290a553",
+      "ue_capture_sha256": "9ab5f7b0a8a62be354c188a144bdc269efe41015f50331d0d9fdcd54f98944b3",
       "garment_icon": {
         "png_sha256": "9fc0b2652fa5561be5e8f930c10ef7f7d00c3f109e00e5183b521b006f6a59ea",
         "rgba": [
@@ -341,10 +341,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 6558,
-      "clothing_triangles": 90726,
+      "base_triangles": 24622,
+      "clothing_triangles": 88038,
       "clothing_material_slots": 15,
-      "ue_capture_sha256": "6a49b625318aae43212a2f4b2aabd89a96ce98bc198b77fe76aafbb9defc3b25",
+      "ue_capture_sha256": "2e3d4b42fc5041c20ccc4f607dc866a54077498ad5cfcb623026a22636255058",
       "garment_icon": {
         "png_sha256": "72f5ffc73e3a854c42b2e1caf9de1db9fb964708b100742d9ac3bdf6ea4abe6f",
         "rgba": [
@@ -365,10 +365,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 7782,
+      "base_triangles": 25398,
       "clothing_triangles": 100844,
       "clothing_material_slots": 12,
-      "ue_capture_sha256": "45b78917dfdb9abfc564f8e2b97fb160278205c365f700cfde354fbe2d5dc165",
+      "ue_capture_sha256": "ed1ec924fc13926957ca5efcf0813e176db85abdf5f0b827309e9ed21e685b71",
       "garment_icon": {
         "png_sha256": "f9e25127de9616dd0906c915239421373220ffd4f3c04feb8e5bd62b950dcd04",
         "rgba": [
@@ -389,10 +389,10 @@
       "rig_bones": 130,
       "pose_samples": 39,
       "fold_flags": 0,
-      "base_triangles": 6250,
-      "clothing_triangles": 139858,
+      "base_triangles": 24314,
+      "clothing_triangles": 135406,
       "clothing_material_slots": 13,
-      "ue_capture_sha256": "f9102ecd655f2c47ba4bec1c10b52ab4d35c2a263669aedbfab938594f4ea3ba",
+      "ue_capture_sha256": "ddd5ba69b87659bd209a922f0a2fd7a9fbec49df0dbf84354028838725b7fab2",
       "garment_icon": {
         "png_sha256": "430587553c7350d89b88073b8ecb114592667dfa3c2b88402b9dbe5eee5f69e5",
         "rgba": [
@@ -442,8 +442,21 @@
     "card_columns": 4,
     "card_rows": 3,
     "large_portrait": false,
-    "three_dimensional_preview": false,
+    "three_dimensional_preview": true,
+    "lighting": "FPreviewScene",
+    "fitting_captures": 11,
     "icon_source": "Garments/T_UIOutfit_<ID>.png",
     "icon_import_hashes_matched": true
+  },
+  "face": {
+    "asset": "/Game/Characters/Player/LunaMk2/SKM_LunaFace",
+    "rig_bones": 130,
+    "expressions": 19,
+    "verified_captures": [
+      "Portrait",
+      "Wink",
+      "Concern",
+      "Blink"
+    ]
   }
 }

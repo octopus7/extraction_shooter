@@ -1,9 +1,8 @@
 {
   "outfit": "AdventurerOutfit",
-  "source_sha256": "c373fcbcc5234981484dd0c4e2dfd3e8ed60a441ec260a2c9a569f16acbe9e85",
+  "source_sha256": "359ac3ae61d499e882e26b5865c30e2ecd820ec30bad315da9a7a2b6c5b16a28",
   "bones": 130,
-  "garment_mesh_count": 307,
-  "checked_mesh_count": 307,
+  "garment_mesh_count": 291,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 291,
   "longest_relative_edge": {
     "part": "Adv_Belt_Edge1",
     "clip": "A",
@@ -34,8 +34,42 @@
     "ratio": 0.175655,
     "rest_length_mm": 27.974
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 5,
+    "longest_relative_edge": {
+      "part": "SKM_LunaMk2_AdventurerOutfitBase",
+      "clip": "C",
+      "frame": 16.0,
+      "ratio": 2.884549,
+      "rest_length_mm": 1.144
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_LunaMk2_AdventurerOutfitBase",
+      "clip": "B",
+      "frame": 51.0,
+      "ratio": 0.323221,
+      "rest_length_mm": 5.027
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_AdventurerOutfitBase": 26.36273,
+      "SKM_Luna.SideTail_AdventurerOutfitBase": 45.83274,
+      "SKM_LunaFace_AdventurerOutfitBase": 21.29572,
+      "SKM_LunaMk2_AdventurerOutfitBase": 28.81107,
+      "SKM_Luna.Crown": 21.92719
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

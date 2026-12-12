@@ -1,44 +1,44 @@
 {
   "outfit": "DeepSeaDiver",
   "blender": "5.2.0 LTS",
-  "source_sha256": "e16c978be0a4342941240cc13ce4dc01a033ac237e98ae04d628364c843c8731",
+  "source_sha256": "858252882a769cbf08972c5c40ada845783b948ae3e1fa33197269c49a5c7628",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
         "M_Luna_001",
-        "M_Luna"
+        "M_Luna",
+        "M_Luna_HairRibbon"
       ],
-      "vertices": 3323,
-      "triangles": 6250,
+      "vertices": 12325,
+      "triangles": 24314,
       "bounds_m": [
         [
-          -0.31353819370269775,
-          -0.102149598300457,
-          0.9262275695800781
+          -0.31203287839889526,
+          -0.10426441580057144,
+          0.9279456734657288
         ],
         [
-          0.31353819370269775,
-          0.17100200057029724,
-          1.4644783735275269
+          0.31203287839889526,
+          0.17263388633728027,
+          1.4632291793823242
         ]
       ],
       "evaluated_parts": [
-        "SKM_Luna.Eye_DeepSeaDiverBase",
         "SKM_Luna.Head_DeepSeaDiverBase",
         "SKM_Luna.SideTail_DeepSeaDiverBase",
-        "SKM_LunaMk2_DeepSeaDiverBase",
-        "SKM_Luna.Crown"
+        "SKM_Luna.Crown",
+        "SKM_LunaMk2_DeepSeaDiverBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 24,
+      "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "c57bd6ba69fef3ef79e1ee36ee802077dafc767c429fa7bb2787d87989ca94a9",
+      "sha256": "a03510a68acaaec67f9da029b7f988fd3fdcc7436f99de371b2cac8518a73f79",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 5.960464477539063e-08,
-      "minimum_triangle_area_m2": 1.1583534131887109e-10,
-      "maximum_weight_sum_error": 4.1676685214042664e-08,
-      "maximum_influences": 7,
+      "maximum_bounds_error_m": 7.839188398417463e-08,
+      "minimum_triangle_area_m2": 1.3176772982700172e-07,
+      "maximum_weight_sum_error": 3.655441105365753e-08,
+      "maximum_influences": 6,
       "uv_layers": 1,
       "degenerate_triangles": 0
     },
@@ -51,15 +51,15 @@
         "M_Diver_Harness",
         "M_Diver_AgedBrass",
         "M_Diver_PolishedBrass",
-        "M_Diver_Porcelain",
         "M_Diver_Copper",
         "M_Diver_Seal",
         "M_Diver_Hose",
         "M_Diver_SignalOrange",
-        "M_Diver_Verdigris"
+        "M_Diver_Verdigris",
+        "M_Diver_Porcelain"
       ],
-      "vertices": 71069,
-      "triangles": 139858,
+      "vertices": 68795,
+      "triangles": 135406,
       "bounds_m": [
         [
           -0.2879938781261444,
@@ -69,7 +69,7 @@
         [
           0.32705724239349365,
           0.38642215728759766,
-          1.4137609004974365
+          1.251512050628662
         ]
       ],
       "evaluated_parts": [
@@ -107,18 +107,6 @@
         "Diver_CuffRoll_R.001",
         "Diver_CuffRoll_R.002",
         "Diver_Stud.001",
-        "Diver_BarretteMount",
-        "Diver_Scallop",
-        "Diver_ShellRim",
-        "Diver_ShellGroove",
-        "Diver_ShellGroove.001",
-        "Diver_ShellGroove.002",
-        "Diver_ShellGroove.003",
-        "Diver_ShellGroove.004",
-        "Diver_ShellGroove.005",
-        "Diver_ShellHinge",
-        "Diver_ShellFoot",
-        "Diver_Stud.002",
         "Diver_Bellows",
         "Diver_CargoFront",
         "Diver_PocketEdge",
@@ -207,18 +195,6 @@
         "Diver_Stud.029",
         "Diver_AnkleStrap",
         "Diver_BootBuckle",
-        "Diver_BarretteMount.001",
-        "Diver_Scallop.001",
-        "Diver_ShellRim.001",
-        "Diver_ShellGroove.006",
-        "Diver_ShellGroove.007",
-        "Diver_ShellGroove.008",
-        "Diver_ShellGroove.009",
-        "Diver_ShellGroove.010",
-        "Diver_ShellGroove.011",
-        "Diver_ShellHinge.001",
-        "Diver_ShellFoot.001",
-        "Diver_Stud.030",
         "Diver_Bellows.001",
         "Diver_CargoFront.001",
         "Diver_PocketEdge.002",
@@ -715,15 +691,19 @@
       ],
       "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "7191cb530a9eb590e77a1bbec7948eb53f7bc2ed8c63691f4b27b9a1c44d13fa",
+      "sha256": "e29cc8cde904dbabc7bedda871a54002e08643e2b12af42826841dc36791f2e5",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 8.940696716308594e-08,
-      "minimum_triangle_area_m2": 6.228953353115685e-09,
+      "maximum_bounds_error_m": 6.952768683010646e-08,
+      "minimum_triangle_area_m2": 6.227883983360918e-09,
       "maximum_weight_sum_error": 3.725290298461914e-08,
       "maximum_influences": 4,
       "uv_layers": 1,
       "degenerate_triangles": 0
     }
   },
-  "passed": true
+  "passed": true,
+  "shared_face": "Portrait/SKM_LunaFace.fbx",
+  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+  "hair_ribbons": "black fabric",
+  "removed_hair_attachment_count": 24
 }

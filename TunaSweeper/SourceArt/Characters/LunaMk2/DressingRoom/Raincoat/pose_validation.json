@@ -1,9 +1,8 @@
 {
   "outfit": "Raincoat",
-  "source_sha256": "be066e967c30e6f12c0f10867accc93548fe345347feb6ae018101e28a666668",
+  "source_sha256": "cbf748d0c1d9ab4d2241bc8c01b64585a73b8fb5b93070009eb57f0e11fc8fed",
   "bones": 130,
   "garment_mesh_count": 86,
-  "checked_mesh_count": 86,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 86,
   "longest_relative_edge": {
     "part": "Raincoat_Sleeve_L",
     "clip": "B",
@@ -34,8 +34,42 @@
     "ratio": 0.191781,
     "rest_length_mm": 31.958
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 5,
+    "longest_relative_edge": {
+      "part": "SKM_LunaMk2_RaincoatBase",
+      "clip": "C",
+      "frame": 16.0,
+      "ratio": 2.884549,
+      "rest_length_mm": 1.144
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_LunaMk2_RaincoatBase",
+      "clip": "B",
+      "frame": 51.0,
+      "ratio": 0.323221,
+      "rest_length_mm": 5.027
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_RaincoatBase": 26.36273,
+      "SKM_Luna.SideTail_RaincoatBase": 45.83274,
+      "SKM_LunaFace_RaincoatBase": 21.29572,
+      "SKM_LunaMk2_RaincoatBase": 28.81107,
+      "SKM_Luna.Crown": 21.92719
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

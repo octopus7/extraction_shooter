@@ -1,0 +1,130 @@
+{
+  "blender": "5.2.0 LTS",
+  "bone_count": 130,
+  "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+  "meshes": {
+    "Face": {
+      "materials": [
+        "M_Luna_001",
+        "M_Luna_FaceTint",
+        "M_Luna_Iris"
+      ],
+      "vertices": 8389,
+      "triangles": 15442,
+      "bounds_m": [
+        [
+          -0.09682109206914902,
+          -0.08145707845687866,
+          1.1830161809921265
+        ],
+        [
+          0.09682109206914902,
+          0.029853887856006622,
+          1.3835265636444092
+        ]
+      ],
+      "evaluated_parts": [
+        "SKM_LunaFace"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 0,
+      "reprojected_uv_triangles": 0,
+      "sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 8.828505571045753e-08,
+      "minimum_triangle_area_m2": 2.0237007452406552e-09,
+      "maximum_weight_sum_error": 0.0,
+      "maximum_influences": 1,
+      "uv_layers": 1,
+      "degenerate_triangles": 0,
+      "shape_keys": [
+        "Basis",
+        "Merong",
+        "HalfClosedEye",
+        "Smile",
+        "Mouth_Wa",
+        "Mouth_O",
+        "ClosedEye",
+        "Eye_Blink_L",
+        "Eye_Blink_R",
+        "Brow_Raise_L",
+        "Brow_Raise_R",
+        "Brow_Worry",
+        "Brow_Angry",
+        "Mouth_Smile_L",
+        "Mouth_Smile_R",
+        "Mouth_Frown",
+        "Look_Left",
+        "Look_Right",
+        "Look_Up",
+        "Look_Down"
+      ],
+      "morph_count": 19,
+      "morph_vertices": {
+        "Merong": 1296,
+        "HalfClosedEye": 3122,
+        "Smile": 4776,
+        "Mouth_Wa": 1614,
+        "Mouth_O": 1416,
+        "ClosedEye": 3270,
+        "Eye_Blink_L": 1635,
+        "Eye_Blink_R": 1635,
+        "Brow_Raise_L": 81,
+        "Brow_Raise_R": 81,
+        "Brow_Worry": 162,
+        "Brow_Angry": 162,
+        "Mouth_Smile_L": 808,
+        "Mouth_Smile_R": 808,
+        "Mouth_Frown": 884,
+        "Look_Left": 786,
+        "Look_Right": 786,
+        "Look_Up": 786,
+        "Look_Down": 786
+      },
+      "maximum_shape_key_error_m": 1.0715895091273353e-06,
+      "head_fallback_vertices": 0,
+      "color_attributes": [
+        "FaceTint"
+      ],
+      "vertex_color_space": "SRGB"
+    },
+    "Original": {
+      "materials": [
+        "M_Luna",
+        "M_Luna_001",
+        "M_Luna_HairRibbon"
+      ],
+      "vertices": 16405,
+      "triangles": 32333,
+      "bounds_m": [
+        [
+          -0.31203287839889526,
+          -0.16031506657600403,
+          -0.0037578423507511616
+        ],
+        [
+          0.31203287839889526,
+          0.17263388633728027,
+          1.4980955123901367
+        ]
+      ],
+      "evaluated_parts": [
+        "SKM_Luna.Head",
+        "SKM_Luna.SideTail",
+        "SKM_LunaMk2"
+      ],
+      "discarded_duplicate_or_tiny_triangles": 0,
+      "reprojected_uv_triangles": 0,
+      "sha256": "a9079ae85df79c0c6acf6c2f879d6b917a16a92ab47e334bc2da92fad72efa4d",
+      "max_abs_reference_world_matrix_component_error": 0.0,
+      "maximum_bounds_error_m": 7.660713707835498e-08,
+      "minimum_triangle_area_m2": 7.931577976096743e-10,
+      "maximum_weight_sum_error": 4.6566128730773926e-08,
+      "maximum_influences": 6,
+      "uv_layers": 1,
+      "degenerate_triangles": 0
+    }
+  },
+  "iris_source_sha256": "36d431c287a565abf88bff7e77dd186c7308981d0a5eef5ab035cfe5e7f5b3eb",
+  "source_sha256": "6f12ae716ab0851d775ca6d7eb424d3df36189fe3c5ed917d799324332a0c3af",
+  "passed": true
+}

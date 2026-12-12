@@ -1,9 +1,8 @@
 {
   "outfit": "BunnyPajamas",
-  "source_sha256": "93b946b4b64eb9465ec93476bfa0740383cd4a17caa1b67f4e87c4b4bf661357",
+  "source_sha256": "7eb8c8362f88bdb6da80c0810761877f30db0fafe51de9bb1ec2ebd641615527",
   "bones": 130,
   "garment_mesh_count": 80,
-  "checked_mesh_count": 80,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 80,
   "longest_relative_edge": {
     "part": "BunnyPajamas_Pants",
     "clip": "B",
@@ -34,8 +34,40 @@
     "ratio": 0.222879,
     "rest_length_mm": 34.301
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 3,
+    "longest_relative_edge": {
+      "part": "SKM_LunaMk2_BunnyPajamasBase",
+      "clip": "C",
+      "frame": 16.0,
+      "ratio": 2.884549,
+      "rest_length_mm": 1.144
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_LunaMk2_BunnyPajamasBase",
+      "clip": "B",
+      "frame": 51.0,
+      "ratio": 0.323221,
+      "rest_length_mm": 5.027
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_BunnyPajamasBase": 26.36273,
+      "SKM_LunaFace_BunnyPajamasBase": 21.29572,
+      "SKM_LunaMk2_BunnyPajamasBase": 28.81107
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

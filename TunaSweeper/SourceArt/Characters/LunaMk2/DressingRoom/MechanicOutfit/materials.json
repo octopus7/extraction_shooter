@@ -154,7 +154,8 @@
   },
   "Base": [
     "M_Luna_001",
-    "M_Luna"
+    "M_Luna",
+    "M_Luna_HairRibbon"
   ],
   "Clothing": [
     "M_Mechanic_NavyCotton",
@@ -164,8 +165,8 @@
     "M_Mechanic_Rubber",
     "M_Mechanic_DarkLeather",
     "M_Mechanic_Brass",
-    "M_Mechanic_BrushedSteel",
+    "M_Mechanic_OrangeReinforcement",
     "M_Mechanic_Lining",
-    "M_Mechanic_OrangeReinforcement"
+    "M_Mechanic_BrushedSteel"
   ]
 }

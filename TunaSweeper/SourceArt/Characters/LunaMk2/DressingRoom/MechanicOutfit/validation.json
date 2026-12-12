@@ -1,44 +1,44 @@
 {
   "outfit": "MechanicOutfit",
   "blender": "5.2.0 LTS",
-  "source_sha256": "e06b616bdde96f7c66a389f089dcff31bb22319867a9a717b29aada72d1ac5ea",
+  "source_sha256": "52b55cadc62f020d93cc367b91da261ff9cdd6808fd24959ad9b6992d045e118",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
         "M_Luna_001",
-        "M_Luna"
+        "M_Luna",
+        "M_Luna_HairRibbon"
       ],
-      "vertices": 4035,
-      "triangles": 7572,
+      "vertices": 13037,
+      "triangles": 25636,
       "bounds_m": [
         [
-          -0.31353819370269775,
+          -0.31203287839889526,
           -0.16031506657600403,
           0.8252642154693604
         ],
         [
-          0.31353819370269775,
-          0.17100200057029724,
-          1.4644783735275269
+          0.31203287839889526,
+          0.17263388633728027,
+          1.4632291793823242
         ]
       ],
       "evaluated_parts": [
-        "SKM_Luna.Eye_MechanicBase",
         "SKM_Luna.Head_MechanicBase",
         "SKM_Luna.SideTail_MechanicBase",
-        "SKM_LunaMk2_MechanicBase",
-        "SKM_Luna.Crown"
+        "SKM_Luna.Crown",
+        "SKM_LunaMk2_MechanicBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 24,
+      "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "83bac74a5e15862d7d1877a7ade52414d6504736a0ee8593e70efdded075f1b5",
+      "sha256": "a00334b71dae64f9ea0bb61aadf181379f93a51212df23d447981b407afc40a7",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 7.450580596923828e-08,
-      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_bounds_error_m": 7.750675412587782e-08,
+      "minimum_triangle_area_m2": 1.3176772982700172e-07,
       "maximum_weight_sum_error": 4.3888576328754425e-08,
-      "maximum_influences": 7,
+      "maximum_influences": 6,
       "uv_layers": 1,
       "degenerate_triangles": 0
     },
@@ -51,12 +51,12 @@
         "M_Mechanic_Rubber",
         "M_Mechanic_DarkLeather",
         "M_Mechanic_Brass",
-        "M_Mechanic_BrushedSteel",
+        "M_Mechanic_OrangeReinforcement",
         "M_Mechanic_Lining",
-        "M_Mechanic_OrangeReinforcement"
+        "M_Mechanic_BrushedSteel"
       ],
-      "vertices": 29714,
-      "triangles": 56956,
+      "vertices": 28298,
+      "triangles": 54268,
       "bounds_m": [
         [
           -0.1943235844373703,
@@ -66,7 +66,7 @@
         [
           0.1945929080247879,
           0.07914792746305466,
-          1.4066505432128906
+          1.1722744703292847
         ]
       ],
       "evaluated_parts": [
@@ -126,22 +126,6 @@
         "Mechanic_Boot_LaceCross_R_3",
         "Mechanic_Boot_Eyelet_R.006",
         "Mechanic_Boot_Eyelet_R.007",
-        "Mechanic_DR_TwinTailLug",
-        "Mechanic_DR_TwinTailRim",
-        "Mechanic_DR_TwinTailPin",
-        "Mechanic_DR_TwinTailPaw",
-        "Mechanic_DR_PawPetal",
-        "Mechanic_DR_PawPetal.001",
-        "Mechanic_DR_PawPetal.002",
-        "Mechanic_DR_PawPetal.003",
-        "Mechanic_DR_TwinTailLug.001",
-        "Mechanic_DR_TwinTailRim.001",
-        "Mechanic_DR_TwinTailPin.001",
-        "Mechanic_DR_TwinTailPaw.001",
-        "Mechanic_DR_PawPetal.004",
-        "Mechanic_DR_PawPetal.005",
-        "Mechanic_DR_PawPetal.006",
-        "Mechanic_DR_PawPetal.007",
         "Mechanic_DR_DoubleBibPocket",
         "Mechanic_DR_TopFold",
         "Mechanic_DR_PencilDivide",
@@ -323,17 +307,21 @@
         "Mechanic_DR_SeatStitch.001",
         "Mechanic_DR_SeatWelt.001"
       ],
-      "discarded_duplicate_or_tiny_triangles": 80,
-      "reprojected_uv_triangles": 2560,
-      "sha256": "551cf235299217842797a9c4eed7a54a52b74a4f83ba37beca878c3d073de0cf",
+      "discarded_duplicate_or_tiny_triangles": 0,
+      "reprojected_uv_triangles": 2552,
+      "sha256": "f9803dc239947a5b98f57d09eda0504192f75d20f05c33b3af7dca1ec9ede4ae",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 1.1920928955078125e-07,
-      "minimum_triangle_area_m2": 6.440517461466996e-11,
+      "maximum_bounds_error_m": 6.74509376876603e-08,
+      "minimum_triangle_area_m2": 4.9592059647348835e-08,
       "maximum_weight_sum_error": 4.3888576328754425e-08,
       "maximum_influences": 7,
       "uv_layers": 1,
       "degenerate_triangles": 0
     }
   },
-  "passed": true
+  "passed": true,
+  "shared_face": "Portrait/SKM_LunaFace.fbx",
+  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+  "hair_ribbons": "black fabric",
+  "removed_hair_attachment_count": 16
 }

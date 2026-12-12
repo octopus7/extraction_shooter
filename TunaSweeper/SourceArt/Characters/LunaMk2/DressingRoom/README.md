@@ -20,8 +20,8 @@
 
 ## 파일 구성
 
-- `LunaMk2_<ID>.blend`는 의상별 편집 원본이다. `SKM_LunaMk2_<ID>_Base.fbx`에는 노출되는 몸체와 머리, `SKM_LunaMk2_<ID>_Clothing.fbx`에는 옷·신발·장신구가 들어 있다. 둘 다 루나의 130본 리그를 공유한다. 얼굴과 표정은 런타임의 별도 컴포넌트를 그대로 사용한다.
-- `materials.json`은 재질 슬롯과 색상 정보를 기록한다. [체크 패턴](T_LunaUniform_Plaid_BaseColor.png)은 교복 스커트에 사용한다.
+- `LunaMk2_<ID>.blend`는 의상별 편집 원본이다. `SKM_LunaMk2_<ID>_Base.fbx`에는 노출되는 몸체와 머리, `SKM_LunaMk2_<ID>_Clothing.fbx`에는 옷·신발·장신구가 들어 있다. 둘 다 루나의 130본 리그를 공유한다. [얼굴과 표정 19종](../Portrait/README.md)은 공용 얼굴 메시를 사용한다. 홍채는 얼굴 메시에서 양쪽 눈 본을 따른다. 검은 헤어 리본은 같은 천으로 만든 매듭과 고리, 끈으로 구성했다. 토끼 잠옷은 후드 아래에 양갈래를 감추고 SF 슈트는 전용 연결 장치를 쓴다.
+- `materials.json`은 재질 슬롯과 색상 정보를 기록한다. 헤어 리본의 재질은 `/Game/Characters/Player/LunaMk2/Portrait/M_Luna_HairRibbon`이다. [체크 패턴](T_LunaUniform_Plaid_BaseColor.png)은 교복 스커트에 사용한다.
 - `Front.png`는 Blender에서 촬영한 모델의 정면 모습이다. 처음 여덟 벌에만 있는 `T_UIOutfit_<ID>.png`는 모델 캡처와 콘셉트를 참조해 처음부터 투명 배경으로 생성한 1024 × 1536 전신 일러스트다. 옷장 텍스처를 재임포트할 때는 위 표의 옷 아이콘을 사용한다. [이미지 생성 지시문](prompts.json)에 콘셉트, 재질, 전신 이미지 제작 조건을 보관한다.
 - `Unreal.png`는 최종 자동 검사에서 캡처한 실제 메시다. 검은 바탕은 검증용 뷰의 배경이다.
 
@@ -29,4 +29,4 @@
 
 각 폴더의 `validation.json`에 원본과 FBX의 SHA-256, 본 기준 행렬, UV, 웨이트와 삼각형 검사가 있다. UE FBX 임포터가 일부 바인드 포즈를 재구성했다. 재로딩 후 22개 메시에서 공유 스켈레톤, 130본 순서·부모 관계와 재질 슬롯을 확인했다.
 
-`pose_validation.json`은 `AS_LunaMk2_Title_A`, `B`, `C`의 의상별 39개 샘플을 기록한다. 최종 검사에서 좌표와 토폴로지가 유지됐고 추가 검토 대상으로 표시된 변형은 없었다. 모든 전투 동작에서 천과 몸체의 교차 여부를 판정한 결과는 아니다.
+`pose_validation.json`은 `AS_LunaMk2_Title_A`, `B`, `C`의 의상별 39개 샘플을 기록한다. `character_preview`에는 얼굴·홍채와 본의 위치 오차, 머리카락을 비롯한 몸체 각 부위의 최대 이동 거리도 기록했다. 모든 샘플에서 좌표가 유효하고 토폴로지가 유지됐으며 추가 검토 대상으로 표시된 변형은 없었다. 모든 전투 동작에서 천과 몸체의 교차 여부를 판정한 결과는 아니다.

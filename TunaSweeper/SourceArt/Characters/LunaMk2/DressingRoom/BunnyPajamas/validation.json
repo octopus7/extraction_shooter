@@ -1,7 +1,7 @@
 {
   "outfit": "BunnyPajamas",
   "blender": "5.2.0 LTS",
-  "source_sha256": "93b946b4b64eb9465ec93476bfa0740383cd4a17caa1b67f4e87c4b4bf661357",
+  "source_sha256": "7eb8c8362f88bdb6da80c0810761877f30db0fafe51de9bb1ec2ebd641615527",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
@@ -10,8 +10,8 @@
         "M_Luna_001",
         "M_Luna"
       ],
-      "vertices": 2430,
-      "triangles": 4534,
+      "vertices": 6176,
+      "triangles": 12024,
       "bounds_m": [
         [
           -0.2873537838459015,
@@ -20,23 +20,22 @@
         ],
         [
           0.28580018877983093,
-          0.17100200057029724,
-          1.5054049491882324
+          0.17263388633728027,
+          1.462497591972351
         ]
       ],
       "evaluated_parts": [
-        "SKM_Luna.Eye_BunnyPajamasBase",
         "SKM_Luna.Head_BunnyPajamasBase",
         "SKM_LunaMk2_BunnyPajamasBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 20,
+      "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "ab191490c00ad6a0d0cf61f3262718e009d693230f7802511a0aa36160478c31",
+      "sha256": "fba09892e5827fca5bb738fa99fc6a9ac2c415514c5b53431edcfafbbd6bdd57",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 1.1920928955078125e-07,
-      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_bounds_error_m": 6.5861525511135e-08,
+      "minimum_triangle_area_m2": 1.3176772982700172e-07,
       "maximum_weight_sum_error": 4.3888576328754425e-08,
-      "maximum_influences": 7,
+      "maximum_influences": 6,
       "uv_layers": 1,
       "degenerate_triangles": 0
     },
@@ -156,5 +155,9 @@
       "degenerate_triangles": 0
     }
   },
-  "passed": true
+  "passed": true,
+  "shared_face": "Portrait/SKM_LunaFace.fbx",
+  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+  "hair_ribbons": "none",
+  "removed_hair_attachment_count": 0
 }

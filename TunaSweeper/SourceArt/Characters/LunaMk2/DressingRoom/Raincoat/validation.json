@@ -1,44 +1,44 @@
 {
   "outfit": "Raincoat",
   "blender": "5.2.0 LTS",
-  "source_sha256": "be066e967c30e6f12c0f10867accc93548fe345347feb6ae018101e28a666668",
+  "source_sha256": "cbf748d0c1d9ab4d2241bc8c01b64585a73b8fb5b93070009eb57f0e11fc8fed",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
         "M_Luna_001",
-        "M_Luna"
+        "M_Luna",
+        "M_Luna_HairRibbon"
       ],
-      "vertices": 4375,
-      "triangles": 8149,
+      "vertices": 13149,
+      "triangles": 25765,
       "bounds_m": [
         [
-          -0.31353819370269775,
+          -0.31203287839889526,
           -0.16031506657600403,
           0.33045417070388794
         ],
         [
-          0.31353819370269775,
-          0.17100200057029724,
-          1.4644783735275269
+          0.31203287839889526,
+          0.17263388633728027,
+          1.4632291793823242
         ]
       ],
       "evaluated_parts": [
-        "SKM_Luna.Eye_RaincoatBase",
         "SKM_Luna.Head_RaincoatBase",
         "SKM_Luna.SideTail_RaincoatBase",
-        "SKM_LunaMk2_RaincoatBase",
-        "SKM_Luna.Crown"
+        "SKM_Luna.Crown",
+        "SKM_LunaMk2_RaincoatBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 24,
+      "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "e7f90b1fe477bf075c0ab5ba96c3244b250168d6966e2ac681961b3cf7e27863",
+      "sha256": "7b9fc4349880692c63021e1fa8881f0b786a7ff6aaa69b6a868add996b4b094c",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 7.450580596923828e-08,
-      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_bounds_error_m": 7.750675412587782e-08,
+      "minimum_triangle_area_m2": 1.3176772982700172e-07,
       "maximum_weight_sum_error": 4.3888576328754425e-08,
-      "maximum_influences": 7,
+      "maximum_influences": 6,
       "uv_layers": 1,
       "degenerate_triangles": 0
     },
@@ -170,5 +170,9 @@
       "degenerate_triangles": 0
     }
   },
-  "passed": true
+  "passed": true,
+  "shared_face": "Portrait/SKM_LunaFace.fbx",
+  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+  "hair_ribbons": "black fabric",
+  "removed_hair_attachment_count": 0
 }

@@ -1,9 +1,8 @@
 {
   "outfit": "MechanicOutfit",
-  "source_sha256": "e06b616bdde96f7c66a389f089dcff31bb22319867a9a717b29aada72d1ac5ea",
+  "source_sha256": "52b55cadc62f020d93cc367b91da261ff9cdd6808fd24959ad9b6992d045e118",
   "bones": 130,
-  "garment_mesh_count": 252,
-  "checked_mesh_count": 252,
+  "garment_mesh_count": 236,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 236,
   "longest_relative_edge": {
     "part": "Mechanic_DR_KneePiping.001",
     "clip": "C",
@@ -34,8 +34,42 @@
     "ratio": 0.485812,
     "rest_length_mm": 21.957
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 5,
+    "longest_relative_edge": {
+      "part": "SKM_LunaMk2_MechanicBase",
+      "clip": "C",
+      "frame": 16.0,
+      "ratio": 2.884549,
+      "rest_length_mm": 1.144
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_LunaMk2_MechanicBase",
+      "clip": "B",
+      "frame": 51.0,
+      "ratio": 0.323221,
+      "rest_length_mm": 5.027
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_MechanicBase": 26.36273,
+      "SKM_Luna.SideTail_MechanicBase": 45.83274,
+      "SKM_LunaFace_MechanicBase": 21.29572,
+      "SKM_LunaMk2_MechanicBase": 28.81107,
+      "SKM_Luna.Crown": 21.92719
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

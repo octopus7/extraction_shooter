@@ -1,56 +1,56 @@
 {
   "outfit": "SeaplanePilot",
   "blender": "5.2.0 LTS",
-  "source_sha256": "f95788b7ddafca0e109e652f13a10f233c17757a6c94ce06b2f9af01cdb9d42f",
+  "source_sha256": "eaf0b37b0bd07b9a2b6ea3ca87b415924636c6f303b37cb12294a1f70f9cc90e",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
         "M_Luna_001",
-        "M_Luna"
+        "M_Luna",
+        "M_Luna_HairRibbon"
       ],
-      "vertices": 3525,
-      "triangles": 6558,
+      "vertices": 12527,
+      "triangles": 24622,
       "bounds_m": [
         [
-          -0.31353819370269775,
-          -0.102149598300457,
-          0.9262275695800781
+          -0.31203287839889526,
+          -0.10419783741235733,
+          0.9279456734657288
         ],
         [
-          0.31353819370269775,
-          0.17100200057029724,
-          1.4644783735275269
+          0.31203287839889526,
+          0.17263388633728027,
+          1.4632291793823242
         ]
       ],
       "evaluated_parts": [
-        "SKM_Luna.Eye_SeaplanePilotBase",
         "SKM_Luna.Head_SeaplanePilotBase",
         "SKM_Luna.SideTail_SeaplanePilotBase",
-        "SKM_LunaMk2_SeaplanePilotBase",
-        "SKM_Luna.Crown"
+        "SKM_Luna.Crown",
+        "SKM_LunaMk2_SeaplanePilotBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 24,
+      "discarded_duplicate_or_tiny_triangles": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "647d66e5f2430845a7acf0eab34b05cd819722cd7d7dcf3fd3daafd99bc6bbd6",
+      "sha256": "84e87d1091ac3ed73ae67de55f602c1952426c346915fc4edde0be43d45c822d",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 5.960464477539063e-08,
-      "minimum_triangle_area_m2": 1.1583534131887109e-10,
+      "maximum_bounds_error_m": 7.839188398417463e-08,
+      "minimum_triangle_area_m2": 7.931577976096743e-10,
       "maximum_weight_sum_error": 4.377216100692749e-08,
-      "maximum_influences": 7,
+      "maximum_influences": 6,
       "uv_layers": 1,
       "degenerate_triangles": 0
     },
     "Clothing": {
       "materials": [
         "M_Pilot_Espresso",
-        "M_Pilot_Brass",
-        "M_Pilot_Linen",
         "M_Pilot_Chestnut",
+        "M_Pilot_Brass",
         "M_Pilot_Lens",
         "M_Pilot_SaddleStitch",
         "M_Pilot_Sky",
+        "M_Pilot_Linen",
         "M_Pilot_Shearling",
         "M_Pilot_Tread",
         "M_Pilot_Walnut",
@@ -60,8 +60,8 @@
         "M_Pilot_Binding",
         "M_Pilot_Canvas"
       ],
-      "vertices": 46450,
-      "triangles": 90726,
+      "vertices": 45034,
+      "triangles": 88038,
       "bounds_m": [
         [
           -0.288908988237381,
@@ -75,22 +75,6 @@
         ]
       ],
       "evaluated_parts": [
-        "SeaplanePilot_TwinTailLug",
-        "SeaplanePilot_TwinTailRim",
-        "SeaplanePilot_TwinTailPin",
-        "SeaplanePilot_TwinTailPaw",
-        "SeaplanePilot_PawPetal",
-        "SeaplanePilot_PawPetal.001",
-        "SeaplanePilot_PawPetal.002",
-        "SeaplanePilot_PawPetal.003",
-        "SeaplanePilot_TwinTailLug.001",
-        "SeaplanePilot_TwinTailRim.001",
-        "SeaplanePilot_TwinTailPin.001",
-        "SeaplanePilot_TwinTailPaw.001",
-        "SeaplanePilot_PawPetal.004",
-        "SeaplanePilot_PawPetal.005",
-        "SeaplanePilot_PawPetal.006",
-        "SeaplanePilot_PawPetal.007",
         "SeaplanePilot_Gloves_r",
         "SeaplanePilot_Gloves_l",
         "SeaplanePilot_Goggles_Headband",
@@ -145,17 +129,21 @@
         "SeaplanePilot_Boot_Cuffs_r",
         "SeaplanePilot_Boot_EyeletsAndLacing_r"
       ],
-      "discarded_duplicate_or_tiny_triangles": 80,
-      "reprojected_uv_triangles": 8,
-      "sha256": "07e45c976919799dc5a4ec167bb3366253ba2c8ec7843fe09ebbda592fc6c052",
+      "discarded_duplicate_or_tiny_triangles": 0,
+      "reprojected_uv_triangles": 0,
+      "sha256": "646acbea283570d3324c7609009d1f9d5b6b31f279fa10a1cf94eefe84419b90",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 1.1920928955078125e-07,
-      "minimum_triangle_area_m2": 6.440517461466996e-11,
+      "maximum_bounds_error_m": 6.753483787307057e-08,
+      "minimum_triangle_area_m2": 2.363361758248713e-08,
       "maximum_weight_sum_error": 4.470348358154297e-08,
       "maximum_influences": 8,
       "uv_layers": 1,
       "degenerate_triangles": 0
     }
   },
-  "passed": true
+  "passed": true,
+  "shared_face": "Portrait/SKM_LunaFace.fbx",
+  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+  "hair_ribbons": "black fabric",
+  "removed_hair_attachment_count": 16
 }

@@ -1,9 +1,8 @@
 {
   "outfit": "SeaplanePilot",
-  "source_sha256": "f95788b7ddafca0e109e652f13a10f233c17757a6c94ce06b2f9af01cdb9d42f",
+  "source_sha256": "eaf0b37b0bd07b9a2b6ea3ca87b415924636c6f303b37cb12294a1f70f9cc90e",
   "bones": 130,
-  "garment_mesh_count": 69,
-  "checked_mesh_count": 69,
+  "garment_mesh_count": 53,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 53,
   "longest_relative_edge": {
     "part": "SeaplanePilot_Gloves_r",
     "clip": "A",
@@ -34,8 +34,42 @@
     "ratio": 0.23888,
     "rest_length_mm": 5.419
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 5,
+    "longest_relative_edge": {
+      "part": "SKM_Luna.Head_SeaplanePilotBase",
+      "clip": "C",
+      "frame": 46.0,
+      "ratio": 1.180773,
+      "rest_length_mm": 7.767
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_LunaMk2_SeaplanePilotBase",
+      "clip": "B",
+      "frame": 61.0,
+      "ratio": 0.829545,
+      "rest_length_mm": 4.64
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_SeaplanePilotBase": 26.28439,
+      "SKM_Luna.SideTail_SeaplanePilotBase": 45.83274,
+      "SKM_LunaFace_SeaplanePilotBase": 21.29572,
+      "SKM_LunaMk2_SeaplanePilotBase": 20.40018,
+      "SKM_Luna.Crown": 21.92719
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

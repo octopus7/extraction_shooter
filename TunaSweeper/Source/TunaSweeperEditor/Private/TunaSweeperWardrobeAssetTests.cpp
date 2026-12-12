@@ -66,6 +66,23 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 	}
 	auto* Original = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaMk2.SKM_LunaMk2"));
 	if (!TestNotNull(TEXT("Original character remains available"), Original)) return false;
+	auto* Face = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaFace.SKM_LunaFace"));
+	if (!TestNotNull(TEXT("Luna's shared face loads"), Face)) return false;
+	for (const FName Morph : TArray<FName>{
+		TEXT("Merong"), TEXT("HalfClosedEye"), TEXT("Smile"), TEXT("Mouth_Wa"), TEXT("Mouth_O"), TEXT("ClosedEye"),
+		TEXT("Eye_Blink_L"), TEXT("Eye_Blink_R"), TEXT("Brow_Raise_L"), TEXT("Brow_Raise_R"), TEXT("Brow_Worry"),
+		TEXT("Brow_Angry"), TEXT("Mouth_Smile_L"), TEXT("Mouth_Smile_R"), TEXT("Mouth_Frown"),
+		TEXT("Look_Left"), TEXT("Look_Right"), TEXT("Look_Up"), TEXT("Look_Down")})
+	{
+		TestNotNull(FString::Printf(TEXT("Facial morph %s"), *Morph.ToString()), Face->FindMorphTarget(Morph));
+	}
+	for (const FName Slot : TArray<FName>{TEXT("M_Luna_001"), TEXT("M_Luna_FaceTint"), TEXT("M_Luna_Iris")})
+	{
+		const int32 Index = Face->GetMaterials().IndexOfByPredicate(
+			[Slot](const FSkeletalMaterial& Material) { return Material.MaterialSlotName == Slot; });
+		if (TestTrue(*Slot.ToString(), Index != INDEX_NONE))
+			TestNotNull(TEXT("Skin, expression and iris materials are bound"), Face->GetMaterials()[Index].MaterialInterface.Get());
+	}
 	TSet<FName> Seen;
 	for (const FTunaSweeperOutfitDefinition& Outfit : Catalog->Outfits)
 	{
@@ -136,6 +153,12 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 		if (!TestNotNull(TEXT("Actual player blueprint loads for render"), PlayerClass)) return false;
 		auto* Player = World->SpawnActor<ATunaSweeperTopDownCharacter>(PlayerClass);
 		if (!TestNotNull(TEXT("Player spawns for wardrobe capture"), Player)) return false;
+		USkeletalMeshComponent* FaceComponent = nullptr;
+		for (auto* Component : TInlineComponentArray<USkeletalMeshComponent*>(Player))
+		{
+			if (Component->GetSkeletalMeshAsset() == Face) FaceComponent = Component;
+		}
+		if (!TestNotNull(TEXT("The player carries the same facial mesh as the wardrobe"), FaceComponent)) return false;
 		// The test world has no environment lighting. Light the front and both sides of the player.
 		auto AddLight = [World](FRotator Rotation, float Intensity)
 		{
@@ -181,7 +204,8 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 			World->SendAllEndOfFrameUpdates();
 			UMaterialInterface::SubmitRemainingJobsForWorld(World);
 			if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
-			for (USkeletalMeshComponent* Component : {Player->GetMesh(), Player->GetOutfitComponent()->GetClothingMesh()})
+			TestEqual(TEXT("Changing clothes keeps the facial mesh"), FaceComponent->GetSkeletalMeshAsset(), Face);
+			for (USkeletalMeshComponent* Component : {Player->GetMesh(), Player->GetOutfitComponent()->GetClothingMesh(), FaceComponent})
 			{
 				for (UMaterialInterface* Material : Component->GetMaterials())
 				{
@@ -201,6 +225,60 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 				MakeArrayView(Pixels).Right(768 * 8).ContainsByPredicate(AtBorder));
 			TArray64<uint8> Png; FImageUtils::PNGCompressImageArray(768,1024,Pixels,Png);
 			TestTrue(TEXT("Runtime outfit preview writes"), FFileHelper::SaveArrayToFile(Png, *(Directory / (Outfit.OutfitId.ToString()+TEXT(".png")))));
+
+			if (Outfit.OutfitId == TEXT("Maid"))
+			{
+				const FTransform FullLength = Capture->GetComponentTransform();
+				const float Width = Capture->OrthoWidth;
+				// The follower can use the full body's bounds. Frame from the animated eyes instead.
+				const FVector Focus = (Player->GetMesh()->GetSocketLocation(TEXT("eye_l"))
+					+ Player->GetMesh()->GetSocketLocation(TEXT("eye_r"))) * .5 - FVector(0, 0, 3);
+				constexpr int32 PortraitWidth = 1344, PortraitHeight = 1120;
+				auto* CloseUp = NewObject<UTextureRenderTarget2D>();
+				CloseUp->InitAutoFormat(PortraitWidth, PortraitHeight);
+				Capture->TextureTarget = CloseUp;
+				Capture->OrthoWidth = 72;
+				Capture->SetWorldLocation(Focus + FVector(460, 16, 12));
+				Capture->SetWorldRotation((Focus - Capture->GetComponentLocation()).Rotation());
+				TArray<TArray<FColor>> Expressions;
+				auto Portrait = [&](const TCHAR* Name, std::initializer_list<FName> Morphs)
+				{
+					FaceComponent->ClearMorphTargets();
+					for (const FName Morph : Morphs) FaceComponent->SetMorphTarget(Morph, 1.0f);
+					if (FaceComponent->LeaderPoseComponent.IsValid()) FaceComponent->UpdateFollowerComponent();
+					else FaceComponent->RefreshBoneTransforms();
+					// Several readbacks run in one game frame. Each needs fresh GPU skinning data.
+					FaceComponent->MarkRenderStateDirty();
+					World->SendAllEndOfFrameUpdates();
+					FlushRenderingCommands();
+					Capture->CaptureScene();
+					FlushRenderingCommands();
+					TArray<FColor> Frame;
+					if (!TestTrue(TEXT("Portrait readback"), CloseUp->GameThread_GetRenderTargetResource()->ReadPixels(Frame)
+						&& Frame.Num() == PortraitWidth * PortraitHeight)) return;
+					for (const TArray<FColor>& Previous : Expressions)
+					{
+						int32 Changed = 0;
+						for (int32 I = 0; I < Frame.Num(); ++I)
+							if (FMath::Abs(int32(Frame[I].R) - Previous[I].R) > 32) ++Changed;
+						TestTrue(FString::Printf(TEXT("Distinct expression %s"), Name), Changed > 100);
+					}
+					Expressions.Add(Frame);
+					TArray64<uint8> Image;
+					FImageUtils::PNGCompressImageArray(PortraitWidth, PortraitHeight, Frame, Image);
+					TestTrue(TEXT("Portrait saved"), FFileHelper::SaveArrayToFile(Image, *(Directory / (FString(Name) + TEXT(".png")))));
+				};
+				Portrait(TEXT("Portrait"), {});
+				Portrait(TEXT("Wink"), {TEXT("Eye_Blink_L"), TEXT("Smile"), TEXT("Brow_Raise_R")});
+				Portrait(TEXT("Concern"), {TEXT("Look_Left"), TEXT("Brow_Worry"), TEXT("Mouth_O")});
+				Portrait(TEXT("Blink"), {TEXT("ClosedEye"), TEXT("Mouth_Smile_L"), TEXT("Mouth_Smile_R")});
+				FaceComponent->ClearMorphTargets();
+				if (FaceComponent->LeaderPoseComponent.IsValid()) FaceComponent->UpdateFollowerComponent();
+				else FaceComponent->RefreshBoneTransforms();
+				Capture->TextureTarget = Target;
+				Capture->OrthoWidth = Width;
+				Capture->SetWorldTransform(FullLength);
+			}
 		}
 	}
 	return true;

@@ -1,9 +1,8 @@
 {
   "outfit": "DeepSeaDiver",
-  "source_sha256": "e16c978be0a4342941240cc13ce4dc01a033ac237e98ae04d628364c843c8731",
+  "source_sha256": "858252882a769cbf08972c5c40ada845783b948ae3e1fa33197269c49a5c7628",
   "bones": 130,
-  "garment_mesh_count": 639,
-  "checked_mesh_count": 639,
+  "garment_mesh_count": 615,
   "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
@@ -20,6 +19,7 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
+  "checked_mesh_count": 615,
   "longest_relative_edge": {
     "part": "Diver_Glove_R",
     "clip": "C",
@@ -34,8 +34,42 @@
     "ratio": 0.310644,
     "rest_length_mm": 5.338
   },
-  "palm_displacement_cm": 20.7625,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
-  "fold_review": {}
+  "palm_displacement_cm": 20.7625,
+  "fold_review": {},
+  "character_preview": {
+    "checked_mesh_count": 5,
+    "longest_relative_edge": {
+      "part": "SKM_Luna.Head_DeepSeaDiverBase",
+      "clip": "C",
+      "frame": 46.0,
+      "ratio": 1.180773,
+      "rest_length_mm": 7.767
+    },
+    "shortest_relative_edge": {
+      "part": "SKM_Luna.Head_DeepSeaDiverBase",
+      "clip": "C",
+      "frame": 46.0,
+      "ratio": 0.889644,
+      "rest_length_mm": 11.22
+    },
+    "stable_topology": true,
+    "finite_mesh_coordinates": true,
+    "sample_count": 39,
+    "head_displacement_cm": 9.4756,
+    "maximum_vertex_displacement_cm": {
+      "SKM_Luna.Head_DeepSeaDiverBase": 26.36273,
+      "SKM_Luna.SideTail_DeepSeaDiverBase": 45.83274,
+      "SKM_LunaFace_DeepSeaDiverBase": 21.29572,
+      "SKM_LunaMk2_DeepSeaDiverBase": 20.40018,
+      "SKM_Luna.Crown": 21.92719
+    },
+    "rigid_face_vertices_by_bone": {
+      "head": 7603,
+      "eye_l": 393,
+      "eye_r": 393
+    },
+    "maximum_rigid_face_error_mm": 0.0003346
+  }
 }

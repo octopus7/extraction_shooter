@@ -205,6 +205,7 @@ bool FTunaSweeperOutfitSaveFailureTest::RunTest(const FString&)
     auto* Controller = World->SpawnActor<APlayerController>();
     auto* LocalPlayer = NewObject<ULocalPlayer>(GEngine);
     Game->AddLocalPlayer(LocalPlayer, FPlatformUserId::CreateFromInternalId(0));
+    ON_SCOPE_EXIT { Game->RemoveLocalPlayer(LocalPlayer); };
     Controller->SetPlayer(LocalPlayer);
     auto* PlayerClass = LoadClass<ATunaSweeperTopDownCharacter>(nullptr,
         TEXT("/Game/Characters/Player/BP_TunaSweeperPlayerCharacter.BP_TunaSweeperPlayerCharacter_C"));

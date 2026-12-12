@@ -10,6 +10,8 @@ class UOverlay;
 class UTextBlock;
 class UTexture2D;
 class UUniformGridPanel;
+struct FTunaSweeperOutfitDefinition;
+struct FWardrobePreview;
 
 UCLASS(Abstract, Blueprintable)
 class TUNASWEEPER_API UOutfitCardGPT63Astra : public UUserWidget
@@ -62,12 +64,14 @@ protected:
 	virtual void NativePreConstruct() override;
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
 	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 	virtual FNavigationReply NativeOnNavigation(const FGeometry& Geometry, const FNavigationEvent& Event,
 		const FNavigationReply& DefaultReply) override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
 
 private:
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UImage> WardrobePreviewImage;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UUniformGridPanel> WardrobeOutfitGrid;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> WardrobeTitle;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> WardrobeSubtitle;
@@ -79,6 +83,12 @@ private:
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> WardrobeCloseText;
 
 	void SelectOutfit(FName Id);
+	void RefreshPreview(const FTunaSweeperOutfitDefinition* Outfit);
+	void ReleasePreview();
+	TSharedPtr<FWardrobePreview> Preview;
+#if WITH_DEV_AUTOMATION_TESTS
+	friend class FTunaSweeperWardrobePanelTest;
+#endif
 	bool NavigateOutfits(EUINavigation Direction);
 	UFUNCTION() void HandleEquip();
 	UFUNCTION() void HandleClose();

@@ -2,6 +2,7 @@
 #include "UI/Astra/WardrobeGPT63Astra.h"
 #include "UI/TunaSweeperGameHudWidget.h"
 #include "Blueprint/WidgetTree.h"
+#include "Character/TunaSweeperOutfitCatalog.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Button.h"
@@ -18,15 +19,20 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/App.h"
+#include "Misc/Crc.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
+#include "RHIGlobals.h"
 #include "Slate/WidgetRenderer.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 #include "UObject/StrongObjectPtr.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
+#include "ShaderCompiler.h"
 #endif
 
 namespace TunaWardrobePanelTests
@@ -90,10 +96,40 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	auto* Status = Cast<UTextBlock>(Panel->WidgetTree->FindWidget(TEXT("WardrobeStatus")));
 	if (!TestNotNull(TEXT("Grid exists"), Grid) || !TestNotNull(TEXT("Equip button exists"), Equip) ||
 		!TestNotNull(TEXT("Selected name exists"), SelectedName) || !TestNotNull(TEXT("Status exists"), Status)) return false;
-	for (const TCHAR* Name : {TEXT("WardrobeModelFit"), TEXT("WardrobePreviewImage"), TEXT("WardrobeFootShadow"),
-		TEXT("WardrobePreviewTitleFit"), TEXT("WardrobePreviewTitle")})
+	const bool bRender = FApp::CanEverRender() && !GUsingNullRHI;
+	auto* Portrait = Panel->WidgetTree->FindWidget<UImage>(TEXT("WardrobePreviewImage"));
+	if (!TestNotNull(TEXT("The blueprint owns the preview image"), Portrait)) return false;
+	const auto PreviewTexture = [Portrait]()
 	{
-		TestNull(FString::Printf(TEXT("No worn preview widget remains (%s)"), Name), Panel->WidgetTree->FindWidget(Name));
+		auto* Material = Cast<UMaterialInstanceDynamic>(Portrait->GetBrush().GetResourceObject());
+		return Material ? Cast<UTextureRenderTarget2D>(Material->K2_GetTextureParameterValue(TEXT("Portrait"))) : nullptr;
+	};
+	// The synchronous automation test does not yield to the editor tick between selections.
+	const auto FinishPreview = [&]()
+	{
+#if WITH_EDITOR
+		if (bRender && !Portrait->IsVisible() && GShaderCompilingManager)
+		{
+			GShaderCompilingManager->FinishAllCompilation();
+			Panel->RefreshWardrobe();
+		}
+#endif
+	};
+	if (bRender)
+	{
+		FinishPreview();
+		if (!TestNotNull(TEXT("Opening shows an actual scene capture"), PreviewTexture())) return false;
+		TestTrue(TEXT("The preview image cannot intercept input"), Portrait->GetVisibility() == ESlateVisibility::HitTestInvisible);
+		const auto* Catalog = Game->GetOutfitCatalog();
+		const auto* Equipped = Catalog ? Catalog->FindOutfit(Game->SelectedOutfitId) : nullptr;
+		if (!TestNotNull(TEXT("The initial outfit exists"), Equipped)) return false;
+		FTunaSweeperOutfitDefinition Broken = *Equipped;
+		Broken.ClothingMesh.Reset();
+		Panel->RefreshPreview(&Broken);
+		TestFalse(TEXT("A missing garment hides the last pose"), Portrait->IsVisible());
+		TestNull(TEXT("A failed preview drops its target"), PreviewTexture());
+		Panel->RefreshWardrobe();
+		TestNotNull(TEXT("A valid selection recovers the preview"), PreviewTexture());
 	}
 	if (!TestEqual(TEXT("All eleven cards are available"), Grid->GetChildrenCount(), 11)) return false;
 	auto* ListScroll = Cast<UScrollBox>(Grid->GetParent());
@@ -134,6 +170,8 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 	Game->OnOutfitUnlocksChanged.Broadcast();
 	TestFalse(TEXT("Locked selection cannot be equipped"), Equip->GetIsEnabled());
 	TestTrue(TEXT("Locked state has localized explanation"), !Status->GetText().IsEmpty());
+	if (bRender) TestNotNull(TEXT("A locked outfit may still be tried on"), PreviewTexture());
+	TestEqual(TEXT("Previewing a locked outfit leaves the save untouched"), Game->SelectedOutfitId, FName(TEXT("Maid")));
 	Game->UnlockedOutfitIds.Add(TEXT("SchoolUniform"));
 	Game->OnOutfitUnlocksChanged.Broadcast();
 	TestTrue(TEXT("New unlock enables equip without reopening"), Equip->GetIsEnabled());
@@ -204,6 +242,16 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 		Game->OnOutfitUnlocksChanged.Broadcast();
 	}
 	auto* DiverCard = CastChecked<UOutfitCardGPT63Astra>(Grid->GetChildAt(10));
+	TestEqual(TEXT("Trying on clothes has not equipped any outfit"), Game->SelectedOutfitId, FName(TEXT("Maid")));
+	Panel->SetVisibility(ESlateVisibility::Collapsed);
+	TestFalse(TEXT("Closing drops the preview world"), Panel->Preview.IsValid());
+	TestNull(TEXT("Closing releases the render target"), PreviewTexture());
+	Panel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	Panel->OpenWardrobe();
+	TestEqual(TEXT("Reopening selects the equipped outfit"), Panel->SelectedOutfitId, FName(TEXT("Maid")));
+	if (bRender) TestNotNull(TEXT("Reopening recreates the preview"), PreviewTexture());
+	DiverCard->WidgetTree->FindWidget<UButton>(TEXT("OutfitCardButton"))->OnClicked.Broadcast();
+	FinishPreview();
 	for (const ETunaSweeperItemTextLanguage Language : {
 		ETunaSweeperItemTextLanguage::Korean, ETunaSweeperItemTextLanguage::English, ETunaSweeperItemTextLanguage::Japanese,
 		ETunaSweeperItemTextLanguage::SimplifiedChinese, ETunaSweeperItemTextLanguage::TraditionalChinese, ETunaSweeperItemTextLanguage::Russian})
@@ -246,7 +294,7 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 			Game->ResolveLocalizedText(TEXT("ui.wardrobe.outfit.scifi_suit"), FText::GetEmpty()).ToString());
 		TestEqual(TEXT("The selected name follows language changes"), SelectedName->GetText().ToString(),
 			Game->ResolveLocalizedText(ThirdRowKeys[2], FText::GetEmpty()).ToString());
-		if (FParse::Param(FCommandLine::Get(), TEXT("WardrobeUIPreview")))
+		if (bRender && FParse::Param(FCommandLine::Get(), TEXT("WardrobeUIPreview")))
 		{
 #if WITH_EDITOR
 			FAssetCompilingManager::Get().FinishAllCompilation();
@@ -268,6 +316,12 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 					FMath::IsNearlyEqual(PanelSize.X, static_cast<double>(Size.X), 1.0) &&
 					FMath::IsNearlyEqual(PanelSize.Y, static_cast<double>(Size.Y), 1.0));
 				TestTrue(TEXT("Wardrobe begins at the viewport origin"), Panel->GetCachedGeometry().GetAbsolutePosition().IsNearlyZero(1.0));
+				const auto& PreviewGeometry = Portrait->GetCachedGeometry();
+				const FVector2D PreviewSize = PreviewGeometry.GetAbsoluteSize();
+				const FVector2D PreviewTop = PreviewGeometry.GetAbsolutePosition();
+				TestTrue(TEXT("The full portrait sits to the right of the grid at its original aspect ratio"),
+					PreviewSize.Y > Size.Y * .8 && FMath::IsNearlyEqual(PreviewSize.X, PreviewSize.Y * 9.0 / 16.0, 1.0) &&
+					PreviewTop.X > Size.X * .56 && PreviewTop.Y >= -1.0 && PreviewTop.Y + PreviewSize.Y <= Size.Y + 1.0);
 				const FGeometry& ScrollGeometry = ListScroll->GetCachedGeometry();
 				for (int32 Index = 0; Index < Grid->GetChildrenCount(); ++Index)
 				{
@@ -299,18 +353,76 @@ bool FTunaSweeperWardrobePanelTest::RunTest(const FString&)
 					TestTrue(TEXT("Selected name and actions remain inside the viewport"), Top.X >= -1 && Top.Y >= -1 &&
 						Bottom.X <= Size.X + 1 && Bottom.Y <= Size.Y + 1);
 				}
+				const auto ReadPanel = [&](TArray<FColor>& Pixels)
+				{
+					Renderer.DrawWidget(Target, Slate, DrawSize, 0.f);
+					FlushRenderingCommands();
+					FReadSurfaceDataFlags Flags;
+					Flags.SetLinearToGamma(false);
+					return Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels, Flags) && Pixels.Num() == Size.X * Size.Y;
+				};
+				const auto SavePanel = [&](const FString& File, const TArray<FColor>& Pixels)
+				{
+					TArray64<uint8> Png;
+					FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, Png);
+					return FFileHelper::SaveArrayToFile(Png, *(Directory / File));
+				};
+				TArray<FColor> PanelPixels;
+				if (Language == ETunaSweeperItemTextLanguage::Korean && Size == FIntPoint(1280,720))
+				{
+					// Verify compositing in Slate as well as the underlying scene capture.
+					TArray<FColor> RoomOnly;
+					Portrait->SetVisibility(ESlateVisibility::Hidden);
+					if (!TestTrue(TEXT("Room reference reads"), ReadPanel(RoomOnly))) return false;
+					Portrait->SetVisibility(ESlateVisibility::HitTestInvisible);
+					TSet<uint32> Captures;
+					for (UWidget* Child : Grid->GetAllChildren())
+					{
+						auto* Card = CastChecked<UOutfitCardGPT63Astra>(Child);
+						Card->WidgetTree->FindWidget<UButton>(TEXT("OutfitCardButton"))->OnClicked.Broadcast();
+						FinishPreview();
+						const FString Id = Card->GetOutfitId().ToString();
+						auto* Scene = PreviewTexture();
+						if (!TestNotNull(Id + TEXT(" has a live texture"), Scene)) return false;
+						TArray<FColor> Raw;
+						if (!TestTrue(Id + TEXT(" capture reads"), Scene->GameThread_GetRenderTargetResource()->ReadPixels(Raw))) return false;
+						int32 Opaque = 0;
+						bool bCropped = false;
+						for (int32 Pixel = 0; Pixel < Raw.Num(); ++Pixel)
+						{
+							if (Raw[Pixel].A > 127) continue; // Inverse opacity before the UI material.
+							++Opaque;
+							const int32 X = Pixel % Scene->SizeX, Y = Pixel / Scene->SizeX;
+							bCropped |= X < 8 || X >= Scene->SizeX - 8 || Y < 8 || Y >= Scene->SizeY - 8;
+						}
+						TestTrue(Id + TEXT(" renders a full figure over transparency"),
+							!bCropped && Opaque > Raw.Num() / 10 && Opaque < Raw.Num() / 2);
+						Captures.Add(FCrc::MemCrc32(Raw.GetData(), Raw.Num() * sizeof(FColor)));
+						if (!TestTrue(Id + TEXT(" composite reads"), ReadPanel(PanelPixels))) return false;
+						int32 Changed = 0;
+						for (int32 Y = 0; Y < Size.Y; ++Y)
+						{
+							for (int32 X = Size.X * 3 / 5; X < Size.X; ++X)
+							{
+								const int32 Pixel = X + Y * Size.X;
+								if (PanelPixels[Pixel] != RoomOnly[Pixel]) ++Changed;
+							}
+						}
+						TestTrue(Id + TEXT(" is visible in the room without an opaque background"),
+							Changed > RoomOnly.Num() / 24 && Changed < RoomOnly.Num() / 5);
+						TestTrue(Id + TEXT(" preview writes"), SavePanel(TEXT("Fitting_") + Id + TEXT(".png"), PanelPixels));
+					}
+					TestEqual(TEXT("Every selection produces a different capture"), Captures.Num(), Grid->GetChildrenCount());
+				}
 				DiverCard->WidgetTree->FindWidget<UButton>(TEXT("OutfitCardButton"))->OnClicked.Broadcast();
 				TestTrue(TEXT("The last outfit remains equipable"), Equip->GetIsEnabled());
-				Renderer.DrawWidget(Target, Slate, DrawSize, 0.f);
-				FlushRenderingCommands();
-				TArray<FColor> Pixels; FReadSurfaceDataFlags ReadFlags; ReadFlags.SetLinearToGamma(false);
-				Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels,ReadFlags);
-				TArray64<uint8> Png; FImageUtils::PNGCompressImageArray(Size.X,Size.Y,Pixels,Png);
-				TestTrue(TEXT("Panel preview writes"),FFileHelper::SaveArrayToFile(Png,
-					*(Directory/FString::Printf(TEXT("Panel_%d_%dx%d_Garments.png"),static_cast<int32>(Language),Size.X,Size.Y))));
+				TestTrue(TEXT("Panel preview writes"), ReadPanel(PanelPixels) &&
+					SavePanel(FString::Printf(TEXT("Panel_%d_%dx%d_Garments.png"),
+						static_cast<int32>(Language), Size.X, Size.Y), PanelPixels));
 			}
 		}
 	}
+	Panel->SetVisibility(ESlateVisibility::Collapsed);
 	return true;
 }
 #endif
