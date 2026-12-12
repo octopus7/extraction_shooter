@@ -11,9 +11,7 @@ class TUNASWEEPER_API ATunaSweeperGameMode : public AGameModeBase
 
 public:
 	ATunaSweeperGameMode();
-#if WITH_EDITOR
 	virtual void StartPlay() override;
-#endif
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 	virtual AActor* FindPlayerStart_Implementation(AController* Player, const FString& IncomingName) override;
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;

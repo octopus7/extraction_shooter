@@ -36,8 +36,8 @@
 #include "Interaction/TunaSweeperPickupItemActor.h"
 #include "Interaction/TunaSweeperResearchStationActor.h"
 #include "Interaction/TunaSweeperWardrobeActor.h"
-#include "Interaction/TunaSweeperQuestRewardLockerActor.h"
 #include "Interaction/GrandfatherClock.h"
+#include "Interaction/TunaSweeperQuestRewardLockerActor.h"
 #include "Interaction/TunaSweeperNpcFeedingComponent.h"
 #include "Interaction/TunaSweeperNpcBarterComponent.h"
 #include "WaveDefense/WaveDefenseTerminal.h"
@@ -156,9 +156,9 @@ namespace TunaSweeperInteractionQuestEvents
 			return FName(TEXT("difficulty_adjustment"));
 		case ETunaSweeperInteractionType::Research:
 			return FName(TEXT("research"));
-		case ETunaSweeperInteractionType::WardrobeOpen:
 		case ETunaSweeperInteractionType::FloorClock:
 			return FName(TEXT("floor_clock"));
+		case ETunaSweeperInteractionType::WardrobeOpen:
 			return FName(TEXT("wardrobe_open"));
 		case ETunaSweeperInteractionType::VehicleMount:
 			return FName(TEXT("vehicle_mount"));
@@ -415,11 +415,11 @@ bool UTunaSweeperInteractionSubsystem::RequestInteraction(UTunaSweeperInteractab
 	case ETunaSweeperInteractionType::Research:
 		bHandled = HandleResearchInteraction(Interactable, InstigatorPawn);
 		break;
-	case ETunaSweeperInteractionType::WardrobeOpen:
 	case ETunaSweeperInteractionType::FloorClock:
 		if (auto* PC = Cast<ATunaSweeperPlayerController>(InstigatorPawn->GetController()))
 			bHandled = PC->OpenFloorClock(Cast<AGrandfatherClock>(Interactable->GetOwner()));
 		break;
+	case ETunaSweeperInteractionType::WardrobeOpen:
 		bHandled = HandleWardrobeOpenInteraction(Interactable, InstigatorPawn);
 		break;
 	case ETunaSweeperInteractionType::VehicleMount:
@@ -571,12 +571,12 @@ bool UTunaSweeperInteractionSubsystem::CanOfferInteraction(const UTunaSweeperInt
 		return TunaSweeperInteractionQuestEvents::IsBunkerMap(GetWorld()) &&
 			Cast<ATunaSweeperQuestRewardLockerActor>(Interactable->GetOwner());
 	}
-	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::WardrobeOpen)
 	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::FloorClock)
 	{
 		return TunaSweeperInteractionQuestEvents::IsBunkerMap(GetWorld()) &&
 			Cast<AGrandfatherClock>(Interactable->GetOwner());
 	}
+	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::WardrobeOpen)
 	{
 		return TunaSweeperInteractionQuestEvents::IsBunkerMap(GetWorld()) &&
 			Cast<ATunaSweeperWardrobeActor>(Interactable->GetOwner());

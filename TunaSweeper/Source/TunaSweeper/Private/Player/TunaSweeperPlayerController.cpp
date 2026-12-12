@@ -532,13 +532,13 @@ void ATunaSweeperPlayerController::EndPlay(const EEndPlayReason::Type EndPlayRea
 	EndVRTrainingCombatInput();
 	if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>()) Game->OnConsumableUsed.RemoveAll(this);
 	EndHopperShot(false);
+	CloseFloorClock();
 	CloseEncyclopedia();
 	CloseIconEditorPanel();
 	if (StartupLogoWidget)
 	{
 		StartupLogoWidget->OnFinished.Unbind();
 		StartupLogoWidget->Stop();
-	CloseFloorClock();
 		StartupLogoWidget->RemoveFromParent();
 		StartupLogoWidget = nullptr;
 	}
