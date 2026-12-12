@@ -51,3 +51,20 @@ ElephantLake_NearbyReflection 액터의 Water Actor와 Surface Name이 반사할
 `/Game/Environment/ForestWater/Materials`의 `MI_ForestGroundPuddle_Pool`은 넓게 고인 모양, `MI_ForestGroundPuddle_Runoff`는 길을 따라 가늘게 이어진 모양이다. 인스턴스를 복제한 뒤 **FootprintMask**에 선형 흑백 마스크를 지정하면 윤곽을 바꿀 수 있다. 흰색은 고인 물, 회색은 젖은 흙으로 이어지는 가장자리, 검은색은 마른 지면이다. **WetOpacity**와 **WetGroundTint**로 바닥의 비침과 색을 조절한다.
 
 작은 물결의 노멀과 카메라 방향으로 반사된 하늘 무늬가 움직이면서 밝은 부분에 블룸이 맺힌다. **RippleSlope**는 수면 결의 세기, **WaterRoughness**는 광택의 거칠기, **HighlightIntensity**는 밝은 반사의 세기다. 이 빗물은 장식용이며, 발소리와 파문이 필요한 물은 위의 수역 액터에서 편집한다.
+
+## 차량의 흙자국과 물보라
+
+`BP_ATV_TypeA` 또는 `BP_LightTruck`에서 **WheelSurfaceEffects** 컴포넌트를 선택하고 **Surface** 항목을 연다. 차량별 기본값을 바꾸려면 BP에서, 한 대만 바꾸려면 레벨에 배치한 인스턴스에서 수정한다.
+
+| 설정 | 기본값 | 조절하는 효과 |
+| --- | ---: | --- |
+| Mud Hold Seconds | 8초 | 마지막으로 흙이 묻은 뒤 오염을 유지하는 시간 |
+| Mud Fade Seconds | 12초 | 유지 시간이 끝난 뒤 깨끗해지기까지 걸리는 시간 |
+| Full Mud Distance | 1,750cm | 네 바퀴가 미끄러짐 없이 흙길을 달릴 때 최대 오염에 도달하는 거리 |
+| Mud Height | 80cm | 차량 메시의 기준 자세에서 흙이 튀는 높이 |
+| Splash Strength | 1 | 차체 양옆으로 퍼지는 물보라 강도. 0이면 물보라만 꺼진다. |
+| Full Splash Speed | 1,450cm/s | 물보라의 세기가 최대가 되는 주행 속도 |
+
+타이어 자국과 흙먼지는 바퀴가 `PM_Dirt`에 닿아 이동할 때 생긴다. 숲길에서는 랜드스케이프의 `Dirt_LayerInfo`가 이 물리 머터리얼을 사용한다. 바퀴 하나가 물에 닿으면 하부 전체가 즉시 깨끗해진다. 물 판정에는 `PM_Water`, 얕은 물 액터, 강과 호수의 수면 메시를 사용한다. 다리 위와 장식용 빗물 데칼에서는 세척되지 않는다.
+
+수면 메시를 재임포트할 때 **Allow CPU Access**를 유지한다. 게임 시작 시 `WaterSurface`, 하구의 `GorgeWaterSurface`, 외곽의 `SM_ForestOpenRiver` 삼각형을 읽어 굽은 물가의 안팎을 구분한다. 효과 머터리얼은 `/Game/FX/VehicleSurface`에 있다. 차량 두 종류의 자동 검사 경로는 `TunaSweeper.Vehicle.Surface`다.

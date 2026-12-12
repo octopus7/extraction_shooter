@@ -6,6 +6,7 @@ class UBoxComponent;
 class USkeletalMeshComponent;
 class UTunaSweeperVehicleMountComponent;
 class UChaosWheeledVehicleMovementComponent;
+class UVehicleSurfaceComponent;
 class ATunaSweeperTopDownCharacter;
 class UNiagaraComponent;
 class UNiagaraSystem;
@@ -93,6 +94,8 @@ public:
 	bool IsBoosting() const { return bBoostHeld && DriveInput.Y > 0.0f; }
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ATV")
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> VehicleMovement;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ATV|Effects")
+	TObjectPtr<UVehicleSurfaceComponent> WheelSurfaceEffects;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ATV|Driving", meta=(ClampMin="100"))
 	float NormalTopSpeed = 1000.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ATV|Driving", meta=(ClampMin="100"))

@@ -2,6 +2,7 @@
 #include "Combat/TunaSweeperCombatValue.h"
 #include "Vehicle/TunaSweeperVehicleMountComponent.h"
 #include "Vehicle/TunaSweeperATVWheel.h"
+#include "Vehicle/VehicleSurfaceComponent.h"
 #include "Vehicle/TunaSweeperATVAnimInstance.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Player/TunaSweeperPlayerController.h"
@@ -39,6 +40,7 @@ ATunaSweeperATVActor::ATunaSweeperATVActor()
 	static ConstructorHelpers::FObjectFinderOptional<UPhysicsAsset> Physics(TEXT("/Game/Meshes/Props/ATV/PA_ATV.PA_ATV"));
 	if (Physics.Get()) VehicleMesh->SetPhysicsAsset(Physics.Get());
 	VehicleMovement = CreateDefaultSubobject<UChaosWheeledVehicleMovementComponent>(TEXT("VehicleMovement"));
+	WheelSurfaceEffects = CreateDefaultSubobject<UVehicleSurfaceComponent>(TEXT("WheelSurfaceEffects"));
 	VehicleMovement->bTickBeforeOwner = false;
 	VehicleMovement->SetUpdatedComponent(VehicleMesh);
 	// The seated rider retains query collision for damage, but is not terrain.
