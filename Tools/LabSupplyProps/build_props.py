@@ -5,19 +5,20 @@ from mathutils import Vector,Matrix
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'TunaSweeper/SourceArt/Environment/LabSupplyProps'
 BASE=ROOT/'TunaSweeper/SourceArt/Environment/ModularInteriorPreview'
+sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent/'parts'))
 import furniture,lab_equipment,warehouse
 specs=furniture.assets()+lab_equipment.assets()+warehouse.assets()
 for d in ('Models','Previews','Textures'): (OUT/d).mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version=0
 s=bpy.context.scene;s.unit_settings.system='METRIC';s.unit_settings.scale_length=1
-s.render.engine='CYCLES';s.cycles.samples=24;s.cycles.use_denoising=True
+s.render.engine='CYCLES';s.cycles.samples=20;s.cycles.use_denoising=True
 s.render.threads_mode='FIXED';s.render.threads=10
 s.render.resolution_x=1600;s.render.resolution_y=1100;s.render.resolution_percentage=100
 s.view_settings.view_transform='AgX'
 s.world=bpy.data.worlds.new('Studio');s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs[0].default_value=(.26,.29,.33,1);s.world.node_tree.nodes['Background'].inputs[1].default_value=.5
-atlas=bpy.data.images.load(str(OUT/'Textures/ImageGen_Atlas_Final.png'));atlas.scale(2048,2048)
-atlas.filepath_raw=str(OUT/'Textures/T_LSP_Atlas.png');atlas.file_format='PNG';atlas.save();atlas.pack();atlas.filepath='//Textures/T_LSP_Atlas.png'
+atlas=bpy.data.images.load(str(OUT/'Textures/T_LSP_Atlas.png'));atlas.pack();atlas.filepath='//Textures/T_LSP_Atlas.png'
 mask=bpy.data.images.load(str(BASE/'Textures/T_MI_DirtMask.png'));mask.colorspace_settings.name='Non-Color';mask.pack()
 mat=bpy.data.materials.new('M_LSP_Surface');mat.use_nodes=True
 n=mat.node_tree.nodes;l=mat.node_tree.links;b=n.get('Principled BSDF')
@@ -36,45 +37,70 @@ for field,ch,val in [('Metallic',0,0),('Roughness',1,.94)]:
     mix=n.new('ShaderNodeMixRGB');mix.inputs[2].default_value=(val,val,val,1);l.new(strength.outputs[0],mix.inputs[0]);l.new(surf.outputs[ch],mix.inputs[1]);l.new(mix.outputs[0],b.inputs[field])
 templates=bpy.data.collections.new('Source templates');s.collection.children.link(templates)
 assets={};entries=[]
-def part_geometry(p):
-    if p['type']=='box':
-        a,c=p['lo'],p['hi'];poly=[(a[0],a[1]),(c[0],a[1]),(c[0],c[1]),(a[0],c[1])];depth=[a[2],c[2]];plane='XY'
-    elif p['type']=='prism':poly=p['polygon'];depth=p['depth'];plane=p['plane']
+def swatch(paint, u, v):
+    """The tile window clips a single printed detail or rotates the wood grain."""
+    if isinstance(paint,int):
+        tile=paint
     else:
-        r=p['radius'];ctr=p['center'];axis=p['axis'];axes={'X':(1,2),'Y':(0,2),'Z':(0,1)}[axis];di='XYZ'.index(axis)
-        poly=[(ctr[axes[0]]+r*math.cos(i*2*math.pi/p['sides']),ctr[axes[1]]+r*math.sin(i*2*math.pi/p['sides'])) for i in range(p['sides'])]
-        depth=[ctr[di]-p['depth']/2,ctr[di]+p['depth']/2];plane={'X':'YZ','Y':'XZ','Z':'XY'}[axis]
-    def co(a,d):return {'XY':(a[0],a[1],d),'XZ':(a[0],d,a[1]),'YZ':(d,a[0],a[1])}[plane]
-    count=len(poly);v=[co(a,d) for d in depth for a in poly]
-    f=[tuple(reversed(range(count))),tuple(range(count,2*count))]+[(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
-    return v,f
+        tile,x0,y0,x1,y1,*turns=paint
+        for _ in range(turns[0] if turns else 0):
+            u,v=v,1-u
+        u,v=x0+(x1-x0)*u,y0+(y1-y0)*v
+    return tile, ((tile%4+.025+.95*u)/4,(3-tile//4+.025+.95*v)/4)
+
+
 def tile_params(tile):
-    if tile in (3,15):return (.68,.43)
-    if tile in (8,9,10,13,14):return (0,.82)
+    if tile in (3,15):
+        return (.68,.43)
+    if tile in (8,9,10,13,14):
+        return (0,.82)
     return (.12,.64)
+
+
 def build(e):
-    verts=[];faces=[];properties=[]
-    for p in e['parts']:
-        v,f=part_geometry(p);offset=len(verts);verts+=v;faces +=[tuple(i+offset for i in face) for face in f];properties +=[p]*len(f)
-    me=bpy.data.meshes.new(e['key']);me.from_pydata(verts,[],faces);me.update()
-    bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-    o=bpy.data.objects.new('SM_LSP_'+e['key'],me);templates.objects.link(o);me.materials.append(mat)
-    uv=me.uv_layers.new(name='UVMap');duv=me.uv_layers.new(name='DirtUV');me.uv_layers.active_index=0;colors=me.color_attributes.new(name='SurfaceParams',type='FLOAT_COLOR',domain='CORNER');me.color_attributes.active_color=colors
-    # Adding corner attributes reallocates Blender CustomData; reacquire RNA layer handles.
-    uv=me.uv_layers['UVMap'];duv=me.uv_layers['DirtUV'];colors=me.color_attributes['SurfaceParams']
-    for face,p in zip(me.polygons,properties):
-        normal=face.normal;axis=max(range(3),key=lambda a:abs(normal[a]));side=[('left','right'),('front','back'),('bottom','top')][axis][normal[axis]>0]
-        tile=p.get('face_tiles',{}).get(side,p['tile']);col=tile%4;row=tile//4
-        axes=[a for a in range(3) if a!=axis];coords=[me.vertices[me.loops[i].vertex_index].co for i in face.loop_indices]
-        ranges=[(min(c[a] for c in coords),max(c[a] for c in coords)) for a in axes]
-        if e['key']=='Sink' and side=='front' and tile==4:ranges=[(-.775,.775),(.075,.86)]
-        metal,rough=tile_params(tile)
+    verts,faces,finishes=[],[],[]
+    for points,polygons,swatches in e['parts']:
+        assert len(polygons)==len(swatches)
+        offset=len(verts)
+        verts.extend(points)
+        faces.extend(tuple(i+offset for i in face) for face in polygons)
+        finishes.extend(swatches)
+    me=bpy.data.meshes.new(e['key'])
+    me.from_pydata(verts,[],faces)
+    me.update()
+    bm=bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    o=bpy.data.objects.new('SM_LSP_'+e['key'],me)
+    templates.objects.link(o)
+    me.materials.append(mat)
+    me.uv_layers.new(name='UVMap')
+    me.uv_layers.new(name='DirtUV')
+    me.uv_layers.active_index=0
+    me.color_attributes.new(name='SurfaceParams',type='FLOAT_COLOR',domain='CORNER')
+    colors=me.color_attributes['SurfaceParams']
+    me.color_attributes.active_color=colors
+    uv=me.uv_layers['UVMap']
+    duv=me.uv_layers['DirtUV']
+    for face,paint in zip(me.polygons,finishes):
+        axis=max(range(3),key=lambda a:abs(face.normal[a]))
+        axes=[a for a in range(3) if a!=axis]
+        coords=[me.vertices[me.loops[i].vertex_index].co for i in face.loop_indices]
+        a,b=axes
+        x0,x1=min(v[a] for v in coords),max(v[a] for v in coords)
+        y0,y1=min(v[b] for v in coords),max(v[b] for v in coords)
+        assert x1>x0 and y1>y0, (o.name,face.index,paint)
         for i,c in zip(face.loop_indices,coords):
-            u=(c[axes[0]]-ranges[0][0])/max(1e-9,ranges[0][1]-ranges[0][0]);v=(c[axes[1]]-ranges[1][0])/max(1e-9,ranges[1][1]-ranges[1][0])
-            # View-facing horizontal direction and top orientation. Atlas art remains readable from front.
-            if side in ('back','left'):u=1-u
-            uv.data[i].uv=((col+.025+.95*u)/4,(3-row+.025+.95*v)/4)
-            duv.data[i].uv=(c[axes[0]]/2,c[axes[1]]/2);colors.data[i].color=(metal,rough,0,1)
+            u=(c[a]-x0)/(x1-x0)
+            v=(c[b]-y0)/(y1-y0)
+            if (axis==1 and face.normal.y>0) or (axis==0 and face.normal.x<0):
+                u=1-u
+            tile,uv.data[i].uv=swatch(paint,u,v)
+            duv.data[i].uv=(c[a]/2,c[b]/2)
+            colors.data[i].color=(*tile_params(tile),0,1)
     bpy.context.view_layer.objects.active=o;o.select_set(True)
     mod=o.modifiers.new('Triangles','TRIANGULATE');bpy.ops.object.modifier_apply(modifier=mod.name);o.select_set(False)
     me.calc_loop_triangles();bounds=[min(v.co[a] for v in me.vertices) for a in range(3)]+[max(v.co[a] for v in me.vertices) for a in range(3)]
@@ -83,6 +109,22 @@ def build(e):
     saved=o.name;o.name=saved+'_source';copies=[]
     cp=o.copy();cp.data=o.data.copy();s.collection.objects.link(cp);cp.name=saved;copies.append(cp)
     cp.data.transform(Matrix.Diagonal((1,-1,1,1)));bm=bmesh.new();bm.from_mesh(cp.data);bmesh.ops.reverse_faces(bm,faces=list(bm.faces));bm.to_mesh(cp.data);bm.free()
+    # The UE view of our -Y face looks toward +Y and reads along -X.
+    # Reflect the printed graphic around its own UV window, keeping atlas cells fixed.
+    print_uv=cp.data.uv_layers['UVMap'].data
+    for face in cp.data.polygons:
+        loops=face.loop_indices
+        p=print_uv[loops[0]].uv
+        tile=(3-int(p.y*4))*4+int(p.x*4)
+        # The meter panel shares its tile with plain paint and warning details.
+        # Include every triangle of its clipped front, even the small corners.
+        meter_front=(tile==5 and e['key']=='ControlBox' and
+                     all(abs(cp.data.vertices[cp.data.loops[i].vertex_index].co.y+bounds[1])<1e-6
+                         for i in loops))
+        if tile in (6,10,11,13) or meter_front:
+            midpoint=(tile%4+.5)/4
+            for li in loops:
+                print_uv[li].uv.x=2*midpoint-print_uv[li].uv.x
     for idx,(lo,hi) in enumerate(e['collision']):
         bpy.ops.mesh.primitive_cube_add(size=1,location=[(a+b)/2 for a,b in zip(lo,hi)]);c=bpy.context.object;c.dimensions=[b-a for a,b in zip(lo,hi)];bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
         c.data.transform(Matrix.Diagonal((1,-1,1,1)));bm=bmesh.new();bm.from_mesh(c.data);bmesh.ops.reverse_faces(bm,faces=list(bm.faces));bm.to_mesh(c.data);bm.free();c.name=f'UCX_{saved}_{idx:02d}';copies.append(c)
@@ -139,10 +181,10 @@ bpy.ops.object.camera_add(location=(10,-14,13));cam=bpy.context.object;cam.name=
 s.use_nodes=True;cn=s.node_tree.nodes;cn.clear();rl=cn.new('CompositorNodeRLayers');flip=cn.new('CompositorNodeFlip');flip.axis='X';output=cn.new('CompositorNodeComposite');s.node_tree.links.new(rl.outputs['Image'],flip.inputs['Image']);s.node_tree.links.new(flip.outputs['Image'],output.inputs['Image']);flip.mute=True
 for pos,power,size in [((0,-2,11),2400,9),((-6,4,7),1500,6),((6,3,5),800,5)]:
     bpy.ops.object.light_add(type='AREA',location=pos);o=bpy.context.object;o.data.energy=power;o.data.shape='DISK';o.data.size=size;aim(o,(0,0,0))
-# Stylized 176cm-high, 50cm-wide Blender scale proxy; exact native capsule bounds are checked in UE.
+# Preview-only figure with the same 68 x 68 x 176 cm envelope as the UE reference.
 proxy=bpy.data.collections.new('Scale reference');s.collection.children.link(proxy)
 pm=bpy.data.materials.new('Scale amber');pm.diffuse_color=(.95,.36,.045,1)
-for center,r,depth in [((0,-.65,.75),.25,1.15),((0,-.65,1.56),.20,.40)]:
+for center,r,depth in [((0,-.7,.68),.34,1.36),((0,-.7,1.56),.20,.40)]:
     bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=depth,location=center);o=bpy.context.object;o.data.materials.append(pm)
     for c in list(o.users_collection):c.objects.unlink(o)
     proxy.objects.link(o)
@@ -156,16 +198,19 @@ def render(name,group,view='oblique'):
         # UE matching 1500cm arm, pitch -88, yaw0, target capsule center .88.
         pitch=math.radians(88);cam.location=(-15*math.cos(pitch),0,.88+15*math.sin(pitch));aim(cam,(0,0,.88));cam.data.type='PERSP';cam.data.lens_unit='FOV';cam.data.angle=math.radians(70);cam.data.sensor_fit='HORIZONTAL'
         cam.rotation_euler=Matrix(((0,-1,0),(math.sin(pitch),0,math.cos(pitch)),(-math.cos(pitch),0,math.sin(pitch)))).transposed().to_euler();flip.mute=False
-    else:flip.mute=True;cam.location=(10,-14,13);aim(cam,(0,0,.6));cam.data.type='ORTHO';cam.data.ortho_scale=15.5 if group=='Sheet' else 13.9
+    else:
+        flip.mute=True
+        cam.location=(6,-13,15)
+        aim(cam,(0,0,.92))
+        cam.data.type='ORTHO'
+        cam.data.ortho_scale=14.8
     s.render.filepath=str(OUT/'Previews'/f'{name}.png');bpy.ops.render.render(write_still=True)
 manifest={'assets':entries,'roofless':True,'materials':['M_LSP_Surface'],'textures':{'atlas':[2048,2048],'mask_reused':[1024,1024]},'placements':placements,'unique_triangles':sum(e['triangles'] for e in entries),'camera':{'arm_cm':1500,'pitch_deg':-88,'yaw_deg':0,'fov_deg':70},'sample_totals':{}}
 for group in ('Lab','Warehouse','Sheet'):
     ps=[p for p in placements if p['group']==group];tri={**base_tris,**{e['key']:e['triangles'] for e in entries}}
     manifest['sample_totals'][group]={'instances':len(ps),'triangles':sum(tri[p['key']] for p in ps),'prop_instances':sum(not p['base'] for p in ps),'prop_triangles':sum(tri[p['key']] for p in ps if not p['base'])}
 (OUT/'model_manifest.json').write_text(json.dumps(manifest,indent=2))
-visibility('Lab');bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'LabSupplyProps.blend'))
 if not os.getenv('LSP_SKIP_RENDER'):
-    render('Models_12_Sheet','Sheet')
     for group in ('Lab','Warehouse'):
         render(group+'_Oblique',group);render(group+'_PlayCamera',group,'top')
     strength.inputs[1].default_value=0;render('Wear_BaseOnly','Lab','top')

@@ -10,7 +10,7 @@
         0.8999999761581421
       ],
       "source": {
-        "triangles": 204,
+        "triangles": 276,
         "bounds_m": [
           -0.800000011920929,
           -0.3499999940395355,
@@ -19,9 +19,9 @@
           0.3499999940395355,
           0.8999999761581421
         ],
-        "connected_solids": 17,
-        "minimum_solid_volume_m3": 8.750004053581506e-05,
-        "summed_signed_volume_m3": 0.07683895390558367,
+        "connected_solids": 11,
+        "minimum_solid_volume_m3": 0.000740160127558435,
+        "summed_signed_volume_m3": 0.09337409553296361,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -32,10 +32,13 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 58,
-          "3": 2,
-          "1": 96,
-          "14": 48
+          "15": 66,
+          "1": 56,
+          "12": 16,
+          "3": 62,
+          "14": 40,
+          "5": 32,
+          "2": 4
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -50,18 +53,18 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 204,
+        "triangles": 276,
         "bounds_m": [
-          -0.8000000715255737,
+          -0.800000011920929,
           -0.3500000536441803,
           0.0,
-          0.8000000715255737,
+          0.800000011920929,
           0.3500000536441803,
           0.8999999761581421
         ],
-        "connected_solids": 17,
-        "minimum_solid_volume_m3": 8.750004053581506e-05,
-        "summed_signed_volume_m3": 0.0768389540224971,
+        "connected_solids": 11,
+        "minimum_solid_volume_m3": 0.000740160127558435,
+        "summed_signed_volume_m3": 0.09337409582309983,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -72,10 +75,13 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 58,
-          "3": 2,
-          "1": 96,
-          "14": 48
+          "15": 66,
+          "1": 56,
+          "12": 16,
+          "3": 62,
+          "14": 40,
+          "5": 32,
+          "2": 4
         },
         "dirt_uv_planar_max_error": 2.9802322387695312e-08,
         "surface_rgba_matches_tile": true,
@@ -89,8 +95,8 @@
           0.8199999928474426
         ]
       },
-      "collision_boxes": 17,
-      "collision_max_bounds_error_m": 7.390975953480705e-08,
+      "collision_boxes": 9,
+      "collision_max_bounds_error_m": 8.296966552689966e-08,
       "source_unit_transform": true,
       "pivot_valid": true
     },
@@ -103,7 +109,7 @@
         2.0
       ],
       "source": {
-        "triangles": 288,
+        "triangles": 336,
         "bounds_m": [
           -0.699999988079071,
           -0.30000001192092896,
@@ -112,9 +118,9 @@
           0.30000001192092896,
           2.0
         ],
-        "connected_solids": 24,
-        "minimum_solid_volume_m3": 0.0013749990612268448,
-        "summed_signed_volume_m3": 0.1506000671070069,
+        "connected_solids": 20,
+        "minimum_solid_volume_m3": 7.526400440838188e-05,
+        "summed_signed_volume_m3": 0.18383378865655686,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -125,9 +131,12 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 184,
-          "3": 8,
-          "2": 96
+          "1": 152,
+          "3": 88,
+          "15": 64,
+          "5": 8,
+          "2": 16,
+          "12": 8
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -142,7 +151,7 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 288,
+        "triangles": 336,
         "bounds_m": [
           -0.699999988079071,
           -0.30000007152557373,
@@ -151,9 +160,9 @@
           0.30000007152557373,
           2.0
         ],
-        "connected_solids": 24,
-        "minimum_solid_volume_m3": 0.0013749990612268448,
-        "summed_signed_volume_m3": 0.15060006695365147,
+        "connected_solids": 20,
+        "minimum_solid_volume_m3": 7.526400440838188e-05,
+        "summed_signed_volume_m3": 0.18383378657176866,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -164,9 +173,12 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 184,
-          "3": 8,
-          "2": 96
+          "1": 152,
+          "3": 88,
+          "15": 64,
+          "5": 8,
+          "2": 16,
+          "12": 8
         },
         "dirt_uv_planar_max_error": 2.9802322387695312e-08,
         "surface_rgba_matches_tile": true,
@@ -180,7 +192,7 @@
           0.6399999856948853
         ]
       },
-      "collision_boxes": 24,
+      "collision_boxes": 8,
       "collision_max_bounds_error_m": 7.629394538355427e-08,
       "source_unit_transform": true,
       "pivot_valid": true
@@ -194,7 +206,7 @@
         0.8999999761581421
       ],
       "source": {
-        "triangles": 36,
+        "triangles": 108,
         "bounds_m": [
           -0.6000000238418579,
           -0.30000001192092896,
@@ -203,9 +215,9 @@
           0.30000001192092896,
           0.8999999761581421
         ],
-        "connected_solids": 3,
-        "minimum_solid_volume_m3": 0.03599996864795685,
-        "summed_signed_volume_m3": 0.6118919774889946,
+        "connected_solids": 1,
+        "minimum_solid_volume_m3": 0.6185168414164698,
+        "summed_signed_volume_m3": 0.6185168414164698,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -216,25 +228,28 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 12,
-          "0": 20,
+          "14": 6,
+          "1": 32,
+          "15": 16,
           "4": 2,
-          "3": 2
+          "5": 14,
+          "12": 16,
+          "3": 22
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
+          0.0,
           0.6800000071525574
         ],
         "roughness_range": [
           0.4300000071525574,
-          0.6399999856948853
+          0.8199999928474426
         ]
       },
       "fbx_reload": {
-        "triangles": 36,
+        "triangles": 108,
         "bounds_m": [
           -0.6000000238418579,
           -0.30000007152557373,
@@ -243,9 +258,9 @@
           0.30000007152557373,
           0.8999999761581421
         ],
-        "connected_solids": 3,
-        "minimum_solid_volume_m3": 0.03599996859828525,
-        "summed_signed_volume_m3": 0.6118919658069799,
+        "connected_solids": 1,
+        "minimum_solid_volume_m3": 0.6185169059861333,
+        "summed_signed_volume_m3": 0.6185169059861333,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -256,25 +271,28 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 12,
-          "0": 20,
+          "14": 6,
+          "1": 32,
+          "15": 16,
           "4": 2,
-          "3": 2
+          "5": 14,
+          "12": 16,
+          "3": 22
         },
         "dirt_uv_planar_max_error": 2.9802322387695312e-08,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
+          0.0,
           0.6800000071525574
         ],
         "roughness_range": [
           0.4300000071525574,
-          0.6399999856948853
+          0.8199999928474426
         ]
       },
-      "collision_boxes": 3,
-      "collision_max_bounds_error_m": 7.152557374157098e-08,
+      "collision_boxes": 1,
+      "collision_max_bounds_error_m": 7.224082948509292e-08,
       "source_unit_transform": true,
       "pivot_valid": true
     },
@@ -287,7 +305,7 @@
         0.8500000238418579
       ],
       "source": {
-        "triangles": 272,
+        "triangles": 404,
         "bounds_m": [
           -0.4000000059604645,
           -0.25,
@@ -296,9 +314,9 @@
           0.25,
           0.8500000238418579
         ],
-        "connected_solids": 16,
-        "minimum_solid_volume_m3": 4.0000002627493814e-05,
-        "summed_signed_volume_m3": 0.03401431004234231,
+        "connected_solids": 17,
+        "minimum_solid_volume_m3": 5.171398925085669e-05,
+        "summed_signed_volume_m3": 0.03128547208893906,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -309,11 +327,13 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 34,
-          "3": 4,
-          "0": 94,
-          "2": 28,
-          "14": 112
+          "1": 60,
+          "3": 108,
+          "15": 112,
+          "14": 64,
+          "12": 12,
+          "5": 20,
+          "2": 28
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -328,18 +348,18 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 272,
+        "triangles": 404,
         "bounds_m": [
           -0.40000003576278687,
           -0.2500000298023224,
           0.0,
           0.40000003576278687,
-          0.2500000298023224,
+          0.2499999701976776,
           0.8500000238418579
         ],
-        "connected_solids": 16,
-        "minimum_solid_volume_m3": 4.0000002627493814e-05,
-        "summed_signed_volume_m3": 0.03401430993454897,
+        "connected_solids": 17,
+        "minimum_solid_volume_m3": 5.1713989857186483e-05,
+        "summed_signed_volume_m3": 0.031285471045519146,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -350,11 +370,13 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 34,
-          "3": 4,
-          "0": 94,
-          "2": 28,
-          "14": 112
+          "1": 60,
+          "3": 108,
+          "15": 112,
+          "14": 64,
+          "12": 12,
+          "5": 20,
+          "2": 28
         },
         "dirt_uv_planar_max_error": 1.4901161193847656e-08,
         "surface_rgba_matches_tile": true,
@@ -368,8 +390,8 @@
           0.8199999928474426
         ]
       },
-      "collision_boxes": 16,
-      "collision_max_bounds_error_m": 4.887580873358388e-08,
+      "collision_boxes": 11,
+      "collision_max_bounds_error_m": 5.006790160244634e-08,
       "source_unit_transform": true,
       "pivot_valid": true
     },
@@ -382,7 +404,7 @@
         0.800000011920929
       ],
       "source": {
-        "triangles": 156,
+        "triangles": 416,
         "bounds_m": [
           -0.23999999463558197,
           -0.25999999046325684,
@@ -391,9 +413,9 @@
           0.25999999046325684,
           0.800000011920929
         ],
-        "connected_solids": 9,
-        "minimum_solid_volume_m3": 9.687506705328512e-05,
-        "summed_signed_volume_m3": 0.019801750093392908,
+        "connected_solids": 10,
+        "minimum_solid_volume_m3": 2.8963077208269777e-05,
+        "summed_signed_volume_m3": 0.02148113182989239,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -404,23 +426,26 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 100,
-          "2": 56
+          "15": 112,
+          "14": 112,
+          "3": 72,
+          "1": 38,
+          "2": 82
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
-          0.11999999731779099
+          0.0,
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
-          0.6399999856948853
+          0.4300000071525574,
+          0.8199999928474426
         ]
       },
       "fbx_reload": {
-        "triangles": 156,
+        "triangles": 416,
         "bounds_m": [
           -0.24000000953674316,
           -0.2600000202655792,
@@ -429,9 +454,9 @@
           0.2600000202655792,
           0.800000011920929
         ],
-        "connected_solids": 9,
-        "minimum_solid_volume_m3": 9.687506705328512e-05,
-        "summed_signed_volume_m3": 0.01980174952813732,
+        "connected_solids": 10,
+        "minimum_solid_volume_m3": 2.8963060355516497e-05,
+        "summed_signed_volume_m3": 0.02148113187144597,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -442,23 +467,26 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 100,
-          "2": 56
+          "15": 112,
+          "14": 112,
+          "3": 72,
+          "1": 38,
+          "2": 82
         },
         "dirt_uv_planar_max_error": 1.4901161193847656e-08,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
-          0.11999999731779099
+          0.0,
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
-          0.6399999856948853
+          0.4300000071525574,
+          0.8199999928474426
         ]
       },
-      "collision_boxes": 16,
-      "collision_max_bounds_error_m": 4.0531158429502057e-08,
+      "collision_boxes": 6,
+      "collision_max_bounds_error_m": 4.6014785759496135e-08,
       "source_unit_transform": true,
       "pivot_valid": true
     },
@@ -471,7 +499,7 @@
         0.800000011920929
       ],
       "source": {
-        "triangles": 24,
+        "triangles": 116,
         "bounds_m": [
           -0.30000001192092896,
           -0.20000000298023224,
@@ -480,9 +508,9 @@
           0.0,
           0.800000011920929
         ],
-        "connected_solids": 2,
-        "minimum_solid_volume_m3": 0.008663997985422611,
-        "summed_signed_volume_m3": 0.09506400767713785,
+        "connected_solids": 1,
+        "minimum_solid_volume_m3": 0.09407361460069787,
+        "summed_signed_volume_m3": 0.09407361460069787,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -493,34 +521,39 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 22,
-          "5": 2
+          "1": 24,
+          "15": 18,
+          "5": 22,
+          "14": 16,
+          "12": 16,
+          "3": 16,
+          "7": 4
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
-          0.11999999731779099
+          0.0,
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
-          0.6399999856948853
+          0.4300000071525574,
+          0.8199999928474426
         ]
       },
       "fbx_reload": {
-        "triangles": 24,
+        "triangles": 116,
         "bounds_m": [
           -0.30000004172325134,
           -0.20000003278255463,
           0.0,
           0.30000001192092896,
-          2.622683403785686e-08,
+          2.4303531631630904e-08,
           0.800000011920929
         ],
-        "connected_solids": 2,
-        "minimum_solid_volume_m3": 0.008663998097926395,
-        "summed_signed_volume_m3": 0.09506400310484381,
+        "connected_solids": 1,
+        "minimum_solid_volume_m3": 0.09407361571376528,
+        "summed_signed_volume_m3": 0.09407361571376528,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -531,22 +564,27 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 22,
-          "5": 2
+          "1": 24,
+          "15": 18,
+          "5": 22,
+          "14": 16,
+          "12": 16,
+          "3": 16,
+          "7": 4
         },
         "dirt_uv_planar_max_error": 1.4901161193847656e-08,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
-          0.11999999731779099,
-          0.11999999731779099
+          0.0,
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
-          0.6399999856948853
+          0.4300000071525574,
+          0.8199999928474426
         ]
       },
-      "collision_boxes": 2,
+      "collision_boxes": 1,
       "collision_max_bounds_error_m": 4.172325135387567e-08,
       "source_unit_transform": true,
       "pivot_valid": true
@@ -560,7 +598,7 @@
         1.5
       ],
       "source": {
-        "triangles": 144,
+        "triangles": 340,
         "bounds_m": [
           -0.6000000238418579,
           -0.4000000059604645,
@@ -569,9 +607,9 @@
           0.4000000059604645,
           1.5
         ],
-        "connected_solids": 12,
-        "minimum_solid_volume_m3": 0.00023850000191790363,
-        "summed_signed_volume_m3": 1.1072664495926197,
+        "connected_solids": 10,
+        "minimum_solid_volume_m3": 3.628788181231357e-05,
+        "summed_signed_volume_m3": 1.120916731058116,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -582,206 +620,16 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "1": 60,
-          "0": 42,
-          "2": 10,
-          "3": 2,
-          "7": 4,
-          "15": 24,
-          "6": 2
-        },
-        "dirt_uv_planar_max_error": 0.0,
-        "surface_rgba_matches_tile": true,
-        "surface_domain": "CORNER",
-        "metallic_range": [
-          0.11999999731779099,
-          0.6800000071525574
-        ],
-        "roughness_range": [
-          0.4300000071525574,
-          0.6399999856948853
-        ]
-      },
-      "fbx_reload": {
-        "triangles": 144,
-        "bounds_m": [
-          -0.6000000834465027,
-          -0.40000006556510925,
-          0.0,
-          0.6000000834465027,
-          0.40000006556510925,
-          1.5
-        ],
-        "connected_solids": 12,
-        "minimum_solid_volume_m3": 0.0002385000061551068,
-        "summed_signed_volume_m3": 1.1072664501123095,
-        "manifold": true,
-        "degenerate_triangles": 0,
-        "finite_normals": true,
-        "bounds_error_m": 5.960464477539063e-08,
-        "material_slots": 1,
-        "uv_channels": 2,
-        "zero_area_atlas_uv_triangles": 0,
-        "surface_attribute": "SurfaceParams",
-        "atlas_uv_range_and_gutter_valid": true,
-        "atlas_tile_triangle_counts": {
-          "1": 60,
-          "0": 42,
-          "2": 10,
-          "3": 2,
-          "7": 4,
-          "15": 24,
-          "6": 2
-        },
-        "dirt_uv_planar_max_error": 2.9802322387695312e-08,
-        "surface_rgba_matches_tile": true,
-        "surface_domain": "CORNER",
-        "metallic_range": [
-          0.11999999731779099,
-          0.6800000071525574
-        ],
-        "roughness_range": [
-          0.4300000071525574,
-          0.6399999856948853
-        ]
-      },
-      "collision_boxes": 13,
-      "collision_max_bounds_error_m": 1.1444091807533141e-07,
-      "source_unit_transform": true,
-      "pivot_valid": true
-    },
-    {
-      "name": "SM_LSP_Sink",
-      "key": "Sink",
-      "dimensions_m": [
-        1.600000023841858,
-        0.699999988079071,
-        1.2000000476837158
-      ],
-      "source": {
-        "triangles": 272,
-        "bounds_m": [
-          -0.800000011920929,
-          -0.3499999940395355,
-          0.0,
-          0.800000011920929,
-          0.3499999940395355,
-          1.2000000476837158
-        ],
-        "connected_solids": 20,
-        "minimum_solid_volume_m3": 8.145874054813854e-05,
-        "summed_signed_volume_m3": 0.7020699226146311,
-        "manifold": true,
-        "degenerate_triangles": 0,
-        "finite_normals": true,
-        "bounds_error_m": 0.0,
-        "material_slots": 1,
-        "uv_channels": 2,
-        "zero_area_atlas_uv_triangles": 0,
-        "surface_attribute": "SurfaceParams",
-        "atlas_uv_range_and_gutter_valid": true,
-        "atlas_tile_triangle_counts": {
-          "1": 12,
-          "0": 56,
+          "1": 92,
+          "15": 78,
+          "5": 58,
+          "12": 10,
           "4": 4,
-          "3": 132,
-          "15": 12,
-          "2": 56
-        },
-        "dirt_uv_planar_max_error": 0.0,
-        "surface_rgba_matches_tile": true,
-        "surface_domain": "CORNER",
-        "metallic_range": [
-          0.11999999731779099,
-          0.6800000071525574
-        ],
-        "roughness_range": [
-          0.4300000071525574,
-          0.6399999856948853
-        ]
-      },
-      "fbx_reload": {
-        "triangles": 272,
-        "bounds_m": [
-          -0.8000000715255737,
-          -0.3500000536441803,
-          0.0,
-          0.8000000715255737,
-          0.3500000536441803,
-          1.2000000476837158
-        ],
-        "connected_solids": 20,
-        "minimum_solid_volume_m3": 8.145870917057133e-05,
-        "summed_signed_volume_m3": 0.7020699298417996,
-        "manifold": true,
-        "degenerate_triangles": 0,
-        "finite_normals": true,
-        "bounds_error_m": 5.960464477539063e-08,
-        "material_slots": 1,
-        "uv_channels": 2,
-        "zero_area_atlas_uv_triangles": 0,
-        "surface_attribute": "SurfaceParams",
-        "atlas_uv_range_and_gutter_valid": true,
-        "atlas_tile_triangle_counts": {
-          "1": 12,
-          "0": 56,
-          "4": 4,
-          "3": 132,
-          "15": 12,
-          "2": 56
-        },
-        "dirt_uv_planar_max_error": 2.9802322387695312e-08,
-        "surface_rgba_matches_tile": true,
-        "surface_domain": "CORNER",
-        "metallic_range": [
-          0.11999999731779099,
-          0.6800000071525574
-        ],
-        "roughness_range": [
-          0.4300000071525574,
-          0.6399999856948853
-        ]
-      },
-      "collision_boxes": 18,
-      "collision_max_bounds_error_m": 8.583068855649856e-08,
-      "source_unit_transform": true,
-      "pivot_valid": true
-    },
-    {
-      "name": "SM_LSP_SampleTray",
-      "key": "SampleTray",
-      "dimensions_m": [
-        0.44999998807907104,
-        0.30000001192092896,
-        0.21899999678134918
-      ],
-      "source": {
-        "triangles": 564,
-        "bounds_m": [
-          -0.22499999403953552,
-          -0.15000000596046448,
-          0.0,
-          0.22499999403953552,
-          0.15000000596046448,
-          0.21899999678134918
-        ],
-        "connected_solids": 23,
-        "minimum_solid_volume_m3": 1.6576171816495844e-05,
-        "summed_signed_volume_m3": 0.0058504688663182005,
-        "manifold": true,
-        "degenerate_triangles": 0,
-        "finite_normals": true,
-        "bounds_error_m": 0.0,
-        "material_slots": 1,
-        "uv_channels": 2,
-        "zero_area_atlas_uv_triangles": 0,
-        "surface_attribute": "SurfaceParams",
-        "atlas_uv_range_and_gutter_valid": true,
-        "atlas_tile_triangle_counts": {
-          "3": 60,
-          "0": 312,
-          "13": 24,
-          "2": 168
+          "2": 22,
+          "3": 58,
+          "14": 6,
+          "7": 10,
+          "6": 2
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -796,7 +644,207 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 564,
+        "triangles": 340,
+        "bounds_m": [
+          -0.6000000834465027,
+          -0.40000006556510925,
+          0.0,
+          0.6000000834465027,
+          0.40000006556510925,
+          1.5
+        ],
+        "connected_solids": 10,
+        "minimum_solid_volume_m3": 3.628787365426063e-05,
+        "summed_signed_volume_m3": 1.1209167824511859,
+        "manifold": true,
+        "degenerate_triangles": 0,
+        "finite_normals": true,
+        "bounds_error_m": 5.960464477539063e-08,
+        "material_slots": 1,
+        "uv_channels": 2,
+        "zero_area_atlas_uv_triangles": 0,
+        "surface_attribute": "SurfaceParams",
+        "atlas_uv_range_and_gutter_valid": true,
+        "atlas_tile_triangle_counts": {
+          "1": 92,
+          "15": 78,
+          "5": 58,
+          "12": 10,
+          "4": 4,
+          "2": 22,
+          "3": 58,
+          "14": 6,
+          "7": 10,
+          "6": 2
+        },
+        "dirt_uv_planar_max_error": 2.9802322387695312e-08,
+        "surface_rgba_matches_tile": true,
+        "surface_domain": "CORNER",
+        "metallic_range": [
+          0.0,
+          0.6800000071525574
+        ],
+        "roughness_range": [
+          0.4300000071525574,
+          0.8199999928474426
+        ]
+      },
+      "collision_boxes": 7,
+      "collision_max_bounds_error_m": 8.010864260832307e-08,
+      "source_unit_transform": true,
+      "pivot_valid": true
+    },
+    {
+      "name": "SM_LSP_Sink",
+      "key": "Sink",
+      "dimensions_m": [
+        1.600000023841858,
+        0.699999988079071,
+        1.2000000476837158
+      ],
+      "source": {
+        "triangles": 460,
+        "bounds_m": [
+          -0.800000011920929,
+          -0.3499999940395355,
+          0.0,
+          0.800000011920929,
+          0.3499999940395355,
+          1.2000000476837158
+        ],
+        "connected_solids": 6,
+        "minimum_solid_volume_m3": 0.0001341458505805804,
+        "summed_signed_volume_m3": 0.8850621809797105,
+        "manifold": true,
+        "degenerate_triangles": 0,
+        "finite_normals": true,
+        "bounds_error_m": 0.0,
+        "material_slots": 1,
+        "uv_channels": 2,
+        "zero_area_atlas_uv_triangles": 0,
+        "surface_attribute": "SurfaceParams",
+        "atlas_uv_range_and_gutter_valid": true,
+        "atlas_tile_triangle_counts": {
+          "1": 76,
+          "15": 88,
+          "4": 2,
+          "5": 14,
+          "12": 18,
+          "3": 218,
+          "2": 44
+        },
+        "dirt_uv_planar_max_error": 0.0,
+        "surface_rgba_matches_tile": true,
+        "surface_domain": "CORNER",
+        "metallic_range": [
+          0.11999999731779099,
+          0.6800000071525574
+        ],
+        "roughness_range": [
+          0.4300000071525574,
+          0.6399999856948853
+        ]
+      },
+      "fbx_reload": {
+        "triangles": 460,
+        "bounds_m": [
+          -0.800000011920929,
+          -0.3500000536441803,
+          0.0,
+          0.800000011920929,
+          0.3500000536441803,
+          1.2000000476837158
+        ],
+        "connected_solids": 6,
+        "minimum_solid_volume_m3": 0.00013414581913669585,
+        "summed_signed_volume_m3": 0.8850621150019705,
+        "manifold": true,
+        "degenerate_triangles": 0,
+        "finite_normals": true,
+        "bounds_error_m": 5.960464477539063e-08,
+        "material_slots": 1,
+        "uv_channels": 2,
+        "zero_area_atlas_uv_triangles": 0,
+        "surface_attribute": "SurfaceParams",
+        "atlas_uv_range_and_gutter_valid": true,
+        "atlas_tile_triangle_counts": {
+          "1": 76,
+          "15": 88,
+          "4": 2,
+          "5": 14,
+          "12": 18,
+          "3": 218,
+          "2": 44
+        },
+        "dirt_uv_planar_max_error": 2.9802322387695312e-08,
+        "surface_rgba_matches_tile": true,
+        "surface_domain": "CORNER",
+        "metallic_range": [
+          0.11999999731779099,
+          0.6800000071525574
+        ],
+        "roughness_range": [
+          0.4300000071525574,
+          0.6399999856948853
+        ]
+      },
+      "collision_boxes": 8,
+      "collision_max_bounds_error_m": 9.632110598012389e-08,
+      "source_unit_transform": true,
+      "pivot_valid": true
+    },
+    {
+      "name": "SM_LSP_SampleTray",
+      "key": "SampleTray",
+      "dimensions_m": [
+        0.44999998807907104,
+        0.30000001192092896,
+        0.21899999678134918
+      ],
+      "source": {
+        "triangles": 612,
+        "bounds_m": [
+          -0.22499999403953552,
+          -0.15000000596046448,
+          0.0,
+          0.22499999403953552,
+          0.15000000596046448,
+          0.21899999678134918
+        ],
+        "connected_solids": 7,
+        "minimum_solid_volume_m3": 0.00035917194461868946,
+        "summed_signed_volume_m3": 0.006272551965183948,
+        "manifold": true,
+        "degenerate_triangles": 0,
+        "finite_normals": true,
+        "bounds_error_m": 0.0,
+        "material_slots": 1,
+        "uv_channels": 2,
+        "zero_area_atlas_uv_triangles": 0,
+        "surface_attribute": "SurfaceParams",
+        "atlas_uv_range_and_gutter_valid": true,
+        "atlas_tile_triangle_counts": {
+          "1": 102,
+          "3": 134,
+          "15": 52,
+          "5": 168,
+          "13": 24,
+          "2": 132
+        },
+        "dirt_uv_planar_max_error": 0.0,
+        "surface_rgba_matches_tile": true,
+        "surface_domain": "CORNER",
+        "metallic_range": [
+          0.0,
+          0.6800000071525574
+        ],
+        "roughness_range": [
+          0.4300000071525574,
+          0.8199999928474426
+        ]
+      },
+      "fbx_reload": {
+        "triangles": 612,
         "bounds_m": [
           -0.22500000894069672,
           -0.15000002086162567,
@@ -805,9 +853,9 @@
           0.15000002086162567,
           0.21899999678134918
         ],
-        "connected_solids": 23,
-        "minimum_solid_volume_m3": 1.657617177860023e-05,
-        "summed_signed_volume_m3": 0.0058504688337078,
+        "connected_solids": 7,
+        "minimum_solid_volume_m3": 0.0003591719374185231,
+        "summed_signed_volume_m3": 0.006272551810914134,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -818,10 +866,12 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "3": 60,
-          "0": 312,
+          "1": 102,
+          "3": 134,
+          "15": 52,
+          "5": 168,
           "13": 24,
-          "2": 168
+          "2": 132
         },
         "dirt_uv_planar_max_error": 7.450580596923828e-09,
         "surface_rgba_matches_tile": true,
@@ -835,7 +885,7 @@
           0.8199999928474426
         ]
       },
-      "collision_boxes": 7,
+      "collision_boxes": 3,
       "collision_max_bounds_error_m": 2.0861625676937834e-08,
       "source_unit_transform": true,
       "pivot_valid": true
@@ -849,7 +899,7 @@
         0.15000000596046448
       ],
       "source": {
-        "triangles": 240,
+        "triangles": 296,
         "bounds_m": [
           -0.6000000238418579,
           -0.5,
@@ -858,9 +908,9 @@
           0.5,
           0.15000000596046448
         ],
-        "connected_solids": 20,
-        "minimum_solid_volume_m3": 0.0018000000854954123,
-        "summed_signed_volume_m3": 0.06575001504582664,
+        "connected_solids": 22,
+        "minimum_solid_volume_m3": 0.001661967971206953,
+        "summed_signed_volume_m3": 0.06922103446504481,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -871,7 +921,7 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "8": 240
+          "8": 296
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -886,7 +936,7 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 240,
+        "triangles": 296,
         "bounds_m": [
           -0.6000000834465027,
           -0.5000000596046448,
@@ -895,9 +945,9 @@
           0.5000000596046448,
           0.15000000596046448
         ],
-        "connected_solids": 20,
-        "minimum_solid_volume_m3": 0.0018000000750956558,
-        "summed_signed_volume_m3": 0.06575001589736532,
+        "connected_solids": 22,
+        "minimum_solid_volume_m3": 0.0016619678159132587,
+        "summed_signed_volume_m3": 0.06922103503313183,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -908,7 +958,7 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "8": 240
+          "8": 296
         },
         "dirt_uv_planar_max_error": 2.9802322387695312e-08,
         "surface_rgba_matches_tile": true,
@@ -922,8 +972,8 @@
           0.8199999928474426
         ]
       },
-      "collision_boxes": 20,
-      "collision_max_bounds_error_m": 9.536743161842054e-08,
+      "collision_boxes": 13,
+      "collision_max_bounds_error_m": 8.344650270775134e-08,
       "source_unit_transform": true,
       "pivot_valid": true
     },
@@ -936,7 +986,7 @@
         0.4000000059604645
       ],
       "source": {
-        "triangles": 132,
+        "triangles": 260,
         "bounds_m": [
           -0.30000001192092896,
           -0.20000000298023224,
@@ -946,8 +996,8 @@
           0.4000000059604645
         ],
         "connected_solids": 11,
-        "minimum_solid_volume_m3": 0.0002145000495753872,
-        "summed_signed_volume_m3": 0.08961679610850601,
+        "minimum_solid_volume_m3": 7.086360831938994e-05,
+        "summed_signed_volume_m3": 0.08671224313199904,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -958,26 +1008,28 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 10,
-          "11": 2,
-          "1": 106,
-          "12": 2,
-          "2": 12
+          "1": 138,
+          "15": 40,
+          "11": 16,
+          "5": 36,
+          "3": 16,
+          "12": 6,
+          "4": 8
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
           0.11999999731779099,
-          0.11999999731779099
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
+          0.4300000071525574,
           0.6399999856948853
         ]
       },
       "fbx_reload": {
-        "triangles": 132,
+        "triangles": 260,
         "bounds_m": [
           -0.30000004172325134,
           -0.20000003278255463,
@@ -987,8 +1039,8 @@
           0.4000000059604645
         ],
         "connected_solids": 11,
-        "minimum_solid_volume_m3": 0.00021450004264869017,
-        "summed_signed_volume_m3": 0.08961679639247833,
+        "minimum_solid_volume_m3": 7.086360831938994e-05,
+        "summed_signed_volume_m3": 0.0867122433329073,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -999,21 +1051,23 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "0": 10,
-          "11": 2,
-          "1": 106,
-          "12": 2,
-          "2": 12
+          "1": 138,
+          "15": 40,
+          "11": 16,
+          "5": 36,
+          "3": 16,
+          "12": 6,
+          "4": 8
         },
         "dirt_uv_planar_max_error": 1.4901161193847656e-08,
         "surface_rgba_matches_tile": true,
         "surface_domain": "CORNER",
         "metallic_range": [
           0.11999999731779099,
-          0.11999999731779099
+          0.6800000071525574
         ],
         "roughness_range": [
-          0.6399999856948853,
+          0.4300000071525574,
           0.6399999856948853
         ]
       },
@@ -1031,7 +1085,7 @@
         0.699999988079071
       ],
       "source": {
-        "triangles": 36,
+        "triangles": 132,
         "bounds_m": [
           -0.5,
           -0.3499999940395355,
@@ -1041,8 +1095,8 @@
           0.699999988079071
         ],
         "connected_solids": 3,
-        "minimum_solid_volume_m3": 0.046299003064632416,
-        "summed_signed_volume_m3": 0.3041189995904764,
+        "minimum_solid_volume_m3": 0.03399040818082237,
+        "summed_signed_volume_m3": 0.28522830151117284,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -1053,8 +1107,8 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "9": 30,
-          "10": 6
+          "9": 124,
+          "10": 8
         },
         "dirt_uv_planar_max_error": 0.0,
         "surface_rgba_matches_tile": true,
@@ -1069,18 +1123,18 @@
         ]
       },
       "fbx_reload": {
-        "triangles": 36,
+        "triangles": 132,
         "bounds_m": [
           -0.5000000596046448,
-          -0.3500000238418579,
+          -0.3499999940395355,
           0.0,
           0.5000000596046448,
           0.3499999940395355,
           0.699999988079071
         ],
         "connected_solids": 3,
-        "minimum_solid_volume_m3": 0.04629900052373643,
-        "summed_signed_volume_m3": 0.3041189983430041,
+        "minimum_solid_volume_m3": 0.03399040705490051,
+        "summed_signed_volume_m3": 0.2852283295370207,
         "manifold": true,
         "degenerate_triangles": 0,
         "finite_normals": true,
@@ -1091,8 +1145,8 @@
         "surface_attribute": "SurfaceParams",
         "atlas_uv_range_and_gutter_valid": true,
         "atlas_tile_triangle_counts": {
-          "9": 30,
-          "10": 6
+          "9": 124,
+          "10": 8
         },
         "dirt_uv_planar_max_error": 2.9802322387695312e-08,
         "surface_rgba_matches_tile": true,
@@ -1114,6 +1168,6 @@
   ],
   "failures": [],
   "validation": "fresh .blend load and independent FBX reload; no source writes",
-  "total_unique_asset_triangles": 2368,
-  "total_collision_boxes": 140
+  "total_unique_asset_triangles": 3756,
+  "total_collision_boxes": 71
 }

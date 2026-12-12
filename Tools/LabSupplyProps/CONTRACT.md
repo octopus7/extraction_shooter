@@ -1,11 +1,30 @@
 # LabSupplyProps authoring contract
 
-Meters, +X north, +Y east, +Z up. Source mesh centered in XY, bottom Z=0; fronts face -Y. Wall control enclosure pivot at rear bottom center (Y=0; body extends negative Y). No object scale. Workbench and sink deck top Z=.90; their footprint 1.60 x .70. Ceiling, beam and building support assets excluded.
+## Units and placement
 
-ImageGen concept: `TunaSweeper/SourceArt/Environment/LabSupplyProps/References/ImageGen_Concept12.png`. Inspect before modeling. Shapes match this reference, simplify tiny details into atlas.
+Use meters in Blender and centimeters in Unreal. The project uses +X north, +Y east, +Z up and fronts facing -Y. Center each mesh in XY with its bottom at Z=0. The control box uses a rear-bottom pivot at Y=0 with its body extending toward -Y. Keep the source transform at identity. The FBX exporter compensates for the coordinate conversion, including winding and the reading direction of printed panels.
 
-Single shared opaque material M_LSP_Surface. UV0 uses 4x4 atlas, tile numbers row-major FROM TOP LEFT: 0 pale painted steel, 1 graphite frame, 2 muted teal, 3 stainless top; 4 cabinet drawer/door front, 5 control gauges, 6 analyzer screen/keypad, 7 vent grille graphics; 8 wood plank, 9 plain cardboard, 10 cardboard shipping face, 11 crate front latches; 12 crate lid, 13 bottle label, 14 rubber, 15 dark basin. Per-tile UV interior .025.. .975; panel graphics on the front only, plain tiles on sides. UV1 DirtUV is planar meters/2. Existing ImageGen T_MI_DirtMask supplies additional dust. Vertex SurfaceParams R metallic / G roughness. No extra texture or per-agent material assets.
+Match the silhouettes in `TunaSweeper/SourceArt/Environment/LabSupplyProps/References/ImageGen_Concept12.png`. Preserve the asset paths and the envelopes in [README.md](README.md).
 
-Each agent owns ONLY its `Tools/LabSupplyProps/parts/<group>.py`. Provide `assets()` returning list of dicts with `key`, `label`, `dimensions` (expected XYZ meters), `parts`, `collision` list of [lo,hi] meters and `notes`. A part is {type:'box',lo:[x,y,z],hi:[x,y,z],tile:int,face_tiles:{'front':tile,'top':tile}}; front=-Y, back=+Y,left=-X,right=+X,bottom=-Z. Or {type:'cylinder',center:[x,y,z],radius:r,depth:d,axis:'X'/'Y'/'Z',sides:8,tile:int}. Or {type:'prism',polygon:[[a,b],...],depth:[lo,hi],plane:'XY'/'XZ'/'YZ',tile:int,face_tiles:{...}} (polygon CCW, solid extrusion). Shared builder closes/recalculates normals, maps UV by dominant face normal, triangulates, joins parts, writes one FBX and simple collision boxes. Keep disconnected solid pieces valid and avoid unnecessary buried geometry. Geometry modules are importable plain Python and must not execute Blender ops or write shared files. Primary owns common builder, all materials, imports, scenes, reports and commits. Agents may run their own static dimensional audit, no git edits/commits. Final Blender and FBX validation by primary.
+## Geometry
 
-Compatibility: rack 1.40x.60x2.00, inner usable >=1.28x.48; tier tops .12,.72,1.32,1.92. Supply crate .60x.40x.40 fits shelf. Box bundle 1.00x.70x.70 fits pallet 1.20x1.00x.15. Tray .45x.30 fits all work surfaces. Reserve actual gaps for sink basin, analyzer intake, rack, pallet forks. Collision boxes must preserve these visible gaps; no single hull across open furniture.
+Each group in `parts/` exports `assets()`. The shared helpers in `_profiles.py` accept millimeters. They return vertices in meters, polygon index tuples and one finish per face. Loft matching sections for pressed panels, lips and wells. Use mitred sweeps for bent tubing. Keep each solid closed. The Blender build sets outward normals, projects UVs, writes corner colors and triangulates each mesh.
+
+The asset records contain `key`, `label`, `dimensions`, `parts`, `collision` and `notes`. Collision entries are axis-aligned lower and upper corners in meters. Export each box as a numbered UCX mesh. Preserve the gaps below the workbench, between shelves and cart trays, under the pallet deck, inside the sink and in the analyzer.
+
+## Surface
+
+All meshes use one slot for the opaque `M_LSP_Surface`. UV0 selects tiles on the 4×4 atlas with a local gutter of 0.025 at each edge. A finish is a tile number or a tuple of tile, local UV bounds and optional quarter turns. Subregions isolate the warning triangle, vents, painted metal and handles.
+
+| Row from top | Left | Center left | Center right | Right |
+|---|---|---|---|---|
+| 1 | 0 painted steel | 1 graphite frame | 2 teal | 3 steel |
+| 2 | 4 doors | 5 gauges | 6 display | 7 grille |
+| 3 | 8 wood | 9 cardboard | 10 shipping print | 11 latches |
+| 4 | 12 lid | 13 label | 14 rubber | 15 basin |
+
+UV1 (`DirtUV`) is planar position in meters divided by two. UE generates lightmap UV2. The active `SurfaceParams` corner attribute carries metallic in red and roughness in green. Reuse the shared `T_MI_DirtMask` and `T_LSP_Atlas`.
+
+## Fit
+
+The workbench and sink are 1.60 × 0.70 m with decks at 0.90 m. The cart decks are at 0.175 and 0.735 m. The sample tray is 0.45 × 0.30 m. The 1.40 × 0.60 × 2.00 m rack has four shelves at 0.12, 0.72, 1.32 and 1.92 m. Its posts leave 1.298 × 0.498 m for two 0.60 × 0.40 × 0.40 m cases. The 1.00 × 0.70 × 0.70 m carton bundle fits the 1.20 × 1.00 m pallet at 0.15 m.

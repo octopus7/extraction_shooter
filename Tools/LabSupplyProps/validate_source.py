@@ -182,6 +182,7 @@ def undo_fbx_compensation(obj):
 
 def run():
     manifest = json.loads((OUT / 'model_manifest.json').read_text(encoding='utf-8'))
+    sys.path.insert(0, str(ROOT / 'Tools/LabSupplyProps/parts'))
     metadata = {}
     for path in sorted((ROOT / 'Tools/LabSupplyProps/parts').glob('*.py')):
         if path.name.startswith('_'):

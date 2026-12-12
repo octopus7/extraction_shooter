@@ -1,138 +1,111 @@
-"""Five low-poly furniture definitions in meters; origin ground center, front -Y.
-
-Reference: ImageGen_Concept12.png, items 01--05. Cabinet detail is atlas-only.
-No Blender operations or filesystem side effects occur in this module.
-"""
-
-
-def _box(lo, hi, tile, **faces):
-    part = {"type": "box", "lo": list(lo), "hi": list(hi), "tile": tile}
-    if faces:
-        part["face_tiles"] = faces
-    return part
+"""Utility furniture. All section and frame dimensions are in mm."""
+from _profiles import (
+    FRAME, TEAL, STEEL, DOORS, RUBBER, BASIN, ENAMEL, SCUFF,
+    rect, ring, rim, loft, prism, slab, sweep, pan, circle, hull, asset,
+)
 
 
-def _asset(key, label, dimensions, parts, notes, collision=None):
-    if collision is None:
-        collision = [[part["lo"], part["hi"]] for part in parts
-                     if part["type"] == "box"]
-    return {"key": key, "label": label, "dimensions": list(dimensions),
-            "parts": parts, "collision": collision, "notes": notes}
+def bench():
+    # Slipped steel cover with a dark return and a polished upper fold.
+    parts = [loft([rim(-794,-344,794,344,838,13), rim(-800,-350,800,350,844,16),
+                   rim(-800,-350,800,350,892,16), rim(-793,-343,793,343,900,12)],
+                  [FRAME,SCUFF,STEEL],BASIN,STEEL)]
+    boxes = [hull(-800,-350,838,800,350,900)]
+    for x in (-728,728):
+        for y in (-283,283):
+            # The boot, tube and top socket share one continuous extrusion.
+            rings = [rim(x-w,y-w,x+w,y+w,z) for z,w in
+                     [(0,32),(53,32),(742,26),(755,31),(838,31)]]
+            parts.append(loft(rings,[RUBBER,ENAMEL,BASIN,STEEL]))
+            boxes.append(hull(x-29,y-29,0,x+29,y+29,838))
+        parts.append(slab(x-16,-257,174,x+16,257,219,FRAME,top=BASIN))
+        boxes.append(hull(x-16,-257,174,x+16,257,219))
+    for y in (-283,283):
+        parts.append(slab(-697,y-16,762,697,y+16,838,BASIN,front=FRAME))
+        parts.append(slab(-702,y-17,174,702,y+17,219,FRAME,front=TEAL,top=BASIN))
+        boxes.append(hull(-702,y-17,174,702,y+17,219))
+    return asset('Workbench','Steel bench',(1600,700,900),parts,boxes,
+                 'Clear 900 mm worktop. Lower rails leave an open footwell.')
 
 
-def _workbench():
-    parts = [_box((-.8, -.35, .85), (.8, .35, .9), 0, top=3)]
-    # Continuous open underside. Narrow apron and low stretchers support the top.
-    for y in (-.315, .285):
-        parts.append(_box((-.755, y, .79), (.755, y + .03, .85), 1))
-        parts.append(_box((-.755, y, .145), (.755, y + .03, .18), 1))
-    for x in (-.755, .715):
-        parts.append(_box((x, -.285, .79), (x + .04, .285, .85), 1))
-        parts.append(_box((x, -.285, .145), (x + .04, .285, .18), 1))
-    for x in (-.755, .705):
-        for y in (-.315, .265):
-            parts.append(_box((x, y, .035), (x + .05, y + .05, .79), 0))
-            parts.append(_box((x, y, 0), (x + .05, y + .05, .035), 14))
-    return _asset("Workbench", "Empty metal workbench", (1.6, .7, .9), parts,
-                  "Deck Z=.90; usable 1.60 x .70 m. Empty underframe with real "
-                  "leg and stretcher gaps. Shares footprint and deck height with sink.")
+def rack():
+    parts, boxes = [], []
+    for x in (-672,672):
+        for y in (-272,272):
+            parts.append(slab(x-28,y-28,0,x+28,y+28,24,FRAME,top=STEEL))
+            section = [(-23,-23),(23,-23),(23,-14),(-14,-14),(-14,23),(-23,23)]
+            parts.append(prism([(x-a*(1 if x>0 else -1), y-b*(1 if y>0 else -1))
+                                for a,b in section],24,2000,BASIN,
+                               edges={0:STEEL,5:FRAME,2:ENAMEL,3:STEEL},end=STEEL))
+            boxes.append(hull(x-24,y-24,0,x+24,y+24,2000))
+    for z in (120,720,1320,1920):
+        # Thin folded leading edges around a single rectangular load surface.
+        parts.append(loft([rim(-649,-295,649,295,z-55),rim(-649,-295,649,295,z-13),
+                           rim(-649,-290,649,290,z-6),rim(-649,-290,649,290,z)],
+                          [{'*':FRAME,0:TEAL,2:TEAL},BASIN,STEEL],FRAME,SCUFF))
+        for x in (-672,672):
+            parts.append(slab(x-22,-249,z-55,x+22,249,z,FRAME,top=STEEL))
+        boxes.append(hull(-694,-295,z-55,694,295,z))
+    return asset('Shelf','Four-tier angle rack',(1400,600,2000),parts,boxes,
+                 'Open on both sides. 1298 mm between posts. Levels at 120, 720, 1320 and 1920 mm.')
 
 
-def _shelf():
-    parts = []
-    for x in (-.7, .65):
-        for y in (-.3, .25):
-            parts.append(_box((x, y, 0), (x + .05, y + .05, 2), 1))
-    # No back wall, diagonal brace, contents or concealed inner construction.
-    for top in (.12, .72, 1.32, 1.92):
-        parts.append(_box((-.65, -.25, top - .035), (.65, .25, top), 1, top=3))
-        # Front and back teal-edged rails terminate against the corner uprights.
-        for y in (-.3, .25):
-            parts.append(_box((-.65, y, top - .055), (.65, y + .05, top), 2))
-        for x in (-.7, .65):
-            parts.append(_box((x, -.25, top - .055), (x + .05, .25, top), 1))
-    return _asset("Shelf", "Empty steel shelving rack", (1.4, .6, 2), parts,
-                  "Tier tops .12/.72/1.32/1.92 m; inner bay 1.30 x .50 m, "
-                  "vertical clear .545 m. Two .60 x .40 x .40 m crates fit "
-                  "side by side per tier. Place against room perimeter for camera clearance.")
+def cabinet():
+    sections = [rim(-w,-d,w,d,z,cut) for z,w,d,cut in (
+        (0,571,277,10), (79,571,277,10), (96,590,293,15),
+        (827,590,293,15), (839,600,300,19), (889,600,300,19), (900,591,291,13))]
+    body = loft(sections,[FRAME,BASIN,{'*':ENAMEL,0:DOORS},FRAME,SCUFF,STEEL],RUBBER,STEEL)
+    return asset('Cabinet','Drawer and door cabinet',(1200,600,900),[body],
+                 [hull(-590,-293,0,590,293,900)],
+                 'Recessed kick plate, folded lid. All drawer and door lines are in the enamel atlas.')
 
 
-def _cabinet():
-    # Door outlines, drawer breaks, handles and hinges exist only in tile 4.
-    parts = [_box((-.57, -.27, 0), (.57, .27, .085), 1),
-             _box((-.59, -.29, .085), (.59, .29, .85), 0, front=4),
-             _box((-.6, -.3, .85), (.6, .3, .9), 0, top=3)]
-    return _asset("Cabinet", "Low storage cabinet", (1.2, .6, .9), parts,
-                  "Sealed decorative cabinet; all drawer, door and handle detail "
-                  "comes from front tile 4. Deck Z=.90; no interaction or internal geometry.")
+def cart():
+    parts = [pan(-400,-242,385,242,145,175,229,13,24),
+             pan(-400,-242,385,242,704,735,788,13,24)]
+    boxes = [hull(-400,-242,z0,385,242,z1) for z0,z1 in ((145,175),(704,735))]
+    for x in (-338,338):
+        for y in (-214,214):
+            parts.append(slab(x-16,y-16,175,x+16,y+16,704,BASIN,front=STEEL))
+            # The exposed metal yoke sits outboard of the black wheel.
+            axle_y = y*.92
+            parts.append(prism(circle(x,57,57,8),axle_y-19,axle_y+19,RUBBER,
+                               plane='XZ',start=FRAME,end=FRAME))
+            yoke = axle_y+(18 if y>0 else -31)
+            parts.append(prism([(x-21,55),(x,37),(x+21,55),(x+13,145),(x-25,145)],
+                               yoke,yoke+13,BASIN,plane='XZ',start=STEEL,end=STEEL))
+            boxes.append(hull(x-38,y-32,0,x+38,y+32,145))
+            boxes.append(hull(x-16,y-16,175,x+16,y+16,704))
+    for y in (-224,224):
+        parts.append(prism([(317,773),(395,773),(395,844),(369,850),(320,795)],
+                           y-26,y+26,ENAMEL,plane='XZ',start=SCUFF,end=SCUFF))
+    parts.append(prism(circle(377,827,23,8),-198,198,TEAL,plane='XZ'))
+    boxes.append(hull(355,-244,773,400,244,850))
+    return asset('Cart','Twin-pan trolley',(800,500,850),parts,boxes,
+                 'Trays at 175 and 735 mm. Caster yokes face outward. Raised push bar.')
 
 
-def _cart():
-    parts = [_box((-.4, -.25, .14), (.4, .25, .175), 1, top=3),
-             _box((-.4, -.25, .70), (.4, .25, .735), 0, top=3)]
-    for x in (-.385, .355):
-        for y in (-.23, .20):
-            parts.append(_box((x, y, .12), (x + .03, y + .03, .77), 0))
-    # Three small top retaining lips; front remains open for easy placement.
-    parts.extend([_box((-.4, .23, .735), (.4, .25, .77), 0),
-                  _box((-.4, -.25, .735), (-.38, .23, .77), 0),
-                  _box((.38, -.25, .735), (.4, .23, .77), 0)])
-    for y in (-.225, .20):
-        parts.append(_box((.37, y, .77), (.395, y + .025, .834), 1))
-    parts.append({"type": "cylinder", "center": [.384, 0, .834],
-                  "radius": .016, "depth": .45, "axis": "Y", "sides": 8, "tile": 2})
-    collision = [[p["lo"], p["hi"]] for p in parts if p["type"] == "box"]
-    collision.append([[.368, -.225, .818], [.4, .225, .85]])
-    for x in (-.355, .355):
-        for y in (-.19, .19):
-            parts.append({"type": "cylinder", "center": [x, y, .06],
-                          "radius": .06, "depth": .05, "axis": "X", "sides": 8,
-                          "tile": 14})
-            # One conservative box per wheel; no collision hull fills undercart space.
-            collision.append([[x - .025, y - .06, 0], [x + .025, y + .06, .12]])
-    return _asset("Cart", "Rolling utility cart", (.8, .5, .85), parts,
-                  "Top deck Z=.735 and lower deck Z=.175; handle top Z=.85. "
-                  "Four static 8-side wheels; no physics or movement feature. "
-                  "Sample tray fits both decks.", collision)
-
-
-def _chair():
-    seat = [[-.21, -.26], [.21, -.26], [.24, -.23], [.24, .20],
-            [.21, .23], [-.21, .23], [-.24, .20], [-.24, -.23]]
-    parts = [{"type": "prism", "polygon": seat, "depth": [.39, .415],
-              "plane": "XY", "tile": 1},
-             {"type": "prism", "polygon": seat, "depth": [.415, .45],
-              "plane": "XY", "tile": 2}]
-    collision = [[[-.24, -.26, .39], [.24, .23, .45]]]
-    # Slanted leg prisms splay in Y with a four-sided section, avoiding high-cost tubes.
-    for x in (-.205, .175):
-        for foot_y, upper_y in ((-.25, -.195), (.225, .17)):
-            poly = [[foot_y, 0], [foot_y + .03, 0],
-                    [upper_y + .03, .39], [upper_y, .39]]
-            parts.append({"type": "prism", "polygon": poly,
-                          "depth": [x, x + .03], "plane": "YZ", "tile": 1})
-            # Split slanted collision into three narrow boxes, preserving leg space.
-            for tier in range(3):
-                z0, z1 = .39 * tier / 3, .39 * (tier + 1) / 3
-                y0 = foot_y + (upper_y - foot_y) * tier / 3
-                y1 = foot_y + (upper_y - foot_y) * (tier + 1) / 3
-                collision.append([[x, min(y0, y1), z0],
-                                  [x + .03, max(y0, y1) + .03, z1]])
-    for x in (-.185, .16):
-        post = _box((x, .205, .45), (x + .025, .23, .605), 1)
-        parts.append(post)
-        collision.append([post["lo"], post["hi"]])
-    back = [[-.21, .57], [.21, .57], [.23, .59], [.23, .78],
-            [.21, .80], [-.21, .80], [-.23, .78], [-.23, .59]]
-    parts.append({"type": "prism", "polygon": back, "depth": [.22, .26],
-                  "plane": "XZ", "tile": 2})
-    collision.append([[ -.23, .22, .57], [.23, .26, .8]])
-    return _asset("Chair", "Low-back work chair", (.48, .52, .8), parts,
-                  "Seat Z=.45, low back Z=.80; clipped-corner seat and back for "
-                  "top-down readability. No arms, upholstery seams or interactive feature.",
-                  collision)
+def chair():
+    # Each side is a continuous bent runner. The rails flare outward at the floor.
+    parts, boxes = [], []
+    for x in (-197,197):
+        parts.append(sweep([(x,-244,29),(x,-181,355),(x,-151,386),(x,145,386),
+                            (x,178,356),(x,244,29)],15,sides=5,tile=BASIN))
+        for y in (-244,244):
+            parts.append(prism(circle(x,y,16),0,40,RUBBER))
+            boxes.append(hull(x-16,min(y,y*.72)-14,0,x+16,max(y,y*.72)+14,390))
+        parts.append(sweep([(x*.81,134,387),(x*.81,189,410),(x*.81,218,455),
+                            (x*.81,232,614)],13,sides=5,tile=STEEL))
+    parts.append(loft([rim(-220,-210,220,180,388,38),rim(-240,-228,240,198,405,42),
+                       rim(-240,-228,240,198,433,42),rim(-225,-213,225,183,450,38)],
+                      [FRAME,TEAL,TEAL],FRAME,TEAL))
+    pads = [ring(rect(-w,z,w,800-t,36),y,'XZ') for w,z,t,y in
+            [(195,553,14,180),(211,540,0,196),(211,540,0,244),(194,554,14,258)]]
+    parts.append(loft(pads,[TEAL,TEAL,FRAME],TEAL,TEAL))
+    boxes.extend([hull(-226,-217,388,226,188,450),hull(-200,180,540,200,258,800)])
+    return asset('Chair','Bent tube side chair',(480,520,800),parts,boxes,
+                 'Formed teal seat at 450 mm. Padded back with two exposed supports.')
 
 
 def assets():
-    """Return fresh dictionaries for all furniture, in the concept sheet's order."""
-    return [_workbench(), _shelf(), _cabinet(), _cart(), _chair()]
+    return [bench(), rack(), cabinet(), cart(), chair()]

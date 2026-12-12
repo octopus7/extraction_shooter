@@ -6,5 +6,15 @@
     "LSP_Lab_ObliqueCamera",
     "LSP_Warehouse_ObliqueCamera"
   ],
+  "resolution": [
+    2352,
+    1680
+  ],
+  "views": {
+    "game": "saved game cameras",
+    "oblique": "temporary cutaway, foreground walls and proxy hidden, FOV 48, exposure bias -0.5"
+  },
+  "map_saved": false,
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
   "process_exit": 0
 }

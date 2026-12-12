@@ -6,21 +6,21 @@
   "sample_totals": {
     "Lab": {
       "instances": 44,
-      "triangles": 3876,
+      "triangles": 5280,
       "prop_instances": 13,
-      "prop_triangles": 3424
+      "prop_triangles": 4828
     },
     "Warehouse": {
       "instances": 62,
-      "triangles": 5188,
+      "triangles": 8584,
       "prop_instances": 31,
-      "prop_triangles": 4736
+      "prop_triangles": 8132
     },
     "Sheet": {
       "instances": 12,
-      "triangles": 2368,
+      "triangles": 3756,
       "prop_instances": 12,
-      "prop_triangles": 2368
+      "prop_triangles": 3756
     }
   },
   "rect_lights": 4,
@@ -99,6 +99,96 @@
       ],
       "blocking_hit": false,
       "expected": false
+    },
+    {
+      "name": "bench_under_deck",
+      "start_cm": [
+        -280.0,
+        315.99999999999994,
+        50.0
+      ],
+      "end_cm": [
+        -280.0,
+        394.0,
+        50.0
+      ],
+      "blocking_hit": false,
+      "expected": false
+    },
+    {
+      "name": "bench_crossbar",
+      "start_cm": [
+        -280.0,
+        315.99999999999994,
+        19.0
+      ],
+      "end_cm": [
+        -280.0,
+        355.0,
+        19.0
+      ],
+      "blocking_hit": true,
+      "expected": true
+    },
+    {
+      "name": "cart_between_trays",
+      "start_cm": [
+        80.0,
+        31.0,
+        45.0
+      ],
+      "end_cm": [
+        80.0,
+        88.99999999999999,
+        45.0
+      ],
+      "blocking_hit": false,
+      "expected": false
+    },
+    {
+      "name": "cart_top_deck",
+      "start_cm": [
+        102.0,
+        60.0,
+        78.0
+      ],
+      "end_cm": [
+        102.0,
+        60.0,
+        65.0
+      ],
+      "blocking_hit": true,
+      "expected": true
+    },
+    {
+      "name": "analyzer_intake",
+      "start_cm": [
+        140.0,
+        303.0,
+        93.0
+      ],
+      "end_cm": [
+        140.0,
+        357.0,
+        93.0
+      ],
+      "blocking_hit": false,
+      "expected": false
+    },
+    {
+      "name": "analyzer_back",
+      "start_cm": [
+        140.0,
+        357.0,
+        93.0
+      ],
+      "end_cm": [
+        140.0,
+        370.0,
+        93.0
+      ],
+      "blocking_hit": true,
+      "expected": true
     },
     {
       "name": "shelf_open_tier",
