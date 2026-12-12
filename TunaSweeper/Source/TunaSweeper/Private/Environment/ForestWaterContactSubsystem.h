@@ -4,34 +4,74 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "ForestWaterContactSubsystem.generated.h"
 
+class ATunaSweeperTopDownCharacter;
 class ATunaSweeperShallowPuddleActor;
+class UInstancedStaticMeshComponent;
+class UMaterialInterface;
 class UStaticMeshComponent;
 
-/**
- * Caches the forest's non-colliding water surfaces so grounded actors can query
- * the water height at a contact point without running an extra physics trace.
- */
-UCLASS()
+/** Map-independent contact queries shared by foot and wheel effects. */
+UCLASS(Config=Game)
 class UForestWaterContactSubsystem final : public UWorldSubsystem
 {
 	GENERATED_BODY()
 
 public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
 	/** The solid floor clips the non-colliding water planes at banks and bridges. */
 	bool FindSurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ) const;
 	bool FindPuddle(const FVector& Ground, double& OutSurfaceZ) const;
 
 private:
+	UPROPERTY(Config)
+	TArray<FName> WaterSurfaceSlots;
+	UPROPERTY(Config)
+	TArray<FSoftObjectPath> TidalSurfaceMaterials;
+
+	struct FTide
+	{
+		float Period = 0;
+		float Distance = 0;
+	};
+
+	void RegisterSurface(UStaticMeshComponent* Component);
+	void SamplePlayer();
+	void Ripple(const FVector& Position, const FTide& Tide, double Time, float Radius, float Strength);
+	void WetStep(const FVector& Ground, const FVector& Normal, const FVector& Travel, float Wetness);
+
 	struct FSurface
 	{
 		TWeakObjectPtr<UStaticMeshComponent> Mesh;
-		struct FTriangle { FVector2D A, B, C; };
-		TArray<FTriangle> Triangles;
-		TMap<FIntPoint, TArray<int32>> Cells;
-		void Build(UStaticMeshComponent* Component);
-		bool Covers(const FVector& Ground) const;
+		// Local XYZ and signed shoreline distance (cm). Only tidal sections use W.
+		TArray<FVector4f> Vertices;
+		struct FTriangle { uint32 A, B, C; float WavePeriod; };
+		TMap<FIntPoint, TArray<FTriangle>> Cells;
+		double CellSize = 125.;
+		FIntPoint Cell(const FVector2f& P) const
+		{
+			return FIntPoint(FMath::FloorToInt(P.X / CellSize), FMath::FloorToInt(P.Y / CellSize));
+		}
+		bool Sample(const FVector& Ground, double Time, double& SurfaceZ, FTide& Tide) const;
 	};
+	bool QuerySurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ, FTide& Tide) const;
 	TArray<FSurface> Surfaces;
 	TArray<TWeakObjectPtr<ATunaSweeperShallowPuddleActor>> Puddles;
+	TWeakObjectPtr<ATunaSweeperTopDownCharacter> LastPlayer;
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> Rings;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> TrailMaterial;
+
+	FTimerHandle SampleTimer;
+	FVector LastGround = FVector::ZeroVector;
+	double LastSurfaceZ = 0;
+	double LastRippleTime = -100;
+	double WetUntil = 0;
+	double DistanceSinceMark = 0;
+	int32 WetSteps = 0;
+	int32 NextRing = 0;
+	bool bInWater = false;
+	bool bOnShore = false;
+	bool bHadFloor = false;
 };
