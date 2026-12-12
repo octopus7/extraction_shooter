@@ -4,9 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "TunaSweeperMeleeImpactBurstActor.generated.h"
 
+class UNiagaraComponent;
 class USceneComponent;
-class UStaticMeshComponent;
-class UMaterialInstanceDynamic;
 class UTunaSweeperVisionSubjectComponent;
 
 UCLASS(BlueprintType, Blueprintable)
@@ -16,8 +15,6 @@ class TUNASWEEPER_API ATunaSweeperMeleeImpactBurstActor : public AActor
 
 public:
 	ATunaSweeperMeleeImpactBurstActor();
-
-	virtual void Tick(float DeltaSeconds) override;
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Effect")
 	void SetBurstColor(const FLinearColor& InBurstColor);
@@ -29,21 +26,11 @@ protected:
 	TObjectPtr<USceneComponent> SceneRoot;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TArray<TObjectPtr<UStaticMeshComponent>> BurstParticles;
+	TObjectPtr<UNiagaraComponent> ImpactBurst;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UTunaSweeperVisionSubjectComponent> VisionSubjectComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TunaSweeper|Effect")
 	FLinearColor BurstColor = FLinearColor(0.0f, 1.0f, 1.0f, 1.0f);
-
-private:
-	void ApplyBurstColorToMaterials();
-
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<UMaterialInstanceDynamic>> BurstDynamicMaterials;
-
-	TArray<FVector> BurstTargetLocations;
-	TArray<FVector> BurstBaseScales;
-	float ElapsedLifetimeSeconds = 0.0f;
 };
