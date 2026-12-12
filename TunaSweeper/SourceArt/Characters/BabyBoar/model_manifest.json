@@ -1,32 +1,33 @@
 {
   "name": "SM_BabyBoar",
-  "kind": "authored low-poly static character",
+  "kind": "Game mesh based on the baby boar from achievement 03",
+  "reference": "store/steamworks/achievement-icons/ACH_03_ACHIEVED.png",
   "dimensions_cm": [
-    64.0,
-    24.0,
-    46.0
+    64,
+    24,
+    46
   ],
   "bounds_cm": [
     [
-      -32.0,
-      -12.0,
-      0.0
+      -32,
+      -12,
+      0
     ],
     [
-      32.0,
-      12.0,
-      46.0
+      32,
+      12,
+      46
     ]
   ],
-  "vertices": 1242,
-  "triangles": 2206,
+  "vertices": 2218,
+  "triangles": 4284,
   "material_slots": 1,
   "uv_channels": 1,
   "material": "M_BabyBoar",
   "base_color": "T_BabyBoar_BaseColor.png",
   "base_color_size_px": [
-    1024,
-    1024
+    1254,
+    1254
   ],
   "base_color_color_space": "sRGB",
   "base_color_opaque": true,
@@ -36,48 +37,19 @@
   "fbx_export_axis_up": "Z",
   "fbx_unit": "centimeter metadata from meter scene",
   "origin": "ground centered horizontally",
-  "paint_source": "BabyBoar_PaintSource.png",
-  "paint_source_size_px": [
-    1536,
-    1024
-  ],
-  "blend_projection_cameras": [
-    "Paint | Profile",
-    "Paint | Front",
-    "Paint | Dorsal"
-  ],
-  "paint_projection": "ImageGen painting of orthographic mesh renders. Profile colour mirrors across the flanks and blends with frontal and dorsal projections on one padded UV atlas.",
-  "paint_source_rectangles_xyxy": {
-    "profile": [
-      0,
-      0,
-      924,
-      656
-    ],
-    "front": [
-      924,
-      0,
-      1536,
-      656
-    ],
-    "dorsal": [
-      0,
-      656,
-      1536,
-      1024
-    ]
-  },
+  "art": "Procedural Blender geometry. The smile, blush, snout, tusks, stripes, ears and forelock are modeled. UVs sample a 4 by 4 hand-painted color palette made with built-in image generation.",
   "files": [
     "BabyBoar.blend",
     "SM_BabyBoar.fbx",
     "T_BabyBoar_BaseColor.png",
-    "BabyBoar_PaintSource.png",
-    "BabyBoar_Preview.png"
+    "BabyBoar_Preview.png",
+    "Palette.prompt.txt"
   ],
   "degenerate_geometry_triangles": 0,
   "degenerate_uv_triangles": 0,
-  "uv_triangle_min_area": 3.50173e-07,
-  "fbx_roundtrip_uv_triangle_min_area": 3.50173e-07,
+  "uv_triangle_min_area": 3.7431298309797967e-06,
+  "fbx_roundtrip_uv_triangle_min_area": 3.7431298309797967e-06,
   "fbx_roundtrip_tangents": "finite, unit-length tangent on every triangle corner",
+  "max_fbx_error_cm": 3.43852161677205e-06,
   "blend_packs_base_color": true
 }
