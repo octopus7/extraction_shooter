@@ -122,6 +122,58 @@ float UTunaSweeperRaidPlacementSubsystem::GetDeterministicPlacementRoll(int32 In
 	return static_cast<float>(TunaSweeperRaidPlacement::Mix(Combined) & 0x00FFFFFFu) / 16777216.0f;
 }
 
+ATunaSweeperEnemyCharacter* UTunaSweeperRaidPlacementSubsystem::SpawnEnemyFromProfile(
+	UWorld& World, FName ProfileId, const FTransform& Transform,
+	TSubclassOf<ATunaSweeperEnemyCharacter> RequiredClass, AActor* Owner, FName InstanceId)
+{
+	if (World.GetGameInstance() != GetGameInstance() || !LoadData())
+	{
+		return nullptr;
+	}
+	const FEnemySpawnProfile* Profile = EnemyProfilesById.Find(ProfileId);
+	if (!Profile)
+	{
+		UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Missing enemy profile '%s' in %s."), *ProfileId.ToString(), *World.GetMapName());
+		return nullptr;
+	}
+	FTunaSweeperEnemyCombatProfile CombatProfile;
+	auto* EnemySubsystem = GetGameInstance()->GetSubsystem<UTunaSweeperEnemySpawnSubsystem>();
+	if (!EnemySubsystem || !EnemySubsystem->TryGetEnemyCombatProfile(Profile->CombatProfileId, CombatProfile))
+	{
+		UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy '%s' cannot resolve combat profile '%s'."), *ProfileId.ToString(), *Profile->CombatProfileId.ToString());
+		return nullptr;
+	}
+	TSubclassOf<ATunaSweeperEnemyCharacter> EnemyClass = Profile->EnemyClass.LoadSynchronous();
+	if (!EnemyClass || !EnemyClass->IsChildOf(RequiredClass))
+	{
+		UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy '%s' requires a valid subclass of %s."), *ProfileId.ToString(), *GetNameSafe(RequiredClass.Get()));
+		return nullptr;
+	}
+	// The trailer stages its own captain at the approach mark.
+	if (World.GetAuthGameMode<ATrailerGameMode>() && EnemyClass->IsChildOf(ATunaSweeperHopperEnemyCharacter::StaticClass()))
+	{
+		return nullptr;
+	}
+	auto* Enemy = World.SpawnActorDeferred<ATunaSweeperEnemyCharacter>(
+		EnemyClass, Transform, Owner, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!Enemy)
+	{
+		UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Failed to spawn enemy '%s' in %s."), *ProfileId.ToString(), *World.GetMapName());
+		return nullptr;
+	}
+	Enemy->ConfigureCombatProfile(CombatProfile, Profile->FactionId, Profile->SquadId, Profile->SquadSlot);
+	const FName EnemyId = Profile->EnemyId.IsNone() ? InstanceId : Profile->EnemyId;
+	Enemy->ConfigureSpawnData(Profile->BodyMaterial, EnemyId, Profile->DropContainerDefinitionId, Profile->DropContentsId,
+		Profile->MaxHealth, Profile->ExperienceValue, Profile->BleedingChanceBonus, Profile->BleedingDurationBonusSeconds,
+		Profile->WeaponItemId, Profile->AmmoItemId, Profile->ReserveAmmoCount, Profile->LootLoadedAmmoDeductionRatio,
+		Profile->LootLoadedAmmoFlatDeduction);
+	if (!InstanceId.IsNone()) Enemy->Tags.AddUnique(InstanceId);
+	if (Profile->BodyArmorItemId != INDEX_NONE) Enemy->BodyArmorItemId = Profile->BodyArmorItemId;
+	if (Profile->HeadArmorItemId != INDEX_NONE) Enemy->HeadArmorItemId = Profile->HeadArmorItemId;
+	UGameplayStatics::FinishSpawningActor(Enemy, Transform);
+	return Enemy;
+}
+
 bool UTunaSweeperRaidPlacementSubsystem::EnsureRaidPlacementActorsSpawnedForWorld(UWorld* World)
 {
 	if (!World || !World->IsGameWorld() || World->GetGameInstance() != GetGameInstance())
@@ -181,7 +233,6 @@ bool UTunaSweeperRaidPlacementSubsystem::EnsureRaidPlacementActorsSpawnedForWorl
 	TMap<int32, ETunaSweeperRaidPlacementAnchorKind> DataKindsByPlacementId;
 	int32 SpawnedEnemies = 0;
 	int32 SpawnedLootContainers = 0;
-	UTunaSweeperEnemySpawnSubsystem* LegacyEnemySubsystem = GetGameInstance()->GetSubsystem<UTunaSweeperEnemySpawnSubsystem>();
 
 	for (const FEnemyPlacementDefinition& Placement : EnemyPlacementDefinitions)
 	{
@@ -216,8 +267,7 @@ bool UTunaSweeperRaidPlacementSubsystem::EnsureRaidPlacementActorsSpawnedForWorl
 			UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy placement %s/%d points to a non-enemy anchor."), *Placement.LevelId.ToString(), Placement.PlacementId);
 			continue;
 		}
-		const FEnemySpawnProfile* Profile = EnemyProfilesById.Find(Placement.ProfileId);
-		if (!Profile)
+		if (!EnemyProfilesById.Contains(Placement.ProfileId))
 		{
 			UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy placement %s/%d references missing ProfileId '%s'."), *Placement.LevelId.ToString(), Placement.PlacementId, *Placement.ProfileId.ToString());
 			continue;
@@ -226,40 +276,14 @@ bool UTunaSweeperRaidPlacementSubsystem::EnsureRaidPlacementActorsSpawnedForWorl
 		{
 			continue;
 		}
-		FTunaSweeperEnemyCombatProfile CombatProfile;
-		if (!LegacyEnemySubsystem || !LegacyEnemySubsystem->TryGetEnemyCombatProfile(Profile->CombatProfileId, CombatProfile))
-		{
-			UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy placement %s/%d cannot resolve combat ProfileId '%s'."), *Placement.LevelId.ToString(), Placement.PlacementId, *Profile->CombatProfileId.ToString());
-			continue;
-		}
-		TSubclassOf<ATunaSweeperEnemyCharacter> EnemyClass = Profile->EnemyClass.LoadSynchronous();
-		if (!EnemyClass)
-		{
-			UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Enemy ProfileId '%s' cannot load its enemy class."), *Profile->ProfileId.ToString());
-			continue;
-		}
-		// The trailer stages its own captain at the approach mark.
-		if (World->GetAuthGameMode<ATrailerGameMode>() && EnemyClass->IsChildOf(ATunaSweeperHopperEnemyCharacter::StaticClass()))
-		{
-			continue;
-		}
+		const FName InstanceId = MakeRuntimeInstanceId(Placement.LevelId, Placement.PlacementId);
 		for (ATunaSweeperRaidPlacementAnchor* EnemyAnchor : EnemyAnchors)
 		{
-			const FTransform SpawnTransform = EnemyAnchor->GetActorTransform();
-			ATunaSweeperEnemyCharacter* SpawnedEnemy = World->SpawnActorDeferred<ATunaSweeperEnemyCharacter>(EnemyClass, SpawnTransform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-			if (!SpawnedEnemy)
+			if (SpawnEnemyFromProfile(*World, Placement.ProfileId, EnemyAnchor->GetActorTransform(),
+				ATunaSweeperEnemyCharacter::StaticClass(), nullptr, InstanceId))
 			{
-				UE_LOG(LogTunaSweeperRaidPlacement, Error, TEXT("Failed to spawn enemy for %s/%d."), *Placement.LevelId.ToString(), Placement.PlacementId);
-				continue;
+				++SpawnedEnemies;
 			}
-			SpawnedEnemy->ConfigureCombatProfile(CombatProfile, Profile->FactionId, Profile->SquadId, Profile->SquadSlot);
-			const FName EnemyId = Profile->EnemyId.IsNone() ? MakeRuntimeInstanceId(Placement.LevelId, Placement.PlacementId) : Profile->EnemyId;
-			SpawnedEnemy->ConfigureSpawnData(Profile->BodyMaterial, EnemyId, Profile->DropContainerDefinitionId, Profile->DropContentsId, Profile->MaxHealth, Profile->ExperienceValue, Profile->BleedingChanceBonus, Profile->BleedingDurationBonusSeconds, Profile->WeaponItemId, Profile->AmmoItemId, Profile->ReserveAmmoCount, Profile->LootLoadedAmmoDeductionRatio, Profile->LootLoadedAmmoFlatDeduction);
-			SpawnedEnemy->Tags.AddUnique(MakeRuntimeInstanceId(Placement.LevelId, Placement.PlacementId));
-			if (Profile->BodyArmorItemId != INDEX_NONE) SpawnedEnemy->BodyArmorItemId = Profile->BodyArmorItemId;
-			if (Profile->HeadArmorItemId != INDEX_NONE) SpawnedEnemy->HeadArmorItemId = Profile->HeadArmorItemId;
-			UGameplayStatics::FinishSpawningActor(SpawnedEnemy, SpawnTransform);
-			++SpawnedEnemies;
 		}
 	}
 

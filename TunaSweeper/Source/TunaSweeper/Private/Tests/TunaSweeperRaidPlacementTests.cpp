@@ -1,5 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AI/TunaSweeperRollingBomberSpawner.h"
+#include "Raid/TunaSweeperRaidActorCatalog.h"
+#include "Subsystem/TunaSweeperRaidActorSubsystem.h"
 #include "Subsystem/TunaSweeperRaidPlacementSubsystem.h"
 #include "Raid/TunaSweeperRaidPlacementAnchor.h"
 #include "Raid/TunaSweeperLootAnchorPreviewDataAsset.h"
@@ -77,6 +80,44 @@ bool FTunaSweeperAnchorPlacementSchemaTest::RunTest(const FString& Parameters)
 	ValidateAnchorRows(TEXT("EnemySpawns.json"), false);
 	TestTrue(TEXT("The shared placement-anchor Blueprint exists"), FPackageName::DoesPackageExist(TEXT("/RaidLevelKit/Placement/BP_RaidPlacementAnchor")));
 	TestTrue(TEXT("The directly placeable extraction Blueprint exists"), FPackageName::DoesPackageExist(TEXT("/Game/Interaction/BP_ExtractionPoint")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FTunaSweeperPlainsBomberTowerTest,
+	"TunaSweeper.RaidPlacement.PlainsBomberTower",
+	TunaSweeperRaidPlacementTests::TestFlags)
+
+bool FTunaSweeperPlainsBomberTowerTest::RunTest(const FString& Parameters)
+{
+	const FName MapId(TEXT("/Game/MainRaid/RaidPlains"));
+	const FString Path = UTunaSweeperRaidActorSubsystem::GetCatalogObjectPath(MapId);
+	const auto* Catalog = LoadObject<UTunaSweeperRaidActorCatalog>(nullptr, *Path);
+	if (!TestNotNull(TEXT("Plains actor catalog"), Catalog)) return false;
+	TestEqual(TEXT("Exact physical map"), Catalog->MapId, MapId);
+	const auto* Tower = Catalog->Placements.FindByPredicate([](const auto& Row) { return Row.PlacementId == 3000; });
+	if (!TestNotNull(TEXT("Plains tower placement"), Tower)) return false;
+	const auto* Profile = Catalog->Profiles.FindByPredicate([Tower](const auto& Row) { return Row.ProfileId == Tower->ProfileId; });
+	if (!TestNotNull(TEXT("Tower profile"), Profile)) return false;
+	UClass* Class = Profile->ActorClass.LoadSynchronous();
+	const auto* Defaults = Class ? Cast<ATunaSweeperRollingBomberSpawner>(Class->GetDefaultObject()) : nullptr;
+	if (!TestNotNull(TEXT("Placement creates the spawner"), Defaults)) return false;
+	const FName BomberProfile = Defaults->GetRollingBomberProfileId();
+	TestEqual(TEXT("Tower launches the registered enemy"), BomberProfile, FName(TEXT("enemy.rolling_bomber")));
+
+	FString Json;
+	TArray<TSharedPtr<FJsonValue>> Rows;
+	const FString Placements = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Data/MainRuntimeDefaults/EnemySpawns.json"));
+	if (!TestTrue(TEXT("Main spawns load"), FFileHelper::LoadFileToString(Json, *Placements) &&
+		FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Rows))) return false;
+	for (const auto& Row : Rows)
+	{
+		const auto& Object = Row->AsObject();
+		if (Object->GetStringField(TEXT("level_name")) == TEXT("RaidPlains"))
+		{
+			TestNotEqual(TEXT("Bombers spawn only from the tower"), FName(*Object->GetStringField(TEXT("profile_id"))), BomberProfile);
+		}
+	}
 	return true;
 }
 

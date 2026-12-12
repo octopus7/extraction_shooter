@@ -4,7 +4,9 @@
 #include "AI/TunaSweeperEnemyCharacter.h"
 #include "AI/TunaSweeperEnemyAIController.h"
 #include "AI/TunaSweeperMissileTurret.h"
+#include "AI/TunaSweeperRollingBomber.h"
 #include "AI/TunaSweeperRollingRobotMinion.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
 #include "Component/TunaSweeperCombatPatternComponent.h"
 #include "Component/TunaSweeperFactionComponent.h"
 #include "Components/BoxComponent.h"
@@ -13,10 +15,12 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "Subsystem/TunaSweeperFactionSubsystem.h"
 #include "TunaSweeperCollisionChannels.h"
+#include "Weapon/TunaSweeperProjectile.h"
 
 namespace TunaSweeperCombatPatternTests
 {
@@ -214,6 +218,50 @@ bool FTunaSweeperCombatPatternOwnerDeathTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Death cancels the active pattern immediately"), Pattern->IsPatternActive());
 	TestEqual(TEXT("Owner death removes warnings in the same call"), TestWorld.FindActors<ATunaSweeperAttackTelegraph>().Num(), 0);
 	TestTrue(TEXT("No pending attack hits the surviving target"), FMath::IsNearlyEqual(RemainingHealth(Target), 100.0f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaSweeperRollingBomberContactTest,
+	"TunaSweeper.Combat.Patterns.RollingBomberContact",
+	TunaSweeperCombatPatternTests::TestFlags)
+
+bool FTunaSweeperRollingBomberContactTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace TunaSweeperCombatPatternTests;
+	FTestWorld TestWorld;
+	if (!TestNotNull(TEXT("Collision world"), TestWorld.World)) { return false; }
+	APlayerController* Controller = TestWorld.World->SpawnActor<APlayerController>();
+	auto* Player = TestWorld.World->SpawnActor<ATunaSweeperTopDownCharacter>(FVector(180, 0, 90), FRotator::ZeroRotator);
+	auto* Bomber = TestWorld.World->SpawnActor<ATunaSweeperRollingBomber>(FVector(0, 0, 30), FRotator::ZeroRotator);
+	if (!Controller || !Player || !Bomber) { AddError(TEXT("Could not spawn rolling bomber test actors")); return false; }
+	// This world skips PostInitializeComponents, where controllers normally register for GetPlayerPawn.
+	TestWorld.World->AddController(Controller);
+	Controller->Possess(Player);
+	if (!TestTrue(TEXT("Player is available to the bomber"), UGameplayStatics::GetPlayerPawn(Bomber, 0) == Player)) { return false; }
+	auto RunRoll = [&]()
+	{
+		Bomber->Tick(4.6f);
+		// The test ticks only the bomber, so its last shot would otherwise hang in the roll path.
+		for (auto* Shot : TestWorld.FindActors<ATunaSweeperProjectile>()) { Shot->Destroy(); }
+		Bomber->Tick(0.7f);
+		Bomber->Tick(0.1f);
+	};
+
+	// A wall interrupts the first roll even with the player inside the blast radius.
+	AActor* Wall = TestWorld.AddBlocker(FVector(85, 0, 90), FVector(5, 100, 90));
+	if (!TestNotNull(TEXT("Blocking wall"), Wall)) { return false; }
+	const float HealthBefore = Player->GetVitalsComponent()->GetVitalsState().Health;
+	RunRoll();
+	if (!TestTrue(TEXT("Wall forces recovery"), IsValid(Bomber) &&
+		Bomber->GetRollingBomberMode() == ETunaSweeperRollingBomberMode::RecoveringLegs)) { return false; }
+	TestEqual(TEXT("No blast through the wall"), Player->GetVitalsComponent()->GetVitalsState().Health, HealthBefore);
+
+	Wall->Destroy();
+	Bomber->Tick(0.4f);
+	RunRoll();
+	TestFalse(TEXT("Sweeping into the player consumes the bomber"), IsValid(Bomber));
+	TestTrue(TEXT("Direct contact deals blast damage"), Player->GetVitalsComponent()->GetVitalsState().Health < HealthBefore);
 	return true;
 }
 

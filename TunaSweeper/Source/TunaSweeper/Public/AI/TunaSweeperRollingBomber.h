@@ -383,24 +383,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|IK")
 	float FootGroundClearance = 1.5f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh", meta = (ClampMin = "0.1", UIMin = "0.1"))
-	float UpperLegThicknessCm = 6.9f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh", meta = (ClampMin = "0.1", UIMin = "0.1"))
-	float LowerLegThicknessCm = 5.7f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh", meta = (ClampMin = "0.1", UIMin = "0.1"))
-	float FootVisualLengthCm = 10.0f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh", meta = (ClampMin = "0.1", UIMin = "0.1"))
-	float FootVisualWidthCm = 5.6f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh", meta = (ClampMin = "0.1", UIMin = "0.1"))
-	float FootVisualHeightCm = 2.2f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Leg Mesh")
-	TSoftObjectPtr<UMaterialInterface> LegMetalMaterial;
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Visual")
 	bool bUseBodyRollVisualRotation = true;
 
@@ -414,10 +396,7 @@ protected:
 	TSoftObjectPtr<UMaterialInterface> EyeMaterial;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Eye")
-	FVector EyeLocalOffset = FVector(21.5f, 0.0f, 9.0f);
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Eye")
-	FVector EyeLocalScale = FVector(0.055f, 0.12f, 0.12f);
+	FVector EyeLightLocalOffset = FVector(26.0f, 0.0f, 8.0f);
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber|Eye")
 	FLinearColor NormalEyeColor = FLinearColor(0.05f, 0.45f, 1.0f, 1.0f);
@@ -513,11 +492,10 @@ private:
 	void ApplyExplosionDamage();
 	void ApplyBodyRollVisualRotation(float DeltaDistance);
 	void ApplyBodyRollVisualRotationDegrees(float DeltaDegrees);
-	void ApplyRollLaunchVisualHop();
+	void UpdateBodyVisualHeight();
 	void SetRollChargeCylinderEffectActive(bool bActive);
 	void UpdateRollChargeCylinderEffect(float ChargeAlpha);
 	void ResetBodyRollVisualRotation();
-	void ApplyLegVisualMaterial();
 	void ApplyEyeVisualDefaults();
 	void SetEyeChargeWarningActive(bool bActive, bool bInstant);
 	void UpdateEyeVisualState(float DeltaSeconds);
@@ -550,9 +528,7 @@ private:
 	void PositionLegSegmentMesh(
 		UStaticMeshComponent* SegmentMesh,
 		const FVector& StartWorldLocation,
-		const FVector& EndWorldLocation,
-		float ThicknessCm,
-		float TargetLengthCm) const;
+		const FVector& EndWorldLocation) const;
 	void PositionFootMesh(UStaticMeshComponent* FootMesh, const FVector& FootWorldLocation) const;
 	FTunaSweeperRollingBomberFootIKState BuildFootIKState(const FFootRuntime& FootRuntime) const;
 

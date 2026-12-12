@@ -6,9 +6,8 @@
 
 class ATunaSweeperRollingBomber;
 class ATunaSweeperTopDownCharacter;
-class UMaterialInterface;
-class UProceduralMeshComponent;
 class USceneComponent;
+class UStaticMeshComponent;
 class USoundBase;
 class USoundWaveProcedural;
 class UTunaSweeperFactionComponent;
@@ -21,6 +20,7 @@ class TUNASWEEPER_API ATunaSweeperRollingBomberSpawner : public AActor
 
 public:
 	ATunaSweeperRollingBomberSpawner();
+	FName GetRollingBomberProfileId() const { return RollingBomberProfileId; }
 
 	virtual float TakeDamage(
 		float DamageAmount,
@@ -51,10 +51,7 @@ protected:
 	TObjectPtr<USceneComponent> SceneRoot;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UProceduralMeshComponent> PillarMesh;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UProceduralMeshComponent> HexHeadMesh;
+	TObjectPtr<UStaticMeshComponent> TowerMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> LaunchPoint;
@@ -65,14 +62,15 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UTunaSweeperFactionComponent> FactionComponent;
 
+	/** Optional enemy data for every launched bomber. Unconfigured towers use RollingBomberClass. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber Spawner|Spawn")
+	FName RollingBomberProfileId;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber Spawner|Spawn")
 	TSoftClassPtr<ATunaSweeperRollingBomber> RollingBomberClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber Spawner|Audio")
 	TSoftObjectPtr<USoundBase> LaunchSound;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber Spawner|Visual")
-	TSoftObjectPtr<UMaterialInterface> SpawnerMaterial;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rolling Bomber Spawner|Spawn", meta = (ClampMin = "1", UIMin = "1"))
 	int32 InitialSpawnCount = 2;
@@ -120,11 +118,6 @@ private:
 	void DestroySpawner();
 	ATunaSweeperTopDownCharacter* ResolvePlayerTarget() const;
 	bool IsPlayerWithinActivationRange() const;
-	void BuildSpawnerMeshes();
-	void BuildPillarMesh();
-	void BuildHexHeadMesh();
-	void ApplySpawnerMaterial();
-	FLinearColor ResolveMechanicalBandColor(float U, float V, float HeightAlpha, float FaceIndex) const;
 	FVector BuildLaunchVelocity(float& OutYawDegrees) const;
 	void PlayLaunchSound();
 	void PlayProceduralLaunchSound();

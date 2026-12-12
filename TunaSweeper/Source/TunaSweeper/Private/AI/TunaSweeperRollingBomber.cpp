@@ -24,12 +24,10 @@
 
 namespace TunaSweeperRollingBomber
 {
-	const TCHAR* SphereMeshPath = TEXT("/Engine/BasicShapes/Sphere.Sphere");
-	const TCHAR* CylinderMeshPath = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
-	const TCHAR* CubeMeshPath = TEXT("/Engine/BasicShapes/Cube.Cube");
-	const TCHAR* BodyMaterialPath = TEXT("/Game/Characters/Enemy/M_RollingBomberBodyGray.M_RollingBomberBodyGray");
-	const TCHAR* LegMetalMaterialPath = TEXT("/Game/Characters/Enemy/M_RollingBomberLegMetal.M_RollingBomberLegMetal");
-	const TCHAR* LegMetalFallbackMaterialPath = TEXT("/Game/Interaction/M_Container_Metal.M_Container_Metal");
+	const TCHAR* BodyMaterialPath = TEXT("/Game/Characters/RollingBomber/M_RB_Enamel.M_RB_Enamel");
+	constexpr float StandingBodyOffsetCm = 6.0f;
+	constexpr float LegMeshJointSpacingCm = 12.0f;
+	constexpr float SpawnLegPlantAlpha = 0.65f;
 	const TCHAR* RollChargeCylinderMeshPath = TEXT("/Game/Effects/SM_RollingBomberChargeCylinder_Open.SM_RollingBomberChargeCylinder_Open");
 	const TCHAR* RollChargeCylinderMaterialPath = TEXT("/Game/Effects/M_RollingBomberChargeCylinder.M_RollingBomberChargeCylinder");
 	const FName ExplosionNoiseTag(TEXT("noise.explosion"));
@@ -77,10 +75,7 @@ ATunaSweeperRollingBomber::ATunaSweeperRollingBomber()
 	ExplosionDamageType = UDamageType::StaticClass();
 	BodyMaterial = TSoftObjectPtr<UMaterialInterface>(
 		FSoftObjectPath(TunaSweeperRollingBomber::BodyMaterialPath));
-	EyeMaterial = TSoftObjectPtr<UMaterialInterface>(
-		FSoftObjectPath(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")));
-	LegMetalMaterial = TSoftObjectPtr<UMaterialInterface>(
-		FSoftObjectPath(TunaSweeperRollingBomber::LegMetalMaterialPath));
+	EyeMaterial = BodyMaterial;
 	RollChargeCylinderMeshAsset = TSoftObjectPtr<UStaticMesh>(
 		FSoftObjectPath(TunaSweeperRollingBomber::RollChargeCylinderMeshPath));
 	RollChargeCylinderMaterial = TSoftObjectPtr<UMaterialInterface>(
@@ -94,6 +89,7 @@ ATunaSweeperRollingBomber::ATunaSweeperRollingBomber()
 
 	BodyVisualPivot = CreateDefaultSubobject<USceneComponent>(TEXT("BodyVisualPivot"));
 	BodyVisualPivot->SetupAttachment(RootComponent);
+	BodyVisualPivot->SetRelativeLocation(FVector(0.0f, 0.0f, TunaSweeperRollingBomber::StandingBodyOffsetCm));
 
 	RollChargeCylinderMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RollChargeCylinderMesh"));
 	RollChargeCylinderMesh->SetupAttachment(RootComponent);
@@ -106,15 +102,11 @@ ATunaSweeperRollingBomber::ATunaSweeperRollingBomber()
 	if (VisualMesh)
 	{
 		VisualMesh->SetupAttachment(BodyVisualPivot);
-		VisualMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 6.0f));
-		VisualMesh->SetRelativeScale3D(FVector(0.4f));
+		VisualMesh->SetRelativeTransform(FTransform::Identity);
 		VisualMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-		static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TunaSweeperRollingBomber::SphereMeshPath);
-		if (SphereMesh.Succeeded())
-		{
-			VisualMesh->SetStaticMesh(SphereMesh.Object);
-		}
+		static ConstructorHelpers::FObjectFinder<UStaticMesh> ShellAsset(
+			TEXT("/Game/Characters/RollingBomber/SM_RB_Shell.SM_RB_Shell"));
+		VisualMesh->SetStaticMesh(ShellAsset.Object);
 	}
 
 	if (ForwardMarkerMesh)
@@ -140,61 +132,45 @@ ATunaSweeperRollingBomber::ATunaSweeperRollingBomber()
 	RightKneeIKTarget->SetupAttachment(RootComponent);
 	RightKneeIKTarget->SetRelativeLocation(FVector(6.0f, 21.0f, -3.0f));
 
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> LegSegmentMesh(TunaSweeperRollingBomber::CylinderMeshPath);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> FootPadMesh(TunaSweeperRollingBomber::CubeMeshPath);
-	auto ConfigureLegMesh = [this](UStaticMeshComponent* MeshComponent, bool bUseFootPad)
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> ThighAsset(
+		TEXT("/Game/Characters/RollingBomber/SM_RB_Thigh.SM_RB_Thigh"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> ShinAsset(
+		TEXT("/Game/Characters/RollingBomber/SM_RB_Shin.SM_RB_Shin"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> BootAsset(
+		TEXT("/Game/Characters/RollingBomber/SM_RB_Boot.SM_RB_Boot"));
+	auto ConfigureLegMesh = [this](UStaticMeshComponent* MeshComponent, UStaticMesh* Asset)
 	{
-		if (!MeshComponent)
-		{
-			return;
-		}
-
 		MeshComponent->SetupAttachment(RootComponent);
 		MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		MeshComponent->SetGenerateOverlapEvents(false);
-		MeshComponent->SetRelativeScale3D(FVector(0.03f));
-		if (bUseFootPad)
-		{
-			if (FootPadMesh.Succeeded())
-			{
-				MeshComponent->SetStaticMesh(FootPadMesh.Object);
-			}
-		}
-		else if (LegSegmentMesh.Succeeded())
-		{
-			MeshComponent->SetStaticMesh(LegSegmentMesh.Object);
-		}
+		MeshComponent->SetStaticMesh(Asset);
 	};
 
 	LeftUpperLegMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftUpperLegMesh"));
-	ConfigureLegMesh(LeftUpperLegMesh, false);
+	ConfigureLegMesh(LeftUpperLegMesh, ThighAsset.Object);
 	LeftLowerLegMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLowerLegMesh"));
-	ConfigureLegMesh(LeftLowerLegMesh, false);
+	ConfigureLegMesh(LeftLowerLegMesh, ShinAsset.Object);
 	LeftFootMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftFootMesh"));
-	ConfigureLegMesh(LeftFootMesh, true);
+	ConfigureLegMesh(LeftFootMesh, BootAsset.Object);
 	RightUpperLegMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightUpperLegMesh"));
-	ConfigureLegMesh(RightUpperLegMesh, false);
+	ConfigureLegMesh(RightUpperLegMesh, ThighAsset.Object);
 	RightLowerLegMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLowerLegMesh"));
-	ConfigureLegMesh(RightLowerLegMesh, false);
+	ConfigureLegMesh(RightLowerLegMesh, ShinAsset.Object);
 	RightFootMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightFootMesh"));
-	ConfigureLegMesh(RightFootMesh, true);
+	ConfigureLegMesh(RightFootMesh, BootAsset.Object);
 
 	EyeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EyeMesh"));
 	EyeMesh->SetupAttachment(BodyVisualPivot);
 	EyeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	EyeMesh->SetRelativeLocation(EyeLocalOffset);
-	EyeMesh->SetRelativeScale3D(EyeLocalScale);
+	EyeMesh->SetGenerateOverlapEvents(false);
 	EyeMesh->SetCastShadow(false);
-
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> EyeSphereMesh(TunaSweeperRollingBomber::SphereMeshPath);
-	if (EyeSphereMesh.Succeeded())
-	{
-		EyeMesh->SetStaticMesh(EyeSphereMesh.Object);
-	}
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> OpticAsset(
+		TEXT("/Game/Characters/RollingBomber/SM_RB_Optic.SM_RB_Optic"));
+	EyeMesh->SetStaticMesh(OpticAsset.Object);
 
 	EyeLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("EyeLight"));
 	EyeLight->SetupAttachment(BodyVisualPivot);
-	EyeLight->SetRelativeLocation(EyeLocalOffset + FVector(9.0f, 0.0f, 0.0f));
+	EyeLight->SetRelativeLocation(EyeLightLocalOffset);
 	EyeLight->SetCastShadows(false);
 	EyeLight->SetLightColor(NormalEyeColor);
 	EyeLight->SetIntensity(NormalEyeLightIntensity);
@@ -214,7 +190,6 @@ void ATunaSweeperRollingBomber::BeginPlay()
 
 	ApplyRollingBomberVisualDefaults();
 	ApplyRollChargeCylinderVisualDefaults();
-	ApplyLegVisualMaterial();
 	ApplyEyeVisualDefaults();
 	SetEyeChargeWarningActive(false, true);
 	LastActorLocation = GetActorLocation();
@@ -270,6 +245,7 @@ void ATunaSweeperRollingBomber::Tick(float DeltaSeconds)
 		return;
 	}
 
+	UpdateBodyVisualHeight();
 	UpdateEyeVisualState(DeltaSeconds);
 
 	if (CurrentMode == ETunaSweeperRollingBomberMode::ProjectileAttack)
@@ -342,7 +318,7 @@ void ATunaSweeperRollingBomber::ApplyRollingBomberVisualDefaults()
 {
 	if (BodyVisualPivot)
 	{
-		BodyVisualPivot->SetRelativeLocation(FVector::ZeroVector);
+		BodyVisualPivot->SetRelativeLocation(FVector(0.0f, 0.0f, TunaSweeperRollingBomber::StandingBodyOffsetCm));
 		BodyVisualPivot->SetRelativeRotation(FRotator::ZeroRotator);
 		BodyVisualPivotBaseRelativeLocation = BodyVisualPivot->GetRelativeLocation();
 		BodyVisualPivotBaseRelativeRotation = BodyVisualPivot->GetRelativeRotation();
@@ -350,14 +326,9 @@ void ATunaSweeperRollingBomber::ApplyRollingBomberVisualDefaults()
 
 	if (VisualMesh)
 	{
-		if (UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TunaSweeperRollingBomber::SphereMeshPath))
-		{
-			VisualMesh->SetStaticMesh(SphereMesh);
-		}
-
-		VisualMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 6.0f));
-		VisualMesh->SetRelativeScale3D(FVector(0.4f));
-		VisualMesh->SetRelativeRotation(FRotator::ZeroRotator);
+		// The enemy base class installs its voxel mesh during BeginPlay.
+		VisualMesh->SetStaticMesh(GetDefault<ATunaSweeperRollingBomber>()->VisualMesh->GetStaticMesh());
+		VisualMesh->SetRelativeTransform(FTransform::Identity);
 		VisualMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		if (UMaterialInterface* LoadedBodyMaterial = BodyMaterial.LoadSynchronous())
 		{
@@ -434,6 +405,7 @@ void ATunaSweeperRollingBomber::EnterSpawnPhysicsMode(const FVector& LaunchVeloc
 	SetEyeChargeWarningActive(false, false);
 	SetRollChargeCylinderEffectActive(false);
 	ResetBodyRollVisualRotation();
+	UpdateBodyVisualHeight();
 	UpdateFoldedLegSceneComponents();
 
 	if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
@@ -781,11 +753,12 @@ void ATunaSweeperRollingBomber::UpdateRollingMode(
 	const float ActualDistance = FVector::Dist2D(PreviousLocation, GetActorLocation());
 	RollDistanceTraveled += ActualDistance;
 	ApplyBodyRollVisualRotation(ActualDistance);
-	ApplyRollLaunchVisualHop();
 
 	if (Hit.bBlockingHit)
 	{
-		if (IsActorInRollContact(Hit.GetActor()))
+		// Swept movement stops just short of the impact. The target capsule hit already proves contact.
+		const bool bHitTargetCapsule = TargetCharacter && Hit.GetComponent() == TargetCharacter->GetCapsuleComponent();
+		if (bHitTargetCapsule || IsActorInRollContact(Hit.GetActor()))
 		{
 			SelfDestruct();
 			return;
@@ -939,7 +912,7 @@ void ATunaSweeperRollingBomber::UpdateStandingUpFromSpawnMode(float DeltaSeconds
 		1.0f);
 	LegFoldAlpha = 1.0f - SpawnStandUpAlpha;
 
-	if (!bLegIKEnabled && SpawnStandUpAlpha >= 0.65f)
+	if (!bLegIKEnabled && SpawnStandUpAlpha >= TunaSweeperRollingBomber::SpawnLegPlantAlpha)
 	{
 		bLegIKEnabled = true;
 		InitializeLegIKTargets();
@@ -1347,7 +1320,7 @@ void ATunaSweeperRollingBomber::ApplyBodyRollVisualRotationDegrees(float DeltaDe
 	BodyRollDegrees += DeltaDegrees;
 	const float WobbleDegrees = BodyRollWobbleDegrees *
 		FMath::Sin(FMath::DegreesToRadians(BodyRollDegrees * 0.5f));
-	const FRotator RollingRotation(BodyRollDegrees, 0.0f, WobbleDegrees);
+	const FRotator RollingRotation(-BodyRollDegrees, 0.0f, WobbleDegrees);
 
 	if (BodyVisualPivot)
 	{
@@ -1359,19 +1332,23 @@ void ATunaSweeperRollingBomber::ApplyBodyRollVisualRotationDegrees(float DeltaDe
 	}
 }
 
-void ATunaSweeperRollingBomber::ApplyRollLaunchVisualHop()
+void ATunaSweeperRollingBomber::UpdateBodyVisualHeight()
 {
-	if (!BodyVisualPivot || RollLaunchVisualHopHeightCm <= 0.0f || RollLaunchVisualHopDurationSeconds <= 0.0f)
+	// Lower the shell around its own axle while the legs retract. Keep the physics capsule unchanged.
+	if (CurrentMode == ETunaSweeperRollingBomberMode::SpawnPhysics)
 	{
+		BodyVisualPivot->SetRelativeLocation(FVector::ZeroVector);
 		return;
 	}
 
-	const float HopAlpha = FMath::Clamp(
-		ModeElapsedSeconds / FMath::Max(0.01f, RollLaunchVisualHopDurationSeconds),
-		0.0f,
-		1.0f);
-	const float HopHeight = FMath::Sin(HopAlpha * UE_PI) * RollLaunchVisualHopHeightCm;
-	BodyVisualPivot->SetRelativeLocation(BodyVisualPivotBaseRelativeLocation + FVector(0.0f, 0.0f, HopHeight));
+	const float RolledOffset = BodyVisualRadiusCm - GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+	float Height = FMath::Lerp(TunaSweeperRollingBomber::StandingBodyOffsetCm, RolledOffset, LegFoldAlpha);
+	if (CurrentMode == ETunaSweeperRollingBomberMode::Rolling && RollLaunchVisualHopDurationSeconds > 0.0f)
+	{
+		const float HopAlpha = FMath::Clamp(ModeElapsedSeconds / RollLaunchVisualHopDurationSeconds, 0.0f, 1.0f);
+		Height += FMath::Sin(HopAlpha * UE_PI) * RollLaunchVisualHopHeightCm;
+	}
+	BodyVisualPivot->SetRelativeLocation(FVector(0.0f, 0.0f, Height));
 }
 
 void ATunaSweeperRollingBomber::SetRollChargeCylinderEffectActive(bool bActive)
@@ -1424,49 +1401,10 @@ void ATunaSweeperRollingBomber::ResetBodyRollVisualRotation()
 	}
 }
 
-void ATunaSweeperRollingBomber::ApplyLegVisualMaterial()
-{
-	UMaterialInterface* LoadedMaterial = LegMetalMaterial.LoadSynchronous();
-	if (!LoadedMaterial)
-	{
-		LoadedMaterial = LoadObject<UMaterialInterface>(nullptr, TunaSweeperRollingBomber::LegMetalFallbackMaterialPath);
-	}
-
-	if (!LoadedMaterial)
-	{
-		return;
-	}
-
-	auto ApplyMaterial = [LoadedMaterial](UStaticMeshComponent* MeshComponent)
-	{
-		if (MeshComponent)
-		{
-			MeshComponent->SetMaterial(0, LoadedMaterial);
-		}
-	};
-
-	ApplyMaterial(LeftUpperLegMesh);
-	ApplyMaterial(LeftLowerLegMesh);
-	ApplyMaterial(LeftFootMesh);
-	ApplyMaterial(RightUpperLegMesh);
-	ApplyMaterial(RightLowerLegMesh);
-	ApplyMaterial(RightFootMesh);
-}
-
 void ATunaSweeperRollingBomber::ApplyEyeVisualDefaults()
 {
 	if (EyeMesh)
 	{
-		EyeMesh->SetRelativeLocation(EyeLocalOffset);
-		EyeMesh->SetRelativeScale3D(EyeLocalScale);
-		EyeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		EyeMesh->SetCastShadow(false);
-
-		if (UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TunaSweeperRollingBomber::SphereMeshPath))
-		{
-			EyeMesh->SetStaticMesh(SphereMesh);
-		}
-
 		UMaterialInterface* LoadedEyeMaterial = EyeMaterial.LoadSynchronous();
 		if (!LoadedEyeMaterial)
 		{
@@ -1482,7 +1420,7 @@ void ATunaSweeperRollingBomber::ApplyEyeVisualDefaults()
 
 	if (EyeLight)
 	{
-		EyeLight->SetRelativeLocation(EyeLocalOffset + FVector(9.0f, 0.0f, 0.0f));
+		EyeLight->SetRelativeLocation(EyeLightLocalOffset);
 		EyeLight->SetCastShadows(false);
 		EyeLight->SetVisibility(true);
 	}
@@ -1776,25 +1714,34 @@ void ATunaSweeperRollingBomber::UpdateFootSceneComponents()
 void ATunaSweeperRollingBomber::UpdateFoldedLegSceneComponents()
 {
 	const FTransform ActorTransform = GetActorTransform();
-	const FVector LeftFoldedFootLocation = ActorTransform.TransformPosition(FVector(4.0f, -8.5f, -4.0f));
-	const FVector RightFoldedFootLocation = ActorTransform.TransformPosition(FVector(4.0f, 8.5f, -4.0f));
-	const FVector LeftFoldedKneeLocation = ActorTransform.TransformPosition(FVector(0.0f, -12.0f, 5.0f));
-	const FVector RightFoldedKneeLocation = ActorTransform.TransformPosition(FVector(0.0f, 12.0f, 5.0f));
+	// Plant both soles before IK takes over, then let the shell finish rising.
+	const float TuckAlpha = CurrentMode == ETunaSweeperRollingBomberMode::StandingUpFromSpawn
+		? FMath::Max(0.0f, 1.0f - SpawnStandUpAlpha / TunaSweeperRollingBomber::SpawnLegPlantAlpha)
+		: LegFoldAlpha;
+	auto FoldLeg = [&](FFootRuntime& Foot, const FVector& Home, const FVector& Hip)
+	{
+		const float Side = Home.Y < 0.0f ? -1.0f : 1.0f;
+		const FVector TuckedFoot = ActorTransform.TransformPosition(FVector(4.0f, Side * 8.5f, -4.0f));
+		const FVector TuckedKnee = ActorTransform.TransformPosition(FVector(0.0f, Side * 12.0f, 5.0f));
+		Foot.EffectorWorldLocation = TuckedFoot;
+		Foot.JointTargetWorldLocation = TuckedKnee;
+		if (TuckAlpha < 1.0f)
+		{
+			const FVector HipLocation = ActorTransform.TransformPosition(Hip);
+			const FVector PlantedFoot = ClampFootLocationToLegReach(
+				HipLocation, CalculatePlannedFootLocation(Home, FVector::ZeroVector));
+			const FVector Knee = CalculateJointTargetLocation(HipLocation, PlantedFoot, Side);
+			Foot.EffectorWorldLocation = FMath::Lerp(PlantedFoot, TuckedFoot, TuckAlpha);
+			Foot.JointTargetWorldLocation = FMath::Lerp(Knee, TuckedKnee, TuckAlpha);
+		}
+		Foot.PlannedFootWorldLocation = Foot.EffectorWorldLocation;
+		Foot.bIsStepping = false;
+		Foot.StepAlpha = 0.0f;
+		Foot.bInitialized = true;
+	};
 
-	LeftFootRuntime.EffectorWorldLocation = LeftFoldedFootLocation;
-	LeftFootRuntime.PlannedFootWorldLocation = LeftFoldedFootLocation;
-	LeftFootRuntime.JointTargetWorldLocation = LeftFoldedKneeLocation;
-	LeftFootRuntime.bIsStepping = false;
-	LeftFootRuntime.StepAlpha = 0.0f;
-	LeftFootRuntime.bInitialized = true;
-
-	RightFootRuntime.EffectorWorldLocation = RightFoldedFootLocation;
-	RightFootRuntime.PlannedFootWorldLocation = RightFoldedFootLocation;
-	RightFootRuntime.JointTargetWorldLocation = RightFoldedKneeLocation;
-	RightFootRuntime.bIsStepping = false;
-	RightFootRuntime.StepAlpha = 0.0f;
-	RightFootRuntime.bInitialized = true;
-
+	FoldLeg(LeftFootRuntime, LeftFootHomeLocalOffset, LeftHipLocalOffset);
+	FoldLeg(RightFootRuntime, RightFootHomeLocalOffset, RightHipLocalOffset);
 	UpdateFootSceneComponents();
 }
 
@@ -1822,33 +1769,24 @@ void ATunaSweeperRollingBomber::UpdateVisibleLegMeshForFoot(
 	const FVector& HipWorldLocation,
 	const FFootRuntime& FootRuntime) const
 {
-	PositionLegSegmentMesh(
-		UpperLegMesh,
-		HipWorldLocation,
-		FootRuntime.JointTargetWorldLocation,
-		UpperLegThicknessCm,
-		UpperLegLengthCm);
-	PositionLegSegmentMesh(
-		LowerLegMesh,
-		FootRuntime.JointTargetWorldLocation,
-		FootRuntime.EffectorWorldLocation,
-		LowerLegThicknessCm,
-		LowerLegLengthCm);
+	if (LegFoldAlpha >= 1.0f)
+	{
+		UpperLegMesh->SetVisibility(false);
+		LowerLegMesh->SetVisibility(false);
+		FootMesh->SetVisibility(false);
+		return;
+	}
+
+	PositionLegSegmentMesh(UpperLegMesh, HipWorldLocation, FootRuntime.JointTargetWorldLocation);
+	PositionLegSegmentMesh(LowerLegMesh, FootRuntime.JointTargetWorldLocation, FootRuntime.EffectorWorldLocation);
 	PositionFootMesh(FootMesh, FootRuntime.EffectorWorldLocation);
 }
 
 void ATunaSweeperRollingBomber::PositionLegSegmentMesh(
 	UStaticMeshComponent* SegmentMesh,
 	const FVector& StartWorldLocation,
-	const FVector& EndWorldLocation,
-	float ThicknessCm,
-	float TargetLengthCm) const
+	const FVector& EndWorldLocation) const
 {
-	if (!SegmentMesh)
-	{
-		return;
-	}
-
 	const FVector SegmentVector = EndWorldLocation - StartWorldLocation;
 	const float SegmentLength = SegmentVector.Size();
 	if (SegmentLength <= KINDA_SMALL_NUMBER)
@@ -1857,35 +1795,22 @@ void ATunaSweeperRollingBomber::PositionLegSegmentMesh(
 		return;
 	}
 
-	const float VisualLength = TargetLengthCm > 0.0f
-		? FMath::Min(SegmentLength, TargetLengthCm)
-		: SegmentLength;
-	const FVector Direction = SegmentVector / SegmentLength;
-	const FVector VisualEndLocation = StartWorldLocation + Direction * VisualLength;
-
+	// The joint centres are 12 cm apart along local Z. The knee axle follows local Y.
 	SegmentMesh->SetVisibility(true);
-	SegmentMesh->SetWorldLocation((StartWorldLocation + VisualEndLocation) * 0.5f);
-	SegmentMesh->SetWorldRotation(FRotationMatrix::MakeFromZ(Direction).Rotator());
-	const float RadiusScale = FMath::Max(0.1f, ThicknessCm) / 50.0f;
-	SegmentMesh->SetWorldScale3D(FVector(RadiusScale, RadiusScale, VisualLength / 100.0f));
+	SegmentMesh->SetWorldLocationAndRotation(
+		(StartWorldLocation + EndWorldLocation) * 0.5f,
+		FRotationMatrix::MakeFromZY(SegmentVector, GetActorRightVector()).Rotator());
+	SegmentMesh->SetWorldScale3D(FVector(1.0f, 1.0f, SegmentLength / TunaSweeperRollingBomber::LegMeshJointSpacingCm));
 }
 
 void ATunaSweeperRollingBomber::PositionFootMesh(
 	UStaticMeshComponent* FootMesh,
 	const FVector& FootWorldLocation) const
 {
-	if (!FootMesh)
-	{
-		return;
-	}
-
 	FootMesh->SetVisibility(true);
-	FootMesh->SetWorldLocation(FootWorldLocation + FVector(0.0f, 0.0f, FootVisualHeightCm * 0.5f));
-	FootMesh->SetWorldRotation(FRotator(0.0f, GetActorRotation().Yaw, 0.0f));
-	FootMesh->SetWorldScale3D(FVector(
-		FMath::Max(0.1f, FootVisualLengthCm) / 100.0f,
-		FMath::Max(0.1f, FootVisualWidthCm) / 100.0f,
-		FMath::Max(0.1f, FootVisualHeightCm) / 100.0f));
+	FootMesh->SetWorldLocationAndRotation(
+		FootWorldLocation - FVector(0.0f, 0.0f, FootGroundClearance),
+		FRotator(0.0f, GetActorRotation().Yaw, 0.0f));
 }
 
 FTunaSweeperRollingBomberFootIKState ATunaSweeperRollingBomber::BuildFootIKState(

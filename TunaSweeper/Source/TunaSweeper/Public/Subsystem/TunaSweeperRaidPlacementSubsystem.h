@@ -28,6 +28,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Raid Placement")
 	bool EnsureRaidPlacementActorsSpawnedForWorld(UWorld* World);
 
+	/** Spawn a profile for an anchor or a runtime spawner. Only anchors supply a placement identity. */
+	ATunaSweeperEnemyCharacter* SpawnEnemyFromProfile(
+		UWorld& World, FName ProfileId, const FTransform& Transform,
+		TSubclassOf<ATunaSweeperEnemyCharacter> RequiredClass, AActor* Owner, FName InstanceId = NAME_None);
+
 	/** Sets the seed for the current raid before its map is loaded. It is intentionally runtime-only. */
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Raid Placement")
 	void SetRaidSeed(int32 InRaidSeed);

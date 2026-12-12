@@ -81,3 +81,5 @@ RaidVillage Loot Container IDs `1000` and `1001` are retired after converting th
 RaidVillage Enemy ID `7` is the Hopper boss (`/Game/Characters/Hopper/BP_HopperEnemy`), placed directly north of the north station (`village_02`) in `Region2/EnemyAnchors`. Its guaranteed spawn uses `enemy.village_hopper_boss` in the public Main runtime defaults; the anchor owns its transform.
 
 RaidVillage Loot Container IDs `1002` and `1003` are placed near the west (`village_01`) and east (`village_03`) stations in `Region2/LootAnchors`. They use the reusable anchor Blueprint; transforms belong only to the map. Retired IDs `1000` and `1001` remain unused.
+
+For `RaidPlains` (`/Game/MainRaid/RaidPlains`), Enemy ID `1` is retired. AuthoredActor ID `3000` in `Region3/SpawnerAnchors` places one rolling bomber tower southeast of the lift arrival, outside the wave defense core's 45 m start exclusion radius. `/Game/RaidRuntime/Catalogs/DA_RaidPlains_Actors` maps it to `enemy.rolling_bomber_spawner`. The tower uses the `enemy.rolling_bomber` enemy profile for its waves. The bombers have no individual placement IDs or rows in `EnemySpawns.json`.

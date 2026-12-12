@@ -129,6 +129,16 @@
     "max_health": 30.0
   },
   {
+    "profile_id": "enemy.rolling_bomber",
+    "enemy_class": "/Script/TunaSweeper.TunaSweeperRollingBomber",
+    "enemy_id": "enemy.rolling_bomber",
+    "combat_profile_id": "enemy.rolling_bomber",
+    "faction_id": 10,
+    "experience_value": 35,
+    "max_health": 20.0,
+    "bleeding_chance_bonus": 3000
+  },
+  {
     "profile_id": "enemy.vr_tutorial_rabbit",
     "enemy_class": "/Script/TunaSweeper.VRTutorialRabbitEnemy",
     "enemy_id": "enemy.vr_tutorial_rabbit",

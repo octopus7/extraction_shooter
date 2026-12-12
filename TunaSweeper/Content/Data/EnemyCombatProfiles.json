@@ -215,5 +215,17 @@
     "melee_attack_damage": 8.0,
     "shot_interval_seconds_min": 0.3,
     "shot_interval_seconds_max": 0.4
+  },
+  {
+    "profile_id": "enemy.rolling_bomber",
+    "attack_mode": "ranged",
+    "role": "flanker",
+    "movement_speed": 210.0,
+    "tracking_range": 1900.0,
+    "preferred_range_min": 420.0,
+    "preferred_range_max": 620.0,
+    "danger_range": 420.0,
+    "shot_interval_seconds_min": 1.95,
+    "shot_interval_seconds_max": 2.85
   }
 ]
