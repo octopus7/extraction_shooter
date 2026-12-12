@@ -115,6 +115,51 @@ bool FLoopRailActorTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLoopRailScreenTest,"LoopRail.Runtime.PlatformScreens",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLoopRailScreenTest::RunTest(const FString& Parameters)
+{
+    FTestWorld T;
+    auto* Track = T.World->SpawnActor<ALoopRailTrack>();
+    auto* Train = T.World->SpawnActor<ALoopRailTrain>();
+    Train->Track = Track;
+    Train->StartDistance = 4500;
+    Train->ResetTrain();
+    auto* Station = T.World->SpawnActor<ALoopRailStation>();
+    auto* Other = T.World->SpawnActor<ALoopRailStation>();
+    Station->Track = Other->Track = Track;
+    Station->DwellSeconds = Other->DwellSeconds = 1;
+    Station->SetActorLocation(Track->Sample(4700).GetLocation());
+    Other->SetActorLocation(Track->Sample(7200).GetLocation());
+    Station->PlatformDoors->SetStaticMesh(Station->Platform->GetStaticMesh());
+    const auto Offset = [Station] { return Station->PlatformDoors->GetRelativeLocation().X; };
+    Station->Tick(.5f);
+    TestEqual(TEXT("Doors shut on approach"), Offset(), 0.);
+    TestTrue(TEXT("Train stops"), Train->ArriveAtStation(Station));
+    Station->Tick(.15f);
+    TestTrue(TEXT("Sliding motion"), Offset() > 0 && Offset() < Station->DoorTravel);
+    Station->Tick(.25f);
+    TestEqual(TEXT("Open through dwell"), Offset(), double(Station->DoorTravel));
+    TestTrue(TEXT("Collision follows moving panels"), Station->PlatformDoors->IsQueryCollisionEnabled());
+    Train->Tick(.85f);
+    Station->Tick(.1f);
+    TestTrue(TEXT("Closing while still stopped"), Train->IsDwelling() && Offset() > 0 && Offset() < Station->DoorTravel);
+    Train->Tick(.25f);
+    Station->Tick(.1f);
+    TestEqual(TEXT("Closed on departure"), Offset(), 0.);
+    Train->ArriveAtStation(Station);
+    Station->Tick(.5f);
+    Train->ArriveAtStation(Other);
+    Station->Tick(.1f);
+    TestEqual(TEXT("Instant travel closes previous stop"), Offset(), 0.);
+    Train->ArriveAtStation(Station);
+    Station->Tick(.5f);
+    Train->ResetTrain();
+    Station->Tick(.1f);
+    TestEqual(TEXT("Reset closes doors"), Offset(), 0.);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLoopRailArrivalTest,"LoopRail.Runtime.ArrivalEstimate",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLoopRailArrivalTest::RunTest(const FString& Parameters)

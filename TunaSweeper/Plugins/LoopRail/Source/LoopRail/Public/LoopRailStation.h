@@ -22,11 +22,17 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail") TObjectPtr<UArrowComponent> StopMarker;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail") TObjectPtr<UStaticMeshComponent> Platform;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail") TObjectPtr<UStaticMeshComponent> AccessRamp;
+    /** Optional platform screens, authored in station space. The closed doors slide along local X. */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Screen") TObjectPtr<UStaticMeshComponent> PlatformScreen;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Screen") TObjectPtr<UStaticMeshComponent> PlatformDoors;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="LoopRail|Screen", meta=(Units="cm")) float DoorTravel = 116.f;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival") TObjectPtr<UWidgetComponent> ArrivalDisplay;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival") TObjectPtr<USceneComponent> ArrivalMarkerPivot;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival") TObjectPtr<UStaticMeshComponent> ArrivalMarkerBody;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival") TObjectPtr<UCapsuleComponent> ArrivalMarkerCollision;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="LoopRail|Arrival") bool bShowArrivalDisplay = true;
+    /** Move the marker towards the outer edge to maintain a clear boarding aisle. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival", meta=(Units="cm")) float ArrivalMarkerSideOffset = 0;
     /** Fixed world heading of the monument face; opposite the default camera viewing direction. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="LoopRail|Arrival", meta=(Units="deg")) float ArrivalMarkerWorldYaw = 180;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="LoopRail|Arrival", meta=(ClampMin="120", Units="cm")) float ArrivalMarkerHeight = 220;
@@ -48,6 +54,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="LoopRail|Arrival") void RefreshArrivalDisplay();
     UFUNCTION(BlueprintPure, Category="LoopRail|Arrival") FText GetArrivalDisplayText() const;
 private:
+    void UpdatePlatformDoors(float DeltaSeconds);
+    float DoorOpenFraction = 0;
     void UpdateArrivalDisplayTransform();
     UPROPERTY(Transient) FText ArrivalTimeFormat;
     UPROPERTY(Transient) FText ArrivalUnavailableText;

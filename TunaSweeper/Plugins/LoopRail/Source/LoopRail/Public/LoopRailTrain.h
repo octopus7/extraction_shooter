@@ -61,6 +61,10 @@ public:
     UFUNCTION(BlueprintPure, Category="LoopRail") double GetHeadDistance() const { return HeadDistance; }
     UFUNCTION(BlueprintPure, Category="LoopRail") float GetSpeed() const { return CurrentSpeed; }
     UFUNCTION(BlueprintPure, Category="LoopRail") bool IsDwelling() const { return DwellRemaining > 0; }
+    float GetDwellRemainingAt(const ALoopRailStation* Station) const
+    {
+        return Station && Station == (HasAuthority() ? CurrentStation.Get() : RepState.Station.Get()) ? DwellRemaining : 0.f;
+    }
     UFUNCTION(BlueprintPure, Category="LoopRail") double GetConsistLength() const;
     UFUNCTION(BlueprintPure, Category="LoopRail") bool HasUsableTrack() const;
     /** Arrival ETA in game seconds, including intermediate station dwell; false when service is unavailable. */

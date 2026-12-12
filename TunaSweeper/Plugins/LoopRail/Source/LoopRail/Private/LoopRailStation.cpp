@@ -22,6 +22,17 @@ ALoopRailStation::ALoopRailStation()
     StopMarker = CreateDefaultSubobject<UArrowComponent>(TEXT("LocomotiveStop")); StopMarker->SetupAttachment(Root);
     Platform = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Platform")); Platform->SetupAttachment(Root);
     AccessRamp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AccessRamp")); AccessRamp->SetupAttachment(Root);
+    PlatformScreen = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlatformScreen"));
+    PlatformScreen->SetupAttachment(Root);
+    PlatformScreen->SetMobility(EComponentMobility::Static);
+    PlatformScreen->SetCollisionProfileName(TEXT("BlockAll"));
+    PlatformScreen->CanCharacterStepUpOn = ECB_No;
+    PlatformDoors = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlatformDoors"));
+    PlatformDoors->SetupAttachment(Root);
+    PlatformDoors->SetMobility(EComponentMobility::Movable);
+    PlatformDoors->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    PlatformDoors->CanCharacterStepUpOn = ECB_No;
+    PlatformDoors->SetCanEverAffectNavigation(false);
     ArrivalMarkerPivot = CreateDefaultSubobject<USceneComponent>(TEXT("ArrivalMarkerPivot"));
     ArrivalMarkerPivot->SetupAttachment(Root);
     ArrivalMarkerPivot->SetMobility(EComponentMobility::Movable);
@@ -69,7 +80,7 @@ void ALoopRailStation::OnConstruction(const FTransform& Transform)
     AccessRamp->SetRelativeRotation(FRotator(0,0,Side*11.31f));
     AccessRamp->SetRelativeScale3D(FVector(2, 3.06, .4));
     UpdateArrivalDisplayTransform();
-    for (auto* Mesh : {Platform.Get(), AccessRamp.Get()})
+    for (auto* Mesh : {Platform.Get(), AccessRamp.Get(), PlatformScreen.Get(), PlatformDoors.Get()})
     { Mesh->SetVisibility(bShowPlatform); Mesh->SetCollisionEnabled(bShowPlatform ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision); }
 }
 
@@ -77,7 +88,13 @@ void ALoopRailStation::BeginPlay()
 {
     Super::BeginPlay();
     UpdateArrivalDisplayTransform();
-    if (GetNetMode() == NM_DedicatedServer) { ArrivalDisplay->SetVisibility(false); ArrivalMarkerBody->SetVisibility(false); SetActorTickEnabled(false); return; }
+    if (GetNetMode() == NM_DedicatedServer)
+    {
+        ArrivalDisplay->SetVisibility(false);
+        ArrivalMarkerBody->SetVisibility(false);
+        SetActorTickEnabled(PlatformDoors->GetStaticMesh() != nullptr);
+        return;
+    }
     ArrivalDisplay->InitWidget();
     RefreshArrivalDisplay();
 }
@@ -88,7 +105,7 @@ void ALoopRailStation::UpdateArrivalDisplayTransform()
     const float Height = FMath::Max(120.f, ArrivalMarkerHeight);
     const float Width = FMath::Max(40.f, ArrivalMarkerWidth);
     const float Depth = FMath::Max(10.f, ArrivalMarkerDepth);
-    const FVector Base(450-FMath::Max(200.f, PlatformLength)*.5, Side*(115+FMath::Max(100.f, PlatformWidth)*.5), 60);
+    const FVector Base(450-FMath::Max(200.f, PlatformLength)*.5, Side*(115+FMath::Max(100.f, PlatformWidth)*.5+ArrivalMarkerSideOffset), 60);
     ArrivalMarkerPivot->SetRelativeLocation(Base);
     // Placement heading is independent of the platform heading and the moving camera.
     ArrivalMarkerPivot->SetWorldRotation(FRotator(0, ArrivalMarkerWorldYaw, 0));
@@ -107,9 +124,30 @@ void ALoopRailStation::UpdateArrivalDisplayTransform()
     ArrivalMarkerCollision->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 }
 
+void ALoopRailStation::UpdatePlatformDoors(float DeltaSeconds)
+{
+    if (!PlatformDoors->GetStaticMesh()) return;
+
+    // Use the actual stop on both authority and clients, including reset and instant travel.
+    float Dwell = 0.f;
+    if (bEnabled && bShowPlatform && IsValid(Track))
+        for (TActorIterator<ALoopRailTrain> It(GetWorld()); It; ++It)
+            if (It->Track == Track && !It->IsActorBeingDestroyed())
+                Dwell = FMath::Max(Dwell, It->GetDwellRemainingAt(this));
+
+    // Retract when stopped and finish closing before the train starts to move.
+    constexpr float SlideSeconds = .35f;
+    const float Open = FMath::Min3(1.f, DoorOpenFraction + DeltaSeconds / SlideSeconds, Dwell / SlideSeconds);
+    if (Open == DoorOpenFraction) return;
+    DoorOpenFraction = Open;
+    PlatformDoors->SetRelativeLocation(FVector(DoorTravel * FMath::SmoothStep(0.f, 1.f, Open), 0, 0));
+}
+
 void ALoopRailStation::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdatePlatformDoors(DeltaSeconds);
+    if (GetNetMode() == NM_DedicatedServer) return;
     ArrivalDisplay->SetVisibility(bShowArrivalDisplay && bShowPlatform);
     ArrivalMarkerBody->SetVisibility(bShowArrivalDisplay && bShowPlatform);
     ArrivalMarkerCollision->SetCollisionEnabled(bShowArrivalDisplay && bShowPlatform ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
