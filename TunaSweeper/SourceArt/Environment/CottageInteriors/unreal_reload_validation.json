@@ -1,0 +1,1016 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "passed": true,
+  "mode": "fresh process reload",
+  "showcase": {
+    "original": "/Game/Environment/Bunker/InteriorAdditions/Maps/L_InteriorAdditions_Showcase",
+    "saved": "/Game/Environment/Bunker/CottageInteriors/Maps/L_CottageInteriors_Showcase",
+    "unchanged_model_transforms": {
+      "SM_Cottage_Bathtub": {
+        "location": [
+          -795.636,
+          -940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_DetergentSet": {
+        "location": [
+          -397.818,
+          -940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_LaundryHamper": {
+        "location": [
+          0.0,
+          -940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_LaundryShelf": {
+        "location": [
+          397.818,
+          -940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Toilet": {
+        "location": [
+          795.636,
+          -940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_TowelStack": {
+        "location": [
+          -795.636,
+          -564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Washbasin": {
+        "location": [
+          -397.818,
+          -564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_WashingMachine": {
+        "location": [
+          0.0,
+          -564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_BedroomCabinet": {
+        "location": [
+          795.636,
+          -564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_BedsideLamp": {
+        "location": [
+          -795.636,
+          -188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_CoffeeTable": {
+        "location": [
+          -397.818,
+          -188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_DiningTable": {
+        "location": [
+          0.0,
+          -188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_FloorCushion": {
+        "location": [
+          397.818,
+          -188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Nightstand": {
+        "location": [
+          795.636,
+          -188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_OvalRug": {
+        "location": [
+          -795.636,
+          188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_RoundRug": {
+        "location": [
+          -397.818,
+          188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Sofa": {
+        "location": [
+          0.0,
+          188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Stool": {
+        "location": [
+          397.818,
+          188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_CanisterSet": {
+        "location": [
+          795.636,
+          188.14,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_CookingPot": {
+        "location": [
+          -795.636,
+          564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_ElectricKettle": {
+        "location": [
+          -397.818,
+          564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_FoldedNapkin": {
+        "location": [
+          0.0,
+          564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_MilkCan": {
+        "location": [
+          397.818,
+          564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_PantryShelf": {
+        "location": [
+          795.636,
+          564.42,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_Refrigerator": {
+        "location": [
+          -795.636,
+          940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_SinkCabinet": {
+        "location": [
+          -397.818,
+          940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_StoveOven": {
+        "location": [
+          0.0,
+          940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SM_Cottage_WindowCurtains": {
+        "location": [
+          397.818,
+          940.6999999999999,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "unchanged_labels": 28,
+    "directional_lights": 1,
+    "key": {
+      "location": [
+        0.0,
+        0.0,
+        600.0
+      ],
+      "rotation": [
+        -97.32144927978513,
+        -47.42724227905273,
+        60.5741233825683
+      ],
+      "scale": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "type": "DirectionalLight",
+      "angle": 45.0,
+      "intensity": 3.0,
+      "color": [
+        255,
+        243,
+        229,
+        255
+      ]
+    },
+    "camera": {
+      "location": [
+        1015.9559999999999,
+        -1625.5295999999998,
+        2031.9119999999998
+      ],
+      "rotation": [
+        6.822954656083188e-07,
+        -46.214102551780655,
+        122.00538320808344
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "type": "CameraActor"
+    }
+  },
+  "texture": "/Game/Environment/Bunker/CottageInteriors/Textures/T_Cottage_Atlas",
+  "material": "/Game/Environment/Bunker/CottageInteriors/Materials/M_Cottage_Surface",
+  "assets": [
+    {
+      "name": "SM_Cottage_Refrigerator",
+      "bounds_cm": [
+        -51.06400680541992,
+        -47.73400115966797,
+        0.0,
+        51.064002990722656,
+        47.734004974365234,
+        173.1739959716797
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 25072,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_SinkCabinet",
+      "bounds_cm": [
+        -102.12849426269531,
+        -50.32400894165039,
+        0.0,
+        102.12849426269531,
+        50.32400131225586,
+        137.6510009765625
+      ],
+      "previous_bounds_error_cm": 0.0,
+      "triangles": 26804,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_StoveOven",
+      "bounds_cm": [
+        -48.8440055847168,
+        -39.59300231933594,
+        0.0,
+        48.8440055847168,
+        39.59300231933594,
+        120.6300048828125
+      ],
+      "previous_bounds_error_cm": 3.814697265625e-06,
+      "triangles": 28128,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_PantryShelf",
+      "bounds_cm": [
+        -60.68500518798828,
+        -39.9630012512207,
+        0.0,
+        60.68500518798828,
+        39.9630012512207,
+        89.54700469970703
+      ],
+      "previous_bounds_error_cm": 0.0,
+      "triangles": 20796,
+      "material_slots": 1,
+      "simple_collisions": 6,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_CanisterSet",
+      "bounds_cm": [
+        -29.0,
+        -11.0,
+        0.0,
+        29.0,
+        11.000001907348633,
+        29.0
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 10212,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_ElectricKettle",
+      "bounds_cm": [
+        -14.0,
+        -12.0,
+        0.0,
+        14.0,
+        12.0,
+        37.0
+      ],
+      "previous_bounds_error_cm": 9.5367431640625e-07,
+      "triangles": 8748,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_CookingPot",
+      "bounds_cm": [
+        -19.5,
+        -15.000000953674316,
+        0.0,
+        19.5,
+        15.000000953674316,
+        27.000001907348633
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 8368,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_FoldedNapkin",
+      "bounds_cm": [
+        -15.999999046325684,
+        -13.000000953674316,
+        0.0,
+        16.0,
+        12.999998092651367,
+        3.0
+      ],
+      "previous_bounds_error_cm": 9.5367431640625e-07,
+      "triangles": 9456,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_WindowCurtains",
+      "bounds_cm": [
+        -69.0,
+        -11.500005722045898,
+        0.0,
+        69.0,
+        11.500003814697266,
+        98.0
+      ],
+      "previous_bounds_error_cm": 9.5367431640625e-07,
+      "triangles": 25884,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_MilkCan",
+      "bounds_cm": [
+        -18.131500244140625,
+        -14.060999870300293,
+        0.0,
+        18.131500244140625,
+        14.060999870300293,
+        59.20500183105469
+      ],
+      "previous_bounds_error_cm": 9.5367431640625e-07,
+      "triangles": 9952,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_WashingMachine",
+      "bounds_cm": [
+        -45.363502502441406,
+        -39.75499725341797,
+        0.0,
+        45.363494873046875,
+        39.755001068115234,
+        110.52201080322266
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 19212,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_LaundryShelf",
+      "bounds_cm": [
+        -70.0,
+        -46.00000762939453,
+        0.0,
+        70.0,
+        46.00000762939453,
+        184.0
+      ],
+      "previous_bounds_error_cm": 7.62939453125e-06,
+      "triangles": 38304,
+      "material_slots": 1,
+      "simple_collisions": 4,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_LaundryHamper",
+      "bounds_cm": [
+        -24.0,
+        -23.0,
+        0.0,
+        24.0,
+        22.999998092651367,
+        63.0
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 42102,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Toilet",
+      "bounds_cm": [
+        -26.313003540039062,
+        -35.60700225830078,
+        0.0,
+        26.312997817993164,
+        35.60700225830078,
+        77.24899291992188
+      ],
+      "previous_bounds_error_cm": 3.814697265625e-06,
+      "triangles": 11848,
+      "material_slots": 1,
+      "simple_collisions": 2,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Bathtub",
+      "bounds_cm": [
+        -77.86299133300781,
+        -113.13999938964844,
+        0.0,
+        77.86299896240234,
+        113.13999938964844,
+        116.87599182128906
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 26004,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Washbasin",
+      "bounds_cm": [
+        -26.353002548217773,
+        -28.06300163269043,
+        0.0,
+        26.35300064086914,
+        28.062999725341797,
+        27.560001373291016
+      ],
+      "previous_bounds_error_cm": 3.814697265625e-06,
+      "triangles": 13688,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_TowelStack",
+      "bounds_cm": [
+        -22.0,
+        -17.0,
+        0.0,
+        22.0,
+        17.0,
+        24.999998092651367
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 7792,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_DetergentSet",
+      "bounds_cm": [
+        -26.499998092651367,
+        -15.5,
+        0.0,
+        26.499998092651367,
+        15.5,
+        39.0
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 8868,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_DiningTable",
+      "bounds_cm": [
+        -74.3025131225586,
+        -65.73851013183594,
+        0.0,
+        74.3025131225586,
+        65.73851013183594,
+        63.22100067138672
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 20636,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Stool",
+      "bounds_cm": [
+        -30.671998977661133,
+        -27.854999542236328,
+        0.0,
+        30.671998977661133,
+        27.854999542236328,
+        65.7249984741211
+      ],
+      "previous_bounds_error_cm": 3.814697265625e-06,
+      "triangles": 14188,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Sofa",
+      "bounds_cm": [
+        -128.90899658203125,
+        -57.92600631713867,
+        0.0,
+        128.9090118408203,
+        57.92601013183594,
+        127.14099884033203
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 37512,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_CoffeeTable",
+      "bounds_cm": [
+        -82.44950866699219,
+        -52.443504333496094,
+        0.0,
+        82.44950866699219,
+        52.443504333496094,
+        44.87699890136719
+      ],
+      "previous_bounds_error_cm": 7.62939453125e-06,
+      "triangles": 11216,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_Nightstand",
+      "bounds_cm": [
+        -27.55750274658203,
+        -29.39450454711914,
+        0.0,
+        27.55750274658203,
+        29.394500732421875,
+        71.0
+      ],
+      "previous_bounds_error_cm": 0.0,
+      "triangles": 6532,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_BedsideLamp",
+      "bounds_cm": [
+        -18.000001907348633,
+        -18.000001907348633,
+        0.0,
+        18.000001907348633,
+        18.000001907348633,
+        56.86600112915039
+      ],
+      "previous_bounds_error_cm": 1.9073486328125e-06,
+      "triangles": 17260,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_BedroomCabinet",
+      "bounds_cm": [
+        -33.45000076293945,
+        -29.40000343322754,
+        0.0,
+        33.45000076293945,
+        29.399999618530273,
+        90.0
+      ],
+      "previous_bounds_error_cm": 3.814697265625e-06,
+      "triangles": 13292,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_RoundRug",
+      "bounds_cm": [
+        -92.49999237060547,
+        -92.49999237060547,
+        0.0,
+        92.49999237060547,
+        92.49999237060547,
+        1.5
+      ],
+      "previous_bounds_error_cm": 7.62939453125e-06,
+      "triangles": 24544,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_OvalRug",
+      "bounds_cm": [
+        -117.49999237060547,
+        -75.0,
+        0.0,
+        117.49999237060547,
+        75.0,
+        1.5
+      ],
+      "previous_bounds_error_cm": 1.52587890625e-05,
+      "triangles": 27272,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    },
+    {
+      "name": "SM_Cottage_FloorCushion",
+      "bounds_cm": [
+        -28.492002487182617,
+        -30.71249771118164,
+        0.0,
+        28.492002487182617,
+        30.712501525878906,
+        21.46200180053711
+      ],
+      "previous_bounds_error_cm": 7.62939453125e-06,
+      "triangles": 9024,
+      "material_slots": 1,
+      "simple_collisions": 1,
+      "lightmap_channel": 1,
+      "tangent_frames_verified": true
+    }
+  ],
+  "triangles": 522714,
+  "collisions": 37,
+  "max_size_or_pivot_error_cm": 1.52587890625e-05
+}

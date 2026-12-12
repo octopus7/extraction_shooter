@@ -1,0 +1,408 @@
+{
+  "category": "BathroomLaundry",
+  "assets": [
+    {
+      "name": "SM_Cottage_WashingMachine",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_WashingMachine",
+      "size_cm": [
+        90.727,
+        79.51,
+        110.522
+      ],
+      "bounds_cm": [
+        -45.3635,
+        -39.755,
+        0,
+        45.3635,
+        39.755,
+        110.522
+      ],
+      "components": 72,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Terracotta",
+        "Turquoise",
+        "Walnut"
+      ],
+      "triangles": 19212,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -1.4901161193847656e-06,
+            2.6003315448760986,
+            55.226016998291016
+          ],
+          "size": [
+            89.0,
+            71.05274200439453,
+            110.45203399658203
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_LaundryShelf",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_LaundryShelf",
+      "size_cm": [
+        140,
+        92,
+        184
+      ],
+      "bounds_cm": [
+        -70.0,
+        -46.0,
+        0,
+        70.0,
+        46.0,
+        184
+      ],
+      "components": 150,
+      "tiles": [
+        "Brass",
+        "Floral",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 38304,
+      "collision_boxes": 4,
+      "collisions_cm": [
+        {
+          "center": [
+            -56.90367126464844,
+            3.5000476837158203,
+            76.77802276611328
+          ],
+          "size": [
+            20.595550537109375,
+            82.5914535522461,
+            153.55604553222656
+          ]
+        },
+        {
+          "center": [
+            56.90367126464844,
+            3.5000476837158203,
+            76.77802276611328
+          ],
+          "size": [
+            20.595550537109375,
+            82.5914535522461,
+            153.55604553222656
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            3.5000476837158203,
+            117.9796371459961
+          ],
+          "size": [
+            93.2117919921875,
+            82.9249267578125,
+            6.163784980773926
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            3.5000476837158203,
+            155.89988708496094
+          ],
+          "size": [
+            134.90570068359375,
+            84.94432067871094,
+            9.285573959350586
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_LaundryHamper",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_LaundryHamper",
+      "size_cm": [
+        48,
+        46,
+        63
+      ],
+      "bounds_cm": [
+        -24.0,
+        -23.0,
+        0,
+        24.0,
+        23.0,
+        63
+      ],
+      "components": 65,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 42102,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0031913917046040297,
+            1.18909752368927,
+            26.03616714477539
+          ],
+          "size": [
+            37.8710823059082,
+            38.24435043334961,
+            52.07233428955078
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Toilet",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Toilet",
+      "size_cm": [
+        52.626,
+        71.214,
+        77.249
+      ],
+      "bounds_cm": [
+        -26.313,
+        -35.607,
+        0,
+        26.313,
+        35.607,
+        77.249
+      ],
+      "components": 26,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Turquoise"
+      ],
+      "triangles": 11848,
+      "collision_boxes": 2,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            -8.625174522399902,
+            21.64971923828125
+          ],
+          "size": [
+            41.87477493286133,
+            50.008995056152344,
+            43.2994384765625
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            24.543954849243164,
+            58.44924545288086
+          ],
+          "size": [
+            48.90557861328125,
+            19.983570098876953,
+            37.099517822265625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Bathtub",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Bathtub",
+      "size_cm": [
+        155.726,
+        226.28,
+        116.876
+      ],
+      "bounds_cm": [
+        -77.863,
+        -113.14,
+        0,
+        77.863,
+        113.14,
+        116.876
+      ],
+      "components": 83,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Turquoise"
+      ],
+      "triangles": 26004,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            40.015296936035156
+          ],
+          "size": [
+            137.49942016601562,
+            205.954833984375,
+            80.03059387207031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Washbasin",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Washbasin",
+      "size_cm": [
+        52.706,
+        56.126,
+        27.56
+      ],
+      "bounds_cm": [
+        -26.353,
+        -28.063,
+        0,
+        26.353,
+        28.063,
+        27.56
+      ],
+      "components": 52,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Turquoise"
+      ],
+      "triangles": 13688,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.6329919099807739,
+            13.451329231262207
+          ],
+          "size": [
+            51.16581726074219,
+            53.17863845825195,
+            11.026496887207031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_TowelStack",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_TowelStack",
+      "size_cm": [
+        44,
+        34,
+        25
+      ],
+      "bounds_cm": [
+        -22.0,
+        -17.0,
+        0,
+        22.0,
+        17.0,
+        25
+      ],
+      "components": 24,
+      "tiles": [
+        "Gingham",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Pink"
+      ],
+      "triangles": 7792,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.21978583931922913,
+            11.910872459411621
+          ],
+          "size": [
+            43.158660888671875,
+            31.78434944152832,
+            23.911285400390625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_DetergentSet",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_DetergentSet",
+      "size_cm": [
+        53,
+        31,
+        39
+      ],
+      "bounds_cm": [
+        -26.5,
+        -15.5,
+        0,
+        26.5,
+        15.5,
+        39
+      ],
+      "components": 40,
+      "tiles": [
+        "Brass",
+        "Floral",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 8868,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            13.917920112609863
+          ],
+          "size": [
+            48.999996185302734,
+            26.499998092651367,
+            27.835840225219727
+          ]
+        }
+      ]
+    }
+  ]
+}

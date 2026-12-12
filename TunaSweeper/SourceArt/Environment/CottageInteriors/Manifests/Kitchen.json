@@ -1,0 +1,503 @@
+{
+  "category": "Kitchen",
+  "assets": [
+    {
+      "name": "SM_Cottage_Refrigerator",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_Refrigerator",
+      "size_cm": [
+        102.128,
+        95.468,
+        173.174
+      ],
+      "bounds_cm": [
+        -51.064,
+        -47.734,
+        0,
+        51.064,
+        47.734,
+        173.174
+      ],
+      "components": 107,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 25072,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            4.106404781341553,
+            86.51199340820312
+          ],
+          "size": [
+            100.23858642578125,
+            85.03274536132812,
+            173.02398681640625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_SinkCabinet",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_SinkCabinet",
+      "size_cm": [
+        204.257,
+        100.648,
+        137.651
+      ],
+      "bounds_cm": [
+        -102.1285,
+        -50.324,
+        0,
+        102.1285,
+        50.324,
+        137.651
+      ],
+      "components": 93,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Terracotta",
+        "Turquoise",
+        "Walnut"
+      ],
+      "triangles": 26804,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.960235357284546,
+            46.513858795166016
+          ],
+          "size": [
+            201.2532196044922,
+            91.88569641113281,
+            93.02771759033203
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_StoveOven",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_StoveOven",
+      "size_cm": [
+        97.688,
+        79.186,
+        120.63
+      ],
+      "bounds_cm": [
+        -48.844,
+        -39.593,
+        0,
+        48.844,
+        39.593,
+        120.63
+      ],
+      "components": 83,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Steel",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 28128,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.7737910747528076,
+            58.657676696777344
+          ],
+          "size": [
+            96.17741394042969,
+            70.48465728759766,
+            117.31535339355469
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_PantryShelf",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_PantryShelf",
+      "size_cm": [
+        121.37,
+        79.926,
+        89.547
+      ],
+      "bounds_cm": [
+        -60.685,
+        -39.963,
+        0,
+        60.685,
+        39.963,
+        89.547
+      ],
+      "components": 59,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 20796,
+      "collision_boxes": 6,
+      "collisions_cm": [
+        {
+          "center": [
+            -55.14842224121094,
+            -34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            -55.14842224121094,
+            34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            55.14842224121094,
+            -34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            55.14842224121094,
+            34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.0,
+            10.99963092803955
+          ],
+          "size": [
+            109.40174865722656,
+            76.09138488769531,
+            8.499715805053711
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.0,
+            45.69846725463867
+          ],
+          "size": [
+            109.40174865722656,
+            76.09138488769531,
+            8.499715805053711
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CanisterSet",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_CanisterSet",
+      "size_cm": [
+        58,
+        22,
+        29
+      ],
+      "bounds_cm": [
+        -29.0,
+        -11.0,
+        0,
+        29.0,
+        11.0,
+        29
+      ],
+      "components": 33,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 10212,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -0.02018829807639122,
+            0.5549172163009644,
+            13.199999809265137
+          ],
+          "size": [
+            56.627220153808594,
+            18.838960647583008,
+            26.399999618530273
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_ElectricKettle",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_ElectricKettle",
+      "size_cm": [
+        28,
+        24,
+        37
+      ],
+      "bounds_cm": [
+        -14.0,
+        -12.0,
+        0,
+        14.0,
+        12.0,
+        37
+      ],
+      "components": 30,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage"
+      ],
+      "triangles": 8748,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -1.2813063859939575,
+            0.15892435610294342,
+            17.600000381469727
+          ],
+          "size": [
+            19.869922637939453,
+            22.464242935180664,
+            35.20000076293945
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CookingPot",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_CookingPot",
+      "size_cm": [
+        39,
+        30,
+        27
+      ],
+      "bounds_cm": [
+        -19.5,
+        -15.0,
+        0,
+        19.5,
+        15.0,
+        27
+      ],
+      "components": 18,
+      "tiles": [
+        "Glass",
+        "Iron",
+        "Steel"
+      ],
+      "triangles": 8368,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            11.780001640319824
+          ],
+          "size": [
+            29.417312622070312,
+            29.000001907348633,
+            23.56000328063965
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_FoldedNapkin",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_FoldedNapkin",
+      "size_cm": [
+        32,
+        26,
+        3
+      ],
+      "bounds_cm": [
+        -16.0,
+        -13.0,
+        0,
+        16.0,
+        13.0,
+        3
+      ],
+      "components": 22,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 9456,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.011114820837974548,
+            -0.09781589359045029,
+            1.2736186981201172
+          ],
+          "size": [
+            31.146276473999023,
+            24.38397979736328,
+            2.2018368244171143
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_WindowCurtains",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_WindowCurtains",
+      "size_cm": [
+        138,
+        23,
+        98
+      ],
+      "bounds_cm": [
+        -69.0,
+        -11.5,
+        0,
+        69.0,
+        11.5,
+        98
+      ],
+      "components": 49,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Terracotta",
+        "Turquoise"
+      ],
+      "triangles": 25884,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            4.571334362030029,
+            46.92673110961914
+          ],
+          "size": [
+            126.7978515625,
+            12.868854522705078,
+            92.5386962890625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_MilkCan",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_MilkCan",
+      "size_cm": [
+        36.263,
+        28.122,
+        59.205
+      ],
+      "bounds_cm": [
+        -18.1315,
+        -14.061,
+        0,
+        18.1315,
+        14.061,
+        59.205
+      ],
+      "components": 23,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Steel"
+      ],
+      "triangles": 9952,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.5769043564796448,
+            26.777130126953125
+          ],
+          "size": [
+            26.144906997680664,
+            26.269086837768555,
+            53.55426025390625
+          ]
+        }
+      ]
+    }
+  ]
+}

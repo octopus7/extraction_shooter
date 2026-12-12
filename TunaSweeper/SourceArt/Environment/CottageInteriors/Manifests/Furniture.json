@@ -1,0 +1,432 @@
+{
+  "category": "Furniture",
+  "assets": [
+    {
+      "name": "SM_Cottage_DiningTable",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_DiningTable",
+      "size_cm": [
+        148.605,
+        131.477,
+        63.221
+      ],
+      "bounds_cm": [
+        -74.3025,
+        -65.7385,
+        0,
+        74.3025,
+        65.7385,
+        63.221
+      ],
+      "components": 18,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 20636,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            31.620506286621094
+          ],
+          "size": [
+            138.36610412597656,
+            121.40470886230469,
+            63.24101257324219
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Stool",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Stool",
+      "size_cm": [
+        61.344,
+        55.71,
+        65.725
+      ],
+      "bounds_cm": [
+        -30.672,
+        -27.855,
+        0,
+        30.672,
+        27.855,
+        65.725
+      ],
+      "components": 30,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Walnut"
+      ],
+      "triangles": 14188,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            32.88903045654297
+          ],
+          "size": [
+            51.834381103515625,
+            46.80675506591797,
+            65.77806091308594
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Sofa",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Sofa",
+      "size_cm": [
+        257.818,
+        115.852,
+        127.141
+      ],
+      "bounds_cm": [
+        -128.909,
+        -57.926,
+        0,
+        128.909,
+        57.926,
+        127.141
+      ],
+      "components": 27,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 37512,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.831577479839325,
+            62.73575973510742
+          ],
+          "size": [
+            239.36949157714844,
+            109.34111022949219,
+            125.47151947021484
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CoffeeTable",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_CoffeeTable",
+      "size_cm": [
+        164.899,
+        104.887,
+        44.877
+      ],
+      "bounds_cm": [
+        -82.4495,
+        -52.4435,
+        0,
+        82.4495,
+        52.4435,
+        44.877
+      ],
+      "components": 32,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Walnut"
+      ],
+      "triangles": 11216,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            22.2325496673584
+          ],
+          "size": [
+            161.9990234375,
+            101.98735046386719,
+            44.4650993347168
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Nightstand",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Nightstand",
+      "size_cm": [
+        55.115,
+        58.789,
+        71
+      ],
+      "bounds_cm": [
+        -27.5575,
+        -29.3945,
+        0,
+        27.5575,
+        29.3945,
+        71
+      ],
+      "components": 28,
+      "tiles": [
+        "Brass",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 6532,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            1.7512136697769165,
+            35.499996185302734
+          ],
+          "size": [
+            54.01470184326172,
+            51.71363830566406,
+            70.99999237060547
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_BedsideLamp",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_BedsideLamp",
+      "size_cm": [
+        36,
+        36,
+        56.866
+      ],
+      "bounds_cm": [
+        -18.0,
+        -18.0,
+        0,
+        18.0,
+        18.0,
+        56.866
+      ],
+      "components": 41,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Linen",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 17260,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            28.03253746032715
+          ],
+          "size": [
+            25.840360641479492,
+            25.840360641479492,
+            56.0650749206543
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_BedroomCabinet",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_BedroomCabinet",
+      "size_cm": [
+        66.9,
+        58.8,
+        90
+      ],
+      "bounds_cm": [
+        -33.45,
+        -29.4,
+        0,
+        33.45,
+        29.4,
+        90
+      ],
+      "components": 50,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 13292,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.683436393737793,
+            42.952274322509766
+          ],
+          "size": [
+            64.99999237060547,
+            52.77346420288086,
+            85.90454864501953
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_RoundRug",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_RoundRug",
+      "size_cm": [
+        185,
+        185,
+        1.5
+      ],
+      "bounds_cm": [
+        -92.5,
+        -92.5,
+        0,
+        92.5,
+        92.5,
+        1.5
+      ],
+      "components": 9,
+      "tiles": [
+        "Ivory",
+        "Lace",
+        "Pink",
+        "Rug",
+        "Terracotta"
+      ],
+      "triangles": 24544,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            0.7094594836235046
+          ],
+          "size": [
+            148.92498779296875,
+            148.92498779296875,
+            1.4189189672470093
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_OvalRug",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_OvalRug",
+      "size_cm": [
+        235,
+        150,
+        1.5
+      ],
+      "bounds_cm": [
+        -117.5,
+        -75.0,
+        0,
+        117.5,
+        75.0,
+        1.5
+      ],
+      "components": 9,
+      "tiles": [
+        "Ivory",
+        "Lace",
+        "Pink",
+        "Rug",
+        "Terracotta"
+      ],
+      "triangles": 27272,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            0.7094594836235046
+          ],
+          "size": [
+            189.1750030517578,
+            120.75,
+            1.4189189672470093
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_FloorCushion",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_FloorCushion",
+      "size_cm": [
+        56.984,
+        61.425,
+        21.462
+      ],
+      "bounds_cm": [
+        -28.492,
+        -30.7125,
+        0,
+        28.492,
+        30.7125,
+        21.462
+      ],
+      "components": 11,
+      "tiles": [
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 9024,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            -0.8434330821037292,
+            10.158662796020508
+          ],
+          "size": [
+            54.1168212890625,
+            54.750667572021484,
+            20.317325592041016
+          ]
+        }
+      ]
+    }
+  ]
+}

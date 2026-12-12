@@ -1,0 +1,1435 @@
+{
+  "assets": [
+    {
+      "name": "SM_Cottage_Refrigerator",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_Refrigerator",
+      "size_cm": [
+        102.128,
+        95.468,
+        173.174
+      ],
+      "bounds_cm": [
+        -51.064,
+        -47.734,
+        0,
+        51.064,
+        47.734,
+        173.174
+      ],
+      "components": 107,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 25072,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            4.106404781341553,
+            86.51199340820312
+          ],
+          "size": [
+            100.23858642578125,
+            85.03274536132812,
+            173.02398681640625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_SinkCabinet",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_SinkCabinet",
+      "size_cm": [
+        204.257,
+        100.648,
+        137.651
+      ],
+      "bounds_cm": [
+        -102.1285,
+        -50.324,
+        0,
+        102.1285,
+        50.324,
+        137.651
+      ],
+      "components": 93,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Terracotta",
+        "Turquoise",
+        "Walnut"
+      ],
+      "triangles": 26804,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.960235357284546,
+            46.513858795166016
+          ],
+          "size": [
+            201.2532196044922,
+            91.88569641113281,
+            93.02771759033203
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_StoveOven",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_StoveOven",
+      "size_cm": [
+        97.688,
+        79.186,
+        120.63
+      ],
+      "bounds_cm": [
+        -48.844,
+        -39.593,
+        0,
+        48.844,
+        39.593,
+        120.63
+      ],
+      "components": 83,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Steel",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 28128,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.7737910747528076,
+            58.657676696777344
+          ],
+          "size": [
+            96.17741394042969,
+            70.48465728759766,
+            117.31535339355469
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_PantryShelf",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_PantryShelf",
+      "size_cm": [
+        121.37,
+        79.926,
+        89.547
+      ],
+      "bounds_cm": [
+        -60.685,
+        -39.963,
+        0,
+        60.685,
+        39.963,
+        89.547
+      ],
+      "components": 59,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 20796,
+      "collision_boxes": 6,
+      "collisions_cm": [
+        {
+          "center": [
+            -55.14842224121094,
+            -34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            -55.14842224121094,
+            34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            55.14842224121094,
+            -34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            55.14842224121094,
+            34.0408821105957,
+            32.69890213012695
+          ],
+          "size": [
+            9.945611953735352,
+            11.613948822021484,
+            65.3978042602539
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.0,
+            10.99963092803955
+          ],
+          "size": [
+            109.40174865722656,
+            76.09138488769531,
+            8.499715805053711
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.0,
+            45.69846725463867
+          ],
+          "size": [
+            109.40174865722656,
+            76.09138488769531,
+            8.499715805053711
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CanisterSet",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_CanisterSet",
+      "size_cm": [
+        58,
+        22,
+        29
+      ],
+      "bounds_cm": [
+        -29.0,
+        -11.0,
+        0,
+        29.0,
+        11.0,
+        29
+      ],
+      "components": 33,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 10212,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -0.02018829807639122,
+            0.5549172163009644,
+            13.199999809265137
+          ],
+          "size": [
+            56.627220153808594,
+            18.838960647583008,
+            26.399999618530273
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_ElectricKettle",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_ElectricKettle",
+      "size_cm": [
+        28,
+        24,
+        37
+      ],
+      "bounds_cm": [
+        -14.0,
+        -12.0,
+        0,
+        14.0,
+        12.0,
+        37
+      ],
+      "components": 30,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage"
+      ],
+      "triangles": 8748,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -1.2813063859939575,
+            0.15892435610294342,
+            17.600000381469727
+          ],
+          "size": [
+            19.869922637939453,
+            22.464242935180664,
+            35.20000076293945
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CookingPot",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_CookingPot",
+      "size_cm": [
+        39,
+        30,
+        27
+      ],
+      "bounds_cm": [
+        -19.5,
+        -15.0,
+        0,
+        19.5,
+        15.0,
+        27
+      ],
+      "components": 18,
+      "tiles": [
+        "Glass",
+        "Iron",
+        "Steel"
+      ],
+      "triangles": 8368,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            11.780001640319824
+          ],
+          "size": [
+            29.417312622070312,
+            29.000001907348633,
+            23.56000328063965
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_FoldedNapkin",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_FoldedNapkin",
+      "size_cm": [
+        32,
+        26,
+        3
+      ],
+      "bounds_cm": [
+        -16.0,
+        -13.0,
+        0,
+        16.0,
+        13.0,
+        3
+      ],
+      "components": 22,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 9456,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.011114820837974548,
+            -0.09781589359045029,
+            1.2736186981201172
+          ],
+          "size": [
+            31.146276473999023,
+            24.38397979736328,
+            2.2018368244171143
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_WindowCurtains",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_WindowCurtains",
+      "size_cm": [
+        138,
+        23,
+        98
+      ],
+      "bounds_cm": [
+        -69.0,
+        -11.5,
+        0,
+        69.0,
+        11.5,
+        98
+      ],
+      "components": 49,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Terracotta",
+        "Turquoise"
+      ],
+      "triangles": 25884,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            4.571334362030029,
+            46.92673110961914
+          ],
+          "size": [
+            126.7978515625,
+            12.868854522705078,
+            92.5386962890625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_MilkCan",
+      "category": "Kitchen",
+      "previous": "SM_InteriorAdditions_MilkCan",
+      "size_cm": [
+        36.263,
+        28.122,
+        59.205
+      ],
+      "bounds_cm": [
+        -18.1315,
+        -14.061,
+        0,
+        18.1315,
+        14.061,
+        59.205
+      ],
+      "components": 23,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Steel"
+      ],
+      "triangles": 9952,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.5769043564796448,
+            26.777130126953125
+          ],
+          "size": [
+            26.144906997680664,
+            26.269086837768555,
+            53.55426025390625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_WashingMachine",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_WashingMachine",
+      "size_cm": [
+        90.727,
+        79.51,
+        110.522
+      ],
+      "bounds_cm": [
+        -45.3635,
+        -39.755,
+        0,
+        45.3635,
+        39.755,
+        110.522
+      ],
+      "components": 72,
+      "tiles": [
+        "Brass",
+        "Glass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Terracotta",
+        "Turquoise",
+        "Walnut"
+      ],
+      "triangles": 19212,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            -1.4901161193847656e-06,
+            2.6003315448760986,
+            55.226016998291016
+          ],
+          "size": [
+            89.0,
+            71.05274200439453,
+            110.45203399658203
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_LaundryShelf",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_LaundryShelf",
+      "size_cm": [
+        140,
+        92,
+        184
+      ],
+      "bounds_cm": [
+        -70.0,
+        -46.0,
+        0,
+        70.0,
+        46.0,
+        184
+      ],
+      "components": 150,
+      "tiles": [
+        "Brass",
+        "Floral",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 38304,
+      "collision_boxes": 4,
+      "collisions_cm": [
+        {
+          "center": [
+            -56.90367126464844,
+            3.5000476837158203,
+            76.77802276611328
+          ],
+          "size": [
+            20.595550537109375,
+            82.5914535522461,
+            153.55604553222656
+          ]
+        },
+        {
+          "center": [
+            56.90367126464844,
+            3.5000476837158203,
+            76.77802276611328
+          ],
+          "size": [
+            20.595550537109375,
+            82.5914535522461,
+            153.55604553222656
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            3.5000476837158203,
+            117.9796371459961
+          ],
+          "size": [
+            93.2117919921875,
+            82.9249267578125,
+            6.163784980773926
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            3.5000476837158203,
+            155.89988708496094
+          ],
+          "size": [
+            134.90570068359375,
+            84.94432067871094,
+            9.285573959350586
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_LaundryHamper",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_LaundryHamper",
+      "size_cm": [
+        48,
+        46,
+        63
+      ],
+      "bounds_cm": [
+        -24.0,
+        -23.0,
+        0,
+        24.0,
+        23.0,
+        63
+      ],
+      "components": 65,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 42102,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0031913917046040297,
+            1.18909752368927,
+            26.03616714477539
+          ],
+          "size": [
+            37.8710823059082,
+            38.24435043334961,
+            52.07233428955078
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Toilet",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Toilet",
+      "size_cm": [
+        52.626,
+        71.214,
+        77.249
+      ],
+      "bounds_cm": [
+        -26.313,
+        -35.607,
+        0,
+        26.313,
+        35.607,
+        77.249
+      ],
+      "components": 26,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Turquoise"
+      ],
+      "triangles": 11848,
+      "collision_boxes": 2,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            -8.625174522399902,
+            21.64971923828125
+          ],
+          "size": [
+            41.87477493286133,
+            50.008995056152344,
+            43.2994384765625
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            24.543954849243164,
+            58.44924545288086
+          ],
+          "size": [
+            48.90557861328125,
+            19.983570098876953,
+            37.099517822265625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Bathtub",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Bathtub",
+      "size_cm": [
+        155.726,
+        226.28,
+        116.876
+      ],
+      "bounds_cm": [
+        -77.863,
+        -113.14,
+        0,
+        77.863,
+        113.14,
+        116.876
+      ],
+      "components": 83,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Turquoise"
+      ],
+      "triangles": 26004,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            40.015296936035156
+          ],
+          "size": [
+            137.49942016601562,
+            205.954833984375,
+            80.03059387207031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Washbasin",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_Washbasin",
+      "size_cm": [
+        52.706,
+        56.126,
+        27.56
+      ],
+      "bounds_cm": [
+        -26.353,
+        -28.063,
+        0,
+        26.353,
+        28.063,
+        27.56
+      ],
+      "components": 52,
+      "tiles": [
+        "Brass",
+        "Iron",
+        "Ivory",
+        "Pink",
+        "Sage",
+        "Steel",
+        "Turquoise"
+      ],
+      "triangles": 13688,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.6329919099807739,
+            13.451329231262207
+          ],
+          "size": [
+            51.16581726074219,
+            53.17863845825195,
+            11.026496887207031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_TowelStack",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_TowelStack",
+      "size_cm": [
+        44,
+        34,
+        25
+      ],
+      "bounds_cm": [
+        -22.0,
+        -17.0,
+        0,
+        22.0,
+        17.0,
+        25
+      ],
+      "components": 24,
+      "tiles": [
+        "Gingham",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Pink"
+      ],
+      "triangles": 7792,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.21978583931922913,
+            11.910872459411621
+          ],
+          "size": [
+            43.158660888671875,
+            31.78434944152832,
+            23.911285400390625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_DetergentSet",
+      "category": "BathroomLaundry",
+      "previous": "SM_InteriorAdditions_DetergentSet",
+      "size_cm": [
+        53,
+        31,
+        39
+      ],
+      "bounds_cm": [
+        -26.5,
+        -15.5,
+        0,
+        26.5,
+        15.5,
+        39
+      ],
+      "components": 40,
+      "tiles": [
+        "Brass",
+        "Floral",
+        "Ivory",
+        "Lace",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 8868,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            13.917920112609863
+          ],
+          "size": [
+            48.999996185302734,
+            26.499998092651367,
+            27.835840225219727
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_DiningTable",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_DiningTable",
+      "size_cm": [
+        148.605,
+        131.477,
+        63.221
+      ],
+      "bounds_cm": [
+        -74.3025,
+        -65.7385,
+        0,
+        74.3025,
+        65.7385,
+        63.221
+      ],
+      "components": 18,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 20636,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            31.620506286621094
+          ],
+          "size": [
+            138.36610412597656,
+            121.40470886230469,
+            63.24101257324219
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Stool",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Stool",
+      "size_cm": [
+        61.344,
+        55.71,
+        65.725
+      ],
+      "bounds_cm": [
+        -30.672,
+        -27.855,
+        0,
+        30.672,
+        27.855,
+        65.725
+      ],
+      "components": 30,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Walnut"
+      ],
+      "triangles": 14188,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            32.88903045654297
+          ],
+          "size": [
+            51.834381103515625,
+            46.80675506591797,
+            65.77806091308594
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Sofa",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Sofa",
+      "size_cm": [
+        257.818,
+        115.852,
+        127.141
+      ],
+      "bounds_cm": [
+        -128.909,
+        -57.926,
+        0,
+        128.909,
+        57.926,
+        127.141
+      ],
+      "components": 27,
+      "tiles": [
+        "Brass",
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Terracotta",
+        "Walnut"
+      ],
+      "triangles": 37512,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.831577479839325,
+            62.73575973510742
+          ],
+          "size": [
+            239.36949157714844,
+            109.34111022949219,
+            125.47151947021484
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_CoffeeTable",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_CoffeeTable",
+      "size_cm": [
+        164.899,
+        104.887,
+        44.877
+      ],
+      "bounds_cm": [
+        -82.4495,
+        -52.4435,
+        0,
+        82.4495,
+        52.4435,
+        44.877
+      ],
+      "components": 32,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Walnut"
+      ],
+      "triangles": 11216,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            22.2325496673584
+          ],
+          "size": [
+            161.9990234375,
+            101.98735046386719,
+            44.4650993347168
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_Nightstand",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_Nightstand",
+      "size_cm": [
+        55.115,
+        58.789,
+        71
+      ],
+      "bounds_cm": [
+        -27.5575,
+        -29.3945,
+        0,
+        27.5575,
+        29.3945,
+        71
+      ],
+      "components": 28,
+      "tiles": [
+        "Brass",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 6532,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            1.7512136697769165,
+            35.499996185302734
+          ],
+          "size": [
+            54.01470184326172,
+            51.71363830566406,
+            70.99999237060547
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_BedsideLamp",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_BedsideLamp",
+      "size_cm": [
+        36,
+        36,
+        56.866
+      ],
+      "bounds_cm": [
+        -18.0,
+        -18.0,
+        0,
+        18.0,
+        18.0,
+        56.866
+      ],
+      "components": 41,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Linen",
+        "Pink",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 17260,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            28.03253746032715
+          ],
+          "size": [
+            25.840360641479492,
+            25.840360641479492,
+            56.0650749206543
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_BedroomCabinet",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_BedroomCabinet",
+      "size_cm": [
+        66.9,
+        58.8,
+        90
+      ],
+      "bounds_cm": [
+        -33.45,
+        -29.4,
+        0,
+        33.45,
+        29.4,
+        90
+      ],
+      "components": 50,
+      "tiles": [
+        "Brass",
+        "Ivory",
+        "Oak",
+        "Pink",
+        "Sage",
+        "Walnut"
+      ],
+      "triangles": 13292,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            2.683436393737793,
+            42.952274322509766
+          ],
+          "size": [
+            64.99999237060547,
+            52.77346420288086,
+            85.90454864501953
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_RoundRug",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_RoundRug",
+      "size_cm": [
+        185,
+        185,
+        1.5
+      ],
+      "bounds_cm": [
+        -92.5,
+        -92.5,
+        0,
+        92.5,
+        92.5,
+        1.5
+      ],
+      "components": 9,
+      "tiles": [
+        "Ivory",
+        "Lace",
+        "Pink",
+        "Rug",
+        "Terracotta"
+      ],
+      "triangles": 24544,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            0.7094594836235046
+          ],
+          "size": [
+            148.92498779296875,
+            148.92498779296875,
+            1.4189189672470093
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_OvalRug",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_OvalRug",
+      "size_cm": [
+        235,
+        150,
+        1.5
+      ],
+      "bounds_cm": [
+        -117.5,
+        -75.0,
+        0,
+        117.5,
+        75.0,
+        1.5
+      ],
+      "components": 9,
+      "tiles": [
+        "Ivory",
+        "Lace",
+        "Pink",
+        "Rug",
+        "Terracotta"
+      ],
+      "triangles": 27272,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            0.0,
+            0.7094594836235046
+          ],
+          "size": [
+            189.1750030517578,
+            120.75,
+            1.4189189672470093
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_Cottage_FloorCushion",
+      "category": "Furniture",
+      "previous": "SM_InteriorAdditions_FloorCushion",
+      "size_cm": [
+        56.984,
+        61.425,
+        21.462
+      ],
+      "bounds_cm": [
+        -28.492,
+        -30.7125,
+        0,
+        28.492,
+        30.7125,
+        21.462
+      ],
+      "components": 11,
+      "tiles": [
+        "Gingham",
+        "Ivory",
+        "Linen",
+        "Sage",
+        "Terracotta"
+      ],
+      "triangles": 9024,
+      "collision_boxes": 1,
+      "collisions_cm": [
+        {
+          "center": [
+            0.0,
+            -0.8434330821037292,
+            10.158662796020508
+          ],
+          "size": [
+            54.1168212890625,
+            54.750667572021484,
+            20.317325592041016
+          ]
+        }
+      ]
+    }
+  ],
+  "material": "M_Cottage_Surface",
+  "texture": "T_Cottage_Atlas",
+  "tiles": {
+    "Pink": [
+      0,
+      0,
+      0.04,
+      0.39
+    ],
+    "Ivory": [
+      1,
+      0,
+      0.02,
+      0.31
+    ],
+    "Oak": [
+      2,
+      0,
+      0,
+      0.54
+    ],
+    "Walnut": [
+      3,
+      0,
+      0,
+      0.55
+    ],
+    "Steel": [
+      0,
+      1,
+      0.69,
+      0.31
+    ],
+    "Iron": [
+      1,
+      1,
+      0.44,
+      0.52
+    ],
+    "Brass": [
+      2,
+      1,
+      0.72,
+      0.26
+    ],
+    "Glass": [
+      3,
+      1,
+      0.16,
+      0.17
+    ],
+    "Gingham": [
+      0,
+      2,
+      0,
+      0.87
+    ],
+    "Rug": [
+      1,
+      2,
+      0,
+      0.94
+    ],
+    "Lace": [
+      2,
+      2,
+      0,
+      0.87
+    ],
+    "Floral": [
+      3,
+      2,
+      0.01,
+      0.58
+    ],
+    "Sage": [
+      0,
+      3,
+      0.01,
+      0.47
+    ],
+    "Terracotta": [
+      1,
+      3,
+      0.01,
+      0.52
+    ],
+    "Turquoise": [
+      2,
+      3,
+      0.06,
+      0.21
+    ],
+    "Linen": [
+      3,
+      3,
+      0,
+      0.91
+    ]
+  },
+  "axes": "X width, front -Y in Blender, Z up, bottom centre pivot",
+  "triangles": 522714,
+  "collisions": 37
+}

@@ -1,0 +1,50 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "level": "/Game/Environment/Bunker/CottageInteriors/Maps/L_CottageInteriors_Showcase",
+  "captures": [
+    {
+      "file": "UE_Kitchen.png",
+      "sha256": "25f3dd04765ceb56ac767ecbba1ee09ceb4b2d77bc08afdc76d89ca449fae064",
+      "camera_offset_cm": [
+        -154,
+        305,
+        228
+      ],
+      "target": [
+        -397.818,
+        940.7,
+        62
+      ]
+    },
+    {
+      "file": "UE_Sofa.png",
+      "sha256": "5b0835323b8fba9ebd3e9d4126dea74ea4a7c4c0924441a7e87e2fd26c85e945",
+      "camera_offset_cm": [
+        -145,
+        333,
+        251
+      ],
+      "target": [
+        0,
+        188.14,
+        59
+      ]
+    },
+    {
+      "file": "UE_Laundry.png",
+      "sha256": "a938ac2f42c8209734d87d5e0e93d409afb403e3d03454d5a3bc497272c9b4dd",
+      "camera_offset_cm": [
+        -130,
+        285,
+        241
+      ],
+      "target": [
+        397.818,
+        -940.7,
+        79
+      ]
+    }
+  ],
+  "saved_level_unchanged": true,
+  "passed": true
+}

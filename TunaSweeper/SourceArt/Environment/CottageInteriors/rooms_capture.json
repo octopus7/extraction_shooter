@@ -1,0 +1,144 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "level": "/Game/Maps/BunkerMap",
+  "captures": [
+    {
+      "file": "Room_Kitchen.png",
+      "sha256": "bbf8c66e62c77731257aeca4c22eea653cad0c3769cec1e864ac9f64624c19f1",
+      "camera_offset_cm": [
+        -675,
+        -7,
+        1025
+      ],
+      "target": [
+        -455,
+        263,
+        57
+      ],
+      "fov": 46
+    },
+    {
+      "file": "Room_KitchenDetail.png",
+      "sha256": "d7fb947a91f3faa18834053599b736cab4eb47f4f1af03fb1742a0c5ba8cc2fa",
+      "camera_offset_cm": [
+        -402,
+        -323,
+        488
+      ],
+      "target": [
+        -362,
+        438,
+        84
+      ],
+      "fov": 44
+    },
+    {
+      "file": "Room_Laundry.png",
+      "sha256": "3e434d0d12c387a94f50d562be253b865df0c83f8de42bfbafa20cf8da7bd441",
+      "camera_offset_cm": [
+        -445,
+        35,
+        375
+      ],
+      "target": [
+        718,
+        65,
+        99
+      ],
+      "fov": 40
+    },
+    {
+      "file": "Room_Bath.png",
+      "sha256": "af29042fafd831937a84cc14e976413488a0f7f96e68715fd034143317b4ed22",
+      "camera_offset_cm": [
+        -568,
+        -303,
+        761
+      ],
+      "target": [
+        394,
+        572,
+        66
+      ],
+      "fov": 44
+    },
+    {
+      "file": "Room_Washroom.png",
+      "sha256": "c9c0f14cb24bffce369eb9172de1d13e27ca374ff6bd08fc852e4e4a20877b1c",
+      "camera_offset_cm": [
+        -161,
+        -61,
+        376
+      ],
+      "target": [
+        709,
+        394,
+        51
+      ],
+      "fov": 33
+    },
+    {
+      "file": "Room_Lounge.png",
+      "sha256": "208fcba9bce906c85929414eb9f17c3608a7121298ce9ef09569dccf7a886932",
+      "camera_offset_cm": [
+        -325,
+        -291,
+        506
+      ],
+      "target": [
+        76,
+        137,
+        68
+      ],
+      "fov": 51
+    },
+    {
+      "file": "Room_Bedroom.png",
+      "sha256": "2b78b696b93ca4c78201bfca3d555001479aa2fa09ce93951e377a02cfc9dc6d",
+      "camera_offset_cm": [
+        -536,
+        115,
+        634
+      ],
+      "target": [
+        571,
+        -387,
+        56
+      ],
+      "fov": 51
+    },
+    {
+      "file": "Room_Interior.png",
+      "sha256": "83cb8f3ec3e4a0249b8b556b842fbb57ef3e46ee8c85e682e860e967bed53aeb",
+      "camera_offset_cm": [
+        -844,
+        -7,
+        1453
+      ],
+      "target": [
+        398,
+        109,
+        43
+      ],
+      "fov": 56
+    },
+    {
+      "file": "Room_Overview.png",
+      "sha256": "aaba19e7ee84881ed71c1e24bd2f4e65129df2dfdf99f1c1c4121b313bb09a14",
+      "camera_offset_cm": [
+        -1150,
+        0,
+        2870
+      ],
+      "target": [
+        0,
+        8,
+        51
+      ],
+      "fov": 55
+    }
+  ],
+  "power": "restored lights for capture only",
+  "saved_level_unchanged": true,
+  "passed": true
+}

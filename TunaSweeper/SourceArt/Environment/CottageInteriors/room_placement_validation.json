@@ -1,0 +1,701 @@
+{
+  "level": "/Game/Maps/BunkerMap",
+  "engine": "5.8.4",
+  "before_sha256": "a6f1730153bc9f284940a457f6071cd8d3d28b42321662ff798bbcc03b5037e5",
+  "saved_sha256": "73859dff3f90a6c50e4769244776e0bb98682d3ede436c328efb4fed4d85e7d1",
+  "original_actors": 123,
+  "lights_preserved": 15,
+  "hidden_with_no_collision": [
+    "SM_Agit_Bath",
+    "SM_Agit_Toilet",
+    "SM_Agit_Washstand",
+    "SM_Agit_WashingMachineA",
+    "SM_Agit_D_000",
+    "SM_Agit_D_002",
+    "SM_Agit_D_004",
+    "SM_Agit_E",
+    "SM_Agit_E_001",
+    "SM_Agit_E_002",
+    "SM_Agit_E_003",
+    "SM_Agit_E_004",
+    "SM_Agit_E_005",
+    "SM_Agit_E_006",
+    "SM_Agit_F_003",
+    "SM_Agit_F_002",
+    "SM_Couch",
+    "SM_Stool2",
+    "SM_Stool3",
+    "SM_KitchenTable",
+    "SM_TeaTable"
+  ],
+  "repositioned": [
+    {
+      "label": "SM_CakePlate",
+      "from_cm": [
+        7.459002,
+        73.222489,
+        55.490838
+      ],
+      "to_cm": [
+        7.459002,
+        73.222489,
+        52.542838
+      ]
+    },
+    {
+      "label": "SM_Coaster",
+      "from_cm": [
+        36.849912,
+        42.739541,
+        54.375259
+      ],
+      "to_cm": [
+        36.849912,
+        42.739541,
+        53.515259
+      ]
+    },
+    {
+      "label": "SM_Dessert_Rollcake",
+      "from_cm": [
+        11.060094,
+        73.365426,
+        58.173575
+      ],
+      "to_cm": [
+        11.060094,
+        73.365426,
+        56.593575
+      ]
+    },
+    {
+      "label": "SM_Dessert_Tart",
+      "from_cm": [
+        8.433269,
+        29.264281,
+        54.375276
+      ],
+      "to_cm": [
+        8.433269,
+        29.264281,
+        53.130276
+      ]
+    },
+    {
+      "label": "SM_CakePlate2",
+      "from_cm": [
+        5.342553,
+        26.635763,
+        55.490838
+      ],
+      "to_cm": [
+        5.342553,
+        26.635763,
+        52.860838
+      ]
+    },
+    {
+      "label": "SM_CoffeeCup",
+      "from_cm": [
+        39.553156,
+        42.866878,
+        68.560958
+      ],
+      "to_cm": [
+        39.553156,
+        42.866878,
+        70.240958
+      ]
+    },
+    {
+      "label": "SM_NoteBook",
+      "from_cm": [
+        -22.583962,
+        113.349331,
+        67.116416
+      ],
+      "to_cm": [
+        -22.583962,
+        113.349331,
+        66.986416
+      ]
+    },
+    {
+      "label": "BP_BoilingPot",
+      "from_cm": [
+        -476,
+        551,
+        150
+      ],
+      "to_cm": [
+        -470.468429,
+        546.2014,
+        126.604044
+      ]
+    },
+    {
+      "label": "Bedside Difficulty Candlestick",
+      "from_cm": [
+        560.657557,
+        -577.658484,
+        70.418069
+      ],
+      "to_cm": [
+        564.002398,
+        -575.383644,
+        70.418069
+      ]
+    }
+  ],
+  "placed": [
+    {
+      "label": "Cottage_SinkCabinet",
+      "room": "Kitchen",
+      "mesh": "SinkCabinet",
+      "original": "SM_Agit_E",
+      "position_cm": [
+        -372.151197,
+        453.220805,
+        6.074044
+      ],
+      "yaw": 131.929993,
+      "scale": [
+        1,
+        1,
+        1.19
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_Refrigerator",
+      "room": "Kitchen",
+      "mesh": "Refrigerator",
+      "original": "SM_Agit_E_006",
+      "position_cm": [
+        -263.50926,
+        342.134647,
+        6.074044
+      ],
+      "yaw": 131.929993,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_StoveOven",
+      "room": "Kitchen",
+      "mesh": "StoveOven",
+      "original": "SM_Agit_E_001",
+      "position_cm": [
+        -476.307569,
+        570.516507,
+        6.074044
+      ],
+      "yaw": 133.759995,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_PantryShelf",
+      "room": "Kitchen",
+      "mesh": "PantryShelf",
+      "original": "SM_Agit_E_002",
+      "position_cm": [
+        -497.496733,
+        -8.316222,
+        6.074044
+      ],
+      "yaw": 16.58,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_FloorCushion",
+      "room": "Kitchen",
+      "mesh": "FloorCushion",
+      "original": "SM_Agit_E_005",
+      "position_cm": [
+        -604,
+        37,
+        6.074044
+      ],
+      "yaw": -39.459999,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_MilkCan",
+      "room": "Kitchen",
+      "mesh": "MilkCan",
+      "original": "SM_Agit_E_004",
+      "position_cm": [
+        -410.881216,
+        523.277822,
+        116.777364
+      ],
+      "yaw": 115.93,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_FoldedNapkin",
+      "room": "Kitchen",
+      "mesh": "FoldedNapkin",
+      "position_cm": [
+        -431.057357,
+        490.370022,
+        116.777364
+      ],
+      "yaw": 125.93,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_CookingPot",
+      "room": "Kitchen",
+      "mesh": "CookingPot",
+      "position_cm": [
+        -478.391044,
+        598.428138,
+        126.629044
+      ],
+      "yaw": 133.759995,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_RoundRug",
+      "room": "Kitchen",
+      "mesh": "RoundRug",
+      "position_cm": [
+        -530,
+        230,
+        6.094044
+      ],
+      "yaw": 0,
+      "scale": [
+        1.31,
+        1.31,
+        0.32
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_DiningTable",
+      "room": "Kitchen",
+      "mesh": "DiningTable",
+      "original": "SM_KitchenTable",
+      "position_cm": [
+        -622.377474,
+        246.122252,
+        6.074044
+      ],
+      "yaw": -5.000052,
+      "scale": [
+        1,
+        1,
+        1.4
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_CanisterSet",
+      "room": "Kitchen",
+      "mesh": "CanisterSet",
+      "position_cm": [
+        -587.124564,
+        236.01125,
+        94.593444
+      ],
+      "yaw": 85,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_ElectricKettle",
+      "room": "Kitchen",
+      "mesh": "ElectricKettle",
+      "position_cm": [
+        -615.827681,
+        263.617972,
+        94.593444
+      ],
+      "yaw": 38,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_Stool_Right",
+      "room": "Kitchen",
+      "mesh": "Stool",
+      "original": "SM_Stool2",
+      "position_cm": [
+        -616.002825,
+        341.931249,
+        6.074044
+      ],
+      "yaw": -31.450113,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_Stool_Left",
+      "room": "Kitchen",
+      "mesh": "Stool",
+      "original": "SM_Stool3",
+      "position_cm": [
+        -632.736901,
+        150.661882,
+        6.074044
+      ],
+      "yaw": -31.450113,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_Sofa",
+      "room": "Hall",
+      "mesh": "Sofa",
+      "original": "SM_Couch",
+      "position_cm": [
+        115.359258,
+        207.931068,
+        8.41305
+      ],
+      "yaw": 138.749634,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_CoffeeTable",
+      "room": "Hall",
+      "mesh": "CoffeeTable",
+      "original": "SM_TeaTable",
+      "position_cm": [
+        15.754988,
+        58.947242,
+        8.41305
+      ],
+      "yaw": -39.786133,
+      "scale": [
+        1,
+        1,
+        1.046
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_LaundryShelf",
+      "room": "LaundryRoom",
+      "mesh": "LaundryShelf",
+      "original": "SM_Agit_D_000",
+      "position_cm": [
+        758.8,
+        42.7,
+        6.074044
+      ],
+      "yaw": 83,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_WashingMachine",
+      "room": "LaundryRoom",
+      "mesh": "WashingMachine",
+      "original": "SM_Agit_WashingMachineA",
+      "position_cm": [
+        758.8,
+        42.7,
+        6.074044
+      ],
+      "yaw": 83,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_DetergentSet",
+      "room": "LaundryRoom",
+      "mesh": "DetergentSet",
+      "position_cm": [
+        750.806857,
+        67.86167,
+        166.670044
+      ],
+      "yaw": 83,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_BedroomCabinet_Linen",
+      "room": "LaundryRoom",
+      "mesh": "BedroomCabinet",
+      "original": "SM_Agit_D_004",
+      "position_cm": [
+        765,
+        149.5,
+        6.074044
+      ],
+      "yaw": 100,
+      "scale": [
+        0.906,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_TowelStack_Linen",
+      "room": "LaundryRoom",
+      "mesh": "TowelStack",
+      "position_cm": [
+        765.984808,
+        149.673648,
+        88.904044
+      ],
+      "yaw": 100,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_LaundryHamper",
+      "room": "LaundryRoom",
+      "mesh": "LaundryHamper",
+      "original": "SM_Agit_D_002",
+      "position_cm": [
+        699,
+        139,
+        6.074044
+      ],
+      "yaw": 91,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_Toilet",
+      "room": "LaundryRoom",
+      "mesh": "Toilet",
+      "original": "SM_Agit_Toilet",
+      "position_cm": [
+        707.958217,
+        394.580138,
+        6.074044
+      ],
+      "yaw": 120,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_Washbasin",
+      "room": "Bath",
+      "mesh": "Washbasin",
+      "original": "SM_Agit_Washstand",
+      "position_cm": [
+        606.042809,
+        622.934383,
+        83.11
+      ],
+      "yaw": 140.639999,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_WindowCurtains",
+      "room": "Bath",
+      "mesh": "WindowCurtains",
+      "original": "SM_Agit_E_003",
+      "position_cm": [
+        521.074417,
+        706.288314,
+        74.28
+      ],
+      "yaw": 140.639999,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_Bathtub",
+      "room": "Bath",
+      "mesh": "Bathtub",
+      "original": "SM_Agit_Bath",
+      "position_cm": [
+        356.339704,
+        635.544734,
+        6.074044
+      ],
+      "yaw": -116,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_OvalRug",
+      "room": "Bath",
+      "mesh": "OvalRug",
+      "position_cm": [
+        329,
+        556,
+        6.094044
+      ],
+      "yaw": -25,
+      "scale": [
+        1.39,
+        1.54,
+        0.32
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_Nightstand",
+      "room": "Bedroom",
+      "mesh": "Nightstand",
+      "original": "SM_Agit_F_002",
+      "position_cm": [
+        583.873502,
+        -567.718839,
+        6.074044
+      ],
+      "yaw": 64,
+      "scale": [
+        1,
+        1,
+        0.906254
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_BedsideLamp",
+      "room": "Bedroom",
+      "mesh": "BedsideLamp",
+      "position_cm": [
+        589.222163,
+        -565.877147,
+        70.423069
+      ],
+      "yaw": 64,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    },
+    {
+      "label": "Cottage_BedroomCabinet",
+      "room": "Bedroom",
+      "mesh": "BedroomCabinet",
+      "original": "SM_Agit_F_003",
+      "position_cm": [
+        739.098917,
+        -186.469568,
+        6.074044
+      ],
+      "yaw": 72,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "BlockAll"
+    },
+    {
+      "label": "Cottage_TowelStack",
+      "room": "Bedroom",
+      "mesh": "TowelStack",
+      "position_cm": [
+        741.00103,
+        -187.087602,
+        88.904044
+      ],
+      "yaw": 72,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": "NoCollision"
+    }
+  ],
+  "passed": true
+}
