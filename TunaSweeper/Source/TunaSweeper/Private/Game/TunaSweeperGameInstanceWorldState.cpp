@@ -1,4 +1,5 @@
 #include "TunaSweeperGameInstanceShared.h"
+#include "Scenario/TrailerGameMode.h"
 
 bool UTunaSweeperGameInstance::CommitPowerFacilityRepair(FName ObjectId,
 	const TArray<FTunaSweeperItemStack>& Requirements, bool bConsumeItems, bool bSaveImmediately)
@@ -92,6 +93,10 @@ FTunaSweeperWorldProgressSaveData UTunaSweeperGameInstance::GetOrCreateWorldProg
 	}
 
 	FTunaSweeperWorldProgressSaveData* ExistingState = WorldProgressStatesById.Find(ObjectId);
+	// A preview can read facility state, but merely visiting the set must not
+	// register or normalize a repair in the slot when the title resumes saving.
+	const bool bTrailer = GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>();
+	if (bTrailer && ExistingState) return *ExistingState;
 	if (!ExistingState)
 	{
 		FTunaSweeperWorldProgressSaveData NewState;
@@ -102,6 +107,7 @@ FTunaSweeperWorldProgressSaveData UTunaSweeperGameInstance::GetOrCreateWorldProg
 			InitialProgressQuantity,
 			0,
 			FMath::Max(0, RequiredQuantity));
+		if (bTrailer) return NewState;
 		ExistingState = &WorldProgressStatesById.Add(ObjectId, NewState);
 	}
 

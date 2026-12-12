@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/TunaSweeperGameMode.h"
+#include "GameFramework/HUD.h"
 #include "TrailerGameMode.generated.h"
 
 class ATunaSweeperTopDownCharacter;
@@ -11,6 +12,15 @@ class ATunaSweeperWheeledEnemyCharacter;
 class ALoopRailTrain;
 class ATunaSweeperBreakableAppleCrateActor;
 class ATunaSweeperExplosiveBarrelActor;
+
+/** Draws only the loot insert and the end card, below the viewport fade. */
+UCLASS()
+class ATrailerHUD : public AHUD
+{
+	GENERATED_BODY()
+public:
+	virtual void DrawHUD() override;
+};
 
 /** Runs the title-menu trailer in disposable copies of the base and raid worlds. */
 UCLASS()
@@ -25,7 +35,20 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class EShot : uint8 { TeaRoom, ExitGarage, GrayRobot, SupplyLanding, BlueRobot, Barrel, Apples, EnterGarage, Shop, Trikes, Platform, Carriage, Breakwater, Beach, Captain, ShipApproach, ExhaustPass, End };
+	friend class ATrailerHUD;
+	enum class EShot : uint8
+	{
+		Loot, GrayRobot, SupplyLanding, BlueRobot, Barrel, Apples, Ford, EnterGarage,
+		TeaRoom, Wardrobe, ExitGarage, Shop, Trikes, Platform, Carriage, Breakwater, Beach,
+		Captain, CaveEntrance, Hatch, Canyon, Bomber, ShipApproach, ExhaustPass, TitleCard
+	};
+	void FrameShot();
+	void StylePlayer(FName OutfitId);
+	void RunToGoal();
+	void TravelAfterShot();
+	float FadeDuration() const;
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> InsertArt;
 	bool SetUpShot();
 	bool PlayShot(float DeltaSeconds);
 	bool SetUpTrikes();
@@ -51,7 +74,7 @@ private:
 	void ReturnToTitle();
 	void SetTrailerFadeOpacity(float Opacity);
 
-	EShot Shot = EShot::ExitGarage;
+	EShot Shot = EShot::Loot;
 	TWeakObjectPtr<ATunaSweeperTopDownCharacter> Player;
 	TWeakObjectPtr<AActor> Target;
 	TWeakObjectPtr<ALoopRailStation> Station;
@@ -70,5 +93,7 @@ private:
 	bool bReady = false;
 	bool bLeaving = false;
 	bool bWaitingForRail = false;
+	bool bShowStorage = false;
+	bool bDodged = false;
 	float MechCombatTime = 0.f;
 };

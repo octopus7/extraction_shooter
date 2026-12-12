@@ -1,4 +1,5 @@
 #include "Subsystem/TunaSweeperInteractionSubsystem.h"
+#include "Scenario/TrailerGameMode.h"
 #include "Settings/TunaSweeperWorkbenchFeatures.h"
 
 #include "Engine/Engine.h"
@@ -615,6 +616,7 @@ bool UTunaSweeperInteractionSubsystem::CanOfferInteraction(const UTunaSweeperInt
 bool UTunaSweeperInteractionSubsystem::ShouldDisplayMarkerForInteractable(
 	const UTunaSweeperInteractableComponent* Interactable) const
 {
+	if (GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return false;
 	if (!IsValid(Interactable) || !CanOfferInteraction(Interactable))
 	{
 		return false;

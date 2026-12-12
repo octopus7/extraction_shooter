@@ -468,6 +468,12 @@ void ATunaSweeperPlayerController::BeginPlay()
 	if (GetWorld()->GetAuthGameMode<ATrailerGameMode>())
 	{
 		bShowMouseCursor = false;
+		// Only the storage insert needs the full inventory HUD in a trailer world.
+		if (GetWorld()->GetMapName().EndsWith(TEXT("BunkerMap")))
+		{
+			EnsureGameHudWidget();
+			if (GameHudWidget) GameHudWidget->SetVisibility(ESlateVisibility::Collapsed);
+		}
 		ApplyLevelBgmState();
 		return;
 	}
