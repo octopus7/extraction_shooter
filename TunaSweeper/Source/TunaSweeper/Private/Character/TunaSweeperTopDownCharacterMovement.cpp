@@ -3,6 +3,7 @@
 
 #include "Character/TunaSweeperFootstepPresentationDataAsset.h"
 #include "Environment/TunaSweeperShallowPuddleActor.h"
+#include "Environment/ForestWaterContactSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "Subsystem/TunaSweeperNoiseSubsystem.h"
@@ -230,10 +231,14 @@ void ATunaSweeperTopDownCharacter::PlayPlayerFootstepSound(
 	const UCharacterMovementComponent* Movement = GetCharacterMovement();
 	const FVector GroundPoint = Movement && Movement->CurrentFloor.IsWalkableFloor()
 		? Movement->CurrentFloor.HitResult.ImpactPoint : SoundLocation;
-	if (ATunaSweeperShallowPuddleActor* Puddle = ATunaSweeperShallowPuddleActor::FindPuddleAtGroundPoint(GetWorld(), GroundPoint))
+	auto* Water = GetWorld()->GetSubsystem<UForestWaterContactSubsystem>();
+	if (!Water || !Water->HandleWaterStep(GroundPoint, SoundToPlay))
 	{
-		SoundToPlay = Puddle->WaterFootstepSound;
-		Puddle->NotifyFootstep(GroundPoint, GetVelocity().Size2D(), bSprintFootstep, this);
+		if (auto* Puddle = ATunaSweeperShallowPuddleActor::FindPuddleAtGroundPoint(GetWorld(), GroundPoint))
+		{
+			SoundToPlay = Puddle->WaterFootstepSound;
+			Puddle->NotifyFootstep(GroundPoint, GetVelocity().Size2D(), bSprintFootstep, this);
+		}
 	}
 	const UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>();
 	const UTunaSweeperFootstepPresentationDataAsset* PresentationData = TunaGameInstance

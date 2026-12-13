@@ -27,6 +27,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "EnvironmentWeather",
+			"Enabled": true
+		},
+		{
 			"Name": "ChaosVehiclesPlugin",
 			"Enabled": true
 		},

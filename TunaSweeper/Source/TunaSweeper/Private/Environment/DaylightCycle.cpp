@@ -12,6 +12,7 @@
 #include "Game/TunaSweeperGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Environment/WeatherSession.h"
 
 ADaylightCycle::ADaylightCycle()
 {
@@ -39,7 +40,7 @@ ADaylightCycle::ADaylightCycle()
 bool ADaylightCycle::IsOutdoorLevel(FName Level)
 {
 	return Level == TEXT("RaidForest") || Level == TEXT("RaidForest_Wildwood") ||
-		Level == TEXT("RaidVillage") || Level == TEXT("RaidPlains") ||
+		Level == TEXT("RaidVillage") || Level == TEXT("RaidVillage_Prairie") || Level == TEXT("RaidPlains") ||
 		Level == TEXT("DemoRaidMap") || Level == TEXT("DemoBoxRaidMap");
 }
 
@@ -87,7 +88,23 @@ void ADaylightCycle::BeginPlay()
 {
 	Super::BeginPlay();
 	bOutdoors = IsOutdoorLevel(FName(*UGameplayStatics::GetCurrentLevelName(this, true)));
+	if (auto* Session = GetGameInstance()->GetSubsystem<UWeatherSession>())
+		Session->SecondsPerGameHour = SecondsPerGameHour;
 	if (!bOutdoors) return;
+
+	for (TActorIterator<AWeatherRig> It(GetWorld()); It; ++It) { WeatherRig=*It; break; }
+	if (!WeatherRig.IsValid())
+	{
+		if (UClass* Type=LoadClass<AWeatherRig>(nullptr,TEXT("/EnvironmentWeather/BP_WeatherRig.BP_WeatherRig_C")))
+		{
+			WeatherRig = GetWorld()->SpawnActor<AWeatherRig>(Type);
+			// Map-authored rigs keep their own preset. Only resume the automatic outdoor rig.
+			auto* Session = GetGameInstance()->GetSubsystem<UWeatherSession>();
+			if (Session && Session->State && WeatherRig.IsValid())
+				WeatherRig->Resume(Session->State.GetValue(), Session->Preset);
+		}
+	}
+	if (WeatherRig.IsValid()) AddTickPrerequisiteActor(WeatherRig.Get());
 
 	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 	{
@@ -146,16 +163,44 @@ void ADaylightCycle::Tick(float DeltaSeconds)
 		return;
 	}
 #endif
+	if (auto* Session = Game->GetSubsystem<UWeatherSession>())
+	{
+		if (auto* Rig = WeatherRig.Get())
+		{
+			Session->State = Rig->GetState();
+			Session->Preset = Rig->Preset;
+		}
+		else Session->Advance(DeltaSeconds);
+	}
 	Game->DayMinutes = Advance(Game->DayMinutes, DeltaSeconds, SecondsPerGameHour);
 	UntilUpdate -= DeltaSeconds;
-	if (!bOutdoors || UntilUpdate > 0) return;
+	const float Flash=WeatherRig.IsValid()?WeatherRig->GetFlash():0.f;
+	if (!bOutdoors || (UntilUpdate > 0 && LastFlash==Flash)) return;
 	UntilUpdate = .1f;
 	ApplyLight(Game->DayMinutes / 60.);
 }
 
 void ADaylightCycle::ApplyLight(float Hour)
 {
-	const FDaylightKey Key = Sample(Keyframes, Hour);
+	FDaylightKey Key = Sample(Keyframes, Hour);
+	if (const auto* Rig=WeatherRig.Get())
+	{
+		const FWeatherSample Weather=Rig->GetSample();
+		LastFlash=Rig->GetFlash();
+		const float Cloud=Weather.Cloud;
+		const float Rain=Weather.Rain;
+		Key.Direct*=1.f-.64f*Cloud-.18f*Rain;
+		Key.Direct+=LastFlash*2.7f;
+		Key.Ambient*=1.f+.12f*Cloud-.18f*Rain;
+		Key.Ambient+=LastFlash*.7f;
+		Key.FogDensity*=1.f+Cloud*1.35f+Rain*2.3f;
+		Key.SunTint=FMath::Lerp(Key.SunTint,FLinearColor(.69f,.82f,1),Cloud*.67f);
+		Key.SkyTint*=FMath::Lerp(FLinearColor::White,FLinearColor(.66f,.81f,1.f),Cloud);
+		Key.MidtoneGain*=FMath::Lerp(FLinearColor::White,FLinearColor(.85f,.93f,1.04f),Cloud);
+		Key.ShadowGain*=FMath::Lerp(FLinearColor::White,FLinearColor(1.11f,1.13f,1.17f),Cloud);
+		Grade->Settings.bOverride_ColorSaturation=Cloud>0;
+		Grade->Settings.ColorSaturation=FVector4(1,1,1,1-.16f*Cloud-.08f*Rain);
+	}
 	for (int32 Index = 0; Index < Suns.Num(); ++Index)
 	{
 		const FSun& Base = Suns[Index];

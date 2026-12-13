@@ -70,3 +70,14 @@ __pycache__/
 
 /Videos/intro_omni/
 /TunaSweeper/Saved_TRFPlayQA
+
+# Keep new videos local. Already tracked game movies remain tracked.
+*.mp4
+*.m4v
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wmv
+*.mpg
+*.mpeg

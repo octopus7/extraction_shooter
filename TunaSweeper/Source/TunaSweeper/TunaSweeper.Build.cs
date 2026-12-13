@@ -13,6 +13,7 @@ public class TunaSweeper : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("JsonUtilities");
 		PublicDependencyModuleNames.Add("ChaosVehicles");
+		PublicDependencyModuleNames.Add("EnvironmentWeather");
 		PublicDependencyModuleNames.Add("AnimGraphRuntime");
 		PrivateDependencyModuleNames.Add("ForestScatter");
 		PrivateDependencyModuleNames.Add("FoldingCanopyGarageDoor");

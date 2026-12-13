@@ -139,7 +139,7 @@ bool FDaylightSampleTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Only forward wait"), UFloorClockGPT63Astra::WaitMinutes(1425, 15), 30);
 	TestFalse(TEXT("Indoor lighting preserved"), ADaylightCycle::IsOutdoorLevel(TEXT("BunkerMap")));
 	TestFalse(TEXT("Cave lighting preserved"), ADaylightCycle::IsOutdoorLevel(TEXT("RaidAntCave")));
-	for (FName Level : TArray<FName>{TEXT("RaidForest"), TEXT("RaidForest_Wildwood"), TEXT("RaidVillage"), TEXT("RaidPlains"), TEXT("DemoRaidMap"), TEXT("DemoBoxRaidMap")})
+	for (FName Level : TArray<FName>{TEXT("RaidForest"), TEXT("RaidForest_Wildwood"), TEXT("RaidVillage"), TEXT("RaidVillage_Prairie"), TEXT("RaidPlains"), TEXT("DemoRaidMap"), TEXT("DemoBoxRaidMap")})
 		TestTrue(Level.ToString(), ADaylightCycle::IsOutdoorLevel(Level));
 	return true;
 }

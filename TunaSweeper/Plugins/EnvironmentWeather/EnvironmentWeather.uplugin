@@ -1,0 +1,10 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "1.0",
+    "FriendlyName": "Environment Weather",
+    "Category": "Environment",
+    "CanContainContent": true,
+    "Modules": [{ "Name": "EnvironmentWeather", "Type": "Runtime", "LoadingPhase": "Default" }],
+    "Plugins": [{ "Name": "ProceduralMeshComponent", "Enabled": true }]
+}

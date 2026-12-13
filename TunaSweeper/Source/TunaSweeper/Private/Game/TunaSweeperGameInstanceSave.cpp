@@ -1,4 +1,5 @@
 #include "TunaSweeperGameInstanceShared.h"
+#include "Environment/WeatherSession.h"
 
 #include "Game/TunaSweeperSafeSave.h"
 #include "Game/TunaSweeperMapMarkerSave.h"
@@ -351,6 +352,7 @@ namespace TunaSweeperSaveFlavor
 
 void UTunaSweeperGameInstance::ClearRuntimeState()
 {
+	if (auto* Session = GetSubsystem<UWeatherSession>()) Session->Clear();
 	ResetRuntimeStateForSaveSlotSelection();
 	EnsureInventoryStateInitialized();
 }
@@ -893,6 +895,9 @@ bool UTunaSweeperGameInstance::TryWaitUntil(int32 TargetMinute)
 		DayMinutes = Previous;
 		return false;
 	}
+	// Commit the clock jump only after the slot write succeeds. No skipped thunder is queued.
+	if (auto* Session = GetSubsystem<UWeatherSession>())
+		Session->Advance(FMath::Fmod(DayMinutes - Previous + 1440.0, 1440.0) * Session->SecondsPerGameHour / 60.);
 	bPendingBunkerItemStateSave = false;
 	return true;
 }
@@ -1163,6 +1168,7 @@ bool UTunaSweeperGameInstance::SaveGameStateInternal(
 
 void UTunaSweeperGameInstance::ResetRuntimeStateForSaveSlotSelection()
 {
+	if (auto* Session = GetSubsystem<UWeatherSession>()) Session->Clear();
 	InvalidateVRTutorialLoadoutForSlotSelection();
 	if (auto* Progress = GetSubsystem<UTunaSweeperProgressTelemetrySubsystem>())
 	{

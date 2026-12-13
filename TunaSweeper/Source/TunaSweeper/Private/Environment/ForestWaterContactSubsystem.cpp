@@ -7,6 +7,9 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Environment/TunaSweeperShallowPuddleActor.h"
+#include "Environment/RainBasin.h"
+#include "WeatherRig.h"
+#include "WeatherExposure.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
@@ -164,6 +167,21 @@ void UForestWaterContactSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (InWorld.GetNetMode() == NM_DedicatedServer) return;
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
 	{
+		// Placed actors receive BeginPlay before World->HasBegunPlay() turns true.
+		// Include them in the initial timer decision, even on maps without permanent water.
+		if (auto* Basin=Cast<ARainBasin>(*It))
+		{
+			Basins.AddUnique(Basin);
+			continue;
+		}
+		It->ForEachComponent<UDecalComponent>(false, [this](UDecalComponent* C)
+		{
+			const auto* Mat = C->GetDecalMaterial();
+			if (!Mat || !Mat->GetMaterial()) return;
+			const FName Name = Mat->GetMaterial()->GetFName();
+			if (Name == TEXT("M_ForestGroundPuddle") || Name == TEXT("M_HollowGround") ||
+				Name == TEXT("M_ShallowPuddle_WetEdge")) PuddleDecals.Add(C);
+		});
 		if (auto* Puddle = Cast<ATunaSweeperShallowPuddleActor>(*It))
 		{
 			Puddles.Add(Puddle);
@@ -174,7 +192,40 @@ void UForestWaterContactSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			RegisterSurface(Component);
 		});
 	}
-	if (Surfaces.IsEmpty()) return;
+	if (auto* Weather=InWorld.GetSubsystem<UWeatherSubsystem>())
+		Weather->FindWater.BindUObject(this,&ThisClass::ResolveSurface);
+	const FName Map(*UGameplayStatics::GetCurrentLevelName(&InWorld,true));
+	if (const auto* Layout=LoadObject<URainBasinLayout>(nullptr,TEXT("/Game/Environment/Weather/DA_RainBasins.DA_RainBasins")))
+	{
+		UClass* Class=nullptr;
+		for (const auto& Site:Layout->Sites)
+		{
+			if (Site.Level!=Map) continue;
+			if (!Class) Class=LoadClass<ARainBasin>(nullptr,TEXT("/Game/Environment/Weather/BP_RainBasin.BP_RainBasin_C"));
+			if (!Class) break;
+			const FTransform Pose(Site.Bottom);
+			if (auto* Basin=InWorld.SpawnActorDeferred<ARainBasin>(Class,Pose))
+			{
+				Basin->Radius=Site.Radius;
+				Basin->Depth=Site.Depth;
+				Basin->FinishSpawning(Pose);
+				RegisterBasin(Basin);
+			}
+		}
+	}
+	if (Surfaces.Num() || Basins.Num()) StartSampling();
+}
+
+void UForestWaterContactSubsystem::RegisterBasin(ARainBasin* Basin)
+{
+	Basins.AddUnique(Basin);
+	if (GetWorld()->HasBegunPlay()) StartSampling();
+}
+
+void UForestWaterContactSubsystem::StartSampling()
+{
+	if (Rings) return;
+	UWorld& InWorld=*GetWorld();
 
 	UMaterialInterface* WaterRing = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/ForestWater/M_PlayerWaterRing.M_PlayerWaterRing"));
 	TrailMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/ForestWater/M_WetTrail.M_WetTrail"));
@@ -233,15 +284,56 @@ bool UForestWaterContactSubsystem::QuerySurface(const FVector& Ground, double Mi
 
 bool UForestWaterContactSubsystem::FindPuddle(const FVector& Ground, double& OutSurfaceZ) const
 {
+	bool bFound=false;
 	for (const auto& Weak : Puddles)
 	{
-		const ATunaSweeperShallowPuddleActor* Puddle = Weak.Get();
-		if (!Puddle || Puddle->IsHidden() || !Puddle->GetSurface() || !Puddle->GetSurface()->IsVisible() ||
-			Puddle->GetSurface()->bHiddenInGame || !Puddle->ContainsGroundPoint(Ground)) continue;
-		OutSurfaceZ = Puddle->GetActorLocation().Z;
-		return true;
+		const auto* Puddle = Weak.Get();
+		if (!Puddle || !Puddle->IsWaterSurfaceActive() || !Puddle->ContainsGroundPoint(Ground)) continue;
+		const double Z = Puddle->GetActorLocation().Z;
+		if (!bFound || Z > OutSurfaceZ) OutSurfaceZ = Z;
+		bFound = true;
 	}
-	return false;
+	return bFound;
+}
+
+ARainBasin* UForestWaterContactSubsystem::BasinAt(const FVector& Ground,double& OutZ) const
+{
+	ARainBasin* Best=nullptr;
+	for (const auto& Weak:Basins)
+	{
+		auto* Basin=Weak.Get();
+		double Z;
+		if (Basin && Basin->Sample(Ground,Z) && (!Best || Z>OutZ)) { Best=Basin; OutZ=Z; }
+	}
+	return Best;
+}
+
+bool UForestWaterContactSubsystem::ResolveSurface(const FVector& Ground,double& OutZ) const
+{
+	if (FindSurface(Ground,.1,OutZ)) return true;
+	const bool bExisting=FindPuddle(Ground,OutZ);
+	double Z;
+	if (BasinAt(Ground,Z) && (!bExisting || Z>OutZ+.1)) { OutZ=Z; return true; }
+	return bExisting;
+}
+
+bool UForestWaterContactSubsystem::HandleWaterStep(const FVector& Ground, USoundBase*& OutSound)
+{
+	double Z, Old;
+	OutSound=nullptr;
+	if (FindSurface(Ground,.1,Old)) return true;
+	auto* Basin=BasinAt(Ground,Z);
+	if (!Basin || (FindPuddle(Ground,Old) && Old+.1>=Z)) return false;
+	if (Rings)
+	{
+		const float Radius=UWeatherSubsystem::FitRing(42.f,[&](FVector Offset)
+		{
+			return Basin->Sample(Ground+Offset,Old);
+		});
+		if (Radius>0) Ripple(FVector(Ground.X,Ground.Y,Z+.6),FTide{},GetWorld()->GetTimeSeconds(),Radius,.8f);
+	}
+	OutSound=Basin->Footstep;
+	return true;
 }
 
 void UForestWaterContactSubsystem::SamplePlayer()
@@ -255,11 +347,19 @@ void UForestWaterContactSubsystem::SamplePlayer()
 		NextRing = 0;
 	}
 
+	if (!Basins.IsEmpty())
+	{
+		auto* Weather=World->GetSubsystem<UWeatherSubsystem>();
+		auto* Rig=Weather?Weather->GetWeatherRig():nullptr;
+		Basins.RemoveAll([](const auto& Weak){return !Weak.IsValid();});
+		for (auto Weak:Basins) Weak->UpdateLevel(Rig?Rig->GetFill():0.f,*this);
+	}
+
 	ATunaSweeperTopDownCharacter* Player = Cast<ATunaSweeperTopDownCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0));
 	if (LastPlayer.Get() != Player || !Player || Player->IsDead())
 	{
 		LastPlayer = Player;
-		bInWater = bHadFloor = false;
+		bInBasin = bInWater = bHadFloor = false;
 		WetUntil = 0;
 		if (!Player || Player->IsDead()) return;
 	}
@@ -277,15 +377,30 @@ void UForestWaterContactSubsystem::SamplePlayer()
 	if (Distance > 250.0)
 	{
 		// Do not carry a bank transition across a teleport or a vehicle ride.
-		bInWater = false;
+		bInBasin = bInWater = false;
 		WetUntil = 0;
 		bHadFloor = false;
 	}
 
+	double RainZ=0, Existing=0;
+	const bool bRain=BasinAt(Ground,RainZ) && !FindSurface(Ground,.1,Existing) &&
+		(!FindPuddle(Ground,Existing) || RainZ>Existing+.1);
+	if (bRain)
+	{
+		// The character's footfall is the sole emitter for rain basins.
+		LastGround=Ground;
+		LastSurfaceZ=RainZ;
+		bInWater=bInBasin=bHadFloor=true;
+		bOnShore=false;
+		WetUntil=0;
+		return;
+	}
 	const bool bContinuous = bHadFloor;
+	const bool bLeftRain=bInBasin;
+	bInBasin=false;
 	LastGround = Ground;
 	bHadFloor = true;
-	if (bContinuous && Distance < 0.5 && FMath::Abs(Delta.Z) < 0.5 && !bOnShore && bInWater && Now - LastRippleTime < 1.6) return;
+	if (!bLeftRain && bContinuous && Distance < 0.5 && FMath::Abs(Delta.Z) < 0.5 && !bOnShore && bInWater && Now - LastRippleTime < 1.6) return;
 
 	// The landscape clips the water meshes. Reuse the movement floor hit to distinguish
 	// submerged ground from dry banks and stepping stones without a second trace.

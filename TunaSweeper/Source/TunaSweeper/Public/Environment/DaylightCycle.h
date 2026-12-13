@@ -8,6 +8,7 @@ class UPostProcessComponent;
 class UDirectionalLightComponent;
 class USkyLightComponent;
 class UExponentialHeightFogComponent;
+class AWeatherRig;
 
 /** Multipliers relative to each map's authored midday lighting. Colors are linear. */
 USTRUCT(BlueprintType)
@@ -82,6 +83,8 @@ private:
 		FRotator Rotation;
 	};
 	TArray<FSun> Suns;
+	TWeakObjectPtr<AWeatherRig> WeatherRig;
+	float LastFlash = 0;
 	TWeakObjectPtr<USkyLightComponent> Sky;
 	TWeakObjectPtr<UExponentialHeightFogComponent> Fog;
 	float SkyIntensity = 0.f;

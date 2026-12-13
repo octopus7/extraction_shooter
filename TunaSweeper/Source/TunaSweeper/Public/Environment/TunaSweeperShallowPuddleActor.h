@@ -87,8 +87,9 @@ public:
 	static ATunaSweeperShallowPuddleActor* FindPuddleAtGroundPoint(UWorld* World, const FVector& GroundPoint);
 	UStaticMeshComponent* GetSurface() const { return Surface; }
 
-private:
 	bool IsWaterSurfaceActive() const;
+
+private:
 	FVector2D GetWorldHalfExtent() const;
 	void ApplySharedParameters(UMaterialInstanceDynamic* Material) const;
 

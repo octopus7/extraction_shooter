@@ -4,6 +4,9 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "ForestWaterContactSubsystem.generated.h"
 
+class ARainBasin;
+class UDecalComponent;
+class USoundBase;
 class ATunaSweeperTopDownCharacter;
 class ATunaSweeperShallowPuddleActor;
 class UInstancedStaticMeshComponent;
@@ -23,7 +26,18 @@ public:
 	bool FindSurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ) const;
 	bool FindPuddle(const FVector& Ground, double& OutSurfaceZ) const;
 
+	bool ResolveSurface(const FVector& Ground,double& OutSurfaceZ) const;
+	/** True when the river or basin owns this contact, even without a sound override. */
+	bool HandleWaterStep(const FVector& Ground, USoundBase*& OutSound);
+	void RegisterBasin(ARainBasin* Basin);
+
 private:
+	friend class ARainBasin;
+	TArray<TWeakObjectPtr<UDecalComponent>> PuddleDecals;
+	ARainBasin* BasinAt(const FVector& Ground,double& OutZ) const;
+	void StartSampling();
+	TArray<TWeakObjectPtr<ARainBasin>> Basins;
+	bool bInBasin=false;
 	UPROPERTY(Config)
 	TArray<FName> WaterSurfaceSlots;
 	UPROPERTY(Config)
