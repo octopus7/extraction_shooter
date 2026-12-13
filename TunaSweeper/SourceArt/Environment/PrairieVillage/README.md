@@ -4,6 +4,87 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 
 기존 마을의 건물과 소품 위치, 길 모양, 선로와 역, 지형과 해안선, 시작점과 배치 앵커를 기준으로 만든 독립 레벨이다. 기존 게임의 마을 이동 목적지와 퀘스트, 스폰 데이터, 시간대 전환 대상은 그대로 두었다. 물과 해안, 동작 및 상호작용 효과는 기존 프로젝트 자산을 공유한다.
 
+## 마을 둘러보기
+
+[작업 전후 비교 및 과정 캡처](../../../../../tuna-artifact/PrairieVillage/Progress/2026-12-14/index.html)에서 같은 카메라로 본 원래 배치와 지금의 배치를 비교할 수 있다. 전경 촬영에서는 멀리 있는 풀과 나무도 확인할 수 있도록 표시 거리를 늘렸다. [마을 전경](../../../../../tuna-artifact/PrairieVillage/Previews/Completed/Village.png), [동쪽 역세권](../../../../../tuna-artifact/PrairieVillage/Previews/Completed/EastStation.png), [마을과 두 능선](../../../../../tuna-artifact/PrairieVillage/Previews/Completed/RimTown.png), [플레이 화면](../../../../../tuna-artifact/PrairieVillage/Previews/Completed/Play)도 따로 보관했다.
+
+| 구역 | 아웃라이너에서 찾을 액터 | 확인할 요소 |
+| --- | --- | --- |
+| 우물 남쪽 공원 | `PC_Arbour_Gazebo` | 우물과 정자를 잇는 자연석 산책로, 그네와 벤치 |
+| 서쪽 과수원 | `PC_PipOrchard_AppleCart` | 사과나무 8그루, 벌통 3개, 수확용 사다리 |
+| 북쪽 상가 | `PC_Greengrocer_ProduceStall` | 청과 노점, 서점, 시계점, 보안관 사무실, 소방서와 화물 적재장 |
+| 수로 | `PC_MillRun` | 서쪽 유입구와 진입 경사로, 빨래터, 돌다리 아래 통로, 목교, 동쪽 계단과 배수구 |
+| 남서쪽 목장 | `PC_Dairy_RanchGateway` | 소 5마리, 여물통, 급수 펌프와 헛간 |
+| 주택가 | `PC_Hearthside_YardBarn` | 주택 9채 추가, 주택용 헛간 3곳, 화단과 마당길 |
+| 자재 공터 | `PC_LotA_`부터 `PC_LotD_` | 각 부지 한가운데 7×6m를 비우고 목재, 천막, 상자 등을 가장자리에 배치 |
+| 외곽 폐가 | `PC_RuinA_`부터 `PC_RuinC_` | 각 4×4m 바닥과 2m 벽체 모듈을 조합한 옛 주택, 수레 작업장, 식당 |
+| 동쪽 역 | `PE_` | 업무건물 여섯 동의 로비, 공장 두 곳, 변전소와 송전선 |
+| 텃밭 | `PG_` | 작물이 다른 여덟 구역과 한쪽에만 난 출입구 |
+| 동서 외곽 | `PR_WestCrown_`, `PR_EastCrown_` | 넓고 평평한 암반과 단차가 있는 산기슭 |
+
+추가한 레벨 액터는 `Environment/Prairie` 아래에 구역별로 정리했다. 상가와 주택은 기존 건물 블루프린트의 방과 출입구를 유지하고 인스턴스별로 외장과 가구를 지정했다. 간판은 외장에 포함해 실내 진입 시 지붕과 함께 가려진다. 상점, 관공서, 목장은 배경 시설이며 판매나 목축 로직은 포함하지 않는다.
+
+수로는 북쪽 큰길 남측을 따라 약 60m 이어진다. 도로 기준 높이는 약 150cm, 하부 보행로는 −86cm, 수면은 −110cm, 물속 바닥은 −130cm다. `PC_MillraceCut`의 충돌면과 파낸 랜드스케이프를 함께 사용한다. `PC_MillRun`은 물 접촉 판정을 위해 CPU 접근을 허용하고 컴포넌트 태그 `WaterSurface`를 사용한다. `M_Prairie_Race`의 `FlowCmPerSecond`는 +Y 방향 유속, `Clarity`는 불투명도다. 수로를 옮길 때는 지형과 다리, 수면의 월드 좌표 기반 물가·유입구 마스크도 맞춰야 한다.
+
+## 2026년 12월 14일 평면도
+
+역세권, 텃밭, 양쪽 암반을 배치하기 전에 한 번 촬영한 기록이다. 이후 편집 내용은 포함되지 않는다.
+
+[지도 뷰어](../../../../../tuna-artifact/PrairieVillage/Maps/2026-12-14/index.html)에서 휠로 확대하고 드래그로 이동한다. 언릿과 베이스 컬러를 전환해도 확대 위치가 유지된다. 화면 위가 북쪽(+X), 오른쪽이 동쪽(+Y)이다. 하단에 커서 아래의 월드 좌표를 cm로 표시한다.
+
+| 범위 | 중심 X, Y (cm) | 언릿 | 베이스 컬러 |
+| --- | --- | --- | --- |
+| 전체 300×300m | 0, 0 | [6,144×6,144](../../../../../tuna-artifact/PrairieVillage/Maps/2026-12-14/Village_Unlit.png) | [6,144×6,144](../../../../../tuna-artifact/PrairieVillage/Maps/2026-12-14/Village_BaseColor.png) |
+| 중심부 202×202m | −260, −115 | [4,096×4,096](../../../../../tuna-artifact/PrairieVillage/Maps/2026-12-14/Town_Unlit.png) | [4,096×4,096](../../../../../tuna-artifact/PrairieVillage/Maps/2026-12-14/Town_BaseColor.png) |
+
+저장된 레벨을 열어 고도 3,950cm에서 임시 `SceneCapture2D`로 수직 직교 촬영했다. 기존 지도 액터와 게임 지도 데이터는 사용하지 않았다. 언릿은 조명, 그림자, 안개, 색 보정과 후처리를 끈 화면으로 반투명 수면도 보인다. 베이스 컬러는 `SCS_BaseColor`로 읽은 재질의 RGB다. 반투명 수면 아래의 수로 바닥이 드러난다.
+
+## 동쪽 역세권
+
+건물과 시설은 `/Game/Environment/PrairieVillage/StationKit` 안의 블루프린트 11개로 보관했다. 이 중 10개를 `Environment/Prairie/EastStation`에 배치하고 연결 샛길과 식재를 마을에 저장했다. [역세권 배치 전후](../../../../../tuna-artifact/PrairieVillage/Progress/2026-12-14/index.html#station)와 [건물 안에서 본 모습](../../../../../tuna-artifact/PrairieVillage/Progress/2026-12-14/index.html#21)을 비교할 수 있다.
+
+아래는 레벨에 저장한 월드 좌표다. 단위는 cm이며 공통 Z는 149.6546이다. 각 건물의 정면은 로컬 −X 방향이다.
+
+| 블루프린트 | 구성 | X | Y | Yaw (도) |
+| --- | --- | ---: | ---: | ---: |
+| `BP_Prairie_StationOffice` | 2층 역무소 · 붉은 벽돌과 화강암 계단, 쌍화분 | 3000 | 9170 | 58 |
+| `BP_Prairie_TelegraphPost` | 2층 우편전신국 · 붉은 우체통, 줄무늬 차양과 화단 | −1410 | 6570 | −121 |
+| `BP_Prairie_GrainCooperative` | 2층 곡물 협동조합 · 목조 박공과 밀 이삭 문장 | 1620 | 5500 | −129 |
+| `BP_Prairie_SavingsBank` | 3층 은행 · 밝은 석재 외장, 문양을 넣은 어두운 화강암과 조경수 | 3100 | 10708 | 47 |
+| `BP_Prairie_FreightOffice` | 3층 화물 사무소 · 도르래와 적재문, 벽돌 계단 | 4490 | 7505 | 46 |
+| `BP_Prairie_RailwayClockHouse` | 3층 철도 시계탑 · 어두운 청록색 외장, 화강암과 꽃상자 | 4625 | 10310 | 0 |
+| `BP_Prairie_GrainMill` | 제분소 · 사일로, 흙마당과 운반 수레 자국 | 6990 | 9235 | 0 |
+| `BP_Prairie_BoilerWorks` | 보일러 공장 · 벽돌 굴뚝, 콘크리트 마당과 배수로 | 7000 | 11310 | 0 |
+| `BP_Prairie_Switchyard` | 변전소 · 변압기, 애자, 철탑과 가공선 인출부 | 5232 | 11582 | 81.5 |
+| `BP_Prairie_TransmissionExtension` | 변전소에서 이어지는 전선과 두 번째 철탑 | 5676.2334 | 11760.2966 | 81.5 |
+
+업무건물의 1층은 출입할 수 있다. 로비와 문턱의 `VillageInterior` 볼륨이 실내 가림을 제어한다. 문 폭은 174cm다. 외관용 2층과 3층의 조립 높이는 각각 로컬 Z 344cm, 654cm다. 지붕은 2층 건물에서 654cm, 3층 건물에서 964cm에 놓는다. 입구와 조경, 로비, 상층과 지붕을 개별 컴포넌트로 바꿀 수 있다.
+
+세 시설은 각자 담과 철망, 열린 대문을 갖고 마당까지 들어갈 수 있다. 공장 내부와 전력 동작은 구현 범위에서 제외했다. 송전선을 연장하려면 변전소 기준 로컬 (242, −413, 0)에 `BP_Prairie_TransmissionExtension`을 같은 회전으로 놓는다. 다음 철탑까지의 거리는 로컬 −Y 방향 29.2m다. 독립 배치할 때는 양 끝의 철탑이 모두 들어 있는 `BP_Prairie_TransmissionSpan`을 쓴다.
+
+[StationDistrict.blend](StationDistrict.blend)의 `01 | Station district`는 조립한 건물과 설비, `02 | Modules`는 개별 메시 100개, `03 | East station layout`은 위 표와 같은 간격과 각도의 배치안이다. 셋째 장면은 첫 장면의 컬렉션을 참조하고 원점을 UE의 (1600, 9020, 149.6546)에 맞췄다. 각 컬렉션의 기준점과 배치 인스턴스에 있는 `Preview_UE_XYZYaw`에서 UE 월드 좌표와 회전을 읽을 수 있다.
+
+## 텃밭과 이동 경로
+
+아웃라이너의 `Environment/Prairie/KitchenPlots`에서 구역별로 편집한다. 아래 좌표는 밭 중앙이며 단위는 cm다. 각 밭은 울타리 한 곳에만 폭 164cm 또는 182cm의 입구를 뒀다. 울타리와 포도 시렁은 캐릭터의 이동을 막는다. 낮은 작물과 밭고랑, 농기구는 통과할 수 있다. 작물은 위치를 구별하기 위한 배경 소품이다. 순무의 수확 흔적도 고정된 배치다.
+
+| 구역 | 아웃라이너 폴더 | X | Y | 지형지물 |
+| --- | --- | ---: | ---: | --- |
+| 남서쪽 주택가 | `Pumpkin` | −4825 | −4285 | 갈래진 주황색 호박과 넝쿨 |
+| 서쪽 철길 옆 | `Sunflower` | 3330 | −5555 | 높이가 다른 해바라기 여섯 줄 |
+| 서쪽 과수원 아래 | `RedCabbage` | −2175 | −2930 | 보라색 양배추와 흰 잎맥 |
+| 우물과 공원 사이 | `Turnip` | −1055 | −1450 | 흙 위에 드러난 순무, 뽑아 놓은 뿌리와 빈 구덩이 |
+| 동쪽 빨래터 부근 | `Chili` | −94 | 3290 | 긴 붉은 고추 두 줄 |
+| 동쪽 상점가 옆 | `Eggplant` | 2600 | 4480 | 크게 늘어진 보라색 가지 네 줄 |
+| 북쪽 화물 적재장 옆 | `Grape` | 5610 | 915 | 양쪽 시렁에서 내려오는 포도송이 |
+| 남쪽 주택 뒤 | `Watermelon` | −5680 | 2988 | 줄무늬 수박과 낮은 덩굴 |
+
+울타리 구간을 바꾸면 `CroftRail`과 `CroftPost`의 충돌을 유지하고 내비게이션을 다시 빌드한다. 입구에서 밭 안으로 들어갔다가 같은 곳으로 나오는지, 반대편 길로 갈 때 울타리 바깥을 도는지 확인한다. 밭을 옮길 때는 `T_Prairie_Byways`의 R과 G에 그린 흙길과 마당, 레벨의 풀 인스턴스도 함께 조정한다.
+
+## 동서 외곽의 사암층
+
+`Environment/Prairie/RimRock`의 앞줄에는 폭 약 50~60m인 암반 14개를, 뒤에는 높은 암반 10개를 겹쳤다. 기존 `VillageSideRidge_` 바위 68개의 높이를 낮추고 작은 암반 32개와 바위 위 잡목을 더했다. [Rimrock.blend](Rimrock.blend)에 큰 바위 4종, 작은 바위 3종, 잡목 3종이 있다. `M_Prairie_Mesa`는 월드 높이와 위치에 따라 사암층의 색, 풍화된 면과 물가의 어두운 부분을 만든다.
+
 ## 플레이 화면
 
 미리보기는 저장소와 같은 상위 경로에 있는 [tuna-artifact/PrairieVillage/Previews](../../../../../tuna-artifact/PrairieVillage/Previews) 폴더에 보관한다. 플레이 화면은 PIE에서 기본 플레이어 카메라로 촬영했다. 카메라에서 캐릭터 중심까지의 거리는 10m, 내려다보는 각도는 60도, 수평 시야각은 70도다.
@@ -39,6 +120,13 @@ UE 자산은 `/Game/Environment/PrairieVillage`에 있다. 아래 Blender 4.5 �
 | [Rail.blend](Rail.blend) | 6 | 기관차, 객차, 연결부, 승강장 칸막이와 문 |
 | [Works.blend](Works.blend) | 55 | 승강장, 선로, 다리, 절벽, 동굴과 설비 |
 | [Salvage.blend](Salvage.blend) | 30 | 해안 구조물, 잔해, 수거장 소품 |
+| [Waterfront.blend](Waterfront.blend) | 52 | 수로와 다리, 수변 식생, 세탁 소품, 주택 헛간과 목장 입구 |
+| [TownGreen.blend](TownGreen.blend) | 43 | 공원, 목장, 과수원, 텃밭, 낮은 관목과 자연석 길 |
+| [HighStreet.blend](HighStreet.blend) | 19 | 상가와 주택 외장, 종탑, 소방 수레와 차고, 가구, 노점 |
+| [Construction.blend](Construction.blend) | 47 | 자재, 무너진 벽과 바닥 모듈, 폐가별 가구, 화물 적재장 |
+| [StationDistrict.blend](StationDistrict.blend) | 100 | 역세권 업무건물, 입구와 조경, 제분소, 보일러 공장, 철망 담장과 송전 설비 |
+| [KitchenPlots.blend](KitchenPlots.blend) | 30 | 작물 여덟 종류와 수확 흔적, 울타리, 밭고랑과 농기구 |
+| [Rimrock.blend](Rimrock.blend) | 10 | 넓은 정상부와 산기슭 암반, 마른 잡목 |
 
 Blender 파일은 센티미터 단위다. 각 오브젝트를 한눈에 볼 수 있게 벌려 두었으므로 개별 메시를 내보낼 때는 오브젝트 원점을 기준으로 삼는다. UE와 Blender 사이에서 Y축 방향이 반대다. 모델의 면 색은 코너별 색상 속성 `Paint`에 저장했고, 식생의 흔들림에 쓸 높이 가중치는 `HeightWeight`에 분리했다. UE에서는 버텍스 색의 RGB와 알파를 각각 사용한다. 충돌 도형과 상호작용 영역은 UE에서 관리한다.
 
@@ -50,6 +138,8 @@ Blender 파일은 센티미터 단위다. 각 오브젝트를 한눈에 볼 수 
 - 우물 광장의 `M_Prairie_WellStone`은 [T_Prairie_Tessera](Paint/T_Prairie_Tessera.png)의 R 채널로 타일 모서리까지의 거리, G로 타일별 편차, B로 균열을 읽는다. 로컬 XY 기준 13.76m 정사각형에 맞춰 만들었다. `GroutSoil`로 줄눈과 가장자리의 흙을 조절한다.
 
 ## 흙길의 얼룩 마스크
+
+새 샛길과 마당에는 [T_Prairie_Byways](Paint/T_Prairie_Byways.png)를 쓴다. 2,048×2,048 텍셀로 256m 정사각형을 덮고, 중심이 월드 원점이며 U 방향이 +Y, V 방향이 −X다. R은 보행 흔적, G는 다져진 공터와 마당이다. B는 큰길 안쪽에서 바퀴 홈의 깊이, 길 바깥에서는 건물 밑과 공터의 명암이다. `M_Prairie_Lane`은 홈 양쪽의 높이 차로 법선을 계산한다. `RutRelief`로 굴곡 강도를 조절할 수 있다. 바퀴 자국은 지면 재질에서만 표현하므로 차량과 캐릭터의 지면 충돌에는 영향을 주지 않는다.
 
 `M_Prairie_Pasture`와 `M_Prairie_Lane`에서 같은 월드 좌표와 `RoadEdgeWander` 값(기본 1.22)을 쓴다. [Paint](Paint) 폴더의 `RoadDistance`는 길 경계까지의 부호 있는 거리, `WagonWear`는 통행 흔적, `Roots`는 풀밭의 음영이다. 이 세 마스크는 지형에 고정돼 있어 길이나 식재 위치를 크게 옮기면 함께 갱신해야 한다. 데이터 마스크는 모두 sRGB를 끈다.
 
