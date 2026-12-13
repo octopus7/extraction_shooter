@@ -85,10 +85,17 @@ void UWeatherSubsystem::OnWorldBeginPlay(UWorld& World)
         {
             const UStaticMesh* Mesh=C->GetStaticMesh();
             if (!Mesh || C->ComponentHasTag(TEXT("WeatherPass"))) return;
+            const FSoftObjectPath Path(Mesh);
+            if (!C->bReceivesDecals && GroundMeshes.Contains(Path) &&
+                !C->ComponentHasTag(TEXT("WeatherNoSnow")) && !C->GetOwner()->ActorHasTag(TEXT("WeatherNoSnow")))
+                GroundReceivers.Add(C);
+
+            const FWeatherDeck* Deck=Decks.FindByPredicate([&Path](const FWeatherDeck& D){ return D.Mesh==Path; });
             const FString Name=Mesh->GetName();
-            if (!C->ComponentHasTag(TEXT("WeatherRoof")) && !C->GetOwner()->ActorHasTag(TEXT("WeatherRoof")) &&
+            if (!Deck && !C->ComponentHasTag(TEXT("WeatherRoof")) && !C->GetOwner()->ActorHasTag(TEXT("WeatherRoof")) &&
                 !Name.Contains(TEXT("Roof")) && !Name.Contains(TEXT("Awning")) && !Name.Contains(TEXT("BridgeDeck"))) return;
-            const FBox Bounds=Mesh->GetBoundingBox();
+            FBox Bounds=Mesh->GetBoundingBox();
+            if (Deck) Bounds.Max.Z=FMath::Clamp(double(Deck->TopZ),Bounds.Min.Z,Bounds.Max.Z);
             if (auto* ISM=Cast<UInstancedStaticMeshComponent>(C))
             {
                 for (int32 i=0;i<ISM->GetInstanceCount();++i)
@@ -102,6 +109,23 @@ void UWeatherSubsystem::OnWorldBeginPlay(UWorld& World)
         });
     }
     RefreshMovingCovers();
+}
+
+void UWeatherSubsystem::SetGroundActive(bool Active)
+{
+    if (Active==bGroundActive) return;
+    bGroundActive=Active;
+    for (auto Weak:GroundReceivers)
+        if (auto* C=Weak.Get()) C->SetReceivesDecals(Active);
+}
+
+bool UWeatherSubsystem::HasGroundOverlayAt(FVector Point) const
+{
+    if (!bGroundActive) return false;
+    for (auto Weak:GroundReceivers)
+        if (auto* C=Weak.Get(); C && C->IsVisible() && C->Bounds.GetBox().ExpandBy(FVector(0,0,4)).IsInsideOrOn(Point))
+            return true;
+    return false;
 }
 
 void UWeatherSubsystem::AddStaticRoof(const FTransform& T,const FBox& Bounds)

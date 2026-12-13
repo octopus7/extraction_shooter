@@ -30,7 +30,16 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 };
 
-UCLASS()
+/** Local deck top in cm, excluding raised handrails on the same mesh. */
+USTRUCT()
+struct FWeatherDeck
+{
+    GENERATED_BODY()
+    UPROPERTY() FSoftObjectPath Mesh;
+    UPROPERTY() float TopZ=0;
+};
+
+UCLASS(Config=Game)
 class ENVIRONMENTWEATHER_API UWeatherSubsystem : public UWorldSubsystem
 {
     GENERATED_BODY()
@@ -43,6 +52,10 @@ public:
     static float FitRing(float Radius,TFunctionRef<bool(FVector)> IsWater);
     uint32 CoverRevision() const { return Revision; }
     void RefreshMovingCovers();
+    void SetGroundActive(bool Active);
+    bool HasGroundOverlayAt(FVector Point) const;
+    UPROPERTY(Config) TArray<FSoftObjectPath> GroundMeshes;
+    UPROPERTY(Config) TArray<FWeatherDeck> Decks;
     void RegisterRoof(UPrimitiveComponent* Component, FBox LocalBounds);
     void UnregisterRoof(UPrimitiveComponent* Component);
     TWeakObjectPtr<AWeatherRig> Rig;
@@ -56,6 +69,8 @@ private:
     void AddStaticRoof(const FTransform& T,const FBox& Bounds);
     struct FMoving { TWeakObjectPtr<UPrimitiveComponent> Component; FBox Box; };
     uint32 Revision=0;
+    bool bGroundActive=false;
+    TArray<TWeakObjectPtr<UPrimitiveComponent>> GroundReceivers;
     TArray<FMoving> Moving;
     TArray<FWeatherCover> Live;
     TMap<FIntPoint,TArray<FWeatherCover>> Static;

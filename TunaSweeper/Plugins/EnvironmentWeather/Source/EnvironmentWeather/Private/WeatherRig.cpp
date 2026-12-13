@@ -109,7 +109,11 @@ void AWeatherRig::BeginPlay()
 void AWeatherRig::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(ThunderTimer);
-    if (Weather && Weather->Rig==this) Weather->Rig.Reset();
+    if (Weather && Weather->Rig==this)
+    {
+        Weather->SetGroundActive(false);
+        Weather->Rig.Reset();
+    }
     RainAudio->Stop();
     WindAudio->Stop();
     Super::EndPlay(Reason);
@@ -147,6 +151,7 @@ void AWeatherRig::Tick(float DeltaSeconds)
     Weather->RefreshMovingCovers();
     Inside=FMath::FInterpTo(Inside,1.f-Weather->GetExposureAt(Focus),DeltaSeconds,4.f);
     UpdateAudio(DeltaSeconds);
+    Weather->SetGroundActive(Blend.Wetness>0 || Blend.SnowDepth>0);
     UpdateGround(Focus,DeltaSeconds);
     UpdateSnow(Focus,DeltaSeconds);
     UpdateStorm(DeltaSeconds);

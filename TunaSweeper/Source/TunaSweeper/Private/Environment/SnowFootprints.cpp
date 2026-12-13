@@ -190,12 +190,18 @@ void USnowFootprints::Stamp(AWeatherRig& Rig,const FHitResult& Hit,FVector Front
 {
     const FVector Point=Hit.ImpactPoint;
     const FVector Normal=Hit.ImpactNormal;
+    // The non-colliding village lane sits 2.7 cm above the landscape. Centre
+    // the original thin projection between both faces, including masked edges.
+    // Keep the actual hit for shelter, water and track lifetime checks.
+    const bool Overlay=!Hit.GetComponent()->IsA<UMeshComponent>() &&
+        GetWorld()->GetSubsystem<UWeatherSubsystem>()->HasGroundOverlayAt(Point);
+    const FVector Origin=Overlay?Point+Normal*1.35:Point;
     const FVector Heading=FVector::VectorPlaneProject(Front,Normal).GetSafeNormal().RotateAngleAxis(Side*6.,Normal);
     const auto Rotation=FRotationMatrix::MakeFromXZ(-Normal,Heading).Rotator();
     UDecalComponent* Decal=Decals.IsValidIndex(Next)?Decals[Next].Get():nullptr;
     if (!IsValid(Decal))
     {
-        Decal=UGameplayStatics::SpawnDecalAtLocation(GetWorld(),Rig.FootprintMaterial,FVector(2.7,12,18),Point,Rotation);
+        Decal=UGameplayStatics::SpawnDecalAtLocation(GetWorld(),Rig.FootprintMaterial,FVector(2.7,12,18),Origin,Rotation);
         if (!Decal) return;
         Decal->SetFadeScreenSize(0);
         Decal->SetSortOrder(18);
@@ -203,13 +209,13 @@ void USnowFootprints::Stamp(AWeatherRig& Rig,const FHitResult& Hit,FVector Front
         if (Next==Decals.Num()) { Decals.Add(Decal); Tracks.AddDefaulted(); }
         else Decals[Next]=Decal;
     }
-    Decal->SetWorldLocationAndRotation(Point,Rotation);
+    Decal->SetWorldLocationAndRotation(Origin,Rotation);
     Decal->SetDecalColor(FLinearColor::White);
     Decal->SetVisibility(true);
     auto* MID=CastChecked<UMaterialInstanceDynamic>(Decal->GetDecalMaterial());
     Rig.ApplySnowMask(MID);
     MID->SetScalarParameterValue(TEXT("DepthAtContact"),Rig.GetSnowDepth());
-    MID->SetVectorParameterValue(TEXT("FootOrigin"),FLinearColor(Point.X,Point.Y,Point.Z,Side));
+    MID->SetVectorParameterValue(TEXT("FootOrigin"),FLinearColor(Origin.X,Origin.Y,Origin.Z,Side));
     MID->SetVectorParameterValue(TEXT("FootHeading"),FLinearColor(Heading));
     MID->SetVectorParameterValue(TEXT("FootNormal"),FLinearColor(Normal));
     Tracks[Next]={Point,Rig.GetState().Deposited,Rig.GetSnowDepth(),0};

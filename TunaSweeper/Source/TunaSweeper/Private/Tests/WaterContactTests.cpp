@@ -50,6 +50,18 @@ bool FWaterContactTest::RunTest(const FString& Parameters)
 	}
 	AddMesh(Plane,FVector(1300,0,0),true);
 	AddMesh(Plane,FVector(1300,0,8),true);
+	// A combined deck and rail should shelter only the lower floor. Use an engine
+	// cube so this test runs without loading a level or any work-in-progress meshes.
+	const TCHAR* Cube = TEXT("/Engine/BasicShapes/Cube.Cube");
+	const FVector DeckAt(2050,0,200);
+	if (auto* Deck = AddMesh(Cube,DeckAt))
+	{
+		Deck->SetWorldScale3D(FVector(1,1,2));
+		auto& Cover=World->GetSubsystem<UWeatherSubsystem>()->Decks.AddDefaulted_GetRef();
+		Cover.Mesh=FSoftObjectPath(Deck->GetStaticMesh());
+		Cover.TopZ=7.f;
+	}
+	UStaticMeshComponent* Lane = AddMesh(TEXT("/Game/Environment/VillageLanes/SM_VillageLanes_GroundSurface.SM_VillageLanes_GroundSurface"),FVector::ZeroVector);
 	World->InitializeActorsForPlay(FURL());
 	World->GetWorldSettings()->NotifyBeginPlay();
 	World->GetWorldSettings()->NotifyMatchStarted();
@@ -63,6 +75,21 @@ bool FWaterContactTest::RunTest(const FString& Parameters)
 		auto* Weather=World->GetSubsystem<UWeatherSubsystem>();
 		if (TestTrue(TEXT("Weather water query installed"), Weather && Weather->WaterLine.IsBound()))
 		{
+			TestEqual(TEXT("Bridge below rail is still exposed"),Weather->GetExposureAt(DeckAt+FVector(0,0,14)),1.f);
+			TestEqual(TEXT("Local deck height scales with mesh"),Weather->GetExposureAt(DeckAt+FVector(0,0,9)),0.f);
+			TestEqual(TEXT("Open water beside bridge"),Weather->GetExposureAt(DeckAt+FVector(0,60,-90)),1.f);
+			if (Lane)
+			{
+				const FVector LanePoint(3150,-435,150.2);
+				TestFalse(TEXT("Lane starts dry"), !!Lane->bReceivesDecals);
+				TestFalse(TEXT("Dry lane needs no projection bias"), Weather->HasGroundOverlayAt(LanePoint));
+				Weather->SetGroundActive(true);
+				TestTrue(TEXT("Wet or snowy lane receives weather"), !!Lane->bReceivesDecals);
+				TestTrue(TEXT("Lane includes its supporting floor"), Weather->HasGroundOverlayAt(LanePoint));
+				TestFalse(TEXT("Outside the lane mesh bounds"), Weather->HasGroundOverlayAt(FVector(30000,0,150)));
+				Weather->SetGroundActive(false);
+				TestFalse(TEXT("Dry lane restores its original flag"), !!Lane->bReceivesDecals);
+			}
 			TestTrue(TEXT("Camera above a tall bridge still sees the water line"),
 				Weather->WaterLine.Execute(FVector(100,100,645),Z) && FMath::IsNearlyEqual(Z,30.));
 			TestTrue(TEXT("Highest overlapping water line wins"),
