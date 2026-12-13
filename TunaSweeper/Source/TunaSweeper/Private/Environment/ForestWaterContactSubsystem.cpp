@@ -193,7 +193,10 @@ void UForestWaterContactSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		});
 	}
 	if (auto* Weather=InWorld.GetSubsystem<UWeatherSubsystem>())
+	{
 		Weather->FindWater.BindUObject(this,&ThisClass::ResolveSurface);
+		Weather->WaterLine.BindUObject(this,&ThisClass::WaterLine);
+	}
 	const FName Map(*UGameplayStatics::GetCurrentLevelName(&InWorld,true));
 	if (const auto* Layout=LoadObject<URainBasinLayout>(nullptr,TEXT("/Game/Environment/Weather/DA_RainBasins.DA_RainBasins")))
 	{
@@ -306,6 +309,54 @@ ARainBasin* UForestWaterContactSubsystem::BasinAt(const FVector& Ground,double& 
 		if (Basin && Basin->Sample(Ground,Z) && (!Best || Z>OutZ)) { Best=Basin; OutZ=Z; }
 	}
 	return Best;
+}
+
+bool UForestWaterContactSubsystem::WaterLine(const FVector& At, double& Z) const
+{
+	// The atlas projects 800 cm on either side of the focus. The shallow contact depth
+	// window is inappropriate here, notably when the player climbs onto a high bridge.
+	bool Found=false;
+	const double Time=GetWorld()->GetTimeSeconds();
+	auto Higher=[&](double H) {return FMath::Abs(H-At.Z)<=800. && (!Found || H>Z);};
+	for (const FSurface& Entry:Surfaces)
+	{
+		const auto* C=Entry.Mesh.Get();
+		if (!C || !C->IsRegistered() || !C->GetStaticMesh() || !C->IsVisible() ||
+			C->bHiddenInGame || C->GetOwner()->IsHidden() || !C->Bounds.GetBox().IsInsideOrOnXY(At)) continue;
+		double H;
+		FTide Tide;
+		const FVector Column(At.X,At.Y,C->Bounds.Origin.Z);
+		if (Entry.Sample(Column,Time,H,Tide) && Higher(H))
+		{
+			Z=H;
+			Found=true;
+		}
+	}
+	for (const auto& Weak : Puddles)
+	{
+		const auto* Pool=Weak.Get();
+		if (!Pool || !Pool->IsWaterSurfaceActive()) continue;
+		const double H=Pool->GetActorLocation().Z;
+		if (Higher(H) && Pool->ContainsGroundPoint(FVector(At.X,At.Y,H)))
+		{
+			Z=H;
+			Found=true;
+		}
+	}
+	for (const auto& Weak : Basins)
+	{
+		const auto* Basin=Weak.Get();
+		if (!Basin || !Basin->IsActive()) continue;
+		const FVector Base=Basin->GetActorLocation();
+		if (FMath::Abs(Base.X-At.X)>Basin->Radius.X || FMath::Abs(Base.Y-At.Y)>Basin->Radius.Y) continue;
+		double H;
+		if (Basin->Sample(FVector(At.X,At.Y,Base.Z),H) && Higher(H))
+		{
+			Z=H;
+			Found=true;
+		}
+	}
+	return Found;
 }
 
 bool UForestWaterContactSubsystem::ResolveSurface(const FVector& Ground,double& OutZ) const

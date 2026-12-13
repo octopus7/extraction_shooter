@@ -33,6 +33,7 @@ public:
 
 private:
 	friend class ARainBasin;
+	bool WaterLine(const FVector& At, double& Z) const;
 	TArray<TWeakObjectPtr<UDecalComponent>> PuddleDecals;
 	ARainBasin* BasinAt(const FVector& Ground,double& OutZ) const;
 	void StartSampling();

@@ -67,8 +67,43 @@ void AWeatherRig::DrawStorm(float Seconds,const FVector& Focus)
     const float Rain=Blend.Current.Rain;
     const float Quality=FMath::Clamp(ParticleDensity,.1f,1.f);
     const int32 DropCount=FMath::RoundToInt(2050*Rain*Quality);
-    FStormBatch Batch(Lines->GetComponentLocation(),DropCount+Hits.Num()+192);
+    const int32 Flakes=FMath::RoundToInt(2370*Blend.Current.Snow*Quality);
+    FStormBatch Batch(Lines->GetComponentLocation(),DropCount+Flakes+Hits.Num()+192);
     RainTime=FMath::Fmod(RainTime+Seconds,3600.f);
+    if (Flakes)
+    {
+        // Repeat the same seeded volume in world space. Each flake has a distinct
+        // terminal speed, wobble and wind response. Fade at the top of its path.
+        FRandomStream Seeds(82751);
+        const FVector Right(0,1,0);
+        for (int32 I=0;I<Flakes;++I)
+        {
+            const double X=Seeds.FRand()*2080., Y=Seeds.FRand()*2080.;
+            const double Fall=Seeds.FRandRange(66,147);
+            const double Phase=Seeds.FRand()*2.*UE_PI;
+            const double Size=Seeds.FRandRange(.82f,3.25f);
+            const double T=FMath::Frac(Seeds.FRand()+RainTime*Fall/990.);
+            const double Travel=T*990.;
+            const double A=Phase+RainTime*(.74+.004*Fall);
+            const double Wind=Blend.Current.Wind;
+            FVector P(X+17.*FMath::Cos(A)+Wind*Travel*.095,
+                Y+24.*FMath::Sin(A)+Wind*Travel*.42+Wind*31.*FMath::Sin(RainTime*.72+X*.004),
+                720.-Travel+3.*FMath::Cos(A*2.));
+            // Anchor flakes to the world when the player climbs steps or walks up a bank.
+            P.Z+=990.*FMath::FloorToDouble((Focus.Z+720.-P.Z)/990.);
+            const double Fade=(Focus.Z+720.-P.Z)/990.;
+            P.X+=2080.*FMath::RoundToDouble((Focus.X-P.X)/2080.);
+            P.Y+=2080.*FMath::RoundToDouble((Focus.Y-P.Y)/2080.);
+            const FVector ToEye=Eye-P;
+            const double D=ToEye.Size();
+            if (D<240 || Weather->Blocked(P+FVector(0,0,Size),P-FVector(0,0,Size))) continue;
+            const FVector Up=FVector::CrossProduct(Right,ToEye).GetSafeNormal()*Size;
+            const FVector Side=FVector::CrossProduct(ToEye,Up).GetSafeNormal()*Size;
+            const float Alpha=FMath::SmoothStep(240.,440.,D)*FMath::SmoothStep(0.,.075,Fade)*
+                (1.-FMath::SmoothStep(.90,1.,Fade))*(.75+.18*FMath::Sin(Phase*2+A));
+            Batch.Quad(P-Up,P+Up,Side,Size>2.55?7:6,Alpha);
+        }
+    }
     if (DropCount)
     {
         // Use world anchored columns. Moving the camera reveals new columns without dragging rain.

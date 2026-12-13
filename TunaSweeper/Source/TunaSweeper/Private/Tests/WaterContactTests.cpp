@@ -5,6 +5,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Environment/ForestWaterContactSubsystem.h"
+#include "WeatherExposure.h"
 #include "GameFramework/WorldSettings.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWaterContactTest, "TunaSweeper.Environment.WaterContact",
@@ -41,6 +42,14 @@ bool FWaterContactTest::RunTest(const FString& Parameters)
 		Tagged->SetWorldRotation(FRotator(0,45,0));
 	}
 	AddMesh(Plane, FVector(500,0,30));
+	// An exposed top stair and the water beneath must be sampled independently.
+	for (int32 I=0; I<3; ++I)
+	{
+		if (auto* Tread=AddMesh(Plane,FVector(1300+100*I,0,200+20*I)))
+			Tread->ComponentTags.Add(TEXT("WeatherRoof"));
+	}
+	AddMesh(Plane,FVector(1300,0,0),true);
+	AddMesh(Plane,FVector(1300,0,8),true);
 	World->InitializeActorsForPlay(FURL());
 	World->GetWorldSettings()->NotifyBeginPlay();
 	World->GetWorldSettings()->NotifyMatchStarted();
@@ -51,6 +60,21 @@ bool FWaterContactTest::RunTest(const FString& Parameters)
 		double Z = 0;
 		TestTrue(TEXT("Tagged rotated plane"), Contact->FindSurface(FVector(100,100,0), 1., Z));
 		TestEqual(TEXT("Plane contact height"), Z, 30.);
+		auto* Weather=World->GetSubsystem<UWeatherSubsystem>();
+		if (TestTrue(TEXT("Weather water query installed"), Weather && Weather->WaterLine.IsBound()))
+		{
+			TestTrue(TEXT("Camera above a tall bridge still sees the water line"),
+				Weather->WaterLine.Execute(FVector(100,100,645),Z) && FMath::IsNearlyEqual(Z,30.));
+			TestTrue(TEXT("Highest overlapping water line wins"),
+				Weather->WaterLine.Execute(FVector(1300,0,5),Z) && FMath::IsNearlyEqual(Z,8.));
+			TestFalse(TEXT("Snow atlas excludes water on a distant level"),Weather->WaterLine.Execute(FVector(1300,0,1200),Z));
+			for (int32 I=0; I<3; ++I)
+			{
+				const FVector Top(1300+100*I,0,200+20*I);
+				TestEqual(TEXT("Exposed stair tread"),Weather->GetExposureAt(Top),1.f);
+				TestEqual(TEXT("Below this tread"),Weather->GetExposureAt(Top-FVector(0,0,60)),0.f);
+			}
+		}
 		TestFalse(TEXT("Dry corner of world-space bounds"), Contact->FindSurface(FVector(100,-100,0), 1., Z));
 		TestFalse(TEXT("Untagged plane"), Contact->FindSurface(FVector(500,0,0), 1., Z));
 		TestTrue(TEXT("Shore accepts wet prints"), !!West->bReceivesDecals);

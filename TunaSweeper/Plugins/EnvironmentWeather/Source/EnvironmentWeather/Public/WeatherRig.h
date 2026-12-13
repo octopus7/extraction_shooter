@@ -24,6 +24,11 @@ struct ENVIRONMENTWEATHER_API FWeatherSample
     float Storm=0;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(ClampMin="0",ClampMax="1"))
     float Wind=0;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(ClampMin="0",ClampMax="1"))
+    float Snow=0;
+    /** Fraction of the final cover deposited per second at full snowfall. */
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(ClampMin="0",ClampMax="1"))
+    float AccumulationRate=.025f;
 };
 
 UCLASS(BlueprintType)
@@ -38,6 +43,8 @@ struct ENVIRONMENTWEATHER_API FWeatherBlend
 {
     FWeatherSample Current, Start, Target;
     float Elapsed=0, Duration=0, Wetness=0, Fill=0;
+    float SnowDepth=0;
+    double Deposited=0;
     void Set(FWeatherSample State,float Seconds);
     void Advance(float Seconds);
 };
@@ -55,6 +62,8 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Weather",meta=(ClampMin="0.1",ClampMax="1")) float ParticleDensity=1;
     UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<UMaterialInterface> RainMaterial;
     UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<UMaterialInterface> WetMaterial;
+    UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<UMaterialInterface> SnowMaterial;
+    UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<UMaterialInterface> FootprintMaterial;
     UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<USoundBase> RainLoop;
     UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<USoundBase> WindLoop;
     UPROPERTY(EditDefaultsOnly,Category="Weather") TObjectPtr<USoundBase> ThunderNear;
@@ -66,12 +75,15 @@ public:
     UFUNCTION(BlueprintPure,Category="Weather") float GetWetness() const {return Blend.Wetness;}
     UFUNCTION(BlueprintPure,Category="Weather") float GetFill() const {return Blend.Fill;}
     UFUNCTION(BlueprintPure,Category="Weather") float GetFlash() const {return Flash;}
+    UFUNCTION(BlueprintPure,Category="Weather") float GetSnowDepth() const {return Blend.SnowDepth;}
     /** A zero target chooses a random visible impact. Returns true for a visible strike. */
     UFUNCTION(BlueprintCallable,Category="Weather") bool Strike(bool bNear,FVector Target);
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;
     static bool SafeTarget(float Distance,bool bExposed,bool bOnScreen,bool bClearSight);
+    /** Share the current roof and river heights with impressions on the same surface. */
+    void ApplySnowMask(UMaterialInstanceDynamic* Material) const;
     const FWeatherBlend& GetState() const { return Blend; }
     void Resume(const FWeatherBlend& State, UWeatherPreset* Previous);
 
@@ -81,6 +93,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UAudioComponent> RainAudio;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UAudioComponent> WindAudio;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UDecalComponent> WetGround;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UDecalComponent> SnowGround;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> SnowMap;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SnowMID;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> HeightMap;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WetMID;
     UPROPERTY(Transient) TObjectPtr<UWeatherSubsystem> Weather;
@@ -100,6 +115,10 @@ private:
     TMap<FIntPoint,float> Residual;
     bool Ground(FVector& Point,bool& bWater) const;
     void UpdateGround(const FVector& Focus,float DeltaSeconds);
+    uint32 SnowRevision=0;
+    float SnowMaskTimer=0;
+    bool bSnowWater=false;
+    void UpdateSnow(const FVector& Focus,float Dt);
     void UpdateAudio(float Seconds);
     void UpdateStorm(float Seconds);
     void DrawStorm(float Seconds,const FVector& Focus);

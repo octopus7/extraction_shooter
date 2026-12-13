@@ -4,6 +4,7 @@
 #include "Character/TunaSweeperFootstepPresentationDataAsset.h"
 #include "Environment/TunaSweeperShallowPuddleActor.h"
 #include "Environment/ForestWaterContactSubsystem.h"
+#include "Environment/SnowFootprints.h"
 #include "Sound/SoundBase.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "Subsystem/TunaSweeperNoiseSubsystem.h"
@@ -220,6 +221,7 @@ void ATunaSweeperTopDownCharacter::EmitPlayerFootstep(bool bSprintFootstep)
 			this);
 	}
 
+	if (auto* Snow = World->GetSubsystem<USnowFootprints>()) Snow->NotifyStride(this);
 	PlayPlayerFootstepSound(SourceLocation, bSprintFootstep);
 }
 

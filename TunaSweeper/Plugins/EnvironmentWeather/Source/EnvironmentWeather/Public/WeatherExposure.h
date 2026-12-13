@@ -50,6 +50,8 @@ public:
     // Game modules supply surface height without introducing plugin dependencies.
     DECLARE_DELEGATE_RetVal_TwoParams(bool, FWaterQuery, const FVector&, double&);
     FWaterQuery FindWater;
+    // XY-only query for the projection atlas. A bridge above the returned height still takes snow.
+    FWaterQuery WaterLine;
 private:
     void AddStaticRoof(const FTransform& T,const FBox& Bounds);
     struct FMoving { TWeakObjectPtr<UPrimitiveComponent> Component; FBox Box; };

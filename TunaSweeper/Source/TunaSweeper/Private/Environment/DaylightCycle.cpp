@@ -193,13 +193,16 @@ void ADaylightCycle::ApplyLight(float Hour)
 		Key.Direct+=LastFlash*2.7f;
 		Key.Ambient*=1.f+.12f*Cloud-.18f*Rain;
 		Key.Ambient+=LastFlash*.7f;
-		Key.FogDensity*=1.f+Cloud*1.35f+Rain*2.3f;
+		const float Snow=Weather.Snow;
+		Key.FogDensity*=1.f+Cloud*1.35f+Rain*2.3f+Snow*1.6f;
+		Key.Ambient*=1.f+Snow*.19f;
+		Key.HighlightGain*=FMath::Lerp(FLinearColor::White,FLinearColor(.93f,.967f,1.f),Snow);
 		Key.SunTint=FMath::Lerp(Key.SunTint,FLinearColor(.69f,.82f,1),Cloud*.67f);
 		Key.SkyTint*=FMath::Lerp(FLinearColor::White,FLinearColor(.66f,.81f,1.f),Cloud);
 		Key.MidtoneGain*=FMath::Lerp(FLinearColor::White,FLinearColor(.85f,.93f,1.04f),Cloud);
 		Key.ShadowGain*=FMath::Lerp(FLinearColor::White,FLinearColor(1.11f,1.13f,1.17f),Cloud);
-		Grade->Settings.bOverride_ColorSaturation=Cloud>0;
-		Grade->Settings.ColorSaturation=FVector4(1,1,1,1-.16f*Cloud-.08f*Rain);
+		Grade->Settings.bOverride_ColorSaturation=Cloud>0 || Rain>0 || Snow>0;
+		Grade->Settings.ColorSaturation=FVector4(1,1,1,1-.16f*Cloud-.08f*Rain-.1f*Snow);
 	}
 	for (int32 Index = 0; Index < Suns.Num(); ++Index)
 	{

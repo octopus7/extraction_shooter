@@ -16,7 +16,8 @@ void FWeatherBlend::Set(FWeatherSample State,float Seconds)
 {
     Start=Current;
     Target={FMath::Clamp(State.Cloud,0.f,1.f),FMath::Clamp(State.Rain,0.f,1.f),
-            FMath::Clamp(State.Storm,0.f,1.f),FMath::Clamp(State.Wind,0.f,1.f)};
+            FMath::Clamp(State.Storm,0.f,1.f),FMath::Clamp(State.Wind,0.f,1.f),
+            FMath::Clamp(State.Snow,0.f,1.f),FMath::Clamp(State.AccumulationRate,0.f,1.f)};
     Duration=FMath::Max(0.f,Seconds);
     Elapsed=0;
     if (Duration==0) Current=Target;
@@ -30,9 +31,15 @@ void FWeatherBlend::Advance(float Seconds)
         Elapsed=FMath::Min(Elapsed+Seconds,Duration);
         const float T=FMath::SmoothStep(0.f,Duration,Elapsed);
         Current={FMath::Lerp(Start.Cloud,Target.Cloud,T),FMath::Lerp(Start.Rain,Target.Rain,T),
-                 FMath::Lerp(Start.Storm,Target.Storm,T),FMath::Lerp(Start.Wind,Target.Wind,T)};
+                 FMath::Lerp(Start.Storm,Target.Storm,T),FMath::Lerp(Start.Wind,Target.Wind,T),
+                 FMath::Lerp(Start.Snow,Target.Snow,T),FMath::Lerp(Start.AccumulationRate,Target.AccumulationRate,T)};
     }
-    Wetness=FMath::Clamp(Wetness+Seconds*(.40f*Current.Rain-.035f*(1-Current.Rain)),0.f,1.f);
+    const float Fresh=Current.Snow*Current.AccumulationRate*(1-Current.Rain)*Seconds;
+    const float Thaw=FMath::Min(SnowDepth,Seconds*(.14f*Current.Rain+.012f*(1-Current.Snow)));
+    SnowDepth=FMath::Clamp(SnowDepth+Fresh-Thaw,0.f,1.f);
+    // New powder continues to fill tracks even when the underlying layer is saturated.
+    Deposited+=Fresh;
+    Wetness=FMath::Clamp(Wetness+Thaw*3.7f+Seconds*(.40f*Current.Rain-.035f*(1-Current.Rain)),0.f,1.f);
     Fill=FMath::Clamp(Fill+Seconds*(.17f*Current.Rain*Wetness-.055f*(1-Current.Rain)),0.f,1.f);
 }
 
@@ -61,6 +68,13 @@ AWeatherRig::AWeatherRig()
     WetGround->SetRelativeRotation(FRotator(-90,0,0));
     WetGround->DecalSize=FVector(720,1500,1500);
     WetGround->SetFadeScreenSize(0.f);
+    SnowGround=CreateDefaultSubobject<UDecalComponent>(TEXT("SnowCover"));
+    SnowGround->SetupAttachment(RootComponent);
+    SnowGround->SetVisibility(false);
+    SnowGround->SetRelativeRotation(FRotator(-90,0,0));
+    SnowGround->DecalSize=FVector(800,1490,1490);
+    SnowGround->SetFadeScreenSize(0.f);
+    SnowGround->SetSortOrder(16);
     RainAudio=CreateDefaultSubobject<UAudioComponent>(TEXT("Rain"));
     WindAudio=CreateDefaultSubobject<UAudioComponent>(TEXT("Wind"));
     for (auto* Audio:{RainAudio.Get(),WindAudio.Get()})
@@ -134,6 +148,7 @@ void AWeatherRig::Tick(float DeltaSeconds)
     Inside=FMath::FInterpTo(Inside,1.f-Weather->GetExposureAt(Focus),DeltaSeconds,4.f);
     UpdateAudio(DeltaSeconds);
     UpdateGround(Focus,DeltaSeconds);
+    UpdateSnow(Focus,DeltaSeconds);
     UpdateStorm(DeltaSeconds);
     DrawStorm(DeltaSeconds,Focus);
 }
