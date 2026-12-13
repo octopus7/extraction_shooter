@@ -99,10 +99,13 @@ trunk_stylized.blend contains editable mesh/UVs, projection attributes/material,
 packed source and baked images, and neutral preview lighting. The shader bakes
 color only. See bark_stylized_prompt.txt for both built-in imagegen prompts and
 projection details. No startup asset generator is needed.
-Leaves: masked, two-sided, unlit, alpha cutoff 0.48. The source
+Leaves: masked, two-sided, Default Lit, alpha cutoff 0.48. The source
 atlas and baked vertex colors are multiplied in gamma space then converted to
 linear. The whole-tree color multiplier is applied after that conversion.
-Exposure and tonemapping in the destination level still affect the final image.
+The painted gradient feeds Base Color with a diffuse scale of 0.66. A world-up
+normal keeps light response stable as the camera turns the cards. Specular is
+zero. Both direct light and skylight affect the leaves, and the rim follows the
+lit surface luminance all the way to black.
 
 Clump mesh data (full-precision UVs; lightmap repacking disabled):
   UV0: atlas coordinates
@@ -114,14 +117,18 @@ Clump mesh data (full-precision UVs; lightmap repacking disabled):
 Custom Primitive Data slots 0–3 are reserved for the tree's gradient equation:
   t = saturate(0.5 + dot(restCardPivot, CPD.xyz) + CPD.w)
   t = pow(t*t*(3-2*t), GradientExponent)
-  final = clumpColor * lerp(1, lerp(darkColor, lightColor, t), GradientStrength)
+  baseColor = 0.66 * clumpColor * lerp(1, lerp(darkColor, lightColor, t), GradientStrength)
 Coefficients map each component into the same GradientGuide space relative to
 TreeRoot. Using rest pivots avoids color swimming with billboarding and wind.
 
 M_AnimeTree_Leaves retains the v06 WPO wind/billboard behavior. Visible cards do
 not cast shadows; one transient proxy per clump uses StableShadowProxy=1 with a
-fixed local basis and the same density/size/wind. Proxies do not render in main
-or depth passes. Only the trunk collides. There is no gameplay/save state.
+fixed local basis and the same density/size/wind. Only the proxy is offset
+92 cm along incoming sunlight to reduce self-shadow bands on the visible
+cards while retaining the sun's projected silhouette. This uses atmosphere
+light 0. Levels without a designated sun use the engine's vertical fallback.
+Proxies do not render in main or depth passes. Only the trunk collides.
+There is no gameplay/save state.
 
 Scope: environment BP, no Demo/channel branching or automatic map placement.
 The old monolithic SM_AnimeTree_Leaves is retained as a source reference and is

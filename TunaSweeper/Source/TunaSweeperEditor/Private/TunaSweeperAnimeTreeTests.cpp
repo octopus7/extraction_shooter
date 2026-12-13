@@ -199,16 +199,25 @@ bool FAnimeTreeAssetTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Bounds account for billboard expansion"), AnimeTreeTests::Leaf(Tree)->BoundsScale >= 2.f);
 	TestEqual(TEXT("No foliage collision"), AnimeTreeTests::Leaf(Tree)->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 	const UMaterial* Material = Tree->LeafMaterial->GetMaterial();
-	TestNotNull(TEXT("Leaf color graph survives serialization"), Material->GetEditorOnlyData()->EmissiveColor.Expression);
+	TestNotNull(TEXT("Leaf color graph survives serialization"), Material->GetEditorOnlyData()->BaseColor.Expression);
+	TestNull(TEXT("Leaf paint cannot light itself at night"), Material->GetEditorOnlyData()->EmissiveColor.Expression);
 	TestNotNull(TEXT("Leaf mask graph survives serialization"), Material->GetEditorOnlyData()->OpacityMask.Expression);
 	TestNotNull(TEXT("Leaf motion graph survives serialization"), Material->GetEditorOnlyData()->WorldPositionOffset.Expression);
-	TestFalse(TEXT("Color graph is active"), bool(Material->GetEditorOnlyData()->EmissiveColor.UseConstant));
+	TestFalse(TEXT("Color graph is active"), bool(Material->GetEditorOnlyData()->BaseColor.UseConstant));
 	TestFalse(TEXT("Mask graph is active"), bool(Material->GetEditorOnlyData()->OpacityMask.UseConstant));
 	AddInfo(FString::Printf(TEXT("Leaf graph has %d expressions"), Material->GetExpressions().Num()));
 	TestEqual(TEXT("Leaf silhouette uses masking"), Material->BlendMode, BLEND_Masked);
 	TestTrue(TEXT("Cards are double sided"), bool(Material->TwoSided));
 	TestEqual(TEXT("Source alpha threshold retained"), Material->OpacityMaskClipValue, .48f);
-	TestTrue(TEXT("Canopy shading is independent of camera and sun"), Material->GetShadingModels().HasShadingModel(MSM_Unlit));
+	TestTrue(TEXT("Canopy receives scene lighting"), Tree->LeafMaterial->GetShadingModels().HasShadingModel(MSM_DefaultLit));
+	TestFalse(TEXT("Leaf normals stay independent of billboard rotation"), bool(Material->bTangentSpaceNormal));
+	TestNotNull(TEXT("Canopy has a world-space normal"), Material->GetEditorOnlyData()->Normal.Expression);
+	const UMaterial* Oak = LoadObject<UMaterial>(nullptr, TEXT("/Game/Environment/Wildwood/Rill/M_RillOak.M_RillOak"));
+	if (TestNotNull(TEXT("Wildwood oak material"), Oak))
+	{
+		TestTrue(TEXT("Oak receives scene lighting"), Oak->GetShadingModels().HasShadingModel(MSM_DefaultLit));
+		TestNull(TEXT("Oak tint follows lighting"), Oak->GetEditorOnlyData()->EmissiveColor.Expression);
+	}
 	const UStaticMesh* Mesh = AnimeTreeTests::Leaf(Tree)->GetStaticMesh();
 	const FMeshDescription* Data = Mesh->GetMeshDescription(0);
 	if (!TestNotNull(TEXT("Card source attributes retained"), Data)) return false;

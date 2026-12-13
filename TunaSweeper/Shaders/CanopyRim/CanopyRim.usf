@@ -120,6 +120,7 @@ void CompositePS(noperspective float4 UVAndScreenPos : TEXCOORD0, out float4 Out
         lerp(WeightAt(Q+int2(0,1),MP,Id,Width),WeightAt(Q+1,MP,Id,Width),T.x),T.y)*Styles[Id].a;
     if (DebugMode == 3) { OutColor = float4(Weight.xxx,1); return; }
     float Luma = dot(Base.rgb,float3(.2126,.7152,.0722));
-    float3 Paint = Styles[Id].rgb*max(Luma,.02*View.PreExposure);
+    // A rim painted on an unlit part of the crown must remain dark.
+    float3 Paint = Styles[Id].rgb*max(Luma,0.0);
     OutColor.rgb = lerp(Base.rgb,Paint,Weight);
 }
