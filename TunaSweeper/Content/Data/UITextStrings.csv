@@ -626,6 +626,7 @@ ui.editor.open_level.glade_intro,인트로 - 숲 전체,Intro - Full Forest,イ�
 ui.editor.open_level.raid_test,레이드 (Test),Raid (Test),レイド (Test),突袭 (Test),突襲 (Test),Рейд (Test)
 ui.editor.open_level.raid_forest,레이드 - 숲,Raid Forest,レイド - 森,突袭 - 森林,突襲 - 森林,Рейд — лес
 ui.editor.open_level.raid_village,레이드 - 마을,Raid Village,レイド - 村,突袭 - 村庄,突襲 - 村莊,Рейд — деревня
+ui.editor.open_level.raid_village_prairie,레이드 - 마을 (Prairie),Raid Village (Prairie),レイド - 村 (Prairie),突袭 - 村庄 (Prairie),突襲 - 村莊 (Prairie),Рейд — деревня (Prairie)
 ui.editor.open_level.raid_plains,레이드 - 평원,Raid Plains,レイド - 平原,突袭 - 平原,突襲 - 平原,Рейд — равнины
 ui.editor.open_level.basement,지하실,Basement,地下室,地下室,地下室,Подвал
 ui.editor.open_level.tooltip,에디터에서 {0} 레벨을 엽니다.,Open the {0} level in the editor.,エディタで{0}レベルを開きます。,在编辑器中打开{0}关卡。,在編輯器中開啟{0}關卡。,Открыть уровень {0} в редакторе.

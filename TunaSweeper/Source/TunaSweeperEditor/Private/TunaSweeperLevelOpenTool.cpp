@@ -115,6 +115,7 @@ void FTunaSweeperLevelOpenTool::PopulateOpenLevelMenu(UToolMenu* Menu)
 	AddLevelEntry(TEXT("OpenRaidLevel"), TEXT("ui.editor.open_level.raid_test"), TunaSweeperLevelOpenTool::GetRaidMapPackagePath());
 	AddLevelEntry(TEXT("OpenRaidForestLevel"), TEXT("ui.editor.open_level.raid_forest"), TEXT("/Game/MainRaid/RaidForest"));
 	AddLevelEntry(TEXT("OpenRaidVillageLevel"), TEXT("ui.editor.open_level.raid_village"), TEXT("/Game/MainRaid/RaidVillage"));
+	AddLevelEntry(TEXT("OpenRaidVillagePrairieLevel"), TEXT("ui.editor.open_level.raid_village_prairie"), TEXT("/Game/MainRaid/RaidVillage_Prairie"));
 	AddLevelEntry(TEXT("OpenRaidPlainsLevel"), TEXT("ui.editor.open_level.raid_plains"), TEXT("/Game/MainRaid/RaidPlains"));
 	Section.AddMenuEntry(
 		TEXT("OpenBunkerLevel"),
