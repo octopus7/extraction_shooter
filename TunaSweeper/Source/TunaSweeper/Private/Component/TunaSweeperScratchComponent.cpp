@@ -4,6 +4,7 @@
 #include "Components/MeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/WorldSettings.h"
 #include "HAL/PlatformTime.h"
@@ -490,10 +491,19 @@ void UTunaSweeperScratchComponent::SpawnAfterimage(double RealTimeSeconds)
 		USkeletalMeshComponent* PoseSource = Cast<USkeletalMeshComponent>(SourceMesh->LeaderPoseComponent.Get());
 		GhostMesh->CopyPoseFromSkeletalComponent(PoseSource ? PoseSource : SourceMesh);
 
+		const int32 NumLODs = SourceMesh->GetSkeletalMeshAsset()->GetLODNum();
 		const int32 MaterialCount = FMath::Max(1, SourceMesh->GetNumMaterials());
 		for (int32 MaterialIndex = 0; MaterialIndex < MaterialCount; ++MaterialIndex)
 		{
 			GhostMesh->SetMaterial(MaterialIndex, GhostMaterial);
+			// The ghost replaces every material, but must keep sections hidden by the outfit.
+			for (int32 LOD = 0; LOD < NumLODs; ++LOD)
+			{
+				if (!SourceMesh->IsMaterialSectionShown(MaterialIndex, LOD))
+				{
+					GhostMesh->ShowMaterialSection(MaterialIndex, INDEX_NONE, false, LOD);
+				}
+			}
 		}
 		GhostMaterial->SetVectorParameterValue(TunaSweeperScratchPresentation::ColorParameter, GhostColor);
 		GhostMaterial->SetScalarParameterValue(TunaSweeperScratchPresentation::AlphaParameter, 1.0f);

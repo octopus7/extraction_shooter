@@ -22,6 +22,7 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "PhysicsEngine/BodySetup.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "RenderingThread.h"
 #include "ShaderCompiler.h"
 
@@ -66,22 +67,48 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 	}
 	auto* Original = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaMk2.SKM_LunaMk2"));
 	if (!TestNotNull(TEXT("Original character remains available"), Original)) return false;
+	const auto CheckBody = [this](const USkeletalMesh& Body)
+	{
+		const auto& Slots = Body.GetMaterials();
+		TestTrue(Body.GetName() + TEXT(" contains only the body material"),
+			Slots.Num() == 1 && Slots[0].MaterialSlotName == TEXT("M_Luna") && Slots[0].MaterialInterface);
+	};
+	CheckBody(*Original);
+	TestEqual(TEXT("The original body retains all bones"), Original->GetRefSkeleton().GetRawBoneNum(), 130);
 	auto* Face = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaFace.SKM_LunaFace"));
-	if (!TestNotNull(TEXT("Luna's shared face loads"), Face)) return false;
-	for (const FName Morph : TArray<FName>{
-		TEXT("Merong"), TEXT("HalfClosedEye"), TEXT("Smile"), TEXT("Mouth_Wa"), TEXT("Mouth_O"), TEXT("ClosedEye"),
-		TEXT("Eye_Blink_L"), TEXT("Eye_Blink_R"), TEXT("Brow_Raise_L"), TEXT("Brow_Raise_R"), TEXT("Brow_Worry"),
-		TEXT("Brow_Angry"), TEXT("Mouth_Smile_L"), TEXT("Mouth_Smile_R"), TEXT("Mouth_Frown"),
-		TEXT("Look_Left"), TEXT("Look_Right"), TEXT("Look_Up"), TEXT("Look_Down")})
+	if (!TestNotNull(TEXT("Luna's shared head loads"), Face)) return false;
+	TestEqual(TEXT("The head has a single morph target"), Face->GetMorphTargets().Num(), 1);
+	TestNotNull(TEXT("ClosedEye drives both eyelids"), Face->FindMorphTarget(TEXT("ClosedEye")));
+	const auto& HeadSlots = Face->GetMaterials();
+	TestEqual(TEXT("The shared head has exactly three material slots"), HeadSlots.Num(), 3);
+	const auto* HeadData = Face->GetResourceForRendering();
+	if (!TestTrue(TEXT("Shared head has renderable LOD 0"), HeadData && HeadData->LODRenderData.IsValidIndex(0) && Face->GetLODInfo(0))) return false;
+	const auto& Sections = HeadData->LODRenderData[0].RenderSections;
+	const auto& Remap = Face->GetLODInfo(0)->LODMaterialMap;
+	TSet<int32> VisibleSlots;
+	for (int32 Index = 0; Index < Sections.Num(); ++Index)
 	{
-		TestNotNull(FString::Printf(TEXT("Facial morph %s"), *Morph.ToString()), Face->FindMorphTarget(Morph));
+		const auto& Section = Sections[Index];
+		if (Section.bDisabled || !Section.NumTriangles) continue;
+		VisibleSlots.Add(Remap.IsValidIndex(Index) && HeadSlots.IsValidIndex(Remap[Index]) ? Remap[Index] : Section.MaterialIndex);
 	}
-	for (const FName Slot : TArray<FName>{TEXT("M_Luna_001"), TEXT("M_Luna_FaceTint"), TEXT("M_Luna_Iris")})
+	for (const FName Slot : TArray<FName>{TEXT("M_Luna_Head"), TEXT("M_Luna_Iris"), TEXT("M_Luna_Tails")})
 	{
-		const int32 Index = Face->GetMaterials().IndexOfByPredicate(
+		const int32 Index = HeadSlots.IndexOfByPredicate(
 			[Slot](const FSkeletalMaterial& Material) { return Material.MaterialSlotName == Slot; });
-		if (TestTrue(*Slot.ToString(), Index != INDEX_NONE))
-			TestNotNull(TEXT("Skin, expression and iris materials are bound"), Face->GetMaterials()[Index].MaterialInterface.Get());
+		if (!TestTrue(Slot.ToString() + TEXT(" has visible triangles"), HeadSlots.IsValidIndex(Index) && VisibleSlots.Contains(Index))) continue;
+		const auto* Material = HeadSlots[Index].MaterialInterface.Get();
+		if (TestNotNull(*Slot.ToString(), Material))
+			TestEqual(Slot.ToString() + TEXT(" uses the intended material"), Material->GetFName(),
+				Slot == TEXT("M_Luna_Tails") ? FName(TEXT("M_Luna_Head")) : Slot);
+	}
+	// The wardrobe captures just one frame in a separate scene with no streaming view.
+	for (const TCHAR* Map : {TEXT("Head_BaseColor"), TEXT("Head_Normal"), TEXT("Head_ORM"), TEXT("Iris")})
+	{
+		const FString Path = FString(TEXT("/Game/Characters/Player/LunaMk2/Portrait/T_Luna_")) + Map;
+		auto* Texture = LoadObject<UTexture2D>(nullptr, *Path);
+		if (TestNotNull(*Path, Texture))
+			TestTrue(Path + TEXT(" is resident for the first wardrobe capture"), Texture->NeverStream != 0);
 	}
 	TSet<FName> Seen;
 	for (const FTunaSweeperOutfitDefinition& Outfit : Catalog->Outfits)
@@ -110,7 +137,9 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 				TestTrue(TEXT("Thumbnail retains both transparent background and visible subject"), bTransparent && bOpaque);
 			}
 		}
-		for (USkeletalMesh* Mesh : {Outfit.BodyMesh.LoadSynchronous(), Outfit.ClothingMesh.LoadSynchronous()})
+		USkeletalMesh* Base = Outfit.BodyMesh.LoadSynchronous();
+		if (Base) CheckBody(*Base);
+		for (USkeletalMesh* Mesh : {Base, Outfit.ClothingMesh.LoadSynchronous()})
 		{
 			if (!TestNotNull(TEXT("Both the masked body and clothing are present"), Mesh)) continue;
 			TestEqual(TEXT("Original skeleton is reused"), Mesh->GetSkeleton(), Original->GetSkeleton());
@@ -241,10 +270,10 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 				Capture->SetWorldLocation(Focus + FVector(460, 16, 12));
 				Capture->SetWorldRotation((Focus - Capture->GetComponentLocation()).Rotation());
 				TArray<TArray<FColor>> Expressions;
-				auto Portrait = [&](const TCHAR* Name, std::initializer_list<FName> Morphs)
+				auto Portrait = [&](const TCHAR* Name, float BlinkWeight)
 				{
 					FaceComponent->ClearMorphTargets();
-					for (const FName Morph : Morphs) FaceComponent->SetMorphTarget(Morph, 1.0f);
+					FaceComponent->SetMorphTarget(TEXT("ClosedEye"), BlinkWeight);
 					if (FaceComponent->LeaderPoseComponent.IsValid()) FaceComponent->UpdateFollowerComponent();
 					else FaceComponent->RefreshBoneTransforms();
 					// Several readbacks run in one game frame. Each needs fresh GPU skinning data.
@@ -268,10 +297,9 @@ bool FTunaSweeperWardrobeAssetTest::RunTest(const FString&)
 					FImageUtils::PNGCompressImageArray(PortraitWidth, PortraitHeight, Frame, Image);
 					TestTrue(TEXT("Portrait saved"), FFileHelper::SaveArrayToFile(Image, *(Directory / (FString(Name) + TEXT(".png")))));
 				};
-				Portrait(TEXT("Portrait"), {});
-				Portrait(TEXT("Wink"), {TEXT("Eye_Blink_L"), TEXT("Smile"), TEXT("Brow_Raise_R")});
-				Portrait(TEXT("Concern"), {TEXT("Look_Left"), TEXT("Brow_Worry"), TEXT("Mouth_O")});
-				Portrait(TEXT("Blink"), {TEXT("ClosedEye"), TEXT("Mouth_Smile_L"), TEXT("Mouth_Smile_R")});
+				Portrait(TEXT("Portrait"), 0.0f);
+				Portrait(TEXT("HalfBlink"), 0.5f);
+				Portrait(TEXT("Blink"), 1.0f);
 				FaceComponent->ClearMorphTargets();
 				if (FaceComponent->LeaderPoseComponent.IsValid()) FaceComponent->UpdateFollowerComponent();
 				else FaceComponent->RefreshBoneTransforms();

@@ -2,6 +2,7 @@
 
 #include "Animation/AnimInstance.h"
 #include "Character/TunaSweeperOutfitCatalog.h"
+#include "Character/TunaSweeperOutfitHead.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -97,6 +98,14 @@ bool UTunaSweeperOutfitComponent::ApplyOutfit(const FTunaSweeperOutfitDefinition
     {
         ClothingMesh->SetSkeletalMesh(NewClothing, false);
         ClothingMesh->SetLeaderPoseComponent(Body, true, false);
+    }
+    if (const auto* Head = FindObject<USkeletalMesh>(nullptr, TunaSweeperOutfits::SharedHeadPath))
+    {
+        for (auto* Mesh : TInlineComponentArray<USkeletalMeshComponent*>(GetOwner()))
+        {
+            if (Mesh->GetSkeletalMeshAsset() == Head)
+                TunaSweeperOutfits::UpdateHeadVisibility(*Mesh, Definition.OutfitId);
+        }
     }
     AppliedOutfitId = Definition.OutfitId;
     RefreshVisibility(bHousingVisualHidden);

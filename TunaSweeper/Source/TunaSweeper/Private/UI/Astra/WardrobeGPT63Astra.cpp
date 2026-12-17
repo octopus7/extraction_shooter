@@ -3,6 +3,7 @@
 
 #include "Animation/AnimSequence.h"
 #include "Character/TunaSweeperOutfitCatalog.h"
+#include "Character/TunaSweeperOutfitHead.h"
 #include "Components/Button.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/Image.h"
@@ -111,9 +112,13 @@ struct FWardrobePreview
 		auto* Base = Outfit.BodyMesh.LoadSynchronous();
 		auto* Clothing = Outfit.ClothingMesh.LoadSynchronous();
 		if (!Base || !Clothing || !Base->GetSkeleton() || Base->GetSkeleton() != Clothing->GetSkeleton()) return false;
-		if (Base == Body->GetSkinnedAsset() && Clothing == Garment->GetSkeletalMeshAsset()) return true;
+		if (Base == Body->GetSkinnedAsset() && Clothing == Garment->GetSkeletalMeshAsset())
+		{
+			if (TunaSweeperOutfits::UpdateHeadVisibility(*Face, Outfit.OutfitId)) bPendingCapture = true;
+			return true;
+		}
 
-		auto* Head = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaFace.SKM_LunaFace"));
+		auto* Head = LoadObject<USkeletalMesh>(nullptr, TunaSweeperOutfits::SharedHeadPath);
 		auto* Idle = LoadObject<UAnimSequence>(nullptr,
 			TEXT("/Game/Characters/Player/LunaMk2/Animations/Unarmed/AS_Luna_Unarmed_Idle.AS_Luna_Unarmed_Idle"));
 		if (!Head || !Idle || Idle->GetSkeleton() != Base->GetSkeleton()) return false;
@@ -141,6 +146,7 @@ struct FWardrobePreview
 			Follower->SetLeaderPoseComponent(Body, true, false);
 			Follower->UpdateFollowerComponent();
 		}
+		TunaSweeperOutfits::UpdateHeadVisibility(*Face, Outfit.OutfitId);
 		bPendingCapture = true;
 		return true;
 	}

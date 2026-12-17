@@ -23,7 +23,7 @@
 
 | 의상 | 저장 ID | 대표 요소 |
 | --- | --- | --- |
-| 메이드복 | `Maid` | 크림색 앞치마, 레이스, 호박색 장식 |
+| 메이드복 | `Maid` | 크림색 앞치마, 흰 레이스 치맛단, 짙은 회색 리본 |
 | 교복 | `SchoolUniform` | 세일러 칼라 블레이저, 체크 스커트 |
 | 정비사 작업복 | `MechanicOutfit` | 주황색 작업복, 공구 벨트 |
 | 운동복 | `Sportswear` | 남색 트랙 재킷, 흰 줄무늬와 운동화 |
@@ -35,7 +35,9 @@
 | 별자리 마녀 | `StarWitch` | 초승달 모자, 별자리 자수 드레스, 별자리 지도집 |
 | 심해 잠수사 | `DeepSeaDiver` | 물빛 누빔 잠수복, 황동 잠수 장비, 압력계 |
 
-메이드복을 포함해 11벌 모두 전용 `Base`·`Clothing` 한 쌍을 쓴다. 몸체는 가려질 부분을 의상별로 제외한다. 의상은 몸체를 리더 포즈로 사용하며, 후드와 귀 끝이 잘리지 않도록 자체 경계를 쓴다. 기존 루나의 130본 스켈레톤, 얼굴·표정, 애니메이션과 물리 에셋을 공유한다.
+메이드복을 포함해 11벌 모두 전용 `Base`·`Clothing` 한 쌍을 쓴다. 몸체는 가려질 부분을 의상별로 제외한다. 의상은 몸체를 리더 포즈로 사용하며, 후드와 귀 끝이 잘리지 않도록 자체 경계를 쓴다. 기존 루나의 130본 스켈레톤과 애니메이션, 물리 에셋을 유지한다.
+
+얼굴과 헤어, 머리띠, 양갈래와 리본은 [공용 머리](../TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/README.md) `SKM_LunaFace`에 있다. 의상을 바꿔도 같은 머리와 양쪽 눈 깜빡임 값 `ClosedEye`를 유지한다. 토끼 잠옷은 후드 아래의 양갈래와 옆 리본만 가린다. 이 규칙은 플레이어, 옷장 미리보기와 잔상에 동일하게 적용된다. [구형 Mk2부터 현재까지의 비교와 파일 이력](luna_mk2_history.md)
 
 저장된 의상을 복원할 수 없으면 새 메이드복을 먼저 시도한다. 카탈로그나 기본 메시까지 사용할 수 없을 때만 캐릭터의 원래 외형으로 복구한다. 착용 중 메시 로드가 실패하면 기존 상태를 유지한다. 저장에 실패하면 기존 ID와 실제 입고 있던 메시 쌍을 함께 복구한다.
 
@@ -52,8 +54,8 @@ bUnlockAllOutfitsOverride=False
 
 ## 검증
 
-UE 5.8에서 `TunaSweeper.Wardrobe+TunaSweeper.Outfits+TunaSweeper.Save`를 실행한다. 렌더링을 켜고 `-WardrobeUIPreview -WardrobeMeshPreview`를 추가하면 `Saved/WardrobePreview`에 언어·해상도별 실제 HUD 캡처와 의상별 메시 캡처가 남는다. `TunaSweeper.Wardrobe.Panel`의 `-WardrobeUIPreview` 검사는 11벌을 차례로 선택해 투명도, 전신 잘림, 드레스룸 위에 모델이 표시되는지 확인하고 `Fitting_<ID>.png`를 남긴다.
+UE 5.8에서 `TunaSweeper.Wardrobe+TunaSweeper.Outfits+TunaSweeper.Gaze.LunaMk2EyeRig+TunaSweeper.Player.WristTwist+TunaSweeper.Character.Ragdoll+TunaSweeper.Save`를 실행한다. 렌더링을 켜고 `-WardrobeUIPreview -WardrobeMeshPreview`를 추가하면 `Saved/WardrobePreview`에 언어·해상도별 실제 HUD 캡처와 의상별 메시 캡처가 남는다. `TunaSweeper.Wardrobe.Panel`의 `-WardrobeUIPreview` 검사는 11벌을 차례로 선택해 투명도, 전신 잘림, 드레스룸 위에 모델이 표시되는지 확인하고 `Fitting_<ID>.png`를 남긴다.
 
-2026-12-12 검증에서 22개 검사가 통과했다. 6개 검사에는 임시 저장 파일 읽기·복구, 실패 경로 시험과 공통 문자열 중복 키 관련 경고가 포함됐다. 6개 언어와 4개 해상도에서 11벌이 스크롤 없이 표시되는지, 정사각형 아이콘과 의상 이름, 조작 버튼이 제 위치에 있는지 검사했다. 11벌의 착용 캡처에서 모자와 신발이 화면을 벗어나지 않음을 확인했다. 기존 옷장을 배치할 때는 별도 맵 재로딩으로 옷장 인스턴스 수, 충돌, 재질과 정면 100 cm·201 cm 상호작용 판정을 검사했다.
+2026-12-18 검증에서 27건이 모두 통과했다. 이 중 6건에 저장 실패·복구 경로와 공통 문자열 중복 키 관련 경고가 있었다. 6개 언어와 4개 해상도에서 11벌이 한 화면에 보이는지 확인하고 11벌의 착용 모습, 얼굴의 눈 뜸·절반·감음 상태를 캡처했다. 옷장 인스턴스 수, 충돌, 재질과 정면 100 cm·201 cm 상호작용 판정은 2026-12-12 배치 검증 결과다.
 
 [검증 요약](../TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/validation.json) · [모델 원본과 자세 검사 범위](../TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/README.md)

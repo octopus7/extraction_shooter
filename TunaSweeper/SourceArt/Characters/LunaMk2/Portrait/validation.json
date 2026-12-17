@@ -5,126 +5,281 @@
   "meshes": {
     "Face": {
       "materials": [
-        "M_Luna_001",
-        "M_Luna_FaceTint",
-        "M_Luna_Iris"
+        "M_Luna_Head",
+        "M_Luna_Iris",
+        "M_Luna_Tails"
       ],
-      "vertices": 8389,
-      "triangles": 15442,
-      "bounds_m": [
-        [
-          -0.09682109206914902,
-          -0.08145707845687866,
-          1.1830161809921265
-        ],
-        [
-          0.09682109206914902,
-          0.029853887856006622,
-          1.3835265636444092
-        ]
-      ],
+      "vertices": 5722,
+      "triangles": 9443,
       "evaluated_parts": [
         "SKM_LunaFace"
       ],
       "discarded_duplicate_or_tiny_triangles": 0,
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Luna_Head": 6309,
+        "M_Luna_Iris": 72,
+        "M_Luna_Tails": 3062
+      },
+      "bounds_m": [
+        [
+          -0.237013578414917,
+          -0.11326123774051666,
+          1.0376300811767578
+        ],
+        [
+          0.23701362311840057,
+          0.18649904429912567,
+          1.5048248767852783
+        ]
+      ],
+      "sha256": "33136faadedf29c49d7e29e20e772be61fe1585658bbee69ae230d09683df6a2",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 8.828505571045753e-08,
-      "minimum_triangle_area_m2": 2.0237007452406552e-09,
-      "maximum_weight_sum_error": 0.0,
-      "maximum_influences": 1,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 0.0,
+      "minimum_triangle_area_m2": 6.16016545598814e-08,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
+      "maximum_influences": 4,
+      "weighted_bones": {
+        "spine_04": 94,
+        "neck_01": 135,
+        "neck_02": 180,
+        "head": 4499,
+        "sidetail.L.01": 415,
+        "sidetail.L.002": 633,
+        "sidetail.L.003": 697,
+        "sidetail.L.004": 526,
+        "sidetail.L.005": 268,
+        "sidetail.L.006": 110,
+        "sidetail.R.01": 378,
+        "sidetail.R.002": 635,
+        "sidetail.R.003": 688,
+        "sidetail.R.004": 532,
+        "sidetail.R.005": 271,
+        "sidetail.R.006": 85
+      },
       "uv_layers": 1,
       "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 2.970557133608054e-09,
       "shape_keys": [
         "Basis",
-        "Merong",
-        "HalfClosedEye",
-        "Smile",
-        "Mouth_Wa",
-        "Mouth_O",
-        "ClosedEye",
-        "Eye_Blink_L",
-        "Eye_Blink_R",
-        "Brow_Raise_L",
-        "Brow_Raise_R",
-        "Brow_Worry",
-        "Brow_Angry",
-        "Mouth_Smile_L",
-        "Mouth_Smile_R",
-        "Mouth_Frown",
-        "Look_Left",
-        "Look_Right",
-        "Look_Up",
-        "Look_Down"
+        "ClosedEye"
       ],
-      "morph_count": 19,
+      "morph_count": 1,
       "morph_vertices": {
-        "Merong": 1296,
-        "HalfClosedEye": 3122,
-        "Smile": 4776,
-        "Mouth_Wa": 1614,
-        "Mouth_O": 1416,
-        "ClosedEye": 3270,
-        "Eye_Blink_L": 1635,
-        "Eye_Blink_R": 1635,
-        "Brow_Raise_L": 81,
-        "Brow_Raise_R": 81,
-        "Brow_Worry": 162,
-        "Brow_Angry": 162,
-        "Mouth_Smile_L": 808,
-        "Mouth_Smile_R": 808,
-        "Mouth_Frown": 884,
-        "Look_Left": 786,
-        "Look_Right": 786,
-        "Look_Up": 786,
-        "Look_Down": 786
+        "ClosedEye": 446
       },
-      "maximum_shape_key_error_m": 1.0715895091273353e-06,
-      "head_fallback_vertices": 0,
-      "color_attributes": [
-        "FaceTint"
-      ],
-      "vertex_color_space": "SRGB"
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     },
     "Original": {
       "materials": [
-        "M_Luna",
-        "M_Luna_001",
-        "M_Luna_HairRibbon"
+        "M_Luna"
       ],
-      "vertices": 16405,
-      "triangles": 32333,
-      "bounds_m": [
-        [
-          -0.31203287839889526,
-          -0.16031506657600403,
-          -0.0037578423507511616
-        ],
-        [
-          0.31203287839889526,
-          0.17263388633728027,
-          1.4980955123901367
-        ]
-      ],
+      "vertices": 3115,
+      "triangles": 6074,
       "evaluated_parts": [
-        "SKM_Luna.Head",
-        "SKM_Luna.SideTail",
         "SKM_LunaMk2"
       ],
-      "discarded_duplicate_or_tiny_triangles": 0,
-      "reprojected_uv_triangles": 0,
-      "sha256": "a9079ae85df79c0c6acf6c2f879d6b917a16a92ab47e334bc2da92fad72efa4d",
+      "discarded_duplicate_or_tiny_triangles": 3,
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 693,
+      "reprojected_uv_triangles": 48,
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Luna": 6074
+      },
+      "bounds_m": [
+        [
+          -0.2873537866538389,
+          -0.1603150668483158,
+          -0.0037578423098557647
+        ],
+        [
+          0.2858001859718935,
+          0.06861299247607609,
+          1.3532065290954791
+        ]
+      ],
+      "sha256": "22db51d6e0981ee50e29b932f22722cdd9adebf43ae0a2ffbdb69f7863497a44",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 7.660713707835498e-08,
-      "minimum_triangle_area_m2": 7.931577976096743e-10,
-      "maximum_weight_sum_error": 4.6566128730773926e-08,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 2.220446049250313e-16,
+      "minimum_triangle_area_m2": 7.940015667437964e-10,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
       "maximum_influences": 6,
+      "weighted_bones": {
+        "pelvis": 552,
+        "spine_02": 465,
+        "spine_03": 644,
+        "spine_04": 1318,
+        "clavicle_l": 707,
+        "cc_base_l_forearmtwist01": 184,
+        "cc_base_l_forearmtwist02": 138,
+        "hand_l": 107,
+        "middle_01_l": 82,
+        "middle_02_l": 32,
+        "middle_03_l": 29,
+        "index_01_l": 51,
+        "index_02_l": 32,
+        "index_03_l": 27,
+        "ring_01_l": 61,
+        "ring_02_l": 42,
+        "ring_03_l": 27,
+        "pinky_01_l": 36,
+        "pinky_02_l": 42,
+        "pinky_03_l": 27,
+        "thumb_01_l": 54,
+        "thumb_02_l": 74,
+        "thumb_03_l": 26,
+        "cc_base_l_upperarmtwist01": 618,
+        "cc_base_l_upperarmtwist02": 463,
+        "neck_01": 804,
+        "neck_02": 541,
+        "head": 224,
+        "clavicle_r": 706,
+        "cc_base_r_upperarmtwist01": 643,
+        "cc_base_r_upperarmtwist02": 483,
+        "cc_base_r_forearmtwist01": 195,
+        "cc_base_r_forearmtwist02": 139,
+        "hand_r": 107,
+        "middle_01_r": 80,
+        "middle_02_r": 32,
+        "middle_03_r": 29,
+        "ring_01_r": 60,
+        "ring_02_r": 42,
+        "ring_03_r": 27,
+        "thumb_01_r": 56,
+        "thumb_02_r": 76,
+        "thumb_03_r": 26,
+        "index_01_r": 50,
+        "index_02_r": 32,
+        "index_03_r": 27,
+        "pinky_01_r": 36,
+        "pinky_02_r": 42,
+        "pinky_03_r": 27,
+        "foot_l": 228,
+        "ball_l": 174,
+        "cc_base_l_calftwist01": 200,
+        "cc_base_l_calftwist02": 269,
+        "cc_base_l_thightwist01": 391,
+        "cc_base_l_thightwist02": 235,
+        "cc_base_r_thightwist01": 411,
+        "cc_base_r_thightwist02": 233,
+        "foot_r": 229,
+        "ball_r": 173,
+        "cc_base_r_calftwist01": 200,
+        "cc_base_r_calftwist02": 269
+      },
       "uv_layers": 1,
-      "degenerate_triangles": 0
+      "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 7.667466661587241e-11,
+      "shape_keys": [],
+      "morph_count": 0,
+      "morph_vertices": {},
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     }
   },
-  "iris_source_sha256": "36d431c287a565abf88bff7e77dd186c7308981d0a5eef5ab035cfe5e7f5b3eb",
-  "source_sha256": "6f12ae716ab0851d775ca6d7eb424d3df36189fe3c5ed917d799324332a0c3af",
-  "passed": true
+  "iris_source_sha256": "93685ea4a5f06dc953a9f1928632db83f6ecf8d7b53d845f4eb03a71e1026911",
+  "source_sha256": "5c26933c42f789ab491a87b8479d8d3033f016b65d0da0d9872d442059c2f898",
+  "passed": true,
+  "head_atlas": {
+    "source": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+    "source_sha256": "3d865054b340853b29163e417db90bac92509f8d46aa2634fc01f0b6a25a41cf",
+    "mesh": "LunaMk3_Head",
+    "source_triangles": 9195,
+    "bakes": {
+      "T_Luna_Head_BaseColor": {
+        "resolution": 4096,
+        "padding_px": 16,
+        "sha256": "55e9c35c77040e215b145e13b047fe831e45629d552e96be3e5ff6f987cbbcb1"
+      },
+      "T_Luna_Head_Normal": {
+        "resolution": 2048,
+        "padding_px": 12,
+        "sha256": "b45d7af89cf6b552e41b4945a4339c93fe7d87888cfc7a6752e04602b84544aa"
+      },
+      "T_Luna_Head_ORM": {
+        "resolution": 1024,
+        "padding_px": 8,
+        "sha256": "e69de4528af7d761b9a7c0f6fd4c70b681269dbb7bf7e36d0dcc431c70ee7637"
+      }
+    },
+    "inputs": {
+      "LunaMk3_Head_tripo_image_a0431b3f_0.jpg": "9594861bbc00402baec6b79287586f08f527021dc04aade011645efd50cea5ad",
+      "LunaMk3_Head_tripo_image_a0431b3f_3.png": "09fcf748f0fe5ebbd1edbb21f1cf5d08660d53153099df65a5499ce511ed0be7",
+      "LunaMk3_Head_tripo_image_a0431b3f_1.jpg": "745d2070253497ab73575666aeacffa2c8dc34bc3a6f33384d8bd24488d37d19",
+      "LunaMk3_Head_tripo_image_a0431b3f_2.jpg": "7a8dbbae7df66ced8cabc4af54a73656d69a5d13dd0effcdd4b3aaae85de2832"
+    },
+    "iris_sha256": "93685ea4a5f06dc953a9f1928632db83f6ecf8d7b53d845f4eb03a71e1026911"
+  },
+  "reference_mm": {
+    "mk2_eye_separation_mm": 99.27989959716797,
+    "fitted_eye_separation_mm": 99.1045,
+    "eye_centroid_deviation_mm": {
+      "negative_x": 0.05476130299855695,
+      "positive_x": 0.15149108162976244
+    },
+    "mk2_nose_tip": [
+      -5.099749511572327e-10,
+      -84.22504425048828,
+      1242.893310546875
+    ],
+    "fitted_nose_tip": [
+      0.0004,
+      -84.2433,
+      1242.8921
+    ],
+    "mk2_chin": [
+      -4.962361077609501e-10,
+      -63.51066207885742,
+      1182.46923828125
+    ],
+    "fitted_chin": [
+      -0.2409,
+      -63.4957,
+      1182.4707
+    ],
+    "fitted_lip": [
+      0.0002,
+      -67.3873,
+      1211.5297
+    ],
+    "fitted_eyebrow_ends": [
+      [
+        -29.23,
+        -76.07,
+        1309.04
+      ],
+      [
+        -76.51,
+        -62.86,
+        1317.4
+      ],
+      [
+        29.23,
+        -75.87,
+        1309.04
+      ],
+      [
+        76.51,
+        -62.41,
+        1317.4
+      ]
+    ]
+  }
 }

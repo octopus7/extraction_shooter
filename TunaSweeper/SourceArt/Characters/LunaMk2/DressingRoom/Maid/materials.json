@@ -93,9 +93,9 @@
     },
     "M_Maid_Pumpkin": {
       "base_color_linear": [
-        0.9130986,
-        0.3662526,
-        0.0185002,
+        0.0137021,
+        0.0137021,
+        0.0144438,
         1.0
       ],
       "roughness": 0.53,
@@ -108,27 +108,12 @@
     },
     "M_Maid_Amber": {
       "base_color_linear": [
-        0.3967552,
-        0.0843762,
+        0.0065121,
+        0.0065121,
         0.0069954,
         1.0
       ],
       "roughness": 0.62,
-      "metallic": 0.0,
-      "emissive_linear": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    "M_Maid_Caramel": {
-      "base_color_linear": [
-        0.7912979,
-        0.3185468,
-        0.0703601,
-        1.0
-      ],
-      "roughness": 0.58,
       "metallic": 0.0,
       "emissive_linear": [
         0.0,
@@ -153,9 +138,7 @@
     }
   },
   "Base": [
-    "M_Luna_001",
-    "M_Luna",
-    "M_Luna_HairRibbon"
+    "M_Luna"
   ],
   "Clothing": [
     "M_Maid_Lace",
@@ -166,7 +149,6 @@
     "M_Maid_Brass",
     "M_Maid_Pumpkin",
     "M_Maid_Amber",
-    "M_Maid_Caramel",
     "M_Maid_Patent"
   ]
 }

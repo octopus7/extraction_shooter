@@ -1,43 +1,107 @@
 {
   "outfit": "BunnyPajamas",
   "blender": "5.2.0 LTS",
-  "source_sha256": "7eb8c8362f88bdb6da80c0810761877f30db0fafe51de9bb1ec2ebd641615527",
+  "source_sha256": "7b54ef8c5d481ed11a8232145b13b35dafdcde6e8685f2cc2ea0dc5868c53576",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
-        "M_Luna_001",
         "M_Luna"
       ],
-      "vertices": 6176,
-      "triangles": 12024,
-      "bounds_m": [
-        [
-          -0.2873537838459015,
-          -0.16031506657600403,
-          0.8252642154693604
-        ],
-        [
-          0.28580018877983093,
-          0.17263388633728027,
-          1.462497591972351
-        ]
-      ],
+      "vertices": 584,
+      "triangles": 1016,
       "evaluated_parts": [
-        "SKM_Luna.Head_BunnyPajamasBase",
         "SKM_LunaMk2_BunnyPajamasBase"
       ],
       "discarded_duplicate_or_tiny_triangles": 0,
-      "reprojected_uv_triangles": 0,
-      "sha256": "fba09892e5827fca5bb738fa99fc6a9ac2c415514c5b53431edcfafbbd6bdd57",
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 0,
+      "reprojected_uv_triangles": 30,
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Luna": 1016
+      },
+      "bounds_m": [
+        [
+          -0.2873537866538389,
+          -0.1603150668483158,
+          0.8252642292458207
+        ],
+        [
+          0.2858001859718935,
+          0.06305309355492536,
+          1.3532065290954791
+        ]
+      ],
+      "sha256": "dbdbfb7f9b1af81ebb48fb6d94721ee20d81e35a9f1e58cc753fcc5b21dd6367",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 6.5861525511135e-08,
-      "minimum_triangle_area_m2": 1.3176772982700172e-07,
-      "maximum_weight_sum_error": 4.3888576328754425e-08,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 2.220446049250313e-16,
+      "minimum_triangle_area_m2": 5.706110688839933e-07,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
       "maximum_influences": 6,
+      "weighted_bones": {
+        "spine_04": 29,
+        "clavicle_l": 22,
+        "cc_base_l_forearmtwist01": 19,
+        "cc_base_l_forearmtwist02": 30,
+        "hand_l": 96,
+        "middle_01_l": 79,
+        "middle_02_l": 32,
+        "middle_03_l": 29,
+        "index_01_l": 44,
+        "index_02_l": 32,
+        "index_03_l": 27,
+        "ring_01_l": 61,
+        "ring_02_l": 42,
+        "ring_03_l": 27,
+        "pinky_01_l": 36,
+        "pinky_02_l": 42,
+        "pinky_03_l": 27,
+        "thumb_01_l": 44,
+        "thumb_02_l": 58,
+        "thumb_03_l": 22,
+        "cc_base_l_upperarmtwist01": 1,
+        "cc_base_l_upperarmtwist02": 4,
+        "neck_01": 30,
+        "neck_02": 30,
+        "head": 34,
+        "clavicle_r": 22,
+        "cc_base_r_upperarmtwist01": 2,
+        "cc_base_r_upperarmtwist02": 8,
+        "cc_base_r_forearmtwist01": 20,
+        "cc_base_r_forearmtwist02": 30,
+        "hand_r": 96,
+        "middle_01_r": 77,
+        "middle_02_r": 32,
+        "middle_03_r": 29,
+        "ring_01_r": 60,
+        "ring_02_r": 42,
+        "ring_03_r": 27,
+        "thumb_01_r": 45,
+        "thumb_02_r": 59,
+        "thumb_03_r": 22,
+        "index_01_r": 44,
+        "index_02_r": 32,
+        "index_03_r": 27,
+        "pinky_01_r": 36,
+        "pinky_02_r": 42,
+        "pinky_03_r": 27
+      },
       "uv_layers": 1,
-      "degenerate_triangles": 0
+      "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 7.667466661587241e-11,
+      "shape_keys": [],
+      "morph_count": 0,
+      "morph_vertices": {},
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     },
     "Clothing": {
       "materials": [
@@ -49,18 +113,6 @@
       ],
       "vertices": 58378,
       "triangles": 116528,
-      "bounds_m": [
-        [
-          -0.2875259518623352,
-          -0.17846693098545074,
-          -0.008000006899237633
-        ],
-        [
-          0.2875259518623352,
-          0.21933965384960175,
-          1.5568212270736694
-        ]
-      ],
       "evaluated_parts": [
         "BunnyPajamas_Pants",
         "BunnyPajamas_Hoodie_Body",
@@ -144,20 +196,81 @@
         "Bunny tail"
       ],
       "discarded_duplicate_or_tiny_triangles": 0,
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 0,
       "reprojected_uv_triangles": 4320,
-      "sha256": "41f79880a02e3a751b6a7aa74289f63f4c060dd9be881156ae0c9ac4c19ef8a0",
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Bunny_Blush": 61552,
+        "M_Bunny_Ivory": 32304,
+        "M_Bunny_Inner": 17976,
+        "M_Bunny_Cocoa": 3708,
+        "M_Bunny_Rib": 988
+      },
+      "bounds_m": [
+        [
+          -0.2875259518623352,
+          -0.17846693098545074,
+          -0.008000006899237633
+        ],
+        [
+          0.2875259518623352,
+          0.21933965384960175,
+          1.5568212270736694
+        ]
+      ],
+      "sha256": "6ed441c545bfb3367ac73b299e2a1febd99e313cec4ef433fcce1c059bb4883a",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 1.1920928955078125e-07,
-      "minimum_triangle_area_m2": 1.3520657722849672e-09,
-      "maximum_weight_sum_error": 4.33719833381474e-08,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 0.0,
+      "minimum_triangle_area_m2": 3.4815523023275023e-10,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
       "maximum_influences": 5,
+      "weighted_bones": {
+        "pelvis": 10919,
+        "spine_01": 3571,
+        "spine_02": 7621,
+        "spine_03": 7411,
+        "spine_04": 6142,
+        "spine_05": 4607,
+        "upperarm_l": 1260,
+        "lowerarm_l": 1470,
+        "neck_01": 6242,
+        "head": 24590,
+        "upperarm_r": 1260,
+        "lowerarm_r": 1470,
+        "calf_l": 1460,
+        "foot_l": 5584,
+        "ball_l": 2678,
+        "cc_base_l_calftwist01": 3166,
+        "cc_base_l_calftwist02": 1964,
+        "cc_base_l_thightwist01": 4236,
+        "cc_base_l_thightwist02": 2724,
+        "cc_base_r_thightwist01": 4398,
+        "cc_base_r_thightwist02": 2760,
+        "calf_r": 1460,
+        "foot_r": 5596,
+        "ball_r": 2678,
+        "cc_base_r_calftwist01": 3148,
+        "cc_base_r_calftwist02": 1964
+      },
       "uv_layers": 1,
-      "degenerate_triangles": 0
+      "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 1.6672698864398326e-10,
+      "shape_keys": [],
+      "morph_count": 0,
+      "morph_vertices": {},
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     }
   },
   "passed": true,
   "shared_face": "Portrait/SKM_LunaFace.fbx",
-  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
-  "hair_ribbons": "none",
-  "removed_hair_attachment_count": 0
+  "shared_face_sha256": "33136faadedf29c49d7e29e20e772be61fe1585658bbee69ae230d09683df6a2",
+  "hair_ribbons": "under_hood"
 }

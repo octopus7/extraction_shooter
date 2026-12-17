@@ -1,0 +1,4550 @@
+{
+  "format_version": 1,
+  "recorded_on": "2026-12-18",
+  "document": "Docs/luna_mk2_history.md",
+  "scope": "Luna Mk2 shared head, wardrobe, screenshots and file history. Paths are repository-relative. Local-only comparison Blender copies, aggregate request logs and this JSON are excluded from files.",
+  "hashes": "SHA-256 of binary bytes or LF-normalized UTF-8. git_blob is the corresponding Git SHA-1 object ID and need not be committed. A = added, M = modified.",
+  "snapshots": {
+    "classic_source": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+    "before": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+    "after": {
+      "date": "2026-12-18",
+      "commit": null,
+      "identity": "files[].after"
+    }
+  },
+  "comparison": {
+    "columns": [
+      {
+        "id": "mk2_classic",
+        "label": "구형 Mk2",
+        "source": "TunaSweeper/SourceArt/Characters/LunaMk2/SchoolUniform/LunaMk2_SchoolUniform.blend",
+        "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+        "collection": "00_Original_Maid_Preserved",
+        "objects": [
+          "Preview_TitleSkirt",
+          "SKM_Luna.Eye",
+          "SKM_Luna.Head",
+          "SKM_Luna.SideTail",
+          "SKM_LunaFace",
+          "SKM_LunaMk2"
+        ],
+        "archived_collection": "LunaMk2_Classic_Maid",
+        "object_prefix": "Classic_",
+        "packed_textures": true,
+        "source_sha256": "ab0ff5b3fa20aac9cf2846d39bebd2c8c7f85d41db3ea1284c1ae73ace5dd8c3",
+        "capture_copy": "local_only",
+        "source_git_blob": "9b6b3b64bd3e4acdbcf7dd2db56dd37cb0c487ca",
+        "capture_sha256": "4c9292c261012397eb6eb20b8528d94c9608151106621db3d1247029785d9aa8"
+      },
+      {
+        "id": "mk2_before",
+        "label": "작업 전 Mk2",
+        "source": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+        "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+        "byte_identical_copy": true,
+        "expression_targets": [
+          "Merong",
+          "HalfClosedEye",
+          "Smile",
+          "Mouth_Wa",
+          "Mouth_O",
+          "ClosedEye",
+          "Eye_Blink_L",
+          "Eye_Blink_R",
+          "Brow_Raise_L",
+          "Brow_Raise_R",
+          "Brow_Worry",
+          "Brow_Angry",
+          "Mouth_Smile_L",
+          "Mouth_Smile_R",
+          "Mouth_Frown",
+          "Look_Left",
+          "Look_Right",
+          "Look_Up",
+          "Look_Down"
+        ],
+        "capture_copy": "local_only",
+        "source_git_blob": "8e579e58f68d290f4e7e18d9e01dafa650ddcf61",
+        "source_sha256": "f19c6a1dcd82abfff2b5c049587c0962e827ae4985c66ff19dd5ad22fb2a55b6",
+        "capture_sha256": "f19c6a1dcd82abfff2b5c049587c0962e827ae4985c66ff19dd5ad22fb2a55b6"
+      },
+      {
+        "id": "mk3",
+        "label": "Mk3 원본",
+        "file": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+        "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+        "donated_mesh": "LunaMk3_Head",
+        "iris_source": "ArtSource/Characters/LunaMk3/Textures/T_LunaMk3_IrisAnimeReference.png",
+        "geometry": {
+          "v": 5634,
+          "tri": 9267,
+          "uv": 1,
+          "morphs": []
+        },
+        "sha256": "3d865054b340853b29163e417db90bac92509f8d46aa2634fc01f0b6a25a41cf"
+      },
+      {
+        "id": "mk2_after",
+        "label": "작업 후 Mk2",
+        "file": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+        "head": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/LunaMk2_Portrait.blend",
+        "face_fbx": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/SKM_LunaFace.fbx",
+        "geometry": {
+          "v": 5722,
+          "tri": 9443,
+          "uv": 1,
+          "morphs": [
+            "ClosedEye"
+          ]
+        },
+        "reference_mm": {
+          "mk2_eye_separation_mm": 99.27989959716797,
+          "fitted_eye_separation_mm": 99.1045,
+          "eye_centroid_deviation_mm": {
+            "negative_x": 0.05476130299855695,
+            "positive_x": 0.15149108162976244
+          },
+          "mk2_nose_tip": [
+            -5.099749511572327e-10,
+            -84.22504425048828,
+            1242.893310546875
+          ],
+          "fitted_nose_tip": [
+            0.0004,
+            -84.2433,
+            1242.8921
+          ],
+          "mk2_chin": [
+            -4.962361077609501e-10,
+            -63.51066207885742,
+            1182.46923828125
+          ],
+          "fitted_chin": [
+            -0.2409,
+            -63.4957,
+            1182.4707
+          ],
+          "fitted_lip": [
+            0.0002,
+            -67.3873,
+            1211.5297
+          ],
+          "fitted_eyebrow_ends": [
+            [
+              -29.23,
+              -76.07,
+              1309.04
+            ],
+            [
+              -76.51,
+              -62.86,
+              1317.4
+            ],
+            [
+              29.23,
+              -75.87,
+              1309.04
+            ],
+            [
+              76.51,
+              -62.41,
+              1317.4
+            ]
+          ]
+        },
+        "sha256": "453f8e43d36988f711778112d5ad4b044b65274a6f878fccd3d81155b6fd4ce5"
+      }
+    ],
+    "blender": "5.2.0 LTS",
+    "engine": "Cycles",
+    "pose": "REST",
+    "projection": "orthographic",
+    "azimuth_reference": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/capture_manifest.json",
+    "reference_image": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/Captures/LunaMk2_Maid_Capture.png",
+    "reference_png_sha256": "a2b92b737a2fc29235593089764c6d57faf1554c591a7b4d373d1c03f91b0a2a",
+    "renders": [
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Face.png",
+        "size": [
+          3240,
+          817
+        ],
+        "view": "face",
+        "azimuth_degrees": 0,
+        "pass": "diffuse"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_FullAngle.png",
+        "size": [
+          3400,
+          1694
+        ],
+        "view": "full",
+        "azimuth_degrees": 18,
+        "pass": "diffuse"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_FaceAngle.png",
+        "size": [
+          3240,
+          817
+        ],
+        "view": "face",
+        "azimuth_degrees": 18,
+        "pass": "diffuse"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Full.png",
+        "size": [
+          3400,
+          1694
+        ],
+        "view": "full",
+        "azimuth_degrees": 0,
+        "pass": "diffuse"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Albedo_Face.png",
+        "size": [
+          2960,
+          746
+        ],
+        "view": "face",
+        "azimuth_degrees": 0,
+        "pass": "base_color"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Albedo_FullAngle.png",
+        "size": [
+          3400,
+          1694
+        ],
+        "view": "full",
+        "azimuth_degrees": 18,
+        "pass": "base_color"
+      }
+    ],
+    "archived_captures_and_icons": [
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_DressingRoom_First_Maid.png",
+        "size": [
+          768,
+          1024
+        ],
+        "source_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Maid.png",
+        "size": [
+          768,
+          1024
+        ],
+        "source_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Portrait.png",
+        "size": [
+          1344,
+          1120
+        ],
+        "source_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Portrait.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Wardrobe.png",
+        "size": [
+          1280,
+          720
+        ],
+        "source_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+        "source_path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Korean.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UI_Before_Maid.png",
+        "size": [
+          1254,
+          1254
+        ],
+        "source_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+        "source_path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/T_UIOutfit_Maid.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Maid.png",
+        "size": [
+          768,
+          1024
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Portrait.png",
+        "size": [
+          1344,
+          1120
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Portrait.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_HalfBlink.png",
+        "size": [
+          1344,
+          1120
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_HalfBlink.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Blink.png",
+        "size": [
+          1344,
+          1120
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Blink.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_Maid.png",
+        "size": [
+          1280,
+          720
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Korean.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_BunnyPajamas.png",
+        "size": [
+          1280,
+          720
+        ],
+        "captured_on": "2026-12-18",
+        "ue_capture_name": "Fitting_BunnyPajamas.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_DeepSeaDiver.png",
+        "size": [
+          1280,
+          720
+        ],
+        "captured_on": "2026-12-18",
+        "ue_capture_name": "Panel_0_1280x720_Garments.png"
+      },
+      {
+        "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UI_After_Maid.png",
+        "size": [
+          1254,
+          1254
+        ],
+        "captured_on": "2026-12-18",
+        "source_path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/T_UIOutfit_Maid.png"
+      }
+    ]
+  },
+  "checks": {
+    "raw_body_vertices": 3808,
+    "blender_position_encoding": "XYZ in original vertex order, float32 little endian, local coordinates before modifiers",
+    "positions_sha256": "378c91924323da49459a1d8e64b56e2f52814831e24f906fed082486bc751724",
+    "identical_positions_in": [
+      "Blender/SKM_LunaMk2.blend",
+      "b1227474d859b12a60d018e3ae44487d7a3c1eee:TunaSweeper/SourceArt/Characters/LunaMk2/SchoolUniform/LunaMk2_SchoolUniform.blend",
+      "e2f29604c5adadc1fc3805be3cd96aae21220b25:TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/LunaMk2_Portrait.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/LunaMk2_AdventurerOutfit.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/LunaMk2_BunnyPajamas.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/LunaMk2_DeepSeaDiver.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/LunaMk2_MechanicOutfit.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/LunaMk2_Raincoat.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/LunaMk2_SchoolUniform.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/LunaMk2_SciFiSuit.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/LunaMk2_SeaplanePilot.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/LunaMk2_Sportswear.blend",
+      "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/LunaMk2_StarWitch.blend"
+    ],
+    "reference_measurement": {
+      "base_path": "Blender/SKM_LunaMk2.blend",
+      "rest_pose_vertices": {
+        "base": {
+          "SKM_LunaFace_delta_mm": 0,
+          "SKM_Luna.Eye_delta_mm": 0,
+          "body_positions_sha256": "378c91924323da49459a1d8e64b56e2f52814831e24f906fed082486bc751724",
+          "separation_mm": 99.27989959716797,
+          "face_vertices": 1020,
+          "eye_vertices": 66
+        },
+        "archived": {
+          "SKM_LunaFace_delta_mm": 0,
+          "SKM_Luna.Eye_delta_mm": 0,
+          "body_positions_sha256": "378c91924323da49459a1d8e64b56e2f52814831e24f906fed082486bc751724",
+          "separation_mm": 99.27989959716797,
+          "face_vertices": 1020,
+          "eye_vertices": 66
+        },
+        "after": {
+          "nose": [
+            0.00042349888826720417,
+            -84.24325561523438,
+            1242.8919677734375
+          ],
+          "chin": [
+            -0.240915447473526,
+            -63.49574661254883,
+            1182.4705810546875
+          ],
+          "mouth": [
+            0.00017578189726918936,
+            -67.3873062133789,
+            1211.5296630859375
+          ],
+          "separation_mm": 99.10449981689453,
+          "face_vertices": 5722,
+          "eye_vertices": 58
+        }
+      },
+      "reference_source": "b1227474d859b12a60d018e3ae44487d7a3c1eee:TunaSweeper/SourceArt/Characters/LunaMk2/SchoolUniform/LunaMk2_SchoolUniform.blend"
+    },
+    "shared_head_links": 11,
+    "blink": {
+      "samples": 101,
+      "flipped": 0,
+      "min_cos": 0.14731162293892522,
+      "min_area_mm2": 0.061601658137422605,
+      "changed_vertices": 446
+    },
+    "ue": "5.8.4-58902052+++UE5+Release-5.8",
+    "validation": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/validation.json",
+    "protected_packages_unchanged": true
+  },
+  "texture_sources": {
+    "bake_inputs": [
+      "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_0.jpg",
+      "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_1.jpg",
+      "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_2.jpg",
+      "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_3.png"
+    ],
+    "head_atlas": {
+      "T_Luna_Head_BaseColor": {
+        "resolution": 4096,
+        "padding_px": 16,
+        "sha256": "55e9c35c77040e215b145e13b047fe831e45629d552e96be3e5ff6f987cbbcb1"
+      },
+      "T_Luna_Head_Normal": {
+        "resolution": 2048,
+        "padding_px": 12,
+        "sha256": "b45d7af89cf6b552e41b4945a4339c93fe7d87888cfc7a6752e04602b84544aa"
+      },
+      "T_Luna_Head_ORM": {
+        "resolution": 1024,
+        "padding_px": 8,
+        "sha256": "e69de4528af7d761b9a7c0f6fd4c70b681269dbb7bf7e36d0dcc431c70ee7637"
+      }
+    },
+    "iris_copy": "ArtSource/Characters/LunaMk3/Textures/T_LunaMk3_IrisAnimeReference.png",
+    "unreal_triangles_by_slot": {
+      "M_Luna_Head": 6309,
+      "M_Luna_Iris": 72,
+      "M_Luna_Tails": 3062
+    }
+  },
+  "original_files": [
+    {
+      "path": "Blender/SKM_LunaMk2.blend",
+      "last_asset_commit": "64abdbbc2dacb0488a51740484b69cda4926d61d",
+      "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+      "git_blob": "7aafefa51e7ac52653e32c1afd2b71b453054f03",
+      "sha256": "9da0a1a696d69cd649cd4e87acff2a1edbcab497d478eca49ce9fc68f1ac0640",
+      "bytes": 6858234
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/SchoolUniform/LunaMk2_SchoolUniform.blend",
+      "last_asset_commit": "701e3c6d14be4657c22a06ff0623473529dec478",
+      "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+      "git_blob": "9b6b3b64bd3e4acdbcf7dd2db56dd37cb0c487ca",
+      "sha256": "ab0ff5b3fa20aac9cf2846d39bebd2c8c7f85d41db3ea1284c1ae73ace5dd8c3",
+      "bytes": 46417979
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/Captures/LunaMk2_Maid_Capture.png",
+      "last_asset_commit": "8d33489d4364f7d8df1732cb01bdf1f7e837f15a",
+      "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+      "git_blob": "13f908b9050bc310c2a03f0bb29d33b1d9ae3c9c",
+      "sha256": "a2b92b737a2fc29235593089764c6d57faf1554c591a7b4d373d1c03f91b0a2a",
+      "bytes": 1715195
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/capture_manifest.json",
+      "last_asset_commit": "8d33489d4364f7d8df1732cb01bdf1f7e837f15a",
+      "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+      "git_blob": "394c2b335e03e637f995cb942ded6aed3cd93f86",
+      "sha256": "e215bf51948d0f1c2e7bafda97d69766f13a7b22d90740757b7652c925585d1a",
+      "bytes": 24773
+    },
+    {
+      "path": "Blender/tex/T_Luna_BaseColor.png",
+      "last_asset_commit": "99dac28f521311da6d2ae234eda08674f88b2b5a",
+      "read_at": "b1227474d859b12a60d018e3ae44487d7a3c1eee",
+      "git_blob": "2ff7d286bb5bd44e526a1dca128364e8b4788f62",
+      "sha256": "81b285ce33ab809548c19f3148db4dc96d3b48241461efb45d7569c92702e9de",
+      "bytes": 1387972
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+      "last_asset_commit": "c9968c9309d807df58914da36e6ee879f1c9e15c",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "23e4461e3857830d784304fa6b73ec66cdef72bb",
+      "sha256": "3d865054b340853b29163e417db90bac92509f8d46aa2634fc01f0b6a25a41cf",
+      "bytes": 15377983
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/Textures/T_LunaMk3_IrisAnimeReference.png",
+      "last_asset_commit": "71e57756a93c5ba1e5e3182bd875b468ccfcf307",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "e08e137430d8b12ab75707b10524c85fa6480905",
+      "sha256": "93685ea4a5f06dc953a9f1928632db83f6ecf8d7b53d845f4eb03a71e1026911",
+      "bytes": 1547702
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_0.jpg",
+      "last_asset_commit": "c7fd9e3bb37037cc3ec3ec87f3a04d64f63a998d",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "7fb8d7dd66612780c7ddc9f6197e0175d1fc0045",
+      "sha256": "9594861bbc00402baec6b79287586f08f527021dc04aade011645efd50cea5ad",
+      "bytes": 838868
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_1.jpg",
+      "last_asset_commit": "c7fd9e3bb37037cc3ec3ec87f3a04d64f63a998d",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "113185e3211d87c76d7d453438cb47f3596eb227",
+      "sha256": "745d2070253497ab73575666aeacffa2c8dc34bc3a6f33384d8bd24488d37d19",
+      "bytes": 383618
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_2.jpg",
+      "last_asset_commit": "c7fd9e3bb37037cc3ec3ec87f3a04d64f63a998d",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "ddcb1a4613fff3f255434972d89ffb6ab2074ea4",
+      "sha256": "7a8dbbae7df66ced8cabc4af54a73656d69a5d13dd0effcdd4b3aaae85de2832",
+      "bytes": 289798
+    },
+    {
+      "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_3.png",
+      "last_asset_commit": "c7fd9e3bb37037cc3ec3ec87f3a04d64f63a998d",
+      "read_at": "e2f29604c5adadc1fc3805be3cd96aae21220b25",
+      "git_blob": "e464bfb25e1da4d4296169ea36f0ce5bf4b8430d",
+      "sha256": "09fcf748f0fe5ebbd1edbb21f1cf5d08660d53153099df65a5499ce511ed0be7",
+      "bytes": 3233599
+    }
+  ],
+  "git_history_scope": "git log --raw --no-renames through the before revision. Exact asset paths only, including original inputs. Subjects describe the full commit. Only relevant files are listed.",
+  "git_history": [
+    {
+      "commit": "55a36b3be239e834825b13434e9533ca1f4e09c3",
+      "committed_at": "2026-05-17T22:13:12+09:00",
+      "subject": "루나 모델",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "a8615f0bbeb5d6a2fb1b679d39b4ec2ccfa3d522"
+        }
+      ]
+    },
+    {
+      "commit": "46b73c8096f3f0da474647d1cc031a7e4d29ee52",
+      "committed_at": "2026-08-14T16:09:22+09:00",
+      "subject": "uv 재배치 준비",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "a8615f0bbeb5d6a2fb1b679d39b4ec2ccfa3d522",
+          "new_blob": "3f8cb2a6ca74ee1433f54ace377f26493350e77f"
+        }
+      ]
+    },
+    {
+      "commit": "45d6dc0a7d0697ab8954f3e23810722bf728bdee",
+      "committed_at": "2026-08-16T00:22:00+09:00",
+      "subject": "미러제거전",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "3f8cb2a6ca74ee1433f54ace377f26493350e77f",
+          "new_blob": "e673c03afaaaaf6671a8d0f60e37dc2ab3ff17bb"
+        }
+      ]
+    },
+    {
+      "commit": "c847a37af0734fe265a4adb6a34bf9f052bb3779",
+      "committed_at": "2026-08-16T01:20:01+09:00",
+      "subject": "단일텍스쳐",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "e673c03afaaaaf6671a8d0f60e37dc2ab3ff17bb",
+          "new_blob": "8efcf5a0bc64e3076d75994f050085672fb2df9d"
+        }
+      ]
+    },
+    {
+      "commit": "74034cb18a4ed791970f0d3ccbcb357991f0c9b4",
+      "committed_at": "2026-08-16T02:57:08+09:00",
+      "subject": "눈 텍스쳐 프로젝션",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "8efcf5a0bc64e3076d75994f050085672fb2df9d",
+          "new_blob": "e279851b16c6599de55557291cceb3108898ab35"
+        }
+      ]
+    },
+    {
+      "commit": "93ecb5a7edb5bf0ab87e850346f237a6eb92efcf",
+      "committed_at": "2026-08-17T03:37:44+09:00",
+      "subject": "속눈썹 정리 및 대칭, 앞니",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "e279851b16c6599de55557291cceb3108898ab35",
+          "new_blob": "b0d2fbd7cc92f1618cf746e0170f3ab89f059750"
+        }
+      ]
+    },
+    {
+      "commit": "7050304b2cbf7ff9f0860e03bba666895b9c56fa",
+      "committed_at": "2026-08-17T04:12:59+09:00",
+      "subject": "아이패드 텍스쳐 적용",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "b0d2fbd7cc92f1618cf746e0170f3ab89f059750",
+          "new_blob": "63b82b28e5d02b709fb4c16dadb326729ce4dfd2"
+        }
+      ]
+    },
+    {
+      "commit": "ecfecf3e251a673eeba4f3cacb4be767fed33369",
+      "committed_at": "2026-08-17T05:04:04+09:00",
+      "subject": "입안 혀",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "63b82b28e5d02b709fb4c16dadb326729ce4dfd2",
+          "new_blob": "f5f5bdeef17ef1f9f2e8247a78bff0be07957c21"
+        }
+      ]
+    },
+    {
+      "commit": "490b3aec55b1e1b0dc524f5ed4dd24df2585e223",
+      "committed_at": "2026-08-17T05:45:51+09:00",
+      "subject": "볼터치",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "f5f5bdeef17ef1f9f2e8247a78bff0be07957c21",
+          "new_blob": "d31efa2c66d15c98c58b1dfd1e830a1b36e13319"
+        }
+      ]
+    },
+    {
+      "commit": "6ceda48a071b26e3a871869994c6fc58ea94a115",
+      "committed_at": "2026-08-17T07:23:53+09:00",
+      "subject": "혀색조정",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "d31efa2c66d15c98c58b1dfd1e830a1b36e13319",
+          "new_blob": "79e9743b0fef2742afcab5566dc0b98e1af16ea3"
+        }
+      ]
+    },
+    {
+      "commit": "bfa395c2749f94f3cc9ac49bb010f76bc6ffe145",
+      "committed_at": "2026-08-29T23:47:38+09:00",
+      "subject": "2호기",
+      "files": [
+        {
+          "path": "Blender/SKM_LunaMk2.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "a2eca3428bd3464abd6c7a5cdf97803ca6894553"
+        }
+      ]
+    },
+    {
+      "commit": "8ecdf031dafa707f12c6380128c1fc3fce4dafba",
+      "committed_at": "2026-08-29T23:50:58+09:00",
+      "subject": "2호",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "aecadd15d74fa22941988d3656d3461938ab600e"
+        }
+      ]
+    },
+    {
+      "commit": "d89ef8d5339d3992f8079d1181ce3002ea16d36f",
+      "committed_at": "2026-08-31T21:49:03+09:00",
+      "subject": "페이셜",
+      "files": [
+        {
+          "path": "Blender/SKM_LunaMk2.blend",
+          "status": "M",
+          "old_blob": "a2eca3428bd3464abd6c7a5cdf97803ca6894553",
+          "new_blob": "5f7acbc175dd6bbb6663642d39219013cbca9f36"
+        }
+      ]
+    },
+    {
+      "commit": "64abdbbc2dacb0488a51740484b69cda4926d61d",
+      "committed_at": "2026-08-31T22:11:53+09:00",
+      "subject": "공유본 세팅",
+      "files": [
+        {
+          "path": "Blender/SKM_LunaMk2.blend",
+          "status": "M",
+          "old_blob": "5f7acbc175dd6bbb6663642d39219013cbca9f36",
+          "new_blob": "7aafefa51e7ac52653e32c1afd2b71b453054f03"
+        }
+      ]
+    },
+    {
+      "commit": "59a6b7588e820d054daed053c1016ba75ac3492f",
+      "committed_at": "2026-08-31T22:12:48+09:00",
+      "subject": "시퀸서용 레벨",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaFace.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "f4f7d4269bd75cf1ffc359e320cb9218e259cd90"
+        }
+      ]
+    },
+    {
+      "commit": "55fb3df050ac13b680b7b7ca3bbf6a37941fbf74",
+      "committed_at": "2026-09-01T00:54:07+09:00",
+      "subject": "리더포즈",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+          "status": "M",
+          "old_blob": "aecadd15d74fa22941988d3656d3461938ab600e",
+          "new_blob": "5de720ce975389ba7fb81fed2b25290bcad08f14"
+        }
+      ]
+    },
+    {
+      "commit": "febf54cf257171a11814ae6b20a56052122f9016",
+      "committed_at": "2026-09-01T05:09:31+09:00",
+      "subject": "리프트 시퀸스",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+          "status": "M",
+          "old_blob": "5de720ce975389ba7fb81fed2b25290bcad08f14",
+          "new_blob": "a0d6042b7f7c7763a8be9991a6f421fe8a8ca818"
+        }
+      ]
+    },
+    {
+      "commit": "61311e8ef73915631f85174524c41108599dfdd1",
+      "committed_at": "2026-09-19T20:23:32+09:00",
+      "subject": "Update T_Luna_BaseColor.png",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "79e9743b0fef2742afcab5566dc0b98e1af16ea3",
+          "new_blob": "0b69f28ad1dec337326a7d1723104db646ac700a"
+        }
+      ]
+    },
+    {
+      "commit": "20bd27a9c1216c17026db5f37bbc0a1749e59aa6",
+      "committed_at": "2026-09-20T03:11:03+09:00",
+      "subject": "헤어 텍스쳐 임시 프로젝션",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "0b69f28ad1dec337326a7d1723104db646ac700a",
+          "new_blob": "be66d590616776822f476c979ad880d6194b525d"
+        }
+      ]
+    },
+    {
+      "commit": "404928fe8b2885b6cf9b72f0b69be94900e76bd7",
+      "committed_at": "2026-09-21T03:14:08+09:00",
+      "subject": "Fix LunaMk2 wrist twist with mesh post-process animation",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+          "status": "M",
+          "old_blob": "a0d6042b7f7c7763a8be9991a6f421fe8a8ca818",
+          "new_blob": "e4bde7ff60b10a4057072ba821c7d8b4b199e561"
+        }
+      ]
+    },
+    {
+      "commit": "99dac28f521311da6d2ae234eda08674f88b2b5a",
+      "committed_at": "2026-09-21T03:49:38+09:00",
+      "subject": "루나 텍스쳐 임시 데모용",
+      "files": [
+        {
+          "path": "Blender/tex/T_Luna_BaseColor.png",
+          "status": "M",
+          "old_blob": "be66d590616776822f476c979ad880d6194b525d",
+          "new_blob": "2ff7d286bb5bd44e526a1dca128364e8b4788f62"
+        }
+      ]
+    },
+    {
+      "commit": "701e3c6d14be4657c22a06ff0623473529dec478",
+      "committed_at": "2026-09-26T18:23:44+09:00",
+      "subject": "feat(art): add modular LunaMk2 school uniform",
+      "files": [
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/SchoolUniform/LunaMk2_SchoolUniform.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9b6b3b64bd3e4acdbcf7dd2db56dd37cb0c487ca"
+        }
+      ]
+    },
+    {
+      "commit": "8d33489d4364f7d8df1732cb01bdf1f7e837f15a",
+      "committed_at": "2026-09-26T22:00:34+09:00",
+      "subject": "feat(art): generate native transparent outfit thumbnails",
+      "files": [
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/Captures/LunaMk2_Maid_Capture.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "13f908b9050bc310c2a03f0bb29d33b1d9ae3c9c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/UIPreviews/capture_manifest.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "394c2b335e03e637f995cb942ded6aed3cd93f86"
+        }
+      ]
+    },
+    {
+      "commit": "fc9dceda36ab7a95b800e2738eed8f65f99bcc24",
+      "committed_at": "2026-09-26T22:56:07+09:00",
+      "subject": "feat: add wardrobe outfit switching and global unlocks",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "882620f3479cae539988c72a9172b0cf5bf1a174"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "4803f629642d28f97aff3276e94dd0739fb55336"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Clothing.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "f4dde398f9bd06124b44defeae353548bf80c8f5"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "95bd2ddaf59fe2ed1744a8d61b2d3bb35a96fbc6"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "653d567b1a6771dfaac4e7ba2fac35ff46a6e753"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Sportswear/SKM_LunaMk2_Sportswear_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "810daafd557b1a57567b70d85b568523e246f7ac"
+        },
+        {
+          "path": "TunaSweeper/Content/UI/Wardrobe/T_UIOutfit_Maid.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9adc6278ffd56fc83bfefdbccbb34471a887e457"
+        }
+      ]
+    },
+    {
+      "commit": "8ee14c40b0ec209eec9cee7e3a98bfddbd282d0f",
+      "committed_at": "2026-09-26T23:41:19+09:00",
+      "subject": "feat: add raincoat outfit and wardrobe preview",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Raincoat/SKM_LunaMk2_Raincoat_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "27f32424193b58db100c3c2b3f6cf040bde06854"
+        }
+      ]
+    },
+    {
+      "commit": "3b8418618f531f21b5a57e1d83d5947c43e2d6a7",
+      "committed_at": "2026-09-27T07:43:00+09:00",
+      "subject": "feat: add sci-fi outfit and fullscreen wardrobe",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e8606879a1e63589ee3f5c1565d8dd25f5ca289c"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Clothing.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "31434098c655a673ac99866f3c1a962e7729b5b6"
+        }
+      ]
+    },
+    {
+      "commit": "c7fd9e3bb37037cc3ec3ec87f3a04d64f63a998d",
+      "committed_at": "2026-10-20T00:04:05+09:00",
+      "subject": "art: assemble LunaMk3 at LunaMk2 reference height",
+      "files": [
+        {
+          "path": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "829d70b214afa42ce4b019a95395282dd4daa538"
+        },
+        {
+          "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_0.jpg",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "7fb8d7dd66612780c7ddc9f6197e0175d1fc0045"
+        },
+        {
+          "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_1.jpg",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "113185e3211d87c76d7d453438cb47f3596eb227"
+        },
+        {
+          "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_2.jpg",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "ddcb1a4613fff3f255434972d89ffb6ab2074ea4"
+        },
+        {
+          "path": "ArtSource/Characters/LunaMk3/Textures/LunaMk3_Head_tripo_image_a0431b3f_3.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e464bfb25e1da4d4296169ea36f0ce5bf4b8430d"
+        }
+      ]
+    },
+    {
+      "commit": "71e57756a93c5ba1e5e3182bd875b468ccfcf307",
+      "committed_at": "2026-10-20T01:30:17+09:00",
+      "subject": "Refine LunaMk3 face and skirt and add secondary motion rig",
+      "files": [
+        {
+          "path": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+          "status": "M",
+          "old_blob": "829d70b214afa42ce4b019a95395282dd4daa538",
+          "new_blob": "372657046f180e8645c15f73a12bcda055c79722"
+        },
+        {
+          "path": "ArtSource/Characters/LunaMk3/Textures/T_LunaMk3_IrisAnimeReference.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e08e137430d8b12ab75707b10524c85fa6480905"
+        }
+      ]
+    },
+    {
+      "commit": "bda06a6937cd4f9774e648e670a9e581edeb171f",
+      "committed_at": "2026-10-20T01:42:42+09:00",
+      "subject": "Taper LunaMk3 skirt gradually below fitted waist",
+      "files": [
+        {
+          "path": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+          "status": "M",
+          "old_blob": "372657046f180e8645c15f73a12bcda055c79722",
+          "new_blob": "0bf31af6e211df0ff9bb30712c0c2ea7814f381d"
+        }
+      ]
+    },
+    {
+      "commit": "c9968c9309d807df58914da36e6ee879f1c9e15c",
+      "committed_at": "2026-10-20T02:12:24+09:00",
+      "subject": "Add LunaMk3 feminine walk loops and repair shoe weights",
+      "files": [
+        {
+          "path": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
+          "status": "M",
+          "old_blob": "0bf31af6e211df0ff9bb30712c0c2ea7814f381d",
+          "new_blob": "23e4461e3857830d784304fa6b73ec66cdef72bb"
+        }
+      ]
+    },
+    {
+      "commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "committed_at": "2026-12-12T08:46:17+09:00",
+      "subject": "루나 의상 11종을 아이콘형 드레스룸에 연결하고 기지에 옷장 배치",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.uasset",
+          "status": "M",
+          "old_blob": "882620f3479cae539988c72a9172b0cf5bf1a174",
+          "new_blob": "3122d62efd17e29c115e1bc2ce8e7c2caca659f0"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.uasset",
+          "status": "M",
+          "old_blob": "4803f629642d28f97aff3276e94dd0739fb55336",
+          "new_blob": "e7c0223548d0944daad38cf138adf3f9895f81b1"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Clothing.uasset",
+          "status": "M",
+          "old_blob": "f4dde398f9bd06124b44defeae353548bf80c8f5",
+          "new_blob": "13aa37407a1c4864d365c268fbf6f56500bd7a62"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "0b8ec1502ab6d2eeff15a476703dbef2805331e8"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/M_Maid_Amber.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "053062da6e7cda33b53469b9212ca82d6f05b70f"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/M_Maid_Pumpkin.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "83db1260c389d0b2865df3983ce972379d314bf1"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/SKM_LunaMk2_Maid_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6db8457101ccee1d66e118a7a67e0248a4b78451"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/SKM_LunaMk2_Maid_Clothing.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "b94a4d6343ad94e593e40a4f8af536b711166efb"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.uasset",
+          "status": "M",
+          "old_blob": "95bd2ddaf59fe2ed1744a8d61b2d3bb35a96fbc6",
+          "new_blob": "c2db8da47cdd32acf439ab540df87168156dcc4f"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Raincoat/SKM_LunaMk2_Raincoat_Base.uasset",
+          "status": "M",
+          "old_blob": "27f32424193b58db100c3c2b3f6cf040bde06854",
+          "new_blob": "11264ecc7f0c693f8e0358ac3a4e06a9e67de52d"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.uasset",
+          "status": "M",
+          "old_blob": "653d567b1a6771dfaac4e7ba2fac35ff46a6e753",
+          "new_blob": "87451c7dd8c0ec18ffd59e0356ff70a8f6f820d3"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.uasset",
+          "status": "M",
+          "old_blob": "e8606879a1e63589ee3f5c1565d8dd25f5ca289c",
+          "new_blob": "ec8c4cd6977c45c10cf238497ee6255de8660b6b"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Clothing.uasset",
+          "status": "M",
+          "old_blob": "31434098c655a673ac99866f3c1a962e7729b5b6",
+          "new_blob": "06fed0f8c7eb25310e048a772bc4b6cdfb79eba9"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "921b61055dbc1903f04deff620c7e72b6ece6355"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "3be63b31e19e94d2c0d5d385b5b2dd228df294fa"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Sportswear/SKM_LunaMk2_Sportswear_Base.uasset",
+          "status": "M",
+          "old_blob": "810daafd557b1a57567b70d85b568523e246f7ac",
+          "new_blob": "ef9ac5295c01306894480ee7353fe2a570f563cb"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/StarWitch/SKM_LunaMk2_StarWitch_Base.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "17329dd62462acb6e8c2a1ea4a450b21e0a6362f"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/StarWitch/SKM_LunaMk2_StarWitch_Clothing.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "65de7c7b2170e60aa04d01ea37fe41f83d8f642e"
+        },
+        {
+          "path": "TunaSweeper/Content/UI/Wardrobe/T_UIOutfit_Maid.uasset",
+          "status": "M",
+          "old_blob": "9adc6278ffd56fc83bfefdbccbb34471a887e457",
+          "new_blob": "8051964917544a7f25715e112c63d0c7a51af78d"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "77e6505571e859b1feea0617dea7cd65f2123597"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/LunaMk2_AdventurerOutfit.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "dbb2171edf2a40f6cd40f5734ee4d144c28e4373"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "f1248a39ec810afa234cd3cb2ad754d3a9cc7b51"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1b9e860f018aa434c5a549eb97496035c32e4ea2"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "01c0a4a050562403c3ff2171cf32c4efcc319411"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "c30ef3c35b75812dd28a78e60fb9b6b719b85e97"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "29fae3b2bc98492546c12e0538541a13eb673d68"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "2000d2ecdf375522ca6d964b3426c9dfd7852471"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/LunaMk2_BunnyPajamas.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "fc3f48a51d2d93e79ea2037a82df92dfee3aacc1"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9261bd28880469d7b22cd8137fcf1a3a8f19f145"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Clothing.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "b088d0ddbe94b85cbb04ac0d1c09ac31ff4c1bde"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1ab1da2b052b77e224aa1eeb6643ad6fd369f49a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e4c62b5ce4d4cb60b525c565e2897e7ac8ac40bb"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "4f82be1bf2f200fc7a97bb2d71ba5395db1bb826"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e8e886742e4ef369515d50289f51a8c31cc4896b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "fe2794dc3acbb59407c570f77dafa5e9e2665d2e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/LunaMk2_DeepSeaDiver.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e623503004be28f7324e96491c4a82b08aa014e6"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "744a2d159120c24f44b12b8b238e6b02d5995188"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "5534a7f0d15a89422cb937f3b369a092050aa2fa"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "92cfb097d42b6b64a1c8dcf5a5a007ff5f90474c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "bdaf0d630674a22759412da0a87ba971f41d2c31"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "05ccc2e777a17be0e0194708c7ddd23ac71e5064"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6e5bb2e52947869ab31cfd9f166a842b632ef77f"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "c9b0052e896ba22aadcb5c3649ba4f276daa415e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/SKM_LunaMk2_Maid_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "3d86485858afd695434140578188086b244c2c9e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/SKM_LunaMk2_Maid_Clothing.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "b48ac7ff3f39e03f371770bb8cac5ef567d6b7a0"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "37168ebea68e1b8a208fbdbcf3d57138f9110a74"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1cb5cfaeafcdfcfd454060ce7ba7d4b31c315429"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "ed9bae0ee4daf7f318b844d8951d2a9a908dba32"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "7ce8c490caa84ca44a9ad4783bebc741289a547f"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "ed41cef4f36805fdd60c5493a8ad00adf35b8d46"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/LunaMk2_MechanicOutfit.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1bdc6b355888b756a74f3405ef05e866e97d7374"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "7721d74c6c350a96275407dc800ade90c1e198cf"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9876397c7be0e3b9534357100d3e4978de64ea86"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "c0895b6932bec92842ee42f2748450bba0ba365e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "94cfcb6a0e42a05473a4c676b0a06fe640f07d52"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "c9f0fb46c4e5204750e9bead6acde06068e49831"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/README.md",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "2b7c7be75fb1e887fc4de3f35f88801f1e781c3c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9fb21537c2c030c70ce120d990f5a3b8baca5caa"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/LunaMk2_Raincoat.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "2a5ec1cd28d5c3dd39bc1444e071a31b9df102c5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/SKM_LunaMk2_Raincoat_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1ed1b5d72f4d917a2049995038da509d8e5c4c34"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "dc7cee1c0d01b2b166732ce27964b8816f78f9ca"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "acab67fe01f8dd194cf8e4db5ebd7c26a1510d69"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "390fc10f738ea891277a99e373917711d9dbd1cc"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "8d834bfefc9e9b2796f9b585beac8dd153ddab6f"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "5a5092d4d5e51e50ba4b8b8a5f7d90be0eebba5c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/LunaMk2_SchoolUniform.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "dbf0359f141c8d6be44b8fb986cf10ae9821613b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "b7236428bf569a53e5ec15aba0cdf88171a31726"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "ea7093d22674a4bfa755d8a5485ec46efc017bce"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "603eeefd0a7bf7b13552eb7ebb852664ea5db2ee"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "3ed276c6bc50957500aa5360a29d16501d617c55"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "aa8282101faefc6deb8d33e4ee7bfd15703cee1f"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "77acf2bfae2445c0b109a56ec0bb9584280186df"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/LunaMk2_SciFiSuit.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "90dcc36f2cb43dd69c6b2da30f1f69e8a6b463f8"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "69410ccf1e202d55e697c6adfca0f6f569bfcb62"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/SKM_LunaMk2_SciFiSuit_Clothing.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "f18cc208b9d92150a77ad6ccf9bcfc673f11053a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "2cc6d30630e1328b15ff0267957ff9f3140021f7"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "37f864a2080540f58f582d7dc7127f9dc31b7cd0"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "2da9a39daa03477dc2cd20eac9ed669f487b4318"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e3794b3215189de59f1e1f033d97bcdae8a9f09b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "8b85143184e1b7548d55688abb23adcac321c957"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/LunaMk2_SeaplanePilot.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "1353a8617df5fd9dc2c8eef39081bf1eae3b5686"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "a5647067e4f5da74bc956cc8fa6eef5d208fbd7c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e70a04539b8472c4ae0020e94a3403027109c10e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "5337da9cc3b35ee7544c7ecc3cf45ced44b16ec9"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "8a90062e50e2e4035856ee9b196a6fb6efed53f5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "aa8f9ea94a98ba5210594c7a8b49630e4bf76501"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "069d46d61c0bdb179dda1f2b31120c65bd2df33e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "4f8320a9f2fa70aa932f1fa5a63ce580519fa741"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/LunaMk2_Sportswear.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "87d5d64290b76c6d289e5b7cc0b79ddffcdb0218"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/SKM_LunaMk2_Sportswear_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "518d5a6d35989ff3e1e5e0c55b3b18bc6e502b10"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "8c96bd83858693c01eda2f22d073e0713b596085"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "05bf07bf7bd04b5740ff2ed99d923f27eefd27d5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9597d673bd34cdff0aa602f4be10d51ca7b340ed"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "07d8e5066720e999481a8e42a158973613d01bf0"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Front.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "0bfd01ceb8ae27ebb9e2027def483a3a763d2948"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/LunaMk2_StarWitch.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6a258c088cb3b5a7433942fdc4a93415f80b41d5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/SKM_LunaMk2_StarWitch_Base.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "b40301fd6259617031b2e1aeb944d90243c8e62e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/SKM_LunaMk2_StarWitch_Clothing.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "5d084fc8061198b8c541f878591e7450184ce771"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Unreal.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9bf465255b042921033a42d8c5c07ad0535a9615"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/materials.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "d52cbe15b1b6eed9046d26381df1bec643036684"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/pose_validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "fab2234b69ee59f8798f9437b16744e33dd1c58a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "bf312c22c07f64003df5c0325f79ebc5a79a2e2a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/English_Ultrawide.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6cdb7efda6d531a8f2bb0ce9c86a8be799f34520"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/T_UIOutfit_Maid.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "168bc25ae8202171fe6c3f5abb4a9a991c5b77a5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/prompts.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "70596300a2a15ef07aec4f27909ea6b619d6d3e7"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Japanese_Small.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6b2354509d9a0240806162156df68bb08243c68d"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Korean.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "5eac04a6509933203c65a4e5c12c1f027c5b02ac"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Russian_Small.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "ab188a885c53fbc6804210153cb6ec52c3f88ead"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "accbad744adb79600eb4d06cd88ff61a11c16818"
+        }
+      ]
+    },
+    {
+      "commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "committed_at": "2026-12-12T11:54:07+09:00",
+      "subject": "루나 Mk2 얼굴·헤어·리본과 페이셜을 다듬고 옷장에 3D 착용 미리보기 추가",
+      "files": [
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.uasset",
+          "status": "M",
+          "old_blob": "3122d62efd17e29c115e1bc2ce8e7c2caca659f0",
+          "new_blob": "9256de39842a52c8b1a0f8020efae5615f22cb4d"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.uasset",
+          "status": "M",
+          "old_blob": "e7c0223548d0944daad38cf138adf3f9895f81b1",
+          "new_blob": "9bb86ecbfc2f1ae730a94f9d7215b0bc8cf82ede"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.uasset",
+          "status": "M",
+          "old_blob": "0b8ec1502ab6d2eeff15a476703dbef2805331e8",
+          "new_blob": "b2f85ad2284bf667e972027a17a5f70de9d6c1ef"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/SKM_LunaMk2_Maid_Base.uasset",
+          "status": "M",
+          "old_blob": "6db8457101ccee1d66e118a7a67e0248a4b78451",
+          "new_blob": "31ad84b35225811c48a21c1b4b5f8ee6e1ecaecf"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.uasset",
+          "status": "M",
+          "old_blob": "c2db8da47cdd32acf439ab540df87168156dcc4f",
+          "new_blob": "7d71c00d88b77b670d3c8fdf55502fa8c8766750"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Raincoat/SKM_LunaMk2_Raincoat_Base.uasset",
+          "status": "M",
+          "old_blob": "11264ecc7f0c693f8e0358ac3a4e06a9e67de52d",
+          "new_blob": "51bb26d1c0da24acae12aea775ff9dff315f64c8"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.uasset",
+          "status": "M",
+          "old_blob": "87451c7dd8c0ec18ffd59e0356ff70a8f6f820d3",
+          "new_blob": "688daeb7537c9d1b87c9b7107176ea0a5cfc4a8f"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.uasset",
+          "status": "M",
+          "old_blob": "ec8c4cd6977c45c10cf238497ee6255de8660b6b",
+          "new_blob": "b670dd7059bf49af56e58af9bbc0e038fa3a5b46"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.uasset",
+          "status": "M",
+          "old_blob": "921b61055dbc1903f04deff620c7e72b6ece6355",
+          "new_blob": "bec34538feff82cbe62e0ec1938ad586e733abff"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.uasset",
+          "status": "M",
+          "old_blob": "3be63b31e19e94d2c0d5d385b5b2dd228df294fa",
+          "new_blob": "21200f138ff75d1ec93136b72d66463aba00d4a1"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Sportswear/SKM_LunaMk2_Sportswear_Base.uasset",
+          "status": "M",
+          "old_blob": "ef9ac5295c01306894480ee7353fe2a570f563cb",
+          "new_blob": "b4b188ca4804df011256b33b99b5c4459de230c0"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/StarWitch/SKM_LunaMk2_StarWitch_Base.uasset",
+          "status": "M",
+          "old_blob": "17329dd62462acb6e8c2a1ea4a450b21e0a6362f",
+          "new_blob": "e9b72aa36d45f9e548eefb7e392dfbb0e427f616"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/T_Luna_Iris.uasset",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "dd0b635a6250e7ad12171c9bfceffd7366fd9d6d"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaFace.uasset",
+          "status": "M",
+          "old_blob": "f4f7d4269bd75cf1ffc359e320cb9218e259cd90",
+          "new_blob": "4c67291ebad22101d0252a1e2650c99be9fd0f69"
+        },
+        {
+          "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+          "status": "M",
+          "old_blob": "e4bde7ff60b10a4057072ba821c7d8b4b199e561",
+          "new_blob": "f74a62327de8e8f908a6d080266b556cce101fb6"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Front.png",
+          "status": "M",
+          "old_blob": "77e6505571e859b1feea0617dea7cd65f2123597",
+          "new_blob": "d8f3013f0089848999e68e74924ca096c168e8b3"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/LunaMk2_AdventurerOutfit.blend",
+          "status": "M",
+          "old_blob": "dbb2171edf2a40f6cd40f5734ee4d144c28e4373",
+          "new_blob": "25265abb3a27433b81afbd21c1be9ac1b78ca685"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.fbx",
+          "status": "M",
+          "old_blob": "f1248a39ec810afa234cd3cb2ad754d3a9cc7b51",
+          "new_blob": "f48e7a5ea7ccfb5223f353e2ed6f580a4d87fb57"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Unreal.png",
+          "status": "M",
+          "old_blob": "1b9e860f018aa434c5a549eb97496035c32e4ea2",
+          "new_blob": "56fe6b184cb66a6c6a1e896ab64829c938500c41"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/materials.json",
+          "status": "M",
+          "old_blob": "01c0a4a050562403c3ff2171cf32c4efcc319411",
+          "new_blob": "51ec26209d91af9c83337c8eea50c9b1d408451c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/pose_validation.json",
+          "status": "M",
+          "old_blob": "c30ef3c35b75812dd28a78e60fb9b6b719b85e97",
+          "new_blob": "22bbb4bb6abc16ca0cb06daa8a5b10993c22657b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/validation.json",
+          "status": "M",
+          "old_blob": "29fae3b2bc98492546c12e0538541a13eb673d68",
+          "new_blob": "0d47584188299ead511aeebb79a28a737506a9da"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Front.png",
+          "status": "M",
+          "old_blob": "2000d2ecdf375522ca6d964b3426c9dfd7852471",
+          "new_blob": "757463ba25d05d41d7f4ad5ddef49b64b1389d61"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/LunaMk2_BunnyPajamas.blend",
+          "status": "M",
+          "old_blob": "fc3f48a51d2d93e79ea2037a82df92dfee3aacc1",
+          "new_blob": "60cfb8d8ca13051909fa6028e90b91f35e024774"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.fbx",
+          "status": "M",
+          "old_blob": "9261bd28880469d7b22cd8137fcf1a3a8f19f145",
+          "new_blob": "30434ad778df56a62630e52240b45e403e248d10"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Unreal.png",
+          "status": "M",
+          "old_blob": "1ab1da2b052b77e224aa1eeb6643ad6fd369f49a",
+          "new_blob": "26440dd72a25557e5778a0c875429661691a7a7b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/pose_validation.json",
+          "status": "M",
+          "old_blob": "4f82be1bf2f200fc7a97bb2d71ba5395db1bb826",
+          "new_blob": "1035b6f13e351b6c220447031444709efcda6756"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/validation.json",
+          "status": "M",
+          "old_blob": "e8e886742e4ef369515d50289f51a8c31cc4896b",
+          "new_blob": "e2685a7f3d38e27c05188804a561c7d008e4ffd7"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Front.png",
+          "status": "M",
+          "old_blob": "fe2794dc3acbb59407c570f77dafa5e9e2665d2e",
+          "new_blob": "8e5bc353c7bdbec58c7fdb4b2ce94af8b18b0ca3"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/LunaMk2_DeepSeaDiver.blend",
+          "status": "M",
+          "old_blob": "e623503004be28f7324e96491c4a82b08aa014e6",
+          "new_blob": "56d4106e8bdd57529c8cf816968c63dde3748fff"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.fbx",
+          "status": "M",
+          "old_blob": "744a2d159120c24f44b12b8b238e6b02d5995188",
+          "new_blob": "88e2cbbc11e0c4e86cbadb6eb88bb42e35f48372"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Unreal.png",
+          "status": "M",
+          "old_blob": "5534a7f0d15a89422cb937f3b369a092050aa2fa",
+          "new_blob": "cb343fc4cda65582811a2c1eeee3ffd1121c6929"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/materials.json",
+          "status": "M",
+          "old_blob": "92cfb097d42b6b64a1c8dcf5a5a007ff5f90474c",
+          "new_blob": "b6ca73371197e07a3680534956d7ca138a49f428"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/pose_validation.json",
+          "status": "M",
+          "old_blob": "bdaf0d630674a22759412da0a87ba971f41d2c31",
+          "new_blob": "f26cf9c5729aec618bb23e57f6cb884e97f28cd8"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/validation.json",
+          "status": "M",
+          "old_blob": "05ccc2e777a17be0e0194708c7ddd23ac71e5064",
+          "new_blob": "6fafa7ae39b46d948d673bf100a03129328ed8c2"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Front.png",
+          "status": "M",
+          "old_blob": "6e5bb2e52947869ab31cfd9f166a842b632ef77f",
+          "new_blob": "2c9370bd56999a3c71bf83aa9801ada08a4287f8"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+          "status": "M",
+          "old_blob": "c9b0052e896ba22aadcb5c3649ba4f276daa415e",
+          "new_blob": "8e579e58f68d290f4e7e18d9e01dafa650ddcf61"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/SKM_LunaMk2_Maid_Base.fbx",
+          "status": "M",
+          "old_blob": "3d86485858afd695434140578188086b244c2c9e",
+          "new_blob": "f9a425f315dc6d7a6e69656840cb115a894b714a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png",
+          "status": "M",
+          "old_blob": "37168ebea68e1b8a208fbdbcf3d57138f9110a74",
+          "new_blob": "a227cc1b8c457ec872ca582329d2d3f83711e2bf"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/materials.json",
+          "status": "M",
+          "old_blob": "1cb5cfaeafcdfcfd454060ce7ba7d4b31c315429",
+          "new_blob": "5a3aad5175fa2c20d0d56fcd4e752abe3b424261"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/pose_validation.json",
+          "status": "M",
+          "old_blob": "ed9bae0ee4daf7f318b844d8951d2a9a908dba32",
+          "new_blob": "56e5abeb303e78634d0f924ad8d6c29b497ba0c9"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/validation.json",
+          "status": "M",
+          "old_blob": "7ce8c490caa84ca44a9ad4783bebc741289a547f",
+          "new_blob": "b81880f61beb82ba111bd52b134e238de0fbc645"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Front.png",
+          "status": "M",
+          "old_blob": "ed41cef4f36805fdd60c5493a8ad00adf35b8d46",
+          "new_blob": "a84c9d9e2aafe732f45fd75c0c720df2b9c4b6a6"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/LunaMk2_MechanicOutfit.blend",
+          "status": "M",
+          "old_blob": "1bdc6b355888b756a74f3405ef05e866e97d7374",
+          "new_blob": "0c1adae0c0a949b081a6573701d982401e5dc5ee"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.fbx",
+          "status": "M",
+          "old_blob": "7721d74c6c350a96275407dc800ade90c1e198cf",
+          "new_blob": "7efadb5b9a7c0a7b2b3855d7e2ab183d9ce467ed"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Unreal.png",
+          "status": "M",
+          "old_blob": "9876397c7be0e3b9534357100d3e4978de64ea86",
+          "new_blob": "a52bc24536ddab7ca7fc326ffe462f8b3883e145"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/materials.json",
+          "status": "M",
+          "old_blob": "c0895b6932bec92842ee42f2748450bba0ba365e",
+          "new_blob": "1a828887b74361c5887a4f7e7497bd3a42c5fb83"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/pose_validation.json",
+          "status": "M",
+          "old_blob": "94cfcb6a0e42a05473a4c676b0a06fe640f07d52",
+          "new_blob": "7476f1613c64d9738e9d5b402d01863a2579e8d5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/validation.json",
+          "status": "M",
+          "old_blob": "c9f0fb46c4e5204750e9bead6acde06068e49831",
+          "new_blob": "18ac381ea2478c5b0aff94a2bb8f23f763705d0e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/README.md",
+          "status": "M",
+          "old_blob": "2b7c7be75fb1e887fc4de3f35f88801f1e781c3c",
+          "new_blob": "ed03ec2e147869078dfd6bbe292747d5d8ea87fd"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Front.png",
+          "status": "M",
+          "old_blob": "9fb21537c2c030c70ce120d990f5a3b8baca5caa",
+          "new_blob": "5ebfea6060855ec604a08c37576fdf4a2497b39c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/LunaMk2_Raincoat.blend",
+          "status": "M",
+          "old_blob": "2a5ec1cd28d5c3dd39bc1444e071a31b9df102c5",
+          "new_blob": "430ec49dd8d733e63099e33879387e60f7e67a2f"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/SKM_LunaMk2_Raincoat_Base.fbx",
+          "status": "M",
+          "old_blob": "1ed1b5d72f4d917a2049995038da509d8e5c4c34",
+          "new_blob": "66ae69848efa8537d7466602e18b9363e26c1175"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Unreal.png",
+          "status": "M",
+          "old_blob": "dc7cee1c0d01b2b166732ce27964b8816f78f9ca",
+          "new_blob": "9eed2de0d71618ea91bc30111dfeee310dfa664c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/materials.json",
+          "status": "M",
+          "old_blob": "acab67fe01f8dd194cf8e4db5ebd7c26a1510d69",
+          "new_blob": "400e500750d5f68cf9e030f4feb5ef807450b456"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/pose_validation.json",
+          "status": "M",
+          "old_blob": "390fc10f738ea891277a99e373917711d9dbd1cc",
+          "new_blob": "3787e60b1b9a76ee6ed13548baea36b7e6ad5166"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/validation.json",
+          "status": "M",
+          "old_blob": "8d834bfefc9e9b2796f9b585beac8dd153ddab6f",
+          "new_blob": "beb3ab5b7f6dbcc1dca244909e0b25674e18c4cf"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Front.png",
+          "status": "M",
+          "old_blob": "5a5092d4d5e51e50ba4b8b8a5f7d90be0eebba5c",
+          "new_blob": "198db13fef811d1d63cfcd2d582376b2ec7fbfda"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/LunaMk2_SchoolUniform.blend",
+          "status": "M",
+          "old_blob": "dbf0359f141c8d6be44b8fb986cf10ae9821613b",
+          "new_blob": "b809a3b8d21f9605c6764eb74436568f3f4d67f3"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+          "status": "M",
+          "old_blob": "b7236428bf569a53e5ec15aba0cdf88171a31726",
+          "new_blob": "f68e10dbf871199cdfd165527bfef71aa06dfff4"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Unreal.png",
+          "status": "M",
+          "old_blob": "ea7093d22674a4bfa755d8a5485ec46efc017bce",
+          "new_blob": "2d5dcfdfe0efab2d1e28f4e5eebb4f0f22c6439b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/materials.json",
+          "status": "M",
+          "old_blob": "603eeefd0a7bf7b13552eb7ebb852664ea5db2ee",
+          "new_blob": "1fed72ecf884c6dd7cd49777cb8413426d998aba"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/pose_validation.json",
+          "status": "M",
+          "old_blob": "3ed276c6bc50957500aa5360a29d16501d617c55",
+          "new_blob": "b8b352c75c280ca0b772ed92e1494f414bad1f65"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/validation.json",
+          "status": "M",
+          "old_blob": "aa8282101faefc6deb8d33e4ee7bfd15703cee1f",
+          "new_blob": "19c6870144f87211b21a7c1c0410ca07a9ed92e6"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Front.png",
+          "status": "M",
+          "old_blob": "77acf2bfae2445c0b109a56ec0bb9584280186df",
+          "new_blob": "c71a5930fc7991b653dcb65ea4b7265ac8bbb3de"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/LunaMk2_SciFiSuit.blend",
+          "status": "M",
+          "old_blob": "90dcc36f2cb43dd69c6b2da30f1f69e8a6b463f8",
+          "new_blob": "b0af61a6e9a01a2ab33f17ef2280b293c216934b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.fbx",
+          "status": "M",
+          "old_blob": "69410ccf1e202d55e697c6adfca0f6f569bfcb62",
+          "new_blob": "1243c263e9e0f311679ec77f99314f6c43708545"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Unreal.png",
+          "status": "M",
+          "old_blob": "2cc6d30630e1328b15ff0267957ff9f3140021f7",
+          "new_blob": "40ca5c26ff19a5879edf359fa50966dd23a405c8"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/pose_validation.json",
+          "status": "M",
+          "old_blob": "2da9a39daa03477dc2cd20eac9ed669f487b4318",
+          "new_blob": "61548c1da72696b861604e75e6aae0eed33a1ccb"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/validation.json",
+          "status": "M",
+          "old_blob": "e3794b3215189de59f1e1f033d97bcdae8a9f09b",
+          "new_blob": "8cfc81a90cc7e917d2ce945e8c4540db0492d5e4"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Front.png",
+          "status": "M",
+          "old_blob": "8b85143184e1b7548d55688abb23adcac321c957",
+          "new_blob": "4f5fecfe5a249fad5fcdde05bf1a5647395c7dea"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/LunaMk2_SeaplanePilot.blend",
+          "status": "M",
+          "old_blob": "1353a8617df5fd9dc2c8eef39081bf1eae3b5686",
+          "new_blob": "6eb0e5cc5635962d7033ff9e69ca1ccbb23ecd75"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.fbx",
+          "status": "M",
+          "old_blob": "a5647067e4f5da74bc956cc8fa6eef5d208fbd7c",
+          "new_blob": "681953ce168f3eba6d99819b09c694ce708c7e21"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.fbx",
+          "status": "M",
+          "old_blob": "e70a04539b8472c4ae0020e94a3403027109c10e",
+          "new_blob": "fd9a889faa3493f41085c448d68e17c2edab5558"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Unreal.png",
+          "status": "M",
+          "old_blob": "5337da9cc3b35ee7544c7ecc3cf45ced44b16ec9",
+          "new_blob": "c8c2724fc8f1b52cf4d2eaabfe9e37a6f41b771c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/materials.json",
+          "status": "M",
+          "old_blob": "8a90062e50e2e4035856ee9b196a6fb6efed53f5",
+          "new_blob": "7f866f88b45870b33e925b9268223980e780e495"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/pose_validation.json",
+          "status": "M",
+          "old_blob": "aa8f9ea94a98ba5210594c7a8b49630e4bf76501",
+          "new_blob": "0668657400be147d12495ddacf3d96eba7fbfc79"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/validation.json",
+          "status": "M",
+          "old_blob": "069d46d61c0bdb179dda1f2b31120c65bd2df33e",
+          "new_blob": "7d324c89dfeb10591f10ac2fefe2c600fb4bf3d3"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Front.png",
+          "status": "M",
+          "old_blob": "4f8320a9f2fa70aa932f1fa5a63ce580519fa741",
+          "new_blob": "89377c672b18726e160ed17ce99de1a4e7fd7425"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/LunaMk2_Sportswear.blend",
+          "status": "M",
+          "old_blob": "87d5d64290b76c6d289e5b7cc0b79ddffcdb0218",
+          "new_blob": "39281c4deaa6b03b320ea7547328c7e0675fd3df"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/SKM_LunaMk2_Sportswear_Base.fbx",
+          "status": "M",
+          "old_blob": "518d5a6d35989ff3e1e5e0c55b3b18bc6e502b10",
+          "new_blob": "2e91844658a0f70c04c1545536074a61cd745c33"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Unreal.png",
+          "status": "M",
+          "old_blob": "8c96bd83858693c01eda2f22d073e0713b596085",
+          "new_blob": "7aceea82287408441c86d510e3551de386eefb72"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/materials.json",
+          "status": "M",
+          "old_blob": "05bf07bf7bd04b5740ff2ed99d923f27eefd27d5",
+          "new_blob": "0021b780b00298315d5775e809821ed4a7aa777c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/pose_validation.json",
+          "status": "M",
+          "old_blob": "9597d673bd34cdff0aa602f4be10d51ca7b340ed",
+          "new_blob": "b0f3990fb4b3120a909648ac5cecdbaf0abb017d"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/validation.json",
+          "status": "M",
+          "old_blob": "07d8e5066720e999481a8e42a158973613d01bf0",
+          "new_blob": "8675ae467f50935acebbf1da2bf4ebf45fe62c74"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Front.png",
+          "status": "M",
+          "old_blob": "0bfd01ceb8ae27ebb9e2027def483a3a763d2948",
+          "new_blob": "ec3ac93cc5fc66b06d5fd5d8f6fe9b9b6830cfd9"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/LunaMk2_StarWitch.blend",
+          "status": "M",
+          "old_blob": "6a258c088cb3b5a7433942fdc4a93415f80b41d5",
+          "new_blob": "c049368e218a7cef65f1b787a975d87d3a9f032b"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/SKM_LunaMk2_StarWitch_Base.fbx",
+          "status": "M",
+          "old_blob": "b40301fd6259617031b2e1aeb944d90243c8e62e",
+          "new_blob": "58e70a70db7398ed14c6a139ab99b4f3a0a58517"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Unreal.png",
+          "status": "M",
+          "old_blob": "9bf465255b042921033a42d8c5c07ad0535a9615",
+          "new_blob": "ac8ffcdeb6cbfd20a496062a4ad26a1015c2dc63"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/materials.json",
+          "status": "M",
+          "old_blob": "d52cbe15b1b6eed9046d26381df1bec643036684",
+          "new_blob": "62a36920e5def181c3e60b98bcd065fec14c649c"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/pose_validation.json",
+          "status": "M",
+          "old_blob": "fab2234b69ee59f8798f9437b16744e33dd1c58a",
+          "new_blob": "ffd4023dce1b7db72bc3518e1a1d151a66448e2e"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/validation.json",
+          "status": "M",
+          "old_blob": "bf312c22c07f64003df5c0325f79ebc5a79a2e2a",
+          "new_blob": "d2f3dfe7b6725a340f6a196d437edfb9d1cd58c9"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/LunaMk2_Portrait.blend",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "0d1ef374c0a684720bf14a620972468d2231aa61"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/Portrait.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "8c792f58a862e133996024c8a6ceff0b7dcf1175"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/README.md",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "08ab72447fad7e079fe7beeccd5c5961a7b5bff0"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/SKM_LunaFace.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "20eb4bc96ebc9d2f40a127413f594c38681b347d"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/SKM_LunaMk2.fbx",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "9f86b343c0d5d828ad262c2ccbaf46cb33a2e5e5"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/T_Luna_Iris.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "6f040359b54beab61cc85356ca51756b8fadf5ab"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Blink.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "bac1c92cf47d7dfed1f161e2852d5bdd49b2fae7"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Portrait.png",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "a1deba8171278e998faae289061f452a6be29ee3"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/validation.json",
+          "status": "A",
+          "old_blob": null,
+          "new_blob": "e7419b099d4f0b1e4356ff25a8f4eb828826c925"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/English_Ultrawide.png",
+          "status": "M",
+          "old_blob": "6cdb7efda6d531a8f2bb0ce9c86a8be799f34520",
+          "new_blob": "685daab2522001e542beb9916e7450369b58c337"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Japanese_Small.png",
+          "status": "M",
+          "old_blob": "6b2354509d9a0240806162156df68bb08243c68d",
+          "new_blob": "0c9640b7a914f2306847d6e026f45166ddbd80b7"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Korean.png",
+          "status": "M",
+          "old_blob": "5eac04a6509933203c65a4e5c12c1f027c5b02ac",
+          "new_blob": "a147eee8ed5210dda9bf06573c12ed8ae4a1c87a"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Russian_Small.png",
+          "status": "M",
+          "old_blob": "ab188a885c53fbc6804210153cb6ec52c3f88ead",
+          "new_blob": "6bd2653d64240ccbb91d2dc63c826ab2d6a1e466"
+        },
+        {
+          "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/validation.json",
+          "status": "M",
+          "old_blob": "accbad744adb79600eb4d06cd88ff61a11c16818",
+          "new_blob": "99ea19ce504d4314ff8bd5fd26b580c4f2509779"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "history_commits": 32,
+    "added": 31,
+    "modified": 128,
+    "files": 159
+  },
+  "files": [
+    {
+      "path": "Docs/luna_mk2_history.md",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "e967a1fb9e6d9262e397370d8719970989bfd14c",
+        "sha256": "c29156703fc004a63cd861fcc9c8e7179f8d2563e8636bfbe519307a423e73af",
+        "bytes": 16333
+      }
+    },
+    {
+      "path": "Docs/wardrobe_system.md",
+      "status": "M",
+      "before": {
+        "git_blob": "745270bf7bd2690774631c05c18079c7ba08633f",
+        "sha256": "c4a1cb010c47d9390c9259bb6478dd8912add3f2ae5b7d306aa32d279f27d4ea",
+        "bytes": 7769
+      },
+      "after": {
+        "git_blob": "b127663a339984d22b42ec6fd35343a2331224df",
+        "sha256": "51cd0e0e6c7eb3e727a24d5d897c7f791cf7f191fd55d03ff4a5dcc4f3aa7aec",
+        "bytes": 8175
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "9256de39842a52c8b1a0f8020efae5615f22cb4d",
+        "sha256": "078a12df8af86acac876053e1779953a8ac687707020fd7db787ecbb602f6ad0",
+        "bytes": 4072662
+      },
+      "after": {
+        "git_blob": "fdc757a33df072fe1dac561327bb460c0a611fdc",
+        "sha256": "3872ad1c498e221666839a58278696158a7518f04ed3f322f22ffa12eab16532",
+        "bytes": 370369
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "9bb86ecbfc2f1ae730a94f9d7215b0bc8cf82ede",
+        "sha256": "ffd2c38d62c2a5d46069ca16c139f85583c493bd8ae94aa789d47f13987f6add",
+        "bytes": 2060974
+      },
+      "after": {
+        "git_blob": "e48e9686b612efc7fe08cd6736a1689c64c3e121",
+        "sha256": "5d314a412421c62869a41b58854526c7b58c9f2014dd3c5d2bd7ba4ec970f839",
+        "bytes": 238347
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Clothing.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "13aa37407a1c4864d365c268fbf6f56500bd7a62",
+        "sha256": "41a5c4af9d64e764784235fc1b07e00e6725545e56f5629027028ac3569a584a",
+        "bytes": 16688040
+      },
+      "after": {
+        "git_blob": "f574bc7165c4f8e6957f36cbf20bb59e4e4fb2f3",
+        "sha256": "f9e7b74196683cd25a61383955c214774e485a58ed8ce9e8e7806e4541b271df",
+        "bytes": 18350348
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b2f85ad2284bf667e972027a17a5f70de9d6c1ef",
+        "sha256": "e9a1bd8438a1573deff9d3badfbf1408f06e9e68035209fae098e56c2a23d4a4",
+        "bytes": 3813388
+      },
+      "after": {
+        "git_blob": "d40240506738ba73a35474223ad8491256543051",
+        "sha256": "0baebcc030ef17a97fd7d4a0425581c32ecb6bdc01489db2beaf9b6211b8b6a5",
+        "bytes": 77018
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/M_Maid_Amber.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "053062da6e7cda33b53469b9212ca82d6f05b70f",
+        "sha256": "303f3d9c3a7d41918726593eecdc50e5cdc4a519831b0300db9096f2beb16a93",
+        "bytes": 5840
+      },
+      "after": {
+        "git_blob": "0b07df7ce3361bd4c12706c0f1b27335a2ff57ff",
+        "sha256": "b2e26ab8ebd15436acacb7b3407b17a82f9ea78acea760a99277b278fd3cfbd6",
+        "bytes": 5840
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/M_Maid_Pumpkin.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "83db1260c389d0b2865df3983ce972379d314bf1",
+        "sha256": "53a90eccce753aac2b2e422c49f496cb8ec3389b252d90950234c8b642b78a68",
+        "bytes": 5850
+      },
+      "after": {
+        "git_blob": "d2a6717f0cf084f6dc6ede11d3e4e4300aa659f5",
+        "sha256": "17d3d9a2736867fc4c33eff7f63664bbb39e0e6b08501912d1cf421690686d26",
+        "bytes": 5850
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/SKM_LunaMk2_Maid_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "31ad84b35225811c48a21c1b4b5f8ee6e1ecaecf",
+        "sha256": "86afc737b0565e91457814bb21f1f725576be40c713bf85abf6d25656fd561fe",
+        "bytes": 4489497
+      },
+      "after": {
+        "git_blob": "b285220aa522969b5f880477cf387295778061fd",
+        "sha256": "0664084590a3c29e034ed42c72248dffc82bfdf57bb0fee7c120d42334fdcaa9",
+        "bytes": 353897
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Maid/SKM_LunaMk2_Maid_Clothing.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "b94a4d6343ad94e593e40a4f8af536b711166efb",
+        "sha256": "4db5fe28d4905416ba83d3dd955fddf331d99ceb40eb0f66cdf93e73d5a1ea9b",
+        "bytes": 16270521
+      },
+      "after": {
+        "git_blob": "63f2770cacffec1a3b05d6cd1a5544b34587509b",
+        "sha256": "6f97ea5a8caafea86f64e3d174ac66fc59b55cd6fd436a33cc6e7f4f4ad19d2b",
+        "bytes": 17549055
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7d71c00d88b77b670d3c8fdf55502fa8c8766750",
+        "sha256": "66245715531b86e8a65bb2e7075cf0f38d05b534659f4188115a77d0fe77c749",
+        "bytes": 4033687
+      },
+      "after": {
+        "git_blob": "8bf806d3713e3b143255aeae94bc3384fc7c5923",
+        "sha256": "05157b4a2336876b77ee1496bf49ce03969c1e5be14c4ba8358faee497484051",
+        "bytes": 309630
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Raincoat/SKM_LunaMk2_Raincoat_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "51bb26d1c0da24acae12aea775ff9dff315f64c8",
+        "sha256": "1fb4c06c36459357cf6e19bfe03cd518f0864411cb9a710a63bd0ddb5a06b25c",
+        "bytes": 4031210
+      },
+      "after": {
+        "git_blob": "7ad973ab998525cc4e6933f5d60305c3dd9f7c22",
+        "sha256": "b0d6f55f2413c9b5d468edba95f944400b18b0c587eeca4abc649fdea23d8286",
+        "bytes": 331632
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "688daeb7537c9d1b87c9b7107176ea0a5cfc4a8f",
+        "sha256": "e7c15783230cbbf84b4d7ca881abeaa0d595fae94c6a4ddd2d239e7e773db770",
+        "bytes": 4023479
+      },
+      "after": {
+        "git_blob": "2e101b3875c5f6c7ebf495e18b431801887c30ae",
+        "sha256": "090856895104e1b16fffa2a37a167758e51d8976f80045965920a5b6c628e3a9",
+        "bytes": 264126
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b670dd7059bf49af56e58af9bbc0e038fa3a5b46",
+        "sha256": "9525530bbb4fb11b3b61a82cbbccb02b317bc362f6a175ffd276acf3cba59dbb",
+        "bytes": 2895996
+      },
+      "after": {
+        "git_blob": "b6a31016dcd243a29939a7b18f8e5b5f9a656ec1",
+        "sha256": "d32667047536ee2d3a288401c8a449606c9bfb00c75d9c5f934b96dd59ed06d2",
+        "bytes": 77049
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SciFiSuit/SKM_LunaMk2_SciFiSuit_Clothing.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "06fed0f8c7eb25310e048a772bc4b6cdfb79eba9",
+        "sha256": "6d0ba73d2113f1d00ab157fc38e927c6a74141cfa7c8dc48562c4697c3cb8acc",
+        "bytes": 17942536
+      },
+      "after": {
+        "git_blob": "59a2b4b0156dfba60856554c6563f63fd77d6209",
+        "sha256": "b27e6b02e13d1f337d391f1d16f22485f6e942642aa1f71c4027b06f559d43d1",
+        "bytes": 17803420
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "bec34538feff82cbe62e0ec1938ad586e733abff",
+        "sha256": "e66c3a6ded8cfbd9f368e05fe6408409c5d7619d1aae8243ea10e181d745078c",
+        "bytes": 3806090
+      },
+      "after": {
+        "git_blob": "469406689af39dbe1e6119c9cf1b935364d49551",
+        "sha256": "2eb341ab2703b3c82e0d3807501d1ed2339f41f15e94df7270c8742218afbc43",
+        "bytes": 142570
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "21200f138ff75d1ec93136b72d66463aba00d4a1",
+        "sha256": "b9cc1b9c3e9d5730fba526b9ad9855d645c381f255d21c1f355e4fcf5dd33ce4",
+        "bytes": 12533463
+      },
+      "after": {
+        "git_blob": "84dc229122a5583293b87e468699a1575021a5b8",
+        "sha256": "882974515272b6d7d9f25ef58924de7f7b6579ac195ba3a33bd19c0d5b16f16a",
+        "bytes": 12546967
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/Sportswear/SKM_LunaMk2_Sportswear_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b4b188ca4804df011256b33b99b5c4459de230c0",
+        "sha256": "a221d0b2dcdee2af7d0984d618d9fb880e7ffd4b05365e8db1c73a030c654d5e",
+        "bytes": 3894431
+      },
+      "after": {
+        "git_blob": "1cbd249d545683c408e124c24f462606dd097558",
+        "sha256": "5d4c0ece5389b344f532ab98e1a766b9bc47235addd511f6b26d6d1a73d255d9",
+        "bytes": 238327
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/StarWitch/SKM_LunaMk2_StarWitch_Base.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "e9b72aa36d45f9e548eefb7e392dfbb0e427f616",
+        "sha256": "93236d7f2bb0a0d5ded544ca8d33a14c282c31170e3e42d01d759cf38c866b5e",
+        "bytes": 4023379
+      },
+      "after": {
+        "git_blob": "2a9d2aa81f03a9fb0a2b0737f27ba06b9d4facba",
+        "sha256": "424fb28084a2ca2b4f67bb739fed0358bebebb70cdd164e1c6f86f15c3017892",
+        "bytes": 264024
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Outfits/StarWitch/SKM_LunaMk2_StarWitch_Clothing.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "65de7c7b2170e60aa04d01ea37fe41f83d8f642e",
+        "sha256": "994d554d6f8dec91cb1ee6166f1ba4b8f0c69c4f8bb2aa7ee14b3d8e9daef0aa",
+        "bytes": 19876330
+      },
+      "after": {
+        "git_blob": "2b5dd840cd3d76d195a90624874ad373c14da4ad",
+        "sha256": "4b6bd54a9de8d8c9fbf68aeee3941335a96e6b091037febade6039e586bd7676",
+        "bytes": 21660448
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/M_Luna_Head.uasset",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "12ce2c6d072220b55f3d46b1261ed163262cde36",
+        "sha256": "ba84a8d731c9e9d2b08bd44a9044a19930a23b13ea6c89926922a695f35ed283",
+        "bytes": 7445
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/T_Luna_Head_BaseColor.uasset",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "2886064060b68dd08e10ba307f09e6058a124625",
+        "sha256": "2333cd19b5dff3918d0e9625abd27361e6b64ac27ff4569d073d185738272941",
+        "bytes": 5372305
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/T_Luna_Head_Normal.uasset",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "df41bcea576a91222e0e535a180a16b2f72ad10a",
+        "sha256": "e582b35f3371b2053e5f13e26c3a4294412bd3e2141a711b42533e8f85045df6",
+        "bytes": 1132108
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/T_Luna_Head_ORM.uasset",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "58a6e508b96a8d49d190fa2ff45e6aad92968bc6",
+        "sha256": "098c87bdc3727d39d3e1337956eafb52e92746901940232d096aa8b314f93ec4",
+        "bytes": 352832
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/Portrait/T_Luna_Iris.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "dd0b635a6250e7ad12171c9bfceffd7366fd9d6d",
+        "sha256": "5a5f1eb3007e4829971d48e00f1b501c8b8e6353c3e7f101ff5754cf7de8cfe3",
+        "bytes": 1431872
+      },
+      "after": {
+        "git_blob": "a28532e1f62a7314a7d4fd97494d9cf92ccd3718",
+        "sha256": "9461528be45dd62a43270ae0c04f9dcf90ef7be38331ac474501b8983d04cdc1",
+        "bytes": 1619503
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaFace.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "4c67291ebad22101d0252a1e2650c99be9fd0f69",
+        "sha256": "96e7a4533fc91f562341c736679b360e694efa951e825a22a1af997c995ee9f9",
+        "bytes": 4458545
+      },
+      "after": {
+        "git_blob": "a5b31a57d92a0b93d2bf858c2fb8cab2c77d4c3a",
+        "sha256": "cdc2e7052a6ab282dff5aeeb312c4b2980311f5fee0c0a3d6b9386eb7672a50a",
+        "bytes": 3065826
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/Characters/Player/LunaMk2/SKM_LunaMk2.uasset",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "f74a62327de8e8f908a6d080266b556cce101fb6",
+        "sha256": "716116691f3b3af77a4f434ef347fcba902b428df511a84e4d2bdeb553c03474",
+        "bytes": 5178361
+      },
+      "after": {
+        "git_blob": "bc0a0026a8e6ca60413cf8c148bc047afe723787",
+        "sha256": "89d4aba4843f368c5b2ce9bb0c4a8769964816b7f1dca9f9c2307527d18609a4",
+        "bytes": 1157292
+      }
+    },
+    {
+      "path": "TunaSweeper/Content/UI/Wardrobe/T_UIOutfit_Maid.uasset",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "8051964917544a7f25715e112c63d0c7a51af78d",
+        "sha256": "60a350a284bb750c8476a4c96904d700d0f07042c83e8eeaa56b4f170eb59001",
+        "bytes": 1317332
+      },
+      "after": {
+        "git_blob": "499dad17370dbe2342c4e692c20242badaab8d31",
+        "sha256": "ea71fdea7ed7c43990246332968af5dce3bc0fb202418fd26136274bee4f88f1",
+        "bytes": 1223019
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeper/Private/Character/TunaSweeperOutfitHead.h",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "d28aba0162a586045706b7094cf35f375271c4aa",
+        "sha256": "40fccd1c5d86659d1475c8a2cf4ce11b5ba5d29bc22e1299eefb98334d4c3606",
+        "bytes": 1099
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeper/Private/Component/TunaSweeperOutfitComponent.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "aa0c985ab01fdd420f3c0acea606e0328b52128b",
+        "sha256": "da04c5fbaba7dc41006e4070fd65bdc37262b23abfc9abb5472d0fa16df3a6c8",
+        "bytes": 6692
+      },
+      "after": {
+        "git_blob": "eed0a743e28d24b89957a02eb08179e44f1b2fe4",
+        "sha256": "2eedb9f81bc9dde717a6b7140fb6866b2d84ce8a683838aa5278783d5055ba01",
+        "bytes": 7094
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeper/Private/Component/TunaSweeperScratchComponent.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "bb9b5768f63ad6c92042612a7a0d53e9c82edd5b",
+        "sha256": "319b17a4cdb266f850be7bb8b332e746915c0b7920b2278af551c845d66c1cd7",
+        "bytes": 17224
+      },
+      "after": {
+        "git_blob": "6fd0694e6639ea9ef4470ff4685266cd7f40a217",
+        "sha256": "9f9daaf54f252c231dbde2ccb093e44693616ecb67e4f14dd2ec6c43e3d160a4",
+        "bytes": 17624
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeper/Private/Tests/TunaSweeperOutfitTests.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "f05beb655731df1921606a44c93889dba23a533b",
+        "sha256": "8b1f9b19b0ee903f3b534ec24f50e93eb6771bdd01a941a10a297a360d57aeed",
+        "bytes": 26453
+      },
+      "after": {
+        "git_blob": "4adc573185efb14c4549452013f1dca14c66ce73",
+        "sha256": "b85ececf6c4262d24b4ee58878876ebf75d1083dbcb5c7046810a8f035e320d5",
+        "bytes": 29215
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeper/Private/UI/Astra/WardrobeGPT63Astra.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "29ab7ad40b32e169cecdcd65802bf3dd8b6ee92e",
+        "sha256": "377eb8c6877055c3c2d3904fad15b9533e020c67a8f438343c9bfd2ea167433e",
+        "bytes": 19542
+      },
+      "after": {
+        "git_blob": "f458fc8ac3a103b46e018096dc7687fd688b7072",
+        "sha256": "1de20b906e271846053bcf31179b494e00bdba7a45a1544d3c38123804ab7e1f",
+        "bytes": 19732
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeperEditor/Private/TunaSweeperWardrobeAssetTests.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "d08c7c69645dc377d1697edd32f84279dcb623e0",
+        "sha256": "22cf7b2b5fc3f3d15043f9afc4c41bceb2cc89a25d11833ae0f60b0543149d15",
+        "bytes": 17162
+      },
+      "after": {
+        "git_blob": "47e56cea3a92a2bf019362a41054d315ff57f06d",
+        "sha256": "18706b5d78efa1c7a6471df6471c5cc235ff96c5e170723caee35405b2ba86fd",
+        "bytes": 18582
+      }
+    },
+    {
+      "path": "TunaSweeper/Source/TunaSweeperEditor/Private/TunaSweeperWristTwistTests.cpp",
+      "status": "M",
+      "before": {
+        "git_blob": "a3dd92c0a582b92215001554e2ea04ca262641b7",
+        "sha256": "d2f811e3aee32e9848cd10a64f0256e68c4a74e804d00ccf2a88f076a39cb063",
+        "bytes": 6449
+      },
+      "after": {
+        "git_blob": "822658343c47b74b5818aad0925af4343bec654a",
+        "sha256": "90d8a889e35758cd638942149c98deaece68de3e4a581ac8330ea82f86561ed7",
+        "bytes": 6594
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/.gitignore",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "3e79ffcdbd13dbfcefc18057755b770957e07bef",
+        "sha256": "c1a68b5a5accc345b4cdfed85876985e8412bd7cbe71e8186e9a0ed30d7de479",
+        "bytes": 130
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Albedo_Face.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "0ccf1b6cb844311dee000b1ea407997ffaef99cc",
+        "sha256": "293464129e049c4c644c250e28d6397bbc8160848881890a56d76bf1930ecf59",
+        "bytes": 2521849
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Albedo_FullAngle.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "83dff552ef92066cd44761d45ae90b99e62ed2ff",
+        "sha256": "9ad8312a6a6fc2a15013eb666f03fdea861595c087bbfe47b4f18258ca4aaf7e",
+        "bytes": 5445219
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Face.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "fea068a65b3f5efa1db8e95f1a0f0441352a25d5",
+        "sha256": "38174fde24252f257f85e24a526b9c1bcbb3b89dfe21802e50448c99a442d254",
+        "bytes": 3009235
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_FaceAngle.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "7908601fe1b9ac02414232ffecc1463619737edc",
+        "sha256": "f765a396c73cddf771cabbe93014080d4f3006c7db4565eb35d5b070051ee114",
+        "bytes": 2969988
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_Full.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "4f69138b17a37e489f8cbb0815b866e55cfe9563",
+        "sha256": "41df73d96328b3c3ae15893c6eadffd5658ee9192d2558bc4a2eafb91b2bba92",
+        "bytes": 5460551
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/Luna_FullAngle.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "904d9c65874432a99f5fd10c24b07ff18a4087c2",
+        "sha256": "504ae5a97d99ba77eb5abad2ad861cdc35c4b0d34de76f77058b8a65115f61a7",
+        "bytes": 5451859
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Blink.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "622da31fb8cd7c5f8fa6aa9b08267591d0c170f0",
+        "sha256": "b4a5dc8b78ef3ce7693eed8c22c1f98bfda9a922260465dcf05e232fc258d38e",
+        "bytes": 1611238
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_HalfBlink.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "db29232ad6b89941c76cdbacf2a0615d5b6a7b5b",
+        "sha256": "773b2fb4386843cb33b692d7731a8cb9903df223758adf1c93c0a8371f9615e6",
+        "bytes": 1617954
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "99393686ba4c1773edfa5702f5deac1fb1c0a644",
+        "sha256": "0519d6d757bc1852d39664222942276bfc288a1dbeea6704be380d60b516a2e6",
+        "bytes": 690192
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_After_Portrait.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "c87bd055efca76eb99c9d0173f48500389e06284",
+        "sha256": "eb1dff9f7c830876ba95be1c5410d29694d6a2c15aac757b4cc9c0be6cd8d296",
+        "bytes": 1624888
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "a227cc1b8c457ec872ca582329d2d3f83711e2bf",
+        "sha256": "fce8c236fea15b38e6a7dea5dfe2db1d7ae6e8b7abdfdf4ebf63866e128120fa",
+        "bytes": 691371
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Portrait.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "a1deba8171278e998faae289061f452a6be29ee3",
+        "sha256": "26767272297fd428bdeacd493b1b486e5a60db1d1050677edba87ba891acbd8e",
+        "bytes": 1550756
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Before_Wardrobe.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "a147eee8ed5210dda9bf06573c12ed8ae4a1c87a",
+        "sha256": "8e9c432eb2b73227a8356640c2a1fb3bf005506203e3727faf1be6b1d6418c02",
+        "bytes": 1637835
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_DressingRoom_First_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "37168ebea68e1b8a208fbdbcf3d57138f9110a74",
+        "sha256": "43a28442097cfe9ec3808ae6c94a285e5379c435d9d79aad8b3eea95655d57aa",
+        "bytes": 687872
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_BunnyPajamas.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "ab13f45b078741a41b46fbe12493200dffb239ff",
+        "sha256": "75e7709c1b05cdcfb1ae4c753f1758662cffd11d20ca400ebf239d25d6d1039a",
+        "bytes": 1599298
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_DeepSeaDiver.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "c5f4149dbcf1f3b150fedeca5544d58a3ed86c94",
+        "sha256": "c101e003bb9d18b4fd1fc360b4919e97fa4505e1e8b6f355c70fd6464920b9c6",
+        "bytes": 1640065
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UE_Wardrobe_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "970fa370bbc32dbe1739e32e93d2cdcb367613a2",
+        "sha256": "c2911bba4bb6045b6e7ff4ce9ad7199a19982e01b2a588230cc1d693827e50a2",
+        "bytes": 1612879
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UI_After_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "0cd027cbf19703dfe6ba5300e7ab609354899d7d",
+        "sha256": "7e161e835f7d8061640606a1ef4919b64842e0c101c86d01d54d33b29f6adea8",
+        "bytes": 1301520
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Archive/UI_Before_Maid.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "168bc25ae8202171fe6c3f5abb4a9a991c5b77a5",
+        "sha256": "1f144398c5924b5f21742e23be667cbc813be8d2db31485e68a48f65fc5d8ac1",
+        "bytes": 1391508
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "d8f3013f0089848999e68e74924ca096c168e8b3",
+        "sha256": "30b7db7f002d5c2e2f0d9e6a84785152f143da37f9f32ae128c0e0a5a76b25f8",
+        "bytes": 1013098
+      },
+      "after": {
+        "git_blob": "112ed94ec3270496b6d81471f6d6a1d7137d855b",
+        "sha256": "57112c0e7c5869b9cd75f4c43cb39d1c0bf4ccd4fee9d4dd9b921fc2ccd4244d",
+        "bytes": 974125
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/LunaMk2_AdventurerOutfit.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "25265abb3a27433b81afbd21c1be9ac1b78ca685",
+        "sha256": "359ac3ae61d499e882e26b5865c30e2ecd820ec30bad315da9a7a2b6c5b16a28",
+        "bytes": 7830205
+      },
+      "after": {
+        "git_blob": "acf483ae1a02c460fcf2384d86faa43d0838b2d8",
+        "sha256": "ef07ba140ee21b70bcfa12bf39a10f6f4c96056956e0045aa0be6a667ecf027a",
+        "bytes": 5409826
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/SKM_LunaMk2_AdventurerOutfit_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "f48e7a5ea7ccfb5223f353e2ed6f580a4d87fb57",
+        "sha256": "0e4550a347f1281092f61ed02cde3a44eab2b45cd9da93992de34efca34300b4",
+        "bytes": 1052348
+      },
+      "after": {
+        "git_blob": "b3055dd9dc437a0cd203e7dd05bb3f8e8b1bb743",
+        "sha256": "52fc7821b9d337f5dcdb15cf42dfa6e50d0594262a2615ee2bdfbe4e927130a0",
+        "bytes": 377980
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "56fe6b184cb66a6c6a1e896ab64829c938500c41",
+        "sha256": "6adae29678dfd1a33d6bef30e5204d815c8db51685afedc48e949b0b52d14dbf",
+        "bytes": 705312
+      },
+      "after": {
+        "git_blob": "9a9311989c3541711cbfc3e6268e5d5d0650905c",
+        "sha256": "4fa8b3c4df86e7f932bc76e770b6a390a1d058c960f0ccf1c0abffcb7f228aaa",
+        "bytes": 711056
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "51ec26209d91af9c83337c8eea50c9b1d408451c",
+        "sha256": "47f222c0678bfcb9d3f0c97efc07ef92f483d8aa78e58dff7fc0a11aba1a6ec2",
+        "bytes": 2649
+      },
+      "after": {
+        "git_blob": "dd74ea42ce9533756cf31863b8d771e7794cc9c8",
+        "sha256": "be4072fb3d2c0ea2fa8f88ebf1280a03d06dc1987eeb940e66329ea73c6317c9",
+        "bytes": 2606
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "22bbb4bb6abc16ca0cb06daa8a5b10993c22657b",
+        "sha256": "99056a2d40952ab4e3ec167bce832e7a870f7d689ba21f8f781c01a121eb005f",
+        "bytes": 1875
+      },
+      "after": {
+        "git_blob": "2fa8b939a19230ddd0c6aca307650950f8828ac9",
+        "sha256": "cdd6a57106c6b2ed7251a09d00b6645aaa045c5827290af758fec97613d10c42",
+        "bytes": 3347
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/AdventurerOutfit/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0d47584188299ead511aeebb79a28a737506a9da",
+        "sha256": "4f0398902ea91bddfb4b91f103afec0a0e49851da1539ab474cafc735e634f72",
+        "bytes": 13162
+      },
+      "after": {
+        "git_blob": "a81ef479741a4691876e9006afc818932fc1b194",
+        "sha256": "157451c3103b0de69588757ff20e821a038949e6b003378568f01f59060ae137",
+        "bytes": 15292
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "757463ba25d05d41d7f4ad5ddef49b64b1389d61",
+        "sha256": "e50a870b7f10c56f306eead0e55e42393692e5ed2011a155c21a840a402489d5",
+        "bytes": 957260
+      },
+      "after": {
+        "git_blob": "eaf35fe063b84d677d6b04175c918502e0278eb9",
+        "sha256": "cbe9cb0538bb58f487abd705d36ba7cc488459f8091f4da1deec943eed0e6c48",
+        "bytes": 911234
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/LunaMk2_BunnyPajamas.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "60cfb8d8ca13051909fa6028e90b91f35e024774",
+        "sha256": "7eb8c8362f88bdb6da80c0810761877f30db0fafe51de9bb1ec2ebd641615527",
+        "bytes": 7687910
+      },
+      "after": {
+        "git_blob": "bf2b621247387742b260f44337c56536d79525d3",
+        "sha256": "7b54ef8c5d481ed11a8232145b13b35dafdcde6e8685f2cc2ea0dc5868c53576",
+        "bytes": 5527152
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "30434ad778df56a62630e52240b45e403e248d10",
+        "sha256": "fba09892e5827fca5bb738fa99fc6a9ac2c415514c5b53431edcfafbbd6bdd57",
+        "bytes": 614188
+      },
+      "after": {
+        "git_blob": "21d6ee0fe4abc6015d459ea016aebf0186708442",
+        "sha256": "dbdbfb7f9b1af81ebb48fb6d94721ee20d81e35a9f1e58cc753fcc5b21dd6367",
+        "bytes": 329116
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/SKM_LunaMk2_BunnyPajamas_Clothing.fbx",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "b088d0ddbe94b85cbb04ac0d1c09ac31ff4c1bde",
+        "sha256": "41f79880a02e3a751b6a7aa74289f63f4c060dd9be881156ae0c9ac4c19ef8a0",
+        "bytes": 4105580
+      },
+      "after": {
+        "git_blob": "6035adf4002d117a4539f84cbd70c14e28b2702e",
+        "sha256": "6ed441c545bfb3367ac73b299e2a1febd99e313cec4ef433fcce1c059bb4883a",
+        "bytes": 5290444
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "26440dd72a25557e5778a0c875429661691a7a7b",
+        "sha256": "43960ca8d4760ede25341645d937f78bc34bf4ae39580e16c558db2d098b7be0",
+        "bytes": 651969
+      },
+      "after": {
+        "git_blob": "d94b3399557bd0589b489c2d48879e58e0d38a8d",
+        "sha256": "29f437647baa53f5582a3e34d9da8cc71f91bca10cc2ce604222ca4d88d1f468",
+        "bytes": 659032
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/materials.json",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "e4c62b5ce4d4cb60b525c565e2897e7ac8ac40bb",
+        "sha256": "6070ae1b788d6cba9b287382d8143d31c2fe422d3680dd8c3fc8d90053442fa3",
+        "bytes": 1504
+      },
+      "after": {
+        "git_blob": "65b134bda3c10a16904997b8d0139e265c78347a",
+        "sha256": "97321d5005e51deb571acdc6c60d7a8fe76ab6016d297f243a3d065d65db91b7",
+        "bytes": 1486
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "1035b6f13e351b6c220447031444709efcda6756",
+        "sha256": "bb5ec06322bf8b0e6f419194a4324c46ea459d859fcc49f64c9b178309a73a95",
+        "bytes": 1765
+      },
+      "after": {
+        "git_blob": "0198b7f975859e3a6a6fbdd279692f82e370eba7",
+        "sha256": "98560cc2e1177011d9b81088905e65606e8ab3bfdc0ac740847d8f91f732ccac",
+        "bytes": 3325
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/BunnyPajamas/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "e2685a7f3d38e27c05188804a561c7d008e4ffd7",
+        "sha256": "90d49951d0bee54cd15d200115ee3b1d80f90ed1fc18bd1d6731f9b106f20622",
+        "bytes": 4845
+      },
+      "after": {
+        "git_blob": "18f92901b550d6cc1c68dcbfdccc71b14f4aeaed",
+        "sha256": "6015d001a51e5eefec16c378d7cd039fa5960523d82156075ddb59040895d283",
+        "bytes": 8296
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "8e5bc353c7bdbec58c7fdb4b2ce94af8b18b0ca3",
+        "sha256": "299200e00f36af1156c2ed1c1d06eef217f1d831dea27f300749997b5a1012d6",
+        "bytes": 1111813
+      },
+      "after": {
+        "git_blob": "f51948d9bf9ff5b110197736beb52807d89c435d",
+        "sha256": "2ec3dfb3a3369015b8c206542a434e172135ada252868abf6884713f00ac974e",
+        "bytes": 1059752
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/LunaMk2_DeepSeaDiver.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "56d4106e8bdd57529c8cf816968c63dde3748fff",
+        "sha256": "858252882a769cbf08972c5c40ada845783b948ae3e1fa33197269c49a5c7628",
+        "bytes": 8466961
+      },
+      "after": {
+        "git_blob": "d6a81baa3027c89705d0d5f861109b4468fbcc3f",
+        "sha256": "f5ec000a724769025e0f4f2be77f4cb1e407fb709ce00448ad885500513cd0fc",
+        "bytes": 6043595
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/SKM_LunaMk2_DeepSeaDiver_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "88e2cbbc11e0c4e86cbadb6eb88bb42e35f48372",
+        "sha256": "a03510a68acaaec67f9da029b7f988fd3fdcc7436f99de371b2cac8518a73f79",
+        "bytes": 967324
+      },
+      "after": {
+        "git_blob": "3a0075d03a9d3ac92f6b0e083390baf885176804",
+        "sha256": "8a83d4d0956f40af650f64e467c5e8e30948b2c5389e5398d777c893f7a624dc",
+        "bytes": 270108
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "cb343fc4cda65582811a2c1eeee3ffd1121c6929",
+        "sha256": "ddd5ba69b87659bd209a922f0a2fd7a9fbec49df0dbf84354028838725b7fab2",
+        "bytes": 788490
+      },
+      "after": {
+        "git_blob": "9ebe12c043c4041e4d240e07bc8f5f04daeebb07",
+        "sha256": "b02e1b95a73027280af9aaf23c35a1d1ba1f404a571426e357fb661813be6509",
+        "bytes": 798299
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b6ca73371197e07a3680534956d7ca138a49f428",
+        "sha256": "cd1e265e6c5e0a15761ac07260e261cf0d58809660a9077f4abb6642ef97bf5f",
+        "bytes": 3840
+      },
+      "after": {
+        "git_blob": "31e2a7d95d45c8099b3a5ebdd5405fe6267c2024",
+        "sha256": "38ba5151b5c2212d20f98f3289eaaac3ad197656309afe7cd7f0e24ffe23e100",
+        "bytes": 3797
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "f26cf9c5729aec618bb23e57f6cb884e97f28cd8",
+        "sha256": "1484b908cfe5567a2630e1d87a4401fdeeff6f0ad40cc73836c9813bf0385415",
+        "bytes": 1847
+      },
+      "after": {
+        "git_blob": "5d12d58f99c38183781460cc8f79577fdb0e0695",
+        "sha256": "0cc3b27606dfca023abbef98b36cbe15c4f94278f741d58d64d179acb5687f98",
+        "bytes": 3308
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/DeepSeaDiver/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "6fafa7ae39b46d948d673bf100a03129328ed8c2",
+        "sha256": "6e8ee6bd858d73024c9691cca633d6d2ee350caae538011677121c661baa575c",
+        "bytes": 21425
+      },
+      "after": {
+        "git_blob": "b378263a300235279cb9e6a74bfd093629a7bffd",
+        "sha256": "ec9039b376aee3dcba8604b3d8d3fe45f45c70e03ffd7b8cbf320240a81e7ca2",
+        "bytes": 22121
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "2c9370bd56999a3c71bf83aa9801ada08a4287f8",
+        "sha256": "e9c4ec206f3fea7997f537492f80b3c45d9d255cdac7a4dfa9f5aec8f963f57e",
+        "bytes": 982902
+      },
+      "after": {
+        "git_blob": "3b9d1cfceb16589cf213387c7321fbdabce2241e",
+        "sha256": "6d77dfe24954993972cde5c6734d86b0654c542668b4d9d14d10ca9fd95dc90b",
+        "bytes": 932346
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/LunaMk2_Maid.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "8e579e58f68d290f4e7e18d9e01dafa650ddcf61",
+        "sha256": "f19c6a1dcd82abfff2b5c049587c0962e827ae4985c66ff19dd5ad22fb2a55b6",
+        "bytes": 6885384
+      },
+      "after": {
+        "git_blob": "f710d3bbdab930b1d17b79f255dc23e548799e2a",
+        "sha256": "453f8e43d36988f711778112d5ad4b044b65274a6f878fccd3d81155b6fd4ce5",
+        "bytes": 4394194
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/SKM_LunaMk2_Maid_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "f9a425f315dc6d7a6e69656840cb115a894b714a",
+        "sha256": "6e68b912b135b78a8e216d8a17155f91dd7f6e94f3e8922b2cbb7c3664799037",
+        "bytes": 1111036
+      },
+      "after": {
+        "git_blob": "36d02b41911dc00bf2105c32fd5d88edd2f94bd5",
+        "sha256": "142621e938bc43dff74397fb568745cec31c332dd18ed9bce5d321e092285159",
+        "bytes": 373052
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/SKM_LunaMk2_Maid_Clothing.fbx",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "b48ac7ff3f39e03f371770bb8cac5ef567d6b7a0",
+        "sha256": "d2f74316eeef0eb0c053059e32e54c6f77600c3ae3188af710fbaaf702c76684",
+        "bytes": 3565804
+      },
+      "after": {
+        "git_blob": "be10f8e15b3acc4005ddd02604712cdbf56a0c12",
+        "sha256": "e6d2c7718ae0c7786bf009e2e106b85fb9b9d94447f14b1498a9abb5bef78917",
+        "bytes": 4372668
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "a227cc1b8c457ec872ca582329d2d3f83711e2bf",
+        "sha256": "fce8c236fea15b38e6a7dea5dfe2db1d7ae6e8b7abdfdf4ebf63866e128120fa",
+        "bytes": 691371
+      },
+      "after": {
+        "git_blob": "99393686ba4c1773edfa5702f5deac1fb1c0a644",
+        "sha256": "0519d6d757bc1852d39664222942276bfc288a1dbeea6704be380d60b516a2e6",
+        "bytes": 690192
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "5a3aad5175fa2c20d0d56fcd4e752abe3b424261",
+        "sha256": "b63f352b01fca7e9d1d7997baa34d969bd709c59fc2ca34ef54808c12d02e9f9",
+        "bytes": 2909
+      },
+      "after": {
+        "git_blob": "7ace33f89f8e67e733c0b7ec88834aa173048e67",
+        "sha256": "3182da3b71e1dbd9eef719f8a3927cee19b44b1c8de4bce23f8f411f960846c1",
+        "bytes": 2585
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "56e5abeb303e78634d0f924ad8d6c29b497ba0c9",
+        "sha256": "18d51b76a6cbaf2e57e43918b906053ca723e0dd5bf210905958d2fdf66b5cfb",
+        "bytes": 1776
+      },
+      "after": {
+        "git_blob": "ef54519ac5431ff5e440c56fde49ee5cdaf347e4",
+        "sha256": "071eba36c2b3ad8b86c6722029fd6a886366d2cadbe72c03196cfe5397e9acb4",
+        "bytes": 3273
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Maid/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b81880f61beb82ba111bd52b134e238de0fbc645",
+        "sha256": "08393037b3a4c0f3cbed24205aa3dd3f067d6465f9ac0008afff944be757d72f",
+        "bytes": 4512
+      },
+      "after": {
+        "git_blob": "5beac30b833bbc036cf55738cb5edf5b4a199550",
+        "sha256": "5269093c8445b4dad004e103ba830cc86fb7cec720fbb15c5bed8448fab191c9",
+        "bytes": 7645
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "a84c9d9e2aafe732f45fd75c0c720df2b9c4b6a6",
+        "sha256": "4c76ba2045e47886479f172fcf41f865117ed0142ff9569b371a8fe5c08d81e3",
+        "bytes": 1011685
+      },
+      "after": {
+        "git_blob": "20e843e1b8a5e725cc37d7aaddd5f5de67c0c925",
+        "sha256": "bdc976928e7018a7b72437b82ba9f94d20a73ec859511dc1e53ba03cb7019f1c",
+        "bytes": 974225
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/LunaMk2_MechanicOutfit.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0c1adae0c0a949b081a6573701d982401e5dc5ee",
+        "sha256": "52b55cadc62f020d93cc367b91da261ff9cdd6808fd24959ad9b6992d045e118",
+        "bytes": 8360290
+      },
+      "after": {
+        "git_blob": "4f82dc2fad2fe4355c45331c5404d0118f79720c",
+        "sha256": "cb96197a992f80da1d8d46ece4303bd3093dbe186b1f0d9843038de1e3061472",
+        "bytes": 4386950
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/SKM_LunaMk2_MechanicOutfit_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7efadb5b9a7c0a7b2b3855d7e2ab183d9ce467ed",
+        "sha256": "a00334b71dae64f9ea0bb61aadf181379f93a51212df23d447981b407afc40a7",
+        "bytes": 1032492
+      },
+      "after": {
+        "git_blob": "1b86e9d0e7317d2ce1f792de032c62c538a29511",
+        "sha256": "4eba1adf52fe768cb0e37984c4d9aeb8986cfe309364269ca17aa2ce9eff187c",
+        "bytes": 352796
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "a52bc24536ddab7ca7fc326ffe462f8b3883e145",
+        "sha256": "700a6ce3ec8ea49ea39a1f35aab95970b08f416f16ac8920fe7362d0ca260dea",
+        "bytes": 708281
+      },
+      "after": {
+        "git_blob": "dfa9f96de07916d3ad3fe99468b025ed97c1e4e1",
+        "sha256": "77d724dbf99c2050cd723686af3ac2fc06b3e504170e0a44c3c89ba91520862a",
+        "bytes": 715711
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "1a828887b74361c5887a4f7e7497bd3a42c5fb83",
+        "sha256": "2255cb63d98161a524150e618bd724716fe7b81f550b34c4e6f4860fd63c04b0",
+        "bytes": 3091
+      },
+      "after": {
+        "git_blob": "2e13d1efe0b42646dcff3fa2a8633046a1ecc80a",
+        "sha256": "7d5239576d92a70056403acaedb15ff839448fb61083ec578c72c887db2c6e00",
+        "bytes": 3048
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7476f1613c64d9738e9d5b402d01863a2579e8d5",
+        "sha256": "c26052f76ff091e1239a608a3575343e80598557b76c7497e8405a6c84c1e64c",
+        "bytes": 1848
+      },
+      "after": {
+        "git_blob": "f5e463f90c59537fde8d3e50bb24608cb777efd3",
+        "sha256": "d3aba5387efe4a13f9a9564bcf37b17e4e9bcb4c226b5d01eb324b9485f11e65",
+        "bytes": 3332
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/MechanicOutfit/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "18ac381ea2478c5b0aff94a2bb8f23f763705d0e",
+        "sha256": "0c0a358a3b13dc0eb0ffedb185173b62efcb721037980243962af1301e1f73a3",
+        "bytes": 11133
+      },
+      "after": {
+        "git_blob": "6ef56623f908d543c8aaebe57250bf0dc753c462",
+        "sha256": "8f8ff94d6c94899eb096d7f87d5fd55af1690a9788430c652f694a1fbbee6efd",
+        "bytes": 12908
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/README.md",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "ed03ec2e147869078dfd6bbe292747d5d8ea87fd",
+        "sha256": "48af76ea56db0725ad86c5ab324a709c744576aa105176cd779546584fd42d02",
+        "bytes": 5787
+      },
+      "after": {
+        "git_blob": "3443f2a3950fea700a87de0fe96961cf480599f0",
+        "sha256": "57a924f88dab7889430e8c168a7ca4657bdf8828f77f4ab266b57f1f0a72d691",
+        "bytes": 6277
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "5ebfea6060855ec604a08c37576fdf4a2497b39c",
+        "sha256": "f2b24d402350042ddbbb56f7441e0f891fa19fde28f2cb63f119748baede9d36",
+        "bytes": 1002104
+      },
+      "after": {
+        "git_blob": "c249935ab039a2bd8908365c8baf644e77ba7dd2",
+        "sha256": "991d4282c56bc88135a7abc7e29a7c15d58ab788faec48641565867296ff6c1e",
+        "bytes": 962807
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/LunaMk2_Raincoat.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "430ec49dd8d733e63099e33879387e60f7e67a2f",
+        "sha256": "cbf748d0c1d9ab4d2241bc8c01b64585a73b8fb5b93070009eb57f0e11fc8fed",
+        "bytes": 8375569
+      },
+      "after": {
+        "git_blob": "cd9d367a4ef8ed3230d8b2174448b350ef23de98",
+        "sha256": "de87e3eb92972dc509605773063d9578a93dac4cef7555e62d6cf2d6ee8ef61d",
+        "bytes": 5984210
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/SKM_LunaMk2_Raincoat_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "66ae69848efa8537d7466602e18b9363e26c1175",
+        "sha256": "7b9fc4349880692c63021e1fa8881f0b786a7ff6aaa69b6a868add996b4b094c",
+        "bytes": 1039772
+      },
+      "after": {
+        "git_blob": "28b91d23de4fd933aff993e54f1b742adffe9c0b",
+        "sha256": "09cfdb5116e1aa85cf2105afac9bd03bfd2fbbd7d272943c990807533330d092",
+        "bytes": 361516
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "9eed2de0d71618ea91bc30111dfeee310dfa664c",
+        "sha256": "166cbd8736d0a74656212ed7f8e35880bd43dd682a4768d8be55dbb567eecce7",
+        "bytes": 700931
+      },
+      "after": {
+        "git_blob": "79ece8660f0bd803c8839b5a2b63354d50d7707c",
+        "sha256": "56bb53b0af55f6869378f6c5ed849dd483b7615941a58fad68ac666c4b920c7e",
+        "bytes": 709189
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "400e500750d5f68cf9e030f4feb5ef807450b456",
+        "sha256": "dd51f6594039cdc68fec09b72fc38b17f5bab316afe9daf3f5ab2185700ef116",
+        "bytes": 3236
+      },
+      "after": {
+        "git_blob": "67eb237628c8073fd59ed2291ff919b585b34302",
+        "sha256": "9908a9610fa80d2962ac9056d3f2f7321c22fc49b92cdbb19eba10f3d597faa1",
+        "bytes": 3193
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "3787e60b1b9a76ee6ed13548baea36b7e6ad5166",
+        "sha256": "66c2bf6f98134f3fcc471dd2e7af5114f3e38cd66644248893b1b154e04a7ca8",
+        "bytes": 1821
+      },
+      "after": {
+        "git_blob": "759b6994b7537e85174a5dd51352b9d34dd3b11d",
+        "sha256": "790356bd7bd117e7a0c8371e09eb58c152bc469e4d20373f1365124aa5bfa9bf",
+        "bytes": 3294
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Raincoat/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "beb3ab5b7f6dbcc1dca244909e0b25674e18c4cf",
+        "sha256": "c8eaef580692795e2d56a7f8827b17c626edae76addf394ea76df682045ae5e9",
+        "bytes": 5407
+      },
+      "after": {
+        "git_blob": "0ed0c46f53e16b048669411b5fc58b9036aea77f",
+        "sha256": "125b0500a98385a0465b0e6bc79145d182360cc624e64cd1a7f19c7df974e7b1",
+        "bytes": 7505
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "198db13fef811d1d63cfcd2d582376b2ec7fbfda",
+        "sha256": "7d2279360cb9c208c5f7c64ce03ab30fa2d1bee5f0d8540a46c1b4053095dd96",
+        "bytes": 993751
+      },
+      "after": {
+        "git_blob": "8fd54e4c08975ae41ce51874c2f7d5cbf529db28",
+        "sha256": "5cf0649f697ae7dacd307aefbfb4c352bcfb346732f9b1a4efc73327a01d008d",
+        "bytes": 957970
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/LunaMk2_SchoolUniform.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b809a3b8d21f9605c6764eb74436568f3f4d67f3",
+        "sha256": "d3c46d7a79f936eb775d8e1b7e7bd3901d791c6d29b0202fe7c5f41c47adbcd7",
+        "bytes": 9780668
+      },
+      "after": {
+        "git_blob": "c48d11bed0a4202d1ba5696366b01ed407a83694",
+        "sha256": "1aa9f0f930bc92f2996f6f3c11dda19ac8885682ff51698aeb93ac05653dec24",
+        "bytes": 7365299
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "f68e10dbf871199cdfd165527bfef71aa06dfff4",
+        "sha256": "efd60abc3c41655213ac4961414ae31ea8979ce15ad9784fac602b6281418226",
+        "bytes": 1021100
+      },
+      "after": {
+        "git_blob": "5ea354cfe240e8ed0f04a4952c728a56645a08cc",
+        "sha256": "7ece4a0b2e013c56ab44ebfb01b7ec9650a46126f8acf9a5931fc1f71e1342af",
+        "bytes": 337500
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "2d5dcfdfe0efab2d1e28f4e5eebb4f0f22c6439b",
+        "sha256": "44b7a7dbb2735be2884e6cff7cc1fddf9410ac770021888bfbe3eca90e86df5b",
+        "bytes": 691531
+      },
+      "after": {
+        "git_blob": "2f6482b12427bd42a535b614492f4a90e1d74fa9",
+        "sha256": "8d091dcfdc76ddcf97a04a584e4f46fb5f851446606db217bef35309f63bb1de",
+        "bytes": 697870
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "1fed72ecf884c6dd7cd49777cb8413426d998aba",
+        "sha256": "46487bc0c7a85e3da4863cd85d1fccf93af762d161aac899a2078081828bcce9",
+        "bytes": 2684
+      },
+      "after": {
+        "git_blob": "814b3c0c83fb785e537cf0e1a131153f8b4c9e32",
+        "sha256": "abc8fdc605a76643aaf2a1c5118771480e2c1b408058b350337bd568b484ed95",
+        "bytes": 2641
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b8b352c75c280ca0b772ed92e1494f414bad1f65",
+        "sha256": "54184fbeeea4644df3f570422776c44ecc45c15490ac308cbf7f58af7d3ef691",
+        "bytes": 1832
+      },
+      "after": {
+        "git_blob": "60fa481c334d16bf09d6df45496d1b96bcfb60f5",
+        "sha256": "011cd42f67f8faa2acda61944e9975435fe8ae6e5c656b755d2a7f0a843e5bfd",
+        "bytes": 3316
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SchoolUniform/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "19c6870144f87211b21a7c1c0410ca07a9ed92e6",
+        "sha256": "bf6bdda223ce6b42df4c36c8c060d07cbf88d3d652e0661b61cb95b09007cad1",
+        "bytes": 4517
+      },
+      "after": {
+        "git_blob": "a08b4f87c40186ab7fdaec5b92c93e6a6ae7c762",
+        "sha256": "36f63f893458ce00b18a84d4f5fa4c7728166ab742ceb96e708f49db880146b2",
+        "bytes": 6292
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "c71a5930fc7991b653dcb65ea4b7265ac8bbb3de",
+        "sha256": "65af55a4db6bbe8e70b8ee58fe4d22d28e586929630ae681175072a2214066f6",
+        "bytes": 991586
+      },
+      "after": {
+        "git_blob": "4b04f43236775b1b6b8cc099f98d9511e988cc01",
+        "sha256": "b2a6b2e4c5b49e351a81e7e2149e52d4c1e1e0bb05c1d37ee15ea05859dbea6e",
+        "bytes": 955126
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/LunaMk2_SciFiSuit.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b0af61a6e9a01a2ab33f17ef2280b293c216934b",
+        "sha256": "1fffaa07e2208e1aa81b51434bab9165e54bb9160f6fb66b91411e87ce375c42",
+        "bytes": 7533584
+      },
+      "after": {
+        "git_blob": "4558da2c5eb197ae63bffd75a94dcc4cfcff3edb",
+        "sha256": "e9c068648fb8b2fd6d6195b96ee72e6cb0b8c3bd951ab5fe1374d58cace11722",
+        "bytes": 5154142
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/SKM_LunaMk2_SciFiSuit_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "1243c263e9e0f311679ec77f99314f6c43708545",
+        "sha256": "4a6f311afab7f5694a299da425135df73582119490053f671dbe0f5cf11a5637",
+        "bytes": 787516
+      },
+      "after": {
+        "git_blob": "ceb219fcacc4ccdb7b18031e39df8b6059f448e3",
+        "sha256": "80456ad8b4c556f25102cfaf579560bb3ab2c09ec8fe2388254164df807b65b6",
+        "bytes": 270092
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/SKM_LunaMk2_SciFiSuit_Clothing.fbx",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "f18cc208b9d92150a77ad6ccf9bcfc673f11053a",
+        "sha256": "61580f224707de8f54e64f9fbe7f289cc4cfc9a0b61890e0e6d25dafb66404a0",
+        "bytes": 3360908
+      },
+      "after": {
+        "git_blob": "61de85087f84edd0d000b2366b2593a05e5cca9b",
+        "sha256": "bb2b1b0f7871fbcfa6ebfd4a8bd9f3d85aaa8e87833b813139528dc2edafa043",
+        "bytes": 3814284
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "40ca5c26ff19a5879edf359fa50966dd23a405c8",
+        "sha256": "9ab5f7b0a8a62be354c188a144bdc269efe41015f50331d0d9fdcd54f98944b3",
+        "bytes": 684302
+      },
+      "after": {
+        "git_blob": "8f5337aa938cb68ec78ac4475fd901e8a8b00762",
+        "sha256": "89cdb3e53a46601243521e45c6ede39d53be1948ce5f69eec43d66e169c03a0c",
+        "bytes": 695197
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/materials.json",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "37f864a2080540f58f582d7dc7127f9dc31b7cd0",
+        "sha256": "52f493a941619188c61892045dbf0958284dadf5b52922c77755ab8c5afb4a7a",
+        "bytes": 2061
+      },
+      "after": {
+        "git_blob": "d9c88cac753d9590476bac16969fe7cf4ac84569",
+        "sha256": "73adc626c0cf8c4748f33e412c3f8cd5fec0b963ed2f71297069c0a2344ecd16",
+        "bytes": 2043
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "61548c1da72696b861604e75e6aae0eed33a1ccb",
+        "sha256": "0e5dfde730a12a8cd076886a207ebc3967559402e7acd16dd38b213bd9b662b7",
+        "bytes": 1834
+      },
+      "after": {
+        "git_blob": "5f610fc822767c87272835f55c1aac0dcacac190",
+        "sha256": "5dd535dd38e4fbaa90cc59020ae0a95bccbb97566437fd90d8478ee5d960aa0f",
+        "bytes": 3295
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SciFiSuit/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "8cfc81a90cc7e917d2ce945e8c4540db0492d5e4",
+        "sha256": "df17abbc90b132e03f6c32ff12ccdbf8061cf70075fbd0f816c3fd6299d60261",
+        "bytes": 13875
+      },
+      "after": {
+        "git_blob": "28819380c534bc041355a28caae0b76cd208e4e0",
+        "sha256": "3088586861468a1ecb0a60a0e3c407cec2288c1c3f779853d25919a2526d62cb",
+        "bytes": 17283
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "4f5fecfe5a249fad5fcdde05bf1a5647395c7dea",
+        "sha256": "05bf0f35a8653d4ed69b5f643a2ddeb71837f5a84235c9d12eb6126b5ed27ae3",
+        "bytes": 1065402
+      },
+      "after": {
+        "git_blob": "f24ffc94ea01e334b7c7518b137d11e469db91aa",
+        "sha256": "5ed7e0c6a47a9af11b25620fa09f3ced9b999ae22f81f089cafee9ed341c55c1",
+        "bytes": 1016491
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/LunaMk2_SeaplanePilot.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "6eb0e5cc5635962d7033ff9e69ca1ccbb23ecd75",
+        "sha256": "eaf0b37b0bd07b9a2b6ea3ca87b415924636c6f303b37cb12294a1f70f9cc90e",
+        "bytes": 7377389
+      },
+      "after": {
+        "git_blob": "551b68f68dee61d41a55be5e6494bb1ebaf63d82",
+        "sha256": "0ad8a64e080c106d0c4aad8eeb62147f09c13dc12df0b635748281324d5b73af",
+        "bytes": 4979739
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "681953ce168f3eba6d99819b09c694ce708c7e21",
+        "sha256": "84e87d1091ac3ed73ae67de55f602c1952426c346915fc4edde0be43d45c822d",
+        "bytes": 987004
+      },
+      "after": {
+        "git_blob": "7e97eb9128f321fb50310dc2831044ccc7031dc8",
+        "sha256": "4539f2b1e7d29b18df05f28259264e812e518ea615548f605706f6d509f7d284",
+        "bytes": 296076
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/SKM_LunaMk2_SeaplanePilot_Clothing.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "fd9a889faa3493f41085c448d68e17c2edab5558",
+        "sha256": "646acbea283570d3324c7609009d1f9d5b6b31f279fa10a1cf94eefe84419b90",
+        "bytes": 2977532
+      },
+      "after": {
+        "git_blob": "fcf66eca105ddb553088fd752dc775f39352f38e",
+        "sha256": "73d76a8c34725fdb4ae7a52b9cd38323f9dce0e03fbacc3cbddf4da16e7b71cc",
+        "bytes": 3563084
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "c8c2724fc8f1b52cf4d2eaabfe9e37a6f41b771c",
+        "sha256": "2e3d4b42fc5041c20ccc4f607dc866a54077498ad5cfcb623026a22636255058",
+        "bytes": 805361
+      },
+      "after": {
+        "git_blob": "75cae8372f6f1d040807ff3ab4667dffae83014f",
+        "sha256": "f83481410da15dd6aa09ddac47e9527b649fed1a11cb2e3dc01b67e4ea46e582",
+        "bytes": 811847
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7f866f88b45870b33e925b9268223980e780e495",
+        "sha256": "04476687444bb5d236e7d7b2d72856a19be126bc138fdede2a57853f7afade64",
+        "bytes": 4358
+      },
+      "after": {
+        "git_blob": "e817d5c33a74d582ac81476e4eabcb35ebeec249",
+        "sha256": "be53baa0fe18266627b1501d193f2399e5e41aba78af9785675251d339f76f11",
+        "bytes": 4315
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0668657400be147d12495ddacf3d96eba7fbfc79",
+        "sha256": "c14626b482fa81c9bbe5fce53453f74f21bc743f3b5c4eb55993cb8181a86cbe",
+        "bytes": 1867
+      },
+      "after": {
+        "git_blob": "20b00ba2803ab5c056a4a0454693a88692790c02",
+        "sha256": "ad80835f5b72d37f55221999126e2b7286fb09b8cef425f86dcdb6cfcddf452c",
+        "bytes": 3332
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/SeaplanePilot/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7d324c89dfeb10591f10ac2fefe2c600fb4bf3d3",
+        "sha256": "d9ab32198584d156124bf4919c77fe433d5b450164937be56eeff24b0a490b12",
+        "bytes": 5094
+      },
+      "after": {
+        "git_blob": "936e2cc3dd3e1af4691754f9411198ca7792a5dd",
+        "sha256": "58a5a967e3a37cdddb370d2e9bd7de1024b7d9c44394e175f2f7a2b9bb7eae6e",
+        "bytes": 8632
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "89377c672b18726e160ed17ce99de1a4e7fd7425",
+        "sha256": "b3dde60ba9263bf9c0c1b3229d0a719fffd731759174d68f686e261d13d06db6",
+        "bytes": 993779
+      },
+      "after": {
+        "git_blob": "61ab9af948653afe88f5899cddde7af09d29fdc1",
+        "sha256": "4c3306a09e831ab8df9198174892f16e1ad6d3d03ae01fee5e6c1eca34f9df4d",
+        "bytes": 952010
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/LunaMk2_Sportswear.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "39281c4deaa6b03b320ea7547328c7e0675fd3df",
+        "sha256": "6bc0b95f4641ad6dbc5ebe6601cde199b8de8f850fc77114b0c3080950cd7db2",
+        "bytes": 7081642
+      },
+      "after": {
+        "git_blob": "97f87e2104c68819d2ba6fda0515781dae2da3c3",
+        "sha256": "e5ee2aa4b9266903c43b01c4f0a6dc419bda6cbb150ab7d5ed3672f70c322fc3",
+        "bytes": 4694329
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/SKM_LunaMk2_Sportswear_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "2e91844658a0f70c04c1545536074a61cd745c33",
+        "sha256": "60740dda08fef6eb69d30901bbf6fd8e3ac23cdb9f4ca6268f8695f3a2526cfd",
+        "bytes": 1015036
+      },
+      "after": {
+        "git_blob": "b8f6570792549ec405213877cb7d1bcfb6ef6dc7",
+        "sha256": "567ac681d3c2ac116c4f0e614aa6ed8f4bd73a049ebf4698c76772549bf376f6",
+        "bytes": 329116
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "7aceea82287408441c86d510e3551de386eefb72",
+        "sha256": "ecf2b5a8252167e63098bb571d5a94813efdec547d0052876ed01dcd35994af4",
+        "bytes": 702351
+      },
+      "after": {
+        "git_blob": "f343361f49e3750cf684176409a7103cfe24638f",
+        "sha256": "886b1846bf821797f2acef0f89ac581e8a0a6451da218631d9245cd75909d454",
+        "bytes": 709353
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0021b780b00298315d5775e809821ed4a7aa777c",
+        "sha256": "49e03e537fb6f74faaac4d0c98e16b6ecb4f05e4e62d092c9468ebfb9617faf3",
+        "bytes": 1864
+      },
+      "after": {
+        "git_blob": "4f2f6f01a5a611cd58d8d4164395de0f649c1f3a",
+        "sha256": "837436a3fcd72df3b825ca5ef60c91749abdfa9c3ae85a904d66e97847d12478",
+        "bytes": 1821
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "b0f3990fb4b3120a909648ac5cecdbaf0abb017d",
+        "sha256": "89ab6f134f593b0131df8d63da3b8733eb7cb58477cf2ecc656517599cfd8329",
+        "bytes": 1838
+      },
+      "after": {
+        "git_blob": "04452d57b361ed822862e2e0fdf52ef0527b0f62",
+        "sha256": "d350bc1853540c23e52adec3d0678c95dd0693f7f89e4198876cc43f7128b2a5",
+        "bytes": 3310
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/Sportswear/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "8675ae467f50935acebbf1da2bf4ebf45fe62c74",
+        "sha256": "69de08499bd38218f171f11b672fce5a1bca33ebc5f10fb2fa051e713c600f9c",
+        "bytes": 6182
+      },
+      "after": {
+        "git_blob": "eedddca71de52d96bab4bb63a3ea9f635de768f8",
+        "sha256": "eebb2b0ddd9c11d272a5aab000f8d8318b9568e0be630d18ae1f6675e804e64a",
+        "bytes": 7947
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Front.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "ec3ac93cc5fc66b06d5fd5d8f6fe9b9b6830cfd9",
+        "sha256": "a41fa21ce58903caf458cf0ee945542d9fe2e32bc391f624f89f0848d2da48c7",
+        "bytes": 1066563
+      },
+      "after": {
+        "git_blob": "c7d8f1eff24d08b3f1cec5fb053e9a9460e11ae7",
+        "sha256": "2733700ff171a5cd0392282b229c7db05f388fd13b498899799681eecbd612c1",
+        "bytes": 1012234
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/LunaMk2_StarWitch.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "c049368e218a7cef65f1b787a975d87d3a9f032b",
+        "sha256": "5901576ea2c53484aab3b42b229682095d88530a9761468dfad4f7fefab5be2b",
+        "bytes": 7048978
+      },
+      "after": {
+        "git_blob": "b21b89bd3a5ac3d8248a8470781657dc6fe2ead7",
+        "sha256": "0f4a2d24ae4a36f872759ba831049e409f07f1e6a5acc7a56d5e719a8d0514c1",
+        "bytes": 4616438
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/SKM_LunaMk2_StarWitch_Base.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "58e70a70db7398ed14c6a139ab99b4f3a0a58517",
+        "sha256": "2d75998ce207d68389d101e012a96180de13c590a8979a1ff0225b52ff4d4c65",
+        "bytes": 1021084
+      },
+      "after": {
+        "git_blob": "59d94a5388a065dbd5d5193a0b1f1fea8b83ddc3",
+        "sha256": "0674c90a86b3381018af6a707ace6045a67e1aba7b07b6050322aec0c584cb42",
+        "bytes": 337484
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/SKM_LunaMk2_StarWitch_Clothing.fbx",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "5d084fc8061198b8c541f878591e7450184ce771",
+        "sha256": "f011941c999f29c642b3294efd25b1e71e21eaed8142ac580cf7b70cc8d6f22b",
+        "bytes": 3713404
+      },
+      "after": {
+        "git_blob": "ec5d0ac1c87e892dda2e6de92c05d4ad22e57449",
+        "sha256": "4a3707bcef540b52cb0b6e0a3ec54f32f05fc64a951720ffdaa765615f33e91a",
+        "bytes": 4576940
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/Unreal.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "ac8ffcdeb6cbfd20a496062a4ad26a1015c2dc63",
+        "sha256": "ed1ec924fc13926957ca5efcf0813e176db85abdf5f0b827309e9ed21e685b71",
+        "bytes": 771075
+      },
+      "after": {
+        "git_blob": "11d1c00c7cae207f7c3bc04e1acb6c318cababe8",
+        "sha256": "89231774af9c6cae5db78e421a19f6650f12467c7445ebd0a2528e21d1b462b7",
+        "bytes": 771713
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/materials.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "62a36920e5def181c3e60b98bcd065fec14c649c",
+        "sha256": "ef127badf789b89a292912c8b30af46a473f6577bd5f41c37404ed62c5830721",
+        "bytes": 3629
+      },
+      "after": {
+        "git_blob": "a97e69baffc8e3e5e3d727a84ef3ae58b433ff1e",
+        "sha256": "a7c28ae9a5099313ac33a21b5919d0580d8d2adb9dc9e53735880a63867fe1e9",
+        "bytes": 3586
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/pose_validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "ffd4023dce1b7db72bc3518e1a1d151a66448e2e",
+        "sha256": "8fa21382ab1762124a7117d5aa499e7da0868092daa1777a7e0cdb8230f89c17",
+        "bytes": 1829
+      },
+      "after": {
+        "git_blob": "b542a757ed1145d2ff2da48a40e86614a420612b",
+        "sha256": "fbc24864d907371ba8022c6eda7837394577c1c34bb62812bcf9997a56985181",
+        "bytes": 3301
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/DressingRoom/StarWitch/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "d2f3dfe7b6725a340f6a196d437edfb9d1cd58c9",
+        "sha256": "3f9e5b62fe2f4b94c06d5a1dde0a061c64c8614a70bed4560b79328565454ac8",
+        "bytes": 15982
+      },
+      "after": {
+        "git_blob": "fbb416b583e5c8f4b5d63a712df8518992ae8138",
+        "sha256": "585c089db995a30e06287615d5ccfe0d16e103607dc5402cc93b9d430108e148",
+        "bytes": 19321
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/Blink.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "2642ce4ff0a3a5aa8d1fb17db39ef93db9c1bc36",
+        "sha256": "b1d08e21fb5472371f622c6a246e6d642f010778fc1303c6df83ef113888c4d6",
+        "bytes": 2157626
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/LunaMk2_Portrait.blend",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0d1ef374c0a684720bf14a620972468d2231aa61",
+        "sha256": "6f12ae716ab0851d775ca6d7eb424d3df36189fe3c5ed917d799324332a0c3af",
+        "bytes": 4305531
+      },
+      "after": {
+        "git_blob": "4cdda8d5783b7c4c018fb1392f71f1509cf598cb",
+        "sha256": "5c26933c42f789ab491a87b8479d8d3033f016b65d0da0d9872d442059c2f898",
+        "bytes": 11661602
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/Portrait.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "8c792f58a862e133996024c8a6ceff0b7dcf1175",
+        "sha256": "1c5b8f26685f74a1af6f6a429620ef773722881e6f6e2180954807fd70f026a9",
+        "bytes": 1399205
+      },
+      "after": {
+        "git_blob": "9e442d7274a4048443a705db68c7b4bf496aa8bb",
+        "sha256": "39dd96dacc9bc3130f58828e7368963cce4f01f3209b0aa8fab4adc709f58649",
+        "bytes": 1571325
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/README.md",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "08ab72447fad7e079fe7beeccd5c5961a7b5bff0",
+        "sha256": "4d1ac3f229253754f5f9c368e2d2c28b8922c7ab9af0435a0ba8115d63b79e26",
+        "bytes": 2683
+      },
+      "after": {
+        "git_blob": "53efc1c58daec2beb46076e7875c3d26d6b77b64",
+        "sha256": "d7e527929eb7691f13341dfe22aebf543b1993c2d8285af30f0944dc97e24bc6",
+        "bytes": 3525
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/SKM_LunaFace.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "20eb4bc96ebc9d2f40a127413f594c38681b347d",
+        "sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
+        "bytes": 1325036
+      },
+      "after": {
+        "git_blob": "364b230088004f5b1a7a0c934b4d654409e08b3e",
+        "sha256": "33136faadedf29c49d7e29e20e772be61fe1585658bbee69ae230d09683df6a2",
+        "bytes": 798652
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/SKM_LunaMk2.fbx",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "9f86b343c0d5d828ad262c2ccbaf46cb33a2e5e5",
+        "sha256": "a9079ae85df79c0c6acf6c2f879d6b917a16a92ab47e334bc2da92fad72efa4d",
+        "bytes": 1329276
+      },
+      "after": {
+        "git_blob": "d2ce706fc586b9cc03b245834aebf88e2c2a1687",
+        "sha256": "22db51d6e0981ee50e29b932f22722cdd9adebf43ae0a2ffbdb69f7863497a44",
+        "bytes": 687516
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/T_Luna_Head_BaseColor.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "e7818c3afb6e724941609994ff3ab8b09ec02e0e",
+        "sha256": "55e9c35c77040e215b145e13b047fe831e45629d552e96be3e5ff6f987cbbcb1",
+        "bytes": 6166403
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/T_Luna_Head_Normal.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "a7ac34218aa3fe69abc3c0fa3f4ee7d95d00eefd",
+        "sha256": "b45d7af89cf6b552e41b4945a4339c93fe7d87888cfc7a6752e04602b84544aa",
+        "bytes": 1380424
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/T_Luna_Head_ORM.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "6206785336052992ea9c548d0aa6c9fd4f0d994a",
+        "sha256": "e69de4528af7d761b9a7c0f6fd4c70b681269dbb7bf7e36d0dcc431c70ee7637",
+        "bytes": 444361
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/T_Luna_Iris.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "6f040359b54beab61cc85356ca51756b8fadf5ab",
+        "sha256": "36d431c287a565abf88bff7e77dd186c7308981d0a5eef5ab035cfe5e7f5b3eb",
+        "bytes": 1420655
+      },
+      "after": {
+        "git_blob": "e08e137430d8b12ab75707b10524c85fa6480905",
+        "sha256": "93685ea4a5f06dc953a9f1928632db83f6ecf8d7b53d845f4eb03a71e1026911",
+        "bytes": 1547702
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Blink.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "bac1c92cf47d7dfed1f161e2852d5bdd49b2fae7",
+        "sha256": "2021bfb97466674518eaaccaee83d680a7f74d288cd8f352c1ae4536133da0bd",
+        "bytes": 1529691
+      },
+      "after": {
+        "git_blob": "622da31fb8cd7c5f8fa6aa9b08267591d0c170f0",
+        "sha256": "b4a5dc8b78ef3ce7693eed8c22c1f98bfda9a922260465dcf05e232fc258d38e",
+        "bytes": 1611238
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_HalfBlink.png",
+      "status": "A",
+      "before": null,
+      "after": {
+        "git_blob": "db29232ad6b89941c76cdbacf2a0615d5b6a7b5b",
+        "sha256": "773b2fb4386843cb33b692d7731a8cb9903df223758adf1c93c0a8371f9615e6",
+        "bytes": 1617954
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/UE_Portrait.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "a1deba8171278e998faae289061f452a6be29ee3",
+        "sha256": "26767272297fd428bdeacd493b1b486e5a60db1d1050677edba87ba891acbd8e",
+        "bytes": 1550756
+      },
+      "after": {
+        "git_blob": "c87bd055efca76eb99c9d0173f48500389e06284",
+        "sha256": "eb1dff9f7c830876ba95be1c5410d29694d6a2c15aac757b4cc9c0be6cd8d296",
+        "bytes": 1624888
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/Characters/LunaMk2/Portrait/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "e7419b099d4f0b1e4356ff25a8f4eb828826c925",
+        "sha256": "120185d1f56ab05e922aa498bfc1c16e608dcd55f7269ada2ba945c9cdc57a2d",
+        "bytes": 3563
+      },
+      "after": {
+        "git_blob": "b1efcae6deced9eb26ab95ef123396af96a5e797",
+        "sha256": "486a0bad49e6dc6f102c6ed599959e1aaeb9201b4a66251554cec1484fb248d8",
+        "bytes": 8311
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/English_Ultrawide.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "685daab2522001e542beb9916e7450369b58c337",
+        "sha256": "27457dcf687e01c87f95868fb4d7ddc23b1510a3a8606f392e4d259dcb4e2014",
+        "bytes": 3962434
+      },
+      "after": {
+        "git_blob": "661c79b7415362a2a22f2d1507ff09e9b220a664",
+        "sha256": "37558e4468df4b90e65c0b00fa177086f61436626e5f42c0c3cd4c1d5a65be92",
+        "bytes": 3972243
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/T_UIOutfit_Maid.png",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "168bc25ae8202171fe6c3f5abb4a9a991c5b77a5",
+        "sha256": "1f144398c5924b5f21742e23be667cbc813be8d2db31485e68a48f65fc5d8ac1",
+        "bytes": 1391508
+      },
+      "after": {
+        "git_blob": "0cd027cbf19703dfe6ba5300e7ab609354899d7d",
+        "sha256": "7e161e835f7d8061640606a1ef4919b64842e0c101c86d01d54d33b29f6adea8",
+        "bytes": 1301520
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Garments/prompts.json",
+      "status": "M",
+      "last_asset_commit": "83a4dfcb7f68773f3ea49e121f31731000b6c22c",
+      "before": {
+        "git_blob": "70596300a2a15ef07aec4f27909ea6b619d6d3e7",
+        "sha256": "b21c14398183a850643bcb00fa57f5729335eb98976447b2468f6494dd3cac91",
+        "bytes": 22961
+      },
+      "after": {
+        "git_blob": "6939e6e3b8c17f184cbb98c7e470b3106c93c66f",
+        "sha256": "1b108a38098d1ee0b743f371bafacf66b07c3799fa3be36189342180f499edcb",
+        "bytes": 25085
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Japanese_Small.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "0c9640b7a914f2306847d6e026f45166ddbd80b7",
+        "sha256": "dcd2d3c9522103713d98a8662be5379943faee0f7de63b2fc0d32da9227b626f",
+        "bytes": 992865
+      },
+      "after": {
+        "git_blob": "7933f1ea1fc1b512ef1278252754e5fb62599043",
+        "sha256": "159cbc0564266ef65fb0d0042b9b78634a9c7f2dafa33fd331dedb97f3e36f52",
+        "bytes": 994477
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Korean.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "a147eee8ed5210dda9bf06573c12ed8ae4a1c87a",
+        "sha256": "8e9c432eb2b73227a8356640c2a1fb3bf005506203e3727faf1be6b1d6418c02",
+        "bytes": 1637835
+      },
+      "after": {
+        "git_blob": "970fa370bbc32dbe1739e32e93d2cdcb367613a2",
+        "sha256": "c2911bba4bb6045b6e7ff4ce9ad7199a19982e01b2a588230cc1d693827e50a2",
+        "bytes": 1612879
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/Russian_Small.png",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "6bd2653d64240ccbb91d2dc63c826ab2d6a1e466",
+        "sha256": "e88287d9e52b1294e9e9276741add43ae9418cae225637bcbee92fc6ae2ff51b",
+        "bytes": 995486
+      },
+      "after": {
+        "git_blob": "c47aca17ad3cc062080bffd088f45a496f4e5eae",
+        "sha256": "2ac3f0f94f9adad9b7290750d3c52d9ed2d8054ad9a673818bffcfd15c120bb5",
+        "bytes": 997102
+      }
+    },
+    {
+      "path": "TunaSweeper/SourceArt/UI/Wardrobe/DressingRoom/validation.json",
+      "status": "M",
+      "last_asset_commit": "560402ed51afdce53fc30e32502d739ef92d1254",
+      "before": {
+        "git_blob": "99ea19ce504d4314ff8bd5fd26b580c4f2509779",
+        "sha256": "f7ae797978ef9024bca760a013821b4611c8bf64bbdb0b7c880b2b95019b9d05",
+        "bytes": 11479
+      },
+      "after": {
+        "git_blob": "76e8cfa71753323608f75865e43abdc666dfec05",
+        "sha256": "158e7294a2180e0d18327f4b1543ea0a25d7465151b508aa70006db26c96b0e8",
+        "bytes": 16864
+      }
+    }
+  ]
+}

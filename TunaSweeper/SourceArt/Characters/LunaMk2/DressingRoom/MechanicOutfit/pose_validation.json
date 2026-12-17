@@ -1,9 +1,8 @@
 {
   "outfit": "MechanicOutfit",
-  "source_sha256": "52b55cadc62f020d93cc367b91da261ff9cdd6808fd24959ad9b6992d045e118",
+  "source_sha256": "cb96197a992f80da1d8d46ece4303bd3093dbe186b1f0d9843038de1e3061472",
   "bones": 130,
   "garment_mesh_count": 236,
-  "sample_count": 39,
   "frame_ranges": {
     "AS_LunaMk2_Title_A": [
       1.0,
@@ -19,7 +18,10 @@
     ]
   },
   "minimum_review_edge_length_mm": 0.25,
-  "checked_mesh_count": 236,
+  "reviewed_ratio_range": [
+    0.1,
+    3.0
+  ],
   "longest_relative_edge": {
     "part": "Mechanic_DR_KneePiping.001",
     "clip": "C",
@@ -34,12 +36,14 @@
     "ratio": 0.485812,
     "rest_length_mm": 21.957
   },
+  "checked_mesh_count": 236,
   "stable_topology": true,
   "finite_mesh_coordinates": true,
+  "stable_object_transforms": true,
+  "sample_count": 39,
   "palm_displacement_cm": 20.7625,
   "fold_review": {},
   "character_preview": {
-    "checked_mesh_count": 5,
     "longest_relative_edge": {
       "part": "SKM_LunaMk2_MechanicBase",
       "clip": "C",
@@ -54,22 +58,75 @@
       "ratio": 0.323221,
       "rest_length_mm": 5.027
     },
+    "checked_mesh_count": 2,
     "stable_topology": true,
     "finite_mesh_coordinates": true,
+    "stable_object_transforms": true,
     "sample_count": 39,
     "head_displacement_cm": 9.4756,
     "maximum_vertex_displacement_cm": {
-      "SKM_Luna.Head_MechanicBase": 26.36273,
-      "SKM_Luna.SideTail_MechanicBase": 45.83274,
-      "SKM_LunaFace_MechanicBase": 21.29572,
       "SKM_LunaMk2_MechanicBase": 28.81107,
-      "SKM_Luna.Crown": 21.92719
+      "SKM_LunaFace_MechanicOutfit": 36.22691
     },
     "rigid_face_vertices_by_bone": {
-      "head": 7603,
-      "eye_l": 393,
-      "eye_r": 393
+      "head": 3929
     },
-    "maximum_rigid_face_error_mm": 0.0003346
-  }
+    "maximum_rigid_face_error_mm": 0.0002936,
+    "maximum_face_skinning_error_mm": 0.0003594,
+    "evaluated_vertex_counts": {
+      "SKM_LunaMk2_MechanicBase": 764,
+      "SKM_LunaFace_MechanicOutfit": 5722
+    },
+    "head_weights": {
+      "maximum_weight_sum_error": 4.470348358154297e-08,
+      "maximum_influences": 4
+    },
+    "morph_validation": {
+      "targets": [
+        "ClosedEye"
+      ],
+      "changed_vertices": 446,
+      "tested_values": [
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        0.0
+      ],
+      "maximum_error_mm": 0.0002548
+    },
+    "sidetail_validation": {
+      "weighted_vertex_counts": {
+        "sidetail.L.01": 415,
+        "sidetail.L.002": 633,
+        "sidetail.L.003": 697,
+        "sidetail.L.004": 526,
+        "sidetail.L.005": 268,
+        "sidetail.L.006": 110,
+        "sidetail.R.01": 378,
+        "sidetail.R.002": 635,
+        "sidetail.R.003": 688,
+        "sidetail.R.004": 532,
+        "sidetail.R.005": 271,
+        "sidetail.R.006": 85
+      },
+      "rotation_degrees": 9,
+      "peak_motion_mm": {
+        "sidetail.L.01": 54.39289,
+        "sidetail.L.002": 44.82307,
+        "sidetail.L.003": 33.52327,
+        "sidetail.L.004": 17.47354,
+        "sidetail.L.005": 2.20529,
+        "sidetail.L.006": 0.71115,
+        "sidetail.R.01": 53.28455,
+        "sidetail.R.002": 43.7403,
+        "sidetail.R.003": 32.62731,
+        "sidetail.R.004": 16.52363,
+        "sidetail.R.005": 2.23614,
+        "sidetail.R.006": 0.86035
+      },
+      "maximum_unrelated_motion_mm": 0.0
+    }
+  },
+  "passed": true
 }

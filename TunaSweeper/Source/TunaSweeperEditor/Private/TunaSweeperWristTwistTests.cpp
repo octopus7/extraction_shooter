@@ -48,6 +48,8 @@ bool FWristTwistTest::RunTest(const FString& Parameters)
     {
         auto* Clip=LoadObject<UAnimSequence>(nullptr,*(FString(TEXT("/Game/Characters/Player/LunaMk2/Animations/"))+ClipName));
         if (!TestNotNull(TEXT("Input clip loads"),Clip)) continue;
+        // Both components must sample the same data, even if compression completes during this test.
+        Clip->WaitOnExistingCompression();
         Before->PlayAnimation(Clip,false);After->PlayAnimation(Clip,false);
         // Allow the post-process instance to initialize and refresh its cached pose after a clip change.
         for (int32 Warmup = 0; Warmup < 2; ++Warmup)

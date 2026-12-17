@@ -1,46 +1,70 @@
 {
   "outfit": "SeaplanePilot",
   "blender": "5.2.0 LTS",
-  "source_sha256": "eaf0b37b0bd07b9a2b6ea3ca87b415924636c6f303b37cb12294a1f70f9cc90e",
+  "source_sha256": "0ad8a64e080c106d0c4aad8eeb62147f09c13dc12df0b635748281324d5b73af",
   "skeleton_reference": "RuntimeOutfits/SchoolUniform/SKM_LunaMk2_SchoolUniform_Base.fbx",
   "bone_count": 130,
   "meshes": {
     "Base": {
       "materials": [
-        "M_Luna_001",
-        "M_Luna",
-        "M_Luna_HairRibbon"
+        "M_Luna"
       ],
-      "vertices": 12527,
-      "triangles": 24622,
-      "bounds_m": [
-        [
-          -0.31203287839889526,
-          -0.10419783741235733,
-          0.9279456734657288
-        ],
-        [
-          0.31203287839889526,
-          0.17263388633728027,
-          1.4632291793823242
-        ]
-      ],
+      "vertices": 253,
+      "triangles": 387,
       "evaluated_parts": [
-        "SKM_Luna.Head_SeaplanePilotBase",
-        "SKM_Luna.SideTail_SeaplanePilotBase",
-        "SKM_Luna.Crown",
         "SKM_LunaMk2_SeaplanePilotBase"
       ],
-      "discarded_duplicate_or_tiny_triangles": 0,
-      "reprojected_uv_triangles": 0,
-      "sha256": "84e87d1091ac3ed73ae67de55f602c1952426c346915fc4edde0be43d45c822d",
+      "discarded_duplicate_or_tiny_triangles": 3,
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 3,
+      "reprojected_uv_triangles": 48,
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Luna": 387
+      },
+      "bounds_m": [
+        [
+          -0.05792910141404706,
+          -0.07428225159965843,
+          1.1354209322457485
+        ],
+        [
+          0.05793609189335269,
+          0.06305309355492536,
+          1.3532065290954791
+        ]
+      ],
+      "sha256": "4539f2b1e7d29b18df05f28259264e812e518ea615548f605706f6d509f7d284",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 7.839188398417463e-08,
-      "minimum_triangle_area_m2": 7.931577976096743e-10,
-      "maximum_weight_sum_error": 4.377216100692749e-08,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 2.220446049250313e-16,
+      "minimum_triangle_area_m2": 7.940015667437964e-10,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
       "maximum_influences": 6,
+      "weighted_bones": {
+        "spine_04": 248,
+        "clavicle_l": 188,
+        "cc_base_l_upperarmtwist01": 70,
+        "neck_01": 249,
+        "neck_02": 248,
+        "head": 173,
+        "clavicle_r": 203,
+        "cc_base_r_upperarmtwist01": 102,
+        "cc_base_r_upperarmtwist02": 1
+      },
       "uv_layers": 1,
-      "degenerate_triangles": 0
+      "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 7.667466661587241e-11,
+      "shape_keys": [],
+      "morph_count": 0,
+      "morph_vertices": {},
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     },
     "Clothing": {
       "materials": [
@@ -62,18 +86,6 @@
       ],
       "vertices": 45034,
       "triangles": 88038,
-      "bounds_m": [
-        [
-          -0.288908988237381,
-          -0.1747133731842041,
-          -0.008000006899237633
-        ],
-        [
-          0.2873263359069824,
-          0.18302924931049347,
-          1.4647603034973145
-        ]
-      ],
       "evaluated_parts": [
         "SeaplanePilot_Gloves_r",
         "SeaplanePilot_Gloves_l",
@@ -130,20 +142,125 @@
         "SeaplanePilot_Boot_EyeletsAndLacing_r"
       ],
       "discarded_duplicate_or_tiny_triangles": 0,
+      "discarded_tiny_triangles": 0,
+      "discarded_unreferenced_vertices": 0,
       "reprojected_uv_triangles": 0,
-      "sha256": "646acbea283570d3324c7609009d1f9d5b6b31f279fa10a1cf94eefe84419b90",
+      "fallback_vertices": 0,
+      "head_fallback_vertices": 0,
+      "triangles_by_material": {
+        "M_Pilot_Espresso": 10374,
+        "M_Pilot_Chestnut": 12524,
+        "M_Pilot_Brass": 11144,
+        "M_Pilot_Lens": 712,
+        "M_Pilot_SaddleStitch": 10812,
+        "M_Pilot_Sky": 160,
+        "M_Pilot_Linen": 732,
+        "M_Pilot_Shearling": 11196,
+        "M_Pilot_Tread": 4228,
+        "M_Pilot_Walnut": 7084,
+        "M_Pilot_Knit": 2556,
+        "M_Pilot_Kingfisher": 6660,
+        "M_Pilot_Slate": 5460,
+        "M_Pilot_Binding": 3052,
+        "M_Pilot_Canvas": 1344
+      },
+      "bounds_m": [
+        [
+          -0.288908988237381,
+          -0.1747133731842041,
+          -0.008000006899237633
+        ],
+        [
+          0.2873263359069824,
+          0.16902925074100494,
+          1.4705603122711182
+        ]
+      ],
+      "sha256": "73d76a8c34725fdb4ae7a52b9cd38323f9dce0e03fbacc3cbddf4da16e7b71cc",
       "max_abs_reference_world_matrix_component_error": 0.0,
-      "maximum_bounds_error_m": 6.753483787307057e-08,
-      "minimum_triangle_area_m2": 2.363361758248713e-08,
-      "maximum_weight_sum_error": 4.470348358154297e-08,
+      "exact_reference_bind_pose": true,
+      "maximum_bounds_error_m": 0.0,
+      "minimum_triangle_area_m2": 2.3628311140999614e-08,
+      "maximum_weight_sum_error": 2.220446049250313e-16,
       "maximum_influences": 8,
+      "weighted_bones": {
+        "pelvis": 6507,
+        "spine_01": 1210,
+        "spine_02": 988,
+        "spine_03": 2035,
+        "spine_04": 3396,
+        "spine_05": 9133,
+        "upperarm_l": 1121,
+        "lowerarm_l": 2050,
+        "cc_base_l_forearmtwist01": 40,
+        "cc_base_l_forearmtwist02": 55,
+        "hand_l": 1634,
+        "middle_01_l": 83,
+        "middle_02_l": 34,
+        "middle_03_l": 29,
+        "index_01_l": 55,
+        "index_02_l": 35,
+        "index_03_l": 27,
+        "ring_01_l": 62,
+        "ring_02_l": 45,
+        "ring_03_l": 28,
+        "pinky_01_l": 38,
+        "pinky_02_l": 45,
+        "pinky_03_l": 27,
+        "thumb_01_l": 55,
+        "thumb_02_l": 75,
+        "thumb_03_l": 26,
+        "cc_base_l_upperarmtwist01": 15,
+        "cc_base_l_upperarmtwist02": 21,
+        "neck_01": 3062,
+        "head": 5834,
+        "upperarm_r": 1732,
+        "cc_base_r_upperarmtwist01": 14,
+        "cc_base_r_upperarmtwist02": 26,
+        "lowerarm_r": 2411,
+        "cc_base_r_forearmtwist01": 41,
+        "cc_base_r_forearmtwist02": 54,
+        "hand_r": 1639,
+        "middle_01_r": 81,
+        "middle_02_r": 34,
+        "middle_03_r": 29,
+        "ring_01_r": 61,
+        "ring_02_r": 45,
+        "ring_03_r": 28,
+        "thumb_01_r": 57,
+        "thumb_02_r": 79,
+        "thumb_03_r": 28,
+        "index_01_r": 54,
+        "index_02_r": 35,
+        "index_03_r": 27,
+        "pinky_01_r": 38,
+        "pinky_02_r": 45,
+        "pinky_03_r": 27,
+        "thigh_l": 1899,
+        "calf_l": 5643,
+        "foot_l": 3424,
+        "ball_l": 888,
+        "thigh_r": 1899,
+        "calf_r": 5643,
+        "foot_r": 3424,
+        "ball_r": 888
+      },
       "uv_layers": 1,
-      "degenerate_triangles": 0
+      "degenerate_triangles": 0,
+      "minimum_uv_triangle_area": 9.900072583945985e-08,
+      "shape_keys": [],
+      "morph_count": 0,
+      "morph_vertices": {},
+      "maximum_shape_key_error_m": 0.0,
+      "color_attributes": [],
+      "vertex_color_space": null,
+      "bone_count": 130,
+      "source_armature_position_delta_m": 2.2888183592861822e-07,
+      "source_armature_rotation_component_delta": 0.0001289844512939453
     }
   },
   "passed": true,
   "shared_face": "Portrait/SKM_LunaFace.fbx",
-  "shared_face_sha256": "1dd71e82e1b976695aa74d0dbb90a7f70383aadb0b72dae1f23c59542fb26337",
-  "hair_ribbons": "black fabric",
-  "removed_hair_attachment_count": 16
+  "shared_face_sha256": "33136faadedf29c49d7e29e20e772be61fe1585658bbee69ae230d09683df6a2",
+  "hair_ribbons": "shared_head"
 }

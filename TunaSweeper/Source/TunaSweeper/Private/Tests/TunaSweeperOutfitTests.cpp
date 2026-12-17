@@ -97,20 +97,44 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
     auto* OriginalAnimClass = Body->GetAnimClass();
     auto* OriginalPhysics = Body->GetPhysicsAsset();
     const auto OriginalMaterials = Body->GetMaterials();
+    auto* FaceAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Player/LunaMk2/SKM_LunaFace.SKM_LunaFace"));
+    if (!TestNotNull(TEXT("Shared head loads"), FaceAsset)) return false;
+    TestNotNull(TEXT("Shared head has a blink morph"), FaceAsset->FindMorphTarget(TEXT("ClosedEye")));
     TArray<USkeletalMeshComponent*> Meshes;
     Player->GetComponents(Meshes);
     USkeletalMeshComponent* Face = nullptr;
     TArray<USkeletalMeshComponent*> Skirts;
     for (auto* Mesh : Meshes)
     {
-        if (Mesh->GetName().Contains(TEXT("Face"))) Face = Mesh;
+        if (Mesh->GetSkeletalMeshAsset() == FaceAsset)
+        {
+            TestNull(TEXT("The player has only one shared head"), Face);
+            Face = Mesh;
+        }
         if (Mesh->GetName().StartsWith(TEXT("Skirt"))) Skirts.Add(Mesh);
     }
     if (!TestNotNull(TEXT("Existing face component"), Face)) return false;
-    auto* FaceAsset = Face->GetSkeletalMeshAsset();
     auto* FaceParent = Face->GetAttachParent();
     auto* FaceLeader = Face->LeaderPoseComponent.Get();
-    Face->SetMorphTarget(TEXT("Smile"), 0.65f);
+    const int32 Head = Face->GetMaterialIndex(TEXT("M_Luna_Head"));
+    const int32 Iris = Face->GetMaterialIndex(TEXT("M_Luna_Iris"));
+    const int32 Tails = Face->GetMaterialIndex(TEXT("M_Luna_Tails"));
+    if (!TestTrue(TEXT("All head slots are present"), Head != INDEX_NONE && Iris != INDEX_NONE && Tails != INDEX_NONE)) return false;
+    TestEqual(TEXT("The player has exactly three head material slots"), Face->GetNumMaterials(), 3);
+    for (int32 Index : {Head, Iris, Tails})
+        TestEqual(TEXT("No stale material overrides on the shared head"), Face->GetMaterial(Index), FaceAsset->GetMaterials()[Index].MaterialInterface.Get());
+    TestEqual(TEXT("Hair and head share the same material"), Face->GetMaterial(Tails), Face->GetMaterial(Head));
+    const int32 HeadLODs = FaceAsset->GetLODNum();
+    if (!TestTrue(TEXT("Head has at least one LOD"), HeadLODs > 0)) return false;
+    const auto CheckHead = [&](USkinnedMeshComponent& Mesh, bool bShowTails)
+    {
+        for (int32 LOD = 0; LOD < HeadLODs; ++LOD)
+        {
+            TestTrue(TEXT("Head and irises stay visible"), Mesh.IsMaterialSectionShown(Head, LOD) && Mesh.IsMaterialSectionShown(Iris, LOD));
+            TestEqual(TEXT("Only the bunny hood hides the tails and bows"), Mesh.IsMaterialSectionShown(Tails, LOD), bShowTails);
+        }
+    };
+    Face->SetMorphTarget(TEXT("ClosedEye"), 0.65f);
     const auto* Maid = Catalog->FindOutfit(TEXT("Maid"));
     if (!TestNotNull(TEXT("Catalog contains maid"), Maid)) return false;
     for (FName Id : TunaSweeperOutfitTests::ExpectedOutfitIds)
@@ -124,7 +148,14 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
         TestEqual(TEXT("Face asset is never swapped"), Face->GetSkeletalMeshAsset(), FaceAsset);
         TestEqual(TEXT("Face attachment is untouched"), Face->GetAttachParent(), FaceParent);
         TestEqual(TEXT("Face leader setup is untouched"), Face->LeaderPoseComponent.Get(), FaceLeader);
-        TestEqual(TEXT("Face expression survives"), Face->GetMorphTarget(TEXT("Smile")), 0.65f);
+        TestEqual(TEXT("Blink weight survives outfit changes"), Face->GetMorphTarget(TEXT("ClosedEye")), 0.65f);
+        const bool bShowTails = Id != TEXT("BunnyPajamas");
+        CheckHead(*Face, bShowTails);
+        for (float Weight : {0.0f, 1.0f, 0.65f})
+        {
+            Face->SetMorphTarget(TEXT("ClosedEye"), Weight);
+            TestEqual(TEXT("Each outfit supports open, closed and partial blinks"), Face->GetMorphTarget(TEXT("ClosedEye")), Weight);
+        }
         TestEqual(TEXT("Clothing follows the actual body"), Outfit->GetClothingMesh()->LeaderPoseComponent.Get(), static_cast<USkinnedMeshComponent*>(Body));
         TestTrue(TEXT("Clothing has identity body-relative transform"), Outfit->GetClothingMesh()->GetRelativeTransform().Equals(FTransform::Identity));
         Player->SetHousingModeVisualHidden(true);
@@ -135,6 +166,7 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
         auto* AppliedBody = Body->GetSkeletalMeshAsset();
         TestFalse(TEXT("Missing clothing rejects the complete change"), Outfit->ApplyOutfit(Broken));
         TestEqual(TEXT("Failed change preserves the current body"), Body->GetSkeletalMeshAsset(), AppliedBody);
+        CheckHead(*Face, bShowTails);
         // Leader-pose followers have no local bone array. Their roll ghosts must copy the leader's actual pose.
         auto* Pose = LoadObject<UAnimSequence>(nullptr,
             TEXT("/Game/Characters/Player/LunaMk2/Animations/AS_Luna_Catwalk-loop.AS_Luna_Catwalk-loop"));
@@ -147,11 +179,19 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
             auto* Scratch = Player->GetScratchComponent();
             Scratch->SpawnAfterimage(1.0);
             int32 MatchedMeshes = 0;
+            int32 GhostHeads = 0;
             for (const auto& Afterimage : Scratch->ActiveAfterimages)
             {
                 auto* Ghost = Afterimage.Mesh.Get();
-                if (!Ghost || (Ghost->GetSkinnedAsset() != Body->GetSkinnedAsset() &&
-                    Ghost->GetSkinnedAsset() != Outfit->GetClothingMesh()->GetSkinnedAsset())) continue;
+                if (!Ghost) continue;
+                if (Ghost->GetSkinnedAsset() == FaceAsset)
+                {
+                    ++GhostHeads;
+                    CheckHead(*Ghost, bShowTails);
+                    continue;
+                }
+                if (Ghost->GetSkinnedAsset() != Body->GetSkinnedAsset() &&
+                    Ghost->GetSkinnedAsset() != Outfit->GetClothingMesh()->GetSkinnedAsset()) continue;
                 ++MatchedMeshes;
                 Ghost->RefreshBoneTransforms();
                 for (FName Bone : {FName(TEXT("hand_l")), FName(TEXT("calf_r")), FName(TEXT("pelvis"))})
@@ -160,6 +200,7 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
                             Body->GetSocketTransform(Bone, RTS_Component), 0.01f));
             }
             TestEqual(TEXT("Masked body and garment both produce a ghost"), MatchedMeshes, 2);
+            TestEqual(TEXT("The afterimage has one shared head"), GhostHeads, 1);
             Scratch->DestroyAllAfterimages();
             Body->SetAnimInstanceClass(OriginalAnimClass);
         }
@@ -167,11 +208,16 @@ bool FTunaSweeperOutfitRuntimeTest::RunTest(const FString&)
         TestEqual(TEXT("Maid uses its authored body"), Body->GetSkeletalMeshAsset(), Maid->BodyMesh.Get());
         TestEqual(TEXT("Maid uses its authored dress"), Outfit->GetClothingMesh()->GetSkeletalMeshAsset(), Maid->ClothingMesh.Get());
         TestTrue(TEXT("Maid dress is visible"), Outfit->GetClothingMesh()->IsVisible());
+        CheckHead(*Face, true);
     }
+    const auto* Bunny = Catalog->FindOutfit(TEXT("BunnyPajamas"));
+    if (!TestNotNull(TEXT("Catalog contains bunny pajamas"), Bunny) ||
+        !TestTrue(TEXT("Switch back to the hood before recovery"), Outfit->ApplyOutfit(*Bunny))) return false;
     FTunaSweeperOutfitDefinition Recovery;
     Recovery.OutfitId = TEXT("Maid");
     if (!TestTrue(TEXT("Missing catalog can still restore the original appearance"), Outfit->ApplyOutfit(Recovery))) return false;
     TestEqual(TEXT("Recovery restores the original body"), Body->GetSkeletalMeshAsset(), OriginalBody);
+    CheckHead(*Face, true);
     TestFalse(TEXT("Recovery hides the extra garment"), Outfit->GetClothingMesh()->IsVisible());
     TestEqual(TEXT("Recovery restores the original material count"), Body->GetNumMaterials(), OriginalMaterials.Num());
     for (int32 Index = 0; Index < OriginalMaterials.Num(); ++Index)

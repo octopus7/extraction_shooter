@@ -228,9 +228,7 @@
     }
   },
   "Base": [
-    "M_Luna_001",
-    "M_Luna",
-    "M_Luna_HairRibbon"
+    "M_Luna"
   ],
   "Clothing": [
     "M_Pilot_Espresso",
