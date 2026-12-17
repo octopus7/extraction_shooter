@@ -650,6 +650,7 @@ private:
 	FVector ResolveCameraRelativeMoveInput(const FVector2D& Input) const;
 	bool HasActiveMoveInput() const;
 	FTunaSweeperPlayerCameraModeSettings ResolveCurrentCameraModeSettings() const;
+	FRotator ResolveTerrainCameraRotation(float DeltaSeconds);
 	void TriggerDamageCameraReaction(float DamageAmount, FDamageEvent const& DamageEvent, AActor* DamageCauser);
 	ETunaSweeperHitReactionType ResolveDamageCameraReactionType(FDamageEvent const& DamageEvent, AActor* DamageCauser) const;
 	FTunaSweeperCameraHitReactionSettings ResolveDamageCameraReactionSettings(FDamageEvent const& DamageEvent, AActor* DamageCauser) const;
@@ -678,6 +679,8 @@ private:
 	FRotator DefaultCameraRelativeRotation = FRotator::ZeroRotator;
 	FRotator DefaultCameraBoomRotation = FRotator(-60.0f, 0.0f, 0.0f);
 	FRotator CurrentCameraBoomRotation = FRotator(-60.0f, 0.0f, 0.0f);
+	float TerrainCameraPitch = 0.0f;
+	float TerrainCameraHoldTime = 0.0f;
 	FVector DefaultCameraTargetOffset = FVector::ZeroVector;
 	FVector CurrentCameraModeOffset = FVector::ZeroVector;
 	FVector CurrentCameraAimOffset = FVector::ZeroVector;

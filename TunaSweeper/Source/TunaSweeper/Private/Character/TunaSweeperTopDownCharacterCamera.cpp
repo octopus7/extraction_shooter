@@ -156,7 +156,7 @@ void ATunaSweeperTopDownCharacter::UpdateAimingVisuals(float DeltaSeconds)
 		float TargetTrainDistanceMultiplier = 1.0f;
 		if (Cast<APlayerController>(GetController()) && IsLocallyControlled())
 		{
-			const UPrimitiveComponent* MovementBase = GetMovementBase();
+			const UPrimitiveComponent* MovementBase = Cast<UPrimitiveComponent>(GetMovementBaseObject());
 			const ALoopRailTrain* RiddenTrain = MovementBase ? Cast<ALoopRailTrain>(MovementBase->GetOwner()) : nullptr;
 			if (RiddenTrain && !RiddenTrain->IsDwelling() && FMath::Abs(RiddenTrain->GetSpeed()) > 1.0f)
 			{
@@ -209,7 +209,6 @@ void ATunaSweeperTopDownCharacter::UpdateAimingVisuals(float DeltaSeconds)
 			CameraModeSettings.BoomRotation,
 			DeltaSeconds,
 			CameraInterpSpeed);
-		CameraBoom->SetRelativeRotation(CurrentCameraBoomRotation);
 
 		CurrentCameraModeOffset = FMath::VInterpTo(
 			CurrentCameraModeOffset,
@@ -231,9 +230,101 @@ void ATunaSweeperTopDownCharacter::UpdateAimingVisuals(float DeltaSeconds)
 		}
 		CurrentCameraAimOffset = FMath::VInterpTo(CurrentCameraAimOffset, AimTargetOffset, DeltaSeconds, CameraInterpSpeed);
 		CameraBoom->TargetOffset = CurrentCameraModeOffset + CurrentCameraAimOffset + HitReactionOffset;
+		CameraBoom->SetRelativeRotation(ResolveTerrainCameraRotation(DeltaSeconds));
 	}
 
 	UpdateEquippedWeaponLaserSightBeam();
+}
+
+FRotator ATunaSweeperTopDownCharacter::ResolveTerrainCameraRotation(float DeltaSeconds)
+{
+	// Always probe the requested view. Feeding the raised view back into the probe
+	// would alternately hide and reveal the pawn while standing still.
+	FRotator View = CurrentCameraBoomRotation;
+	const float RequestedPitch = -View.Pitch;
+	constexpr float MaxPitch = 84.f;
+	if (!IsLocallyControlled() || !Cast<APlayerController>(GetController()) || RequestedPitch >= MaxPitch)
+	{
+		TerrainCameraPitch = TerrainCameraHoldTime = 0.f;
+		return View;
+	}
+
+	const UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const float Radius = Capsule->GetScaledCapsuleRadius();
+	const FVector Start = Capsule->GetComponentLocation() - FVector::UpVector * (Capsule->GetScaledCapsuleHalfHeight() - Radius);
+	const FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset;
+	const FCollisionShape Probe = FCollisionShape::MakeSphere(Radius * 0.8f);
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(TerrainCamera), true, this);
+	const ECollisionChannel Channel = CameraBoom->ProbeChannel;
+	// Collect touches so a vertical trunk or fence can't terminate the sweep
+	// before it reaches the bank. Only solid, upward-facing surfaces count.
+	FCollisionResponseParams Responses(ECR_Ignore);
+	Responses.CollisionResponse.SetResponse(ECC_WorldStatic, ECR_Overlap);
+	TArray<FHitResult> Hits;
+	auto HitsSlope = [&](const FVector& From, const FVector& To)
+	{
+		GetWorld()->SweepMultiByChannel(Hits, From, To, FQuat::Identity, Channel, Probe, Query, Responses);
+		for (const FHitResult& Hit : Hits)
+		{
+			const UPrimitiveComponent* Surface = Hit.GetComponent();
+			if (!Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.03f && Surface
+				&& Surface->GetCollisionResponseToChannel(Channel) == ECR_Block
+				&& Surface->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+
+	// Sweep out from the lower capsule. A ray starting inside a single-sided
+	// hillside can otherwise miss its surface entirely.
+	const FVector Lead = (GetVelocity() * 0.12f).GetClampedToMaxSize(80.f);
+	const bool bLookAhead = Lead.SizeSquared() > 25.f;
+	auto Blocked = [&](float Pitch)
+	{
+		const FRotator Rotation(-Pitch, View.Yaw, View.Roll);
+		const FVector Eye = Pivot - Rotation.Vector() * CameraBoom->TargetArmLength + Rotation.RotateVector(CameraBoom->SocketOffset);
+		return HitsSlope(Start, Eye) || (bLookAhead && HitsSlope(Start + Lead, Eye + Lead));
+	};
+
+	float Target = RequestedPitch;
+	if (Blocked(RequestedPitch) && !Blocked(MaxPitch))
+	{
+		float Low = RequestedPitch;
+		float High = MaxPitch;
+		for (int32 Step = 0; Step < 5; ++Step)
+		{
+			const float Mid = 0.5f * (Low + High);
+			if (Blocked(Mid)) Low = Mid;
+			else High = Mid;
+		}
+		Target = FMath::Min(MaxPitch, High + 2.f);
+	}
+
+	// Keep a pitch floor separate from mode interpolation. A steeper camera
+	// selection immediately takes precedence over a previous terrain correction.
+	if (Target == RequestedPitch && TerrainCameraPitch <= RequestedPitch + 0.05f)
+	{
+		TerrainCameraPitch = TerrainCameraHoldTime = 0.f;
+		return View;
+	}
+	TerrainCameraPitch = FMath::Max(TerrainCameraPitch, RequestedPitch);
+	if (Target >= TerrainCameraPitch)
+	{
+		TerrainCameraHoldTime = 0.12f;
+		TerrainCameraPitch = FMath::FInterpTo(TerrainCameraPitch, Target, DeltaSeconds, 18.f);
+	}
+	else if (TerrainCameraHoldTime > 0.f)
+	{
+		TerrainCameraHoldTime -= DeltaSeconds;
+	}
+	else
+	{
+		TerrainCameraPitch = FMath::FInterpTo(TerrainCameraPitch, Target, DeltaSeconds, 6.f);
+	}
+	View.Pitch = -TerrainCameraPitch;
+	return View;
 }
 
 FTunaSweeperPlayerCameraModeSettings ATunaSweeperTopDownCharacter::ResolveCurrentCameraModeSettings() const
