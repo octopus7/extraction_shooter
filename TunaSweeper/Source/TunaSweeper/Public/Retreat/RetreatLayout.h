@@ -3,13 +3,45 @@
 #include "CoreMinimal.h"
 #include "RetreatLayout.generated.h"
 
-// Ground cover is independent of every building's origin and heading. Grass has no saved entry.
+// Keep the v4 ordinals. Stone alone sits on the original meadow. An empty cell is grass.
 UENUM()
 enum class ERetreatPath : uint8
 {
 	Grass,
 	Dirt,
-	Stone
+	Stone,
+	StoneOnDirt
+};
+
+UENUM()
+enum class ERetreatGarden : uint8
+{
+	Fence, Bed, Bush, Flowers
+};
+
+USTRUCT()
+struct TUNASWEEPER_API FRetreatGardenItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FGuid Id;
+	UPROPERTY() ERetreatGarden Kind = ERetreatGarden::Fence;
+	UPROPERTY() FVector Position = FVector::ZeroVector;
+	UPROPERTY() float Yaw = 0;
+	UPROPERTY() int32 Length = 0;
+
+	FTransform Transform() const { return FTransform(FRotator(0, Yaw, 0), Position); }
+	FVector HalfSize() const
+	{
+		switch (Kind)
+		{
+		case ERetreatGarden::Fence: return FVector(Length * .5, 15, 55);
+		case ERetreatGarden::Bed: return FVector(100, 60, 20);
+		case ERetreatGarden::Bush: return FVector(70, 60, 52);
+		case ERetreatGarden::Flowers: return FVector(80, 50, 29);
+		}
+		return FVector::ZeroVector;
+	}
 };
 
 UENUM()

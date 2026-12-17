@@ -50,7 +50,8 @@ FName ARetreatBuilder::ValidateTile(const FRetreatPlan& Plan, FIntPoint Cell) co
 	const auto T = Plan.Transform();
 	const FVector Base = T.TransformPosition(FVector(Cell.X * Size + 100, Cell.Y * Size + 100, 0));
 	if (!InBounds(Base, T.GetRotation(), 110)) return TEXT("outside");
-	if (PathTouchesFloor(Plan, Cell)) return TEXT("blocked");
+	if (PathTouchesFloor(Plan, Cell) || GardenOverlaps(Base, T.GetRotation(), FVector2D(100., 100.)))
+		return TEXT("blocked");
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(RetreatBuild), false);
 	if (auto* Current = Houses.Find(Plan.Id)) Query.AddIgnoredActor(Current->Get());
 	for (const FVector Offset :
@@ -105,6 +106,7 @@ bool ARetreatBuilder::HasDoorSpace(const FRetreatPlan& Plan, const FRetreatOpeni
 	for (double Dist : {-82., 82.})
 	{
 		const FVector At = T.TransformPosition(Wall.Point(O.Along, 100, Dist));
+		if (GardenOverlaps(At, T.GetRotation(), FVector2D(Extent))) return false;
 		if (GetWorld()->OverlapBlockingTestByChannel(At, T.GetRotation(), ECC_Pawn, FCollisionShape::MakeBox(Extent),
 		                                             Query))
 			return false;
@@ -154,16 +156,36 @@ ARetreatBuilder::FTarget ARetreatBuilder::TraceWalls(FVector Eye, FVector Ray) c
 	return Target;
 }
 
-void ARetreatBuilder::Outline(const FRetreatPlan& Plan, const RetreatLayout::FWall& Wall, double A, double B,
-                              double Bottom, double Top)
+void ARetreatBuilder::PreviewWall(const RetreatLayout::FWall& Wall, double A, double B, double Bottom, double Top)
 {
-	const auto T = Plan.Transform();
-	const auto P = [&](double At, double H) { return T.TransformPosition(Wall.Point(At, H)); };
-	const FVector Q[] = {P(A, Bottom), P(B, Bottom), P(B, Top), P(A, Top)};
-	for (int32 I = 0; I < 4; ++I)
+	const bool bAlongX = Wall.Side % 2 != 0;
+	const auto Piece = [&](double L, double R, double Low, double High, double Depth)
 	{
-		Draft.Lines.Add(Q[I]);
-		Draft.Lines.Add(Q[(I + 1) % 4]);
+		const FVector Extents = bAlongX ? FVector(R - L, Depth, High - Low) : FVector(Depth, R - L, High - Low);
+		Draft.Pieces.Add({Wall.Point((L + R) * .5, (Low + High) * .5), Extents});
+	};
+	const bool bOpening =
+	    Tool == ERetreatTool::Door || Tool == ERetreatTool::Window || (Tool == ERetreatTool::Erase && Top > 0);
+	const bool bHighlight = Tool == ERetreatTool::Finish || Tool == ERetreatTool::Erase;
+	Piece(A, B, Bottom, Top, bOpening || bHighlight ? 27 : 16);
+	if (bOpening)
+	{
+		Piece(A - 4, A + 4, Bottom, Top, 31);
+		Piece(B - 4, B + 4, Bottom, Top, 31);
+		Piece(A - 6, B + 6, Top - 4, Top + 5, 32);
+		if (Bottom > 0)
+		{
+			Piece(A - 6, B + 6, Bottom - 5, Bottom + 5, 33);
+			Piece(A, B, (Bottom + Top) * .5 - 2, (Bottom + Top) * .5 + 2, 30);
+			for (double Offset : {-30., 30.})
+				Piece((A + B) * .5 + Offset - 2, (A + B) * .5 + Offset + 2, Bottom, Top, 30);
+		}
+		else
+		{
+			Piece(B - 24, B - 12, 96, 104, 36);
+			Piece(A, B, 25, 30, 29);
+			Piece(A, B, Top - 30, Top - 25, 29);
+		}
 	}
 }
 
@@ -203,7 +225,6 @@ void ARetreatBuilder::DraftFloor(FVector Point, bool bStart)
 	const auto Last = Plan.CellAt(Point);
 	const auto A = From.Start.ComponentMin(Last), B = From.Start.ComponentMax(Last);
 	const auto Kind = Tool == ERetreatTool::Floor ? ERetreatFloor::Interior : ERetreatFloor::Porch;
-	const auto T = Plan.Transform();
 	Draft.Dimensions = (B - A + FIntPoint(1, 1)) * 2;
 	if (Draft.Dimensions.X > 100 || Draft.Dimensions.Y > 100)
 	{
@@ -224,18 +245,47 @@ void ARetreatBuilder::DraftFloor(FVector Point, bool bStart)
 			}
 		}
 	}
-	auto GridLine = [&](int32 X, int32 Y, int32 X2, int32 Y2)
-	{
-		Draft.Lines.Add(T.TransformPosition(FVector(X * Size, Y * Size, Deck + 2)));
-		Draft.Lines.Add(T.TransformPosition(FVector(X2 * Size, Y2 * Size, Deck + 2)));
-	};
-	for (int32 X = A.X; X <= B.X + 1; ++X)
-		GridLine(X, A.Y, X, B.Y + 1);
-	for (int32 Y = A.Y; Y <= B.Y + 1; ++Y)
-		GridLine(A.X, Y, B.X + 1, Y);
+	// Preview the actual delta, including only the new portions of perimeter runs.
+	// The old house and its collision remain untouched until the stroke is accepted.
+	TSet<FIntPoint> Feet;
+	TArray<FGhostBox> Slabs;
+	bool bAllNew = true;
+	for (int32 X = A.X; X <= B.X; ++X)
+		for (int32 Y = A.Y; Y <= B.Y; ++Y)
+		{
+			const FIntPoint Cell(X, Y);
+			const auto* Old = From.Base.Floors.Find(Cell);
+			if (Old) bAllNew = false;
+			if (Old && *Old == Kind) continue;
+			Slabs.Add({FVector(X * Size + 100, Y * Size + 100, Deck - (Old ? 4 : 8)), FVector(Size, Size, 16)});
+			if (!Old)
+				for (int32 Corner = 0; Corner < 4; ++Corner)
+					Feet.Add(Cell + FIntPoint(Corner / 2, Corner % 2));
+		}
+	for (const auto& Foot : Feet)
+		Draft.Pieces.Add({FVector(Foot.X * Size, Foot.Y * Size, 12), FVector(24, 24, 28)});
+	// Keep the interior of a new room continuous. Only the outer rim should glow.
+	if (bAllNew)
+		Draft.Pieces.Add({FVector((A.X + B.X + 1) * Size * .5, (A.Y + B.Y + 1) * Size * .5, Deck - 8),
+		                  FVector((B.X - A.X + 1) * Size, (B.Y - A.Y + 1) * Size, 16)});
+	else
+		Draft.Pieces.Append(MoveTemp(Slabs));
 	TrimFinishes(Plan);
 	for (const auto& Wall : Walls(Plan))
-		Outline(Plan, Wall, Wall.Start, Wall.End, 0, Height);
+	{
+		int32 Begin = INDEX_NONE;
+		bool bAdding = false;
+		for (int32 At = Wall.Start; At <= Wall.End; At += Size)
+		{
+			const auto Key = Wall.Key(At);
+			const FIntPoint Cell(Key.X, Key.Y);
+			const bool bAdded =
+			    At < Wall.End && (!From.Base.Inside(Cell) || From.Base.Inside(Cell + Direction(Wall.Side)));
+			if (bAdded && !bAdding) Begin = At;
+			if (!bAdded && bAdding) PreviewWall(Wall, Begin, At, 0, Height);
+			bAdding = bAdded;
+		}
+	}
 	if (Draft.Error.IsNone() && !IsValidPlan(Plan))
 		Draft.Error = SupportsUpper(Plan) ? TEXT("conflict") : TEXT("stair_conflict");
 }
@@ -255,7 +305,7 @@ void ARetreatBuilder::DraftWall(const FTarget& Target, bool bStart)
 		const auto Key = Wall.Key(Target.Along);
 		if (!Draft.Plan.Timber.Remove(Key)) Draft.Plan.Timber.Add(Key);
 		const auto E = Edge({Key.X, Key.Y}, Key.Z);
-		Outline(Draft.Plan, E, E.Start, E.End, 0, Height);
+		PreviewWall(E, E.Start, E.End, 0, Height);
 		return;
 	}
 	const bool bDoor = Tool == ERetreatTool::Door;
@@ -263,7 +313,7 @@ void ARetreatBuilder::DraftWall(const FTarget& Target, bool bStart)
 	if (!Drag.IsSet() && bSameType)
 	{
 		const auto& O = *Target.Opening;
-		Outline(Draft.Plan, Wall, O.Along - O.HalfWidth(), O.Along + O.HalfWidth(), O.Bottom(), O.Top());
+		PreviewWall(Wall, O.Along - O.HalfWidth(), O.Along + O.HalfWidth(), O.Bottom(), O.Top());
 		return;
 	}
 	if (bStart && bSameType)
@@ -292,8 +342,8 @@ void ARetreatBuilder::DraftWall(const FTarget& Target, bool bStart)
 	const int32 Desired = Target.Along + (Drag.IsSet() ? Drag->GrabOffset : 0);
 	Opening.Along = FMath::Clamp(FMath::RoundToInt32(Desired / 10.) * 10, Wall.Start + Margin, Wall.End - Margin);
 	Draft.bUnchanged = Target.Opening && Target.Opening->Id == Opening.Id && Target.Opening->Along == Opening.Along;
-	Outline(Draft.Plan, Wall, Opening.Along - Opening.HalfWidth(), Opening.Along + Opening.HalfWidth(),
-	        Opening.Bottom(), Opening.Top());
+	PreviewWall(Wall, Opening.Along - Opening.HalfWidth(), Opening.Along + Opening.HalfWidth(), Opening.Bottom(),
+	            Opening.Top());
 	if (!CanFit(Draft.Plan, Opening, {Wall}))
 		Draft.Error = TEXT("invalid_wall");
 	else
@@ -308,7 +358,7 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 	if (PickStair(Draft.Eye, Draft.Ray, OwnerPlan, Stair, Target.Distance))
 	{
 		Draft.Plan = *OwnerPlan;
-		StairOutline(*OwnerPlan, *Stair);
+		PreviewStair(*Stair);
 		Draft.Plan.Stairs.Remove(*Stair);
 		return;
 	}
@@ -316,7 +366,7 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 	{
 		Draft.Plan = *Target.Plan;
 		const auto& O = *Target.Opening;
-		Outline(Draft.Plan, Target.Wall, O.Along - O.HalfWidth(), O.Along + O.HalfWidth(), O.Bottom(), O.Top());
+		PreviewWall(Target.Wall, O.Along - O.HalfWidth(), O.Along + O.HalfWidth(), O.Bottom(), O.Top());
 		Draft.Plan.Openings.RemoveAll([&](const auto& Entry) { return Entry.Id == O.Id; });
 		return;
 	}
@@ -325,11 +375,7 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 		const FIntPoint Cell = Plan.CellAt(Point);
 		if (!Plan.Floors.Contains(Cell)) continue;
 		Draft.Plan = Plan;
-		for (int32 Side = 0; Side < 4; ++Side)
-		{
-			const FWall EdgeToErase = Edge(Cell, Side);
-			Outline(Plan, EdgeToErase, EdgeToErase.Start, EdgeToErase.End, -8, 0);
-		}
+		Draft.Pieces.Add({FVector(Cell.X * Size + 100, Cell.Y * Size + 100, Deck + 2), FVector(Size, Size, 6)});
 		Draft.Plan.Floors.Remove(Cell);
 		TrimFinishes(Draft.Plan);
 		if (!SupportsUpper(Draft.Plan))
@@ -358,7 +404,9 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 	const FVector Ground = Eye - Ray * (Eye.Z / Ray.Z);
 	const bool bPainting =
 	    Tool == ERetreatTool::DirtPath || Tool == ERetreatTool::StonePath || (Drag.IsSet() && Drag->bPath);
-	if (bPainting)
+	if (Tool >= ERetreatTool::Fence && Tool <= ERetreatTool::Flowers)
+		DraftGarden(Ground, bStart);
+	else if (bPainting)
 		DraftPath(Ground, bStart);
 	else if (bUpperView)
 		DraftUpper(Point, bStart, Tool == ERetreatTool::Erase);
@@ -372,7 +420,7 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 		const auto Target = TraceWalls(Eye, Ray);
 		if (Tool == ERetreatTool::Erase)
 		{
-			DraftErase(Point, Target);
+			if (!PickGardenForErase()) DraftErase(Point, Target);
 			// Lock each gesture to its initial target type, even when it crosses the porch.
 			if (Draft.Error == TEXT("invalid_target") && (bStart || !Drag.IsSet()) && !Target.Plan)
 				DraftPath(Ground, bStart);
@@ -380,13 +428,15 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 		else
 			DraftWall(Target, bStart);
 	}
-	if (!Draft.bPath && Draft.Error.IsNone()) Draft.Error = ValidateAccess(Draft.Plan);
+	if (!Draft.bPath && !Draft.GardenItem.IsSet() && Draft.Error.IsNone()) Draft.Error = ValidateAccess(Draft.Plan);
 	const bool bValid = Draft.Error.IsNone();
 	if (bEnd)
 	{
 		if (bValid)
 		{
-			if (Draft.bPath)
+			if (Draft.GardenItem.IsSet())
+				ApplyGarden(Draft.GardenItem.GetValue(), Tool == ERetreatTool::Erase, false);
+			else if (Draft.bPath)
 				PaintPath();
 			else if (!Draft.bUnchanged)
 				Apply(Draft.Plan, false);
@@ -397,7 +447,10 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 			NoticeUntil = GetWorld()->GetTimeSeconds() + 1.5;
 		}
 		Drag.Reset();
+		ClearGhost();
 		Draft = {};
 	}
+	else
+		UpdateGhost();
 	return bValid;
 }

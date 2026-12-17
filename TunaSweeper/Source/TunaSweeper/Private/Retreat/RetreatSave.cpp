@@ -14,18 +14,31 @@ namespace
 			if (!Save || Slot <= 0 || Save->SlotIndex != Slot || Save->BuildFlavor != Flavor ||
 				Save->ClearedIds.Contains(NAME_None)) return false;
 			if (Save->Version < 4 && !Save->Paths.IsEmpty()) return false;
+			if (Save->Version < 5 && !Save->Garden.IsEmpty()) return false;
 			if (Save->Version == 1) return Save->Buildings.IsEmpty();
 			if (Save->Version == 2)
 			{
 				for (const auto& Plan : Save->Buildings)
 					if (!Plan.UpperFloors.IsEmpty() || !Plan.Stairs.IsEmpty()) return false;
 			}
-			else if (Save->Version != 3 && Save->Version != 4) return false;
+			else if (Save->Version < 3 || Save->Version > 5) return false;
 			if (Save->Paths.Num() > 65536) return false;
 			for (const auto& Tile : Save->Paths)
 			{
 				if (Tile.Key.X < -400 || Tile.Key.X >= 400 || Tile.Key.Y < -400 || Tile.Key.Y >= 400 ||
-					(Tile.Value != ERetreatPath::Dirt && Tile.Value != ERetreatPath::Stone)) return false;
+					(Tile.Value != ERetreatPath::Dirt && Tile.Value != ERetreatPath::Stone &&
+					 !(Save->Version >= 5 && Tile.Value == ERetreatPath::StoneOnDirt))) return false;
+			}
+			if (Save->Garden.Num() > 4096) return false;
+			TSet<FGuid> GardenIds;
+			for (const auto& Item : Save->Garden)
+			{
+				if (!Item.Id.IsValid() || GardenIds.Contains(Item.Id) || Item.Kind > ERetreatGarden::Flowers ||
+				    Item.Position.ContainsNaN() || Item.Position.GetAbsMax() > 20000 ||
+				    FMath::Abs(Item.Position.Z) > 80 || !FMath::IsFinite(Item.Yaw) ||
+				    (Item.Kind == ERetreatGarden::Fence ? Item.Length < 100 || Item.Length > 1000 : Item.Length != 0))
+					return false;
+				GardenIds.Add(Item.Id);
 			}
 			return RetreatLayout::IsValidSave(Save->Buildings);
 		};
@@ -68,7 +81,7 @@ URetreatSave* URetreatSave::Load(int32 Slot)
 
 bool URetreatSave::Write()
 {
-	Version = 4;
+	Version = 5;
 	return TunaSweeperSafeSave::SaveGameFileFailClosed(this, FilePath(SlotIndex), ValidateRetreat(SlotIndex),
 		TunaSweeperSafeSave::EReadPolicy::RequireEnvelope);
 }

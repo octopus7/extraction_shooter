@@ -3,6 +3,8 @@
 #include "Retreat/RetreatClearable.h"
 #include "Retreat/RetreatBuilder.h"
 #include "ImageUtils.h"
+#include "ProceduralMeshComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Widgets/SViewport.h"
 #include "Misc/FileHelper.h"
@@ -210,14 +212,14 @@ namespace RetreatPlayTest
 				Test->TestFalse(
 				    TEXT("No internal dividing wall"),
 				    World->LineTraceTestByChannel(FVector(300, -1100, 145), FVector(500, -1100, 145), ECC_Pawn));
-				Press(EKeys::Two);
+				Builder->SelectTool(ERetreatTool::Porch);
 				Floor(100, -1200, IE_Pressed);
 				Test->TestTrue(TEXT("Attach porch"), Floor(100, -800, IE_Released));
 				Test->TestEqual(TEXT("Nine floor tiles"), Plans[0].Floors.Num(), 9);
-				Press(EKeys::Three);
+				Builder->SelectTool(ERetreatTool::Door);
 				Wall(-800, IE_Pressed);
 				Test->TestTrue(TEXT("Cut door"), Wall(-800, IE_Released));
-				Press(EKeys::Four);
+				Builder->SelectTool(ERetreatTool::Window);
 				Wall(-1100, IE_Pressed);
 				if (!Test->TestTrue(TEXT("Window across floor seam"), Wall(-1100, IE_Released)) ||
 				    Plans[0].Openings.Num() != 2)
@@ -229,24 +231,24 @@ namespace RetreatPlayTest
 				Test->TestTrue(TEXT("Window identity and new center"), Plans[0].Openings.Num() == 2 &&
 				                                                           Plans[0].Openings.Last().Id == Window &&
 				                                                           Plans[0].Openings.Last().Along == 250);
-				Press(EKeys::Three);
+				Builder->SelectTool(ERetreatTool::Door);
 				Wall(-1050, IE_Pressed);
 				Test->TestFalse(TEXT("Door cannot overwrite window"), Wall(-1050, IE_Released));
-				Press(EKeys::One);
+				Builder->SelectTool(ERetreatTool::Floor);
 				Floor(100, -800, IE_Pressed);
 				Test->TestFalse(TEXT("Porch enclosure cannot silently delete door"), Floor(100, -800, IE_Released));
 				Test->TestTrue(TEXT("Keep original porch"), !Plans[0].Inside({-1, 2}) && Plans[0].Openings.Num() == 2);
-				Press(EKeys::Five);
+				Builder->SelectTool(ERetreatTool::Finish);
 				Wall(-1160, IE_Pressed);
 				Test->TestTrue(TEXT("Change one wall finish"), Wall(-1160, IE_Released));
-				Press(EKeys::Six);
+				Builder->SelectTool(ERetreatTool::Erase);
 				Wall(-1050, IE_Pressed);
 				Test->TestTrue(TEXT("Remove window"), Wall(-1050, IE_Released));
 				Test->TestEqual(TEXT("Door retained"), Plans[0].Openings.Num(), 1);
 				Test->TestTrue(TEXT("Filled wall blocks"), Solid(-1050, 155));
 				Builder->SelectTool(ERetreatTool::Undo);
 				Test->TestEqual(TEXT("Undo restores window"), Plans[0].Openings.Num(), 2);
-				Press(EKeys::Four);
+				Builder->SelectTool(ERetreatTool::Window);
 				const FVector RearEye(1000, -1000, 550);
 				const FVector RearRay = FVector(-1, 0, -1).GetSafeNormal();
 				Builder->Pointer(RearEye, RearRay, IE_Pressed);
@@ -256,7 +258,7 @@ namespace RetreatPlayTest
 				Builder->Pointer(SideEye, SideRay, IE_Pressed);
 				Test->TestTrue(TEXT("Fit side window"), Builder->Pointer(SideEye, SideRay, IE_Released));
 				BuildingId = Plans[0].Id;
-				Press(EKeys::Three);
+				Builder->SelectTool(ERetreatTool::Door);
 				Since = Now;
 				++Step;
 				return false;
@@ -342,6 +344,44 @@ namespace RetreatPlayTest
 		int32 Step = 0, Frames = 0;
 	};
 
+	// GenerateBoxMesh emits four vertices per face. The stairs and upper floor have only
+	// cardinal yaw, so an upward face has an exact rectangular footprint in house space.
+	bool CheckStairFinishes(FAutomationTestBase& Test, UWorld* World, APawn* Pawn)
+	{
+		FHitResult Hit;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(StairTopCheck), false, Pawn);
+		World->LineTraceSingleByChannel(Hit, FVector(550, -960, 331), FVector(550, -960, 307), ECC_Pawn, Query);
+		auto* Structure = Hit.GetActor() ? Cast<UProceduralMeshComponent>(Hit.GetActor()->GetRootComponent()) : nullptr;
+		if (!Test.TestNotNull(TEXT("Stair structure"), Structure)) return false;
+		TArray<FBox> Tops;
+		for (const int32 Index : {2, 3})
+		{
+			const auto* Section = Structure->GetProcMeshSection(Index);
+			if (!Test.TestNotNull(TEXT("Stair / upper mesh"), Section)) return false;
+			const auto& V = Section->ProcVertexBuffer;
+			for (int32 I = 0; I + 3 < V.Num(); I += 4)
+			{
+				if (V[I].Normal.Z < .9999) continue;
+				FBox Face(ForceInit);
+				for (int32 J = 0; J < 4; ++J)
+					Face += V[I + J].Position;
+				for (const FBox& Other : Tops)
+				{
+					if (FMath::Abs(Other.Min.Z - Face.Min.Z) > .01) continue;
+					const FVector Overlap = Face.Max.ComponentMin(Other.Max) - Face.Min.ComponentMax(Other.Min);
+					if (Overlap.X > .01 && Overlap.Y > .01)
+					{
+						Test.AddError(FString::Printf(TEXT("Overlapping stair finishes %s and %s"), *Face.ToString(),
+						                              *Other.ToString()));
+						return false;
+					}
+				}
+				Tops.Add(Face);
+			}
+		}
+		return Test.TestTrue(TEXT("Both flights have finished treads"), Tops.Num() >= 14);
+	}
+
 	class FStairWalk : public IAutomationLatentCommand
 	{
 	  public:
@@ -393,7 +433,7 @@ namespace RetreatPlayTest
 				if (bCapture) Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
 				Press(EKeys::B);
 				if (!Test->TestTrue(TEXT("Draw room"), Drag(300, -1200, 500, -800))) return true;
-				Press(EKeys::Two);
+				Builder->SelectTool(ERetreatTool::Porch);
 				Test->TestTrue(TEXT("Porch leading to staircase"), Drag(100, -1200, 100, -800));
 				auto Cut = [&](double Y)
 				{
@@ -402,17 +442,17 @@ namespace RetreatPlayTest
 					Builder->Pointer(Eye, Ray, IE_Pressed);
 					return Builder->Pointer(Eye, Ray, IE_Released);
 				};
-				Press(EKeys::Three);
+				Builder->SelectTool(ERetreatTool::Door);
 				Test->TestTrue(TEXT("Door at foot of stairs"), Cut(-1190));
-				Press(EKeys::Four);
+				Builder->SelectTool(ERetreatTool::Window);
 				Test->TestTrue(TEXT("Window facing stairwell"), Cut(-900));
-				Press(EKeys::Seven);
+				Builder->SelectTool(ERetreatTool::Stairs);
 				Test->TestFalse(TEXT("The short axis has no room for the landing"), Drag(400, -1000, 400, -1000));
 				Press(EKeys::R);
 				if (!Test->TestTrue(TEXT("Start stairs before upper floor"), Drag(400, -1000, 400, -1000))) return true;
 				Test->TestTrue(TEXT("Automatic arrival pad"), FloorAt(340, -1180));
 				Test->TestFalse(TEXT("No unwanted floor on opposite side"), FloorAt(540, -800));
-				Press(EKeys::Eight);
+				Builder->SelectTool(ERetreatTool::Upper);
 				Test->TestFalse(TEXT("An overhang is rejected"), Drag(300, -1200, 100, -1200));
 				Test->TestTrue(TEXT("Draw over stairs"), Drag(300, -1200, 500, -800));
 				Test->TestFalse(TEXT("Opening stays clear"), FloorAt(340, -960));
@@ -421,25 +461,26 @@ namespace RetreatPlayTest
 				Test->TestFalse(TEXT("Landing removed on undo"), FloorAt(340, -1180));
 				if (!Test->TestTrue(TEXT("Build full upper first"), Drag(300, -1200, 500, -800))) return true;
 				Test->TestTrue(TEXT("Full floor before stair cut"), FloorAt(340, -960));
-				Press(EKeys::Seven);
+				Builder->SelectTool(ERetreatTool::Stairs);
 				if (!Test->TestTrue(TEXT("Insert stairs"), Drag(400, -1000, 400, -1000))) return true;
-				Press(EKeys::Three);
+				Builder->SelectTool(ERetreatTool::Door);
 				Builder->Pointer(FVector(-200, -1190, 550), FVector(1, 0, -1).GetSafeNormal(), IE_Pressed);
 				Test->TestFalse(
 				    TEXT("Reject moving the entry into the stairwell"),
 				    Builder->Pointer(FVector(1000, -1000, 550), FVector(-1, 0, -1).GetSafeNormal(), IE_Released));
-				Press(EKeys::Seven);
+				Builder->SelectTool(ERetreatTool::Stairs);
 				const auto& Plan = Builder->Buildings()[0];
 				if (!Test->TestEqual(TEXT("Single stair"), Plan.Stairs.Num(), 1)) return true;
 				Id = Plan.Stairs[0].Id;
 				Test->TestFalse(TEXT("Opening through two rows"), FloorAt(340, -960));
 				Test->TestTrue(TEXT("Narrow strip retained"), FloorAt(550, -960));
+				if (!CheckStairFinishes(*Test, World, Pawn)) return true;
 				Test->TestTrue(TEXT("Move stairs"), Drag(460, -1000, 510, -1000));
 				Test->TestTrue(TEXT("Old opening closes"), FloorAt(300, -960));
 				Test->TestFalse(TEXT("New opening cut"), FloorAt(550, -960));
 				Test->TestTrue(TEXT("Preserve stair identity"), Plan.Stairs.Num() == 1 && Plan.Stairs[0].Id == Id);
 				Builder->SelectTool(ERetreatTool::Undo);
-				Press(EKeys::Six);
+				Builder->SelectTool(ERetreatTool::Erase);
 				Test->TestTrue(TEXT("Remove staircase"), Drag(460, -1000, 460, -1000));
 				Test->TestTrue(TEXT("Rebuild entire deck"), FloorAt(340, -960));
 				Builder->SelectTool(ERetreatTool::Undo);
@@ -452,7 +493,7 @@ namespace RetreatPlayTest
 				Test->TestFalse(TEXT("Cannot remove support"), Drag(550, -800, 550, -800));
 				// Pave the approach in freehand strokes. One stroke can span several frames.
 				Test->TestTrue(TEXT("Grass on a new slot"), Builder->Paths().IsEmpty());
-				Press(EKeys::Nine);
+				Builder->SelectTool(ERetreatTool::DirtPath);
 				Test->TestFalse(TEXT("Cannot paint outside the bank"), Drag(10000, 9000, 10000, 9000));
 				Test->TestFalse(TEXT("Cannot paint through a house"), Drag(350, -1000, 350, -1000));
 				Builder->Pointer(FVector(-210, -1930, 900), -FVector::UpVector, IE_Pressed);
@@ -465,7 +506,7 @@ namespace RetreatPlayTest
 				const auto Dirt = Builder->Paths();
 				const FIntPoint Common(-5, -24);
 				if (!Test->TestTrue(TEXT("Dirt deposited"), Dirt.FindRef(Common) == ERetreatPath::Dirt)) return true;
-				Press(EKeys::Zero);
+				Builder->SelectTool(ERetreatTool::StonePath);
 				auto Pave = [&]()
 				{
 					Builder->Pointer(FVector(-30, -1190, 900), -FVector::UpVector, IE_Pressed);
@@ -474,23 +515,73 @@ namespace RetreatPlayTest
 					Builder->Pointer(FVector(-170, -600, 900), -FVector::UpVector, IE_Axis);
 					return Builder->Pointer(FVector(75, -310, 900), -FVector::UpVector, IE_Released);
 				};
-				Test->TestTrue(TEXT("Replace part of the soil with paving"),
-				               Pave() && Builder->Paths().FindRef(Common) == ERetreatPath::Stone);
+				const FIntPoint Lawn(-6, -19);
+				auto* Surface = CastChecked<UProceduralMeshComponent>(Builder->GetRootComponent());
+				auto* Soil = Surface->GetProcMeshSection(0);
+				if (!Test->TestNotNull(TEXT("Dirt mesh"), Soil)) return true;
+				const auto SoilVertices = Soil->ProcVertexBuffer;
+				Test->TestTrue(TEXT("Worn shoulders between bare earth and lawn"),
+				               SoilVertices.ContainsByPredicate(
+				                   [](const auto& V) { return V.UV1.Y == 1. && V.UV1.X > .5 && V.UV1.X < .8; }));
+				Test->TestTrue(TEXT("Place individual stones on dirt and grass"),
+				               Pave() && Builder->Paths().FindRef(Common) == ERetreatPath::StoneOnDirt &&
+				                   Builder->Paths().FindRef(Lawn) == ERetreatPath::Stone);
+				Soil = Surface->GetProcMeshSection(0);
+				bool bUnchanged = Soil && Soil->ProcVertexBuffer.Num() == SoilVertices.Num();
+				for (int32 I = 0; bUnchanged && I < SoilVertices.Num(); ++I)
+					bUnchanged = Soil->ProcVertexBuffer[I].Position == SoilVertices[I].Position &&
+					             Soil->ProcVertexBuffer[I].UV1 == SoilVertices[I].UV1 &&
+					             Soil->ProcVertexBuffer[I].Color == SoilVertices[I].Color;
+				Test->TestTrue(TEXT("No extra mortar layer or changes to the original soil"), bUnchanged);
+				auto* Stones = Surface->GetProcMeshSection(1);
+				Test->TestTrue(TEXT("Stone edges have real relief"),
+				               Stones && Stones->ProcVertexBuffer.ContainsByPredicate(
+				                             [](const auto& V) { return FMath::Abs(V.Normal.Z) < .3; }));
+				if (!Test->TestNotNull(TEXT("Paved trail"), Stones)) return true;
+				// Check both substrates in the actual meadow. The skirt stays below the turf
+				// and the visible crown should only stand a few centimetres proud.
+				for (const auto& Cell : {Common, Lawn})
+				{
+					FVector Point((Cell.X + .5) * RetreatLayout::PathSize, (Cell.Y + .5) * RetreatLayout::PathSize, 0);
+					FHitResult Hit;
+					FCollisionQueryParams Query(SCENE_QUERY_STAT(StoneBed), false, Pawn);
+					if (!Test->TestTrue(TEXT("Ground under stones"),
+					                    World->LineTraceSingleByChannel(Hit, Point + FVector(0, 0, 70),
+					                                                    Point - FVector(0, 0, 70), ECC_Visibility,
+					                                                    Query)))
+						return true;
+					double Bottom = 100., Highest = -100.;
+					for (const auto& V : Stones->ProcVertexBuffer)
+					{
+						if (FVector::DistSquared2D(V.Position, Point) > 45. * 45.) continue;
+						const double Height = (V.Position - Hit.ImpactPoint) | Hit.ImpactNormal;
+						Bottom = FMath::Min(Bottom, Height);
+						Highest = FMath::Max(Highest, Height);
+					}
+					Test->TestTrue(TEXT("Stone bedding below ground, shallow crown above"),
+					               Bottom < -2. && Highest > 1. && Highest < 9.);
+				}
+				Test->TestFalse(TEXT("Paving twice on soil is a no-op"), Pave());
 				Builder->SelectTool(ERetreatTool::Undo);
 				Test->TestTrue(TEXT("Single undo restores dirt and grass"),
 				               Builder->Paths().OrderIndependentCompareEqual(Dirt));
 				Test->TestTrue(TEXT("Repeat stroke"), Pave());
 				SavedPaths = Builder->Paths();
-				Press(EKeys::Six);
-				Test->TestTrue(TEXT("Return a stroke to grass"),
-				               Drag(-240, -1190, -280, -900) && !Builder->Paths().Contains(Common));
+				Builder->SelectTool(ERetreatTool::Erase);
+				Test->TestTrue(TEXT("One stroke lifts stones and leaves both original surfaces"),
+				               Drag(-240, -1190, -280, -900) &&
+				                   Builder->Paths().FindRef(Common) == ERetreatPath::Dirt &&
+				                   !Builder->Paths().Contains(Lawn));
+				Test->TestTrue(TEXT("Second stroke removes dirt"),
+				               Drag(-240, -1190, -240, -1190) && !Builder->Paths().Contains(Common));
+				Builder->SelectTool(ERetreatTool::Undo);
 				Builder->SelectTool(ERetreatTool::Undo);
 				Test->TestTrue(TEXT("Undo restores paving"), Builder->Paths().OrderIndependentCompareEqual(SavedPaths));
-				Press(EKeys::One);
+				Builder->SelectTool(ERetreatTool::Floor);
 				Test->TestFalse(TEXT("Cannot cover paving with a building"), Drag(-250, -1050, -250, -1050));
 				Press(EKeys::MouseScrollDown);
 				Press(EKeys::MouseScrollDown);
-				Press(EKeys::Seven);
+				Builder->SelectTool(ERetreatTool::Stairs);
 				return Advance();
 			}
 			if (Step == 1 || Step == 2)
@@ -514,7 +605,7 @@ namespace RetreatPlayTest
 				}
 				if (Step == 1)
 				{
-					Press(EKeys::Eight);
+					Builder->SelectTool(ERetreatTool::Upper);
 					return Advance();
 				}
 				const auto* Camera = PC->GetViewTarget();
@@ -525,7 +616,7 @@ namespace RetreatPlayTest
 				Test->TestTrue(TEXT("V resumes the same upper camera pose"),
 				               Builder->IsEditing() && PC->GetViewTarget() == Camera &&
 				                   Camera->GetActorTransform().Equals(CameraPose, .01));
-				Press(EKeys::Six);
+				Builder->SelectTool(ERetreatTool::Erase);
 				Test->TestTrue(TEXT("Still editing upstairs"), Drag(550, -800, 550, -800) && !FloorAt(550, -800));
 				Builder->SelectTool(ERetreatTool::Undo);
 				if (bCapture) Game->SetTextLanguageOverride({});
@@ -588,7 +679,7 @@ namespace RetreatPlayTest
 			if (Step == 7)
 			{
 				Press(EKeys::V);
-				Press(EKeys::Six);
+				Builder->SelectTool(ERetreatTool::Erase);
 				Test->TestTrue(TEXT("Can remove stairs while player is absent"), Drag(460, -1000, 460, -1000));
 				Builder->SelectTool(ERetreatTool::Undo);
 				Press(EKeys::V);
@@ -603,7 +694,7 @@ namespace RetreatPlayTest
 				                                                    PC->GetViewTarget() == Pawn);
 				Pawn->SetActorLocation(FVector(340, -1190, 322 + Pawn->GetSimpleCollisionHalfHeight() + 2.));
 				Press(EKeys::B);
-				Press(EKeys::Six);
+				Builder->SelectTool(ERetreatTool::Erase);
 				Test->TestTrue(TEXT("Remove final staircase"), Drag(460, -1000, 460, -1000));
 				Press(EKeys::B);
 				Test->TestTrue(
@@ -624,9 +715,300 @@ namespace RetreatPlayTest
 		int32 Step = 0, Frames = 0;
 	};
 
+	class FPreview : public IAutomationLatentCommand
+	{
+	  public:
+		FPreview(FAutomationTestBase* InTest, TSharedRef<FIsolatedSlot> InSlot) : Test(InTest), Slot(InSlot)
+		{
+		}
+		bool Update() override
+		{
+			const double Now = FPlatformTime::Seconds();
+			if (Now - Started > 160.)
+			{
+				Test->AddError(FString::Printf(TEXT("Preview timeout at step %d"), Step));
+				return true;
+			}
+			UWorld* World = GEditor->PlayWorld;
+			auto* PC = World ? World->GetFirstPlayerController() : nullptr;
+			auto* Game = World ? World->GetGameInstance<UTunaSweeperGameInstance>() : nullptr;
+			if (!PC || !Game || !PC->GetPawn() || World->GetTimeSeconds() < 1.) return false;
+			TActorIterator<ARetreatBuilder> It(World);
+			if (!Test->TestTrue(TEXT("Preview builder"), bool(It))) return true;
+			auto* Builder = *It;
+			UProceduralMeshComponent* Preview = nullptr;
+			TInlineComponentArray<UProceduralMeshComponent*> Components(Builder);
+			for (auto* C : Components)
+				if (C != Builder->GetRootComponent()) Preview = C;
+			if (!Test->TestNotNull(TEXT("Preview component"), Preview)) return true;
+			auto Press = [PC](FKey Key)
+			{
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Pressed, 1.f, 1));
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Released, 0.f, 1));
+			};
+			const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture"));
+			if (Step && ++Frames < (bCapture ? (Step == 1 ? 42 : 16) : 2)) return false;
+			Frames = 0;
+			const auto Capture = [&](const TCHAR* Name, bool bExpectBlue = true)
+			{
+				if (!bCapture) return;
+				const auto View = GEngine->GetGameViewportWidget();
+				TArray<FColor> Pixels;
+				FIntVector Size = FIntVector::ZeroValue;
+				if (!Test->TestTrue(TEXT("Capture game viewport"),
+				                    View.IsValid() &&
+				                        FSlateApplication::Get().TakeScreenshot(View.ToSharedRef(), Pixels, Size)))
+					return;
+				// A populated component may still render nothing. Sample the build site, excluding the HUD.
+				if (bExpectBlue)
+				{
+					int32 Blue = 0;
+					for (int32 Y = Size.Y / 9; Y < Size.Y * 8 / 9; Y += 2)
+						for (int32 X = Size.X / 5; X < Size.X * 4 / 5; X += 2)
+						{
+							const FColor& Pixel = Pixels[Y * Size.X + X];
+							if (Pixel.B >= 115 && Pixel.B > Pixel.G + 20 && Pixel.B > Pixel.R + 50) ++Blue;
+						}
+					Test->TestTrue(FString::Printf(TEXT("%s renders blue geometry in the world"), Name), Blue > 50);
+				}
+				TArray64<uint8> Png;
+				FImageUtils::PNGCompressImageArray(Size.X, Size.Y,
+				                                   TArrayView64<const FColor>(Pixels.GetData(), Pixels.Num()), Png);
+				const FString Output =
+				    FPaths::ProjectSavedDir() / TEXT("WildwoodRetreat") / (FString(Name) + TEXT(".png"));
+				Test->TestTrue(TEXT("Write preview"), FFileHelper::SaveArrayToFile(Png, *Output));
+			};
+			const auto Point = [&](double X, double Y, EInputEvent Event)
+			{ return Builder->Pointer({X, Y, 1200}, -FVector::UpVector, Event); };
+			const auto Drag = [&](double X, double Y, double U, double V)
+			{
+				Point(X, Y, IE_Pressed);
+				return Point(U, V, IE_Released);
+			};
+			const auto Visible = [&]()
+			{
+				auto* Part = Preview->GetProcMeshSection(0);
+				if (!Part || Part->ProcVertexBuffer.IsEmpty()) Part = Preview->GetProcMeshSection(1);
+				return Preview->IsVisible() && Preview->GetMaterial(0) && Part && !Part->ProcVertexBuffer.IsEmpty() &&
+				       Preview->GetCollisionEnabled() == ECollisionEnabled::NoCollision;
+			};
+			switch (Step)
+			{
+			case 0:
+				if (bCapture) Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
+				Press(EKeys::B);
+				if (!Test->TestTrue(TEXT("Enter preview test"), Builder->IsEditing())) return true;
+				// Retain the simulated rays independently of the desktop cursor between renders.
+				Builder->SetActorTickEnabled(false);
+				// The old part shortcuts must not change what a click will build.
+				Press(EKeys::Six);
+				Press(EKeys::F2);
+				Point(300, -1200, IE_Pressed);
+				Point(500, -800, IE_Axis);
+				Test->TestTrue(TEXT("Room preview without placement"), Visible() && Builder->Buildings().IsEmpty());
+				break;
+			case 1:
+				Capture(TEXT("GhostRoom"));
+				Test->TestTrue(TEXT("Place proposed room"), Point(500, -800, IE_Released) && !Preview->IsVisible());
+				if (!Test->TestTrue(TEXT("Number and function keys leave floor selected"),
+				                    Builder->Buildings().Num() == 1 && Builder->Buildings()[0].Floors.Num() == 6))
+					return true;
+				Builder->SelectTool(ERetreatTool::Porch);
+				Point(100, -1200, IE_Axis);
+				Test->TestTrue(TEXT("Porch includes only one panel and its supports"),
+				               Visible() && Preview->GetProcMeshSection(0)->ProcVertexBuffer.Num() == 5 * 24);
+				break;
+			case 2:
+				Capture(TEXT("GhostPorch"));
+				Press(EKeys::RightMouseButton);
+				Test->TestFalse(TEXT("Cancel removes projection"), Preview->IsVisible());
+				Builder->SelectTool(ERetreatTool::Door);
+				Test->TestTrue(TEXT("Door ghost"),
+				               Builder->Pointer({-200, -1190, 550}, FVector(1, 0, -1).GetSafeNormal(), IE_Axis) &&
+				                   Visible());
+				break;
+			case 3:
+				Capture(TEXT("GhostDoor"));
+				for (const auto Part : {ERetreatTool::Window, ERetreatTool::Finish})
+				{
+					Builder->SelectTool(Part);
+					Builder->Pointer({-200, -900, 550}, FVector(1, 0, -1).GetSafeNormal(), IE_Axis);
+					Test->TestTrue(TEXT("Window or wall preview"), Visible());
+				}
+				Builder->SelectTool(ERetreatTool::Stairs);
+				Test->TestFalse(TEXT("Short side rejected"), Point(400, -1000, IE_Axis));
+				Test->TestTrue(TEXT("Rejected placement still has geometry"), Visible());
+				break;
+			case 4:
+				Capture(TEXT("GhostInvalid"), false);
+				Press(EKeys::R);
+				Test->TestTrue(TEXT("Rotated staircase preview"), Point(400, -1000, IE_Axis) && Visible());
+				break;
+			case 5:
+				Capture(TEXT("GhostSteps"));
+				Test->TestTrue(TEXT("Place stair"), Drag(400, -1000, 400, -1000));
+				Builder->SelectTool(ERetreatTool::Upper);
+				Builder->Tick(0);
+				Point(300, -1200, IE_Pressed);
+				Point(500, -800, IE_Axis);
+				Test->TestTrue(TEXT("Second floor ghost"), Visible());
+				break;
+			case 6:
+				Capture(TEXT("GhostUpper"));
+				Press(EKeys::RightMouseButton);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Builder->SelectTool(ERetreatTool::Undo);
+				if (!Test->TestTrue(TEXT("Empty garden site"), Builder->Buildings().IsEmpty())) return true;
+				Builder->SelectTool(ERetreatTool::Fence);
+				Builder->Tick(.5f);
+				Point(690, -1440, IE_Pressed);
+				Test->TestTrue(TEXT("Fence drag preview"),
+				               Point(690, -570, IE_Axis) && Visible() && Builder->Garden().IsEmpty());
+				break;
+			case 7:
+				Capture(TEXT("FencePreview"));
+				Test->TestTrue(TEXT("Fence drag"), Point(690, -570, IE_Released));
+				Test->TestTrue(TEXT("Corner joins fence"), Drag(680, -580, 260, -570));
+				Test->TestEqual(TEXT("Two fence spans"), Builder->Garden().Num(), 2);
+				Builder->SelectTool(ERetreatTool::Bed);
+				Test->TestTrue(TEXT("First bed"), Drag(430, -1210, 430, -1210));
+				Test->TestTrue(TEXT("Adjacent bed"), Drag(430, -1090, 430, -1090));
+				Test->TestFalse(TEXT("Double bed rejected"), Drag(430, -1090, 430, -1090));
+				Builder->SelectTool(ERetreatTool::Bush);
+				Test->TestTrue(TEXT("Shrub preview"), Point(480, -760, IE_Axis) && Visible());
+				break;
+			case 8:
+				Capture(TEXT("BushPreview"));
+				Test->TestTrue(TEXT("Shrub"), Drag(480, -760, 480, -760));
+				Builder->SelectTool(ERetreatTool::Flowers);
+				Test->TestTrue(TEXT("Flowers preview"), Point(270, -860, IE_Axis) && Visible());
+				break;
+			case 9:
+				Capture(TEXT("FlowersPreview"));
+				Test->TestTrue(TEXT("Flower patch"), Drag(270, -860, 270, -860));
+				Builder->SelectTool(ERetreatTool::Bed);
+				Builder->Tick(.5f);
+				Press(EKeys::R);
+				Point(80, -1150, IE_Axis);
+				Test->TestTrue(TEXT("Garden rotation preview"), Visible());
+				break;
+			case 10:
+				Capture(TEXT("GardenPreview"));
+				Builder->SelectTool(ERetreatTool::Erase);
+				Test->TestTrue(TEXT("Erase preview"), Point(430, -1210, IE_Axis) && Visible());
+				break;
+			case 11:
+				Capture(TEXT("BedErase"), false);
+				Test->TestTrue(TEXT("Lift one bed"), Drag(430, -1210, 430, -1210) && Builder->Garden().Num() == 5);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Test->TestEqual(TEXT("Undo restores garden"), Builder->Garden().Num(), 6);
+				Builder->SelectTool(ERetreatTool::Floor);
+				Test->TestFalse(TEXT("No flooring through bed"), Drag(430, -1210, 430, -1210));
+				Builder->SelectTool(ERetreatTool::DirtPath);
+				Test->TestFalse(TEXT("No path through bed"), Drag(430, -1210, 430, -1210));
+				// Bring both the garden and the path into the same build view.
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::S, IE_Pressed, 1.f, 1));
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::A, IE_Pressed, 1.f, 1));
+				Builder->Tick(.13f);
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::A, IE_Released, 0.f, 1));
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::S, IE_Released, 0.f, 1));
+				Point(-330, -1740, IE_Pressed);
+				Point(-240, -1050, IE_Axis);
+				Test->TestTrue(TEXT("Dirt preview"), Visible());
+				Test->TestTrue(TEXT("Dirt approach"), Point(-240, -1050, IE_Released));
+				Builder->SelectTool(ERetreatTool::StonePath);
+				Point(-240, -1300, IE_Pressed);
+				Point(-240, -680, IE_Axis);
+				Test->TestTrue(TEXT("Stone preview"), Visible());
+				break;
+			case 12:
+				Capture(TEXT("StonePreview"));
+				Test->TestTrue(TEXT("Stone approach"), Point(-240, -680, IE_Released));
+				break;
+			case 13:
+				Capture(TEXT("GardenComplete"), false);
+				Press(EKeys::V);
+				PC->GetPawn()->SetActorLocation({-390, -1080, 90}, false, nullptr, ETeleportType::TeleportPhysics);
+				Test->TestTrue(TEXT("No ghost while walking"), Builder->IsWalking() && !Preview->IsVisible());
+				break;
+			case 14:
+				Capture(TEXT("GardenWalk"), false);
+				PC->GetPawn()->SetActorLocation({105, -1030, 90}, false, nullptr, ETeleportType::TeleportPhysics);
+				break;
+			case 15:
+				Capture(TEXT("GardenYard"), false);
+				Press(EKeys::B);
+				if (bCapture) Game->SetTextLanguageOverride({});
+				Since = Now;
+				break;
+			default:
+				if (Now - Since < 2.6) return false;
+				if (TunaSweeperBuildFlavor::GetMaximumSaveSlotIndex() > 1)
+				{
+					Test->TestTrue(TEXT("No garden in other slot"),
+					               Game->SetActiveSaveSlotIndex(2) && Builder->Garden().IsEmpty());
+				}
+				Test->TestTrue(TEXT("Garden reload"), Game->SetActiveSaveSlotIndex(1) && Builder->Garden().Num() == 6);
+				return true;
+			}
+			++Step;
+			return false;
+		}
+
+	  private:
+		FAutomationTestBase* Test;
+		TSharedRef<FIsolatedSlot> Slot;
+		int32 Step = 0, Frames = 0;
+		double Started = FPlatformTime::Seconds(), Since = 0;
+	};
+
 	// Keep the test directory selected until after PIE has finished its final flush.
 	DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FReleaseSlot, TSharedRef<FIsolatedSlot>, Slot);
-	bool FReleaseSlot::Update() { return !GEditor->PlayWorld; }
+	bool FReleaseSlot::Update()
+	{
+		return !GEditor->PlayWorld;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatPreviewTest, "TunaSweeper.Retreat.Preview",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatPreviewTest::RunTest(const FString&)
+{
+	const auto* Atlas =
+	    LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/Retreat/T_RetreatGardenTools.T_RetreatGardenTools"));
+	if (!TestNotNull(TEXT("Garden tools atlas"), Atlas)) return false;
+	auto* Ghost = LoadObject<UMaterialInterface>(
+	    nullptr, TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatPlacement.M_RetreatPlacement"));
+	if (!TestNotNull(TEXT("Projector material"), Ghost)) return false;
+	auto* Flagstone = LoadObject<UMaterialInterface>(nullptr,
+	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatFlagstone.M_RetreatFlagstone"));
+	if (!TestNotNull(TEXT("Flagstone material"), Flagstone)) return false;
+	auto* Trail = LoadObject<UMaterialInterface>(
+	    nullptr, TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatDirtTrail.M_RetreatDirtTrail"));
+	if (!TestNotNull(TEXT("Dirt trail material"), Trail)) return false;
+	if (FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture")))
+	{
+		Ghost->EnsureIsComplete();
+		Flagstone->EnsureIsComplete();
+		Trail->EnsureIsComplete();
+	}
+	TestTrue(TEXT("Square garden atlas with UI compression"),
+	         Atlas->GetSizeX() == Atlas->GetSizeY() && Atlas->LODGroup == TEXTUREGROUP_UI &&
+	             Atlas->CompressionSettings == TC_EditorIcon && Atlas->SRGB);
+	if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir() / TEXT("Maps/WildwoodRetreat.umap"), false, true))
+		return false;
+	const auto Slot = MakeShared<RetreatPlayTest::FIsolatedSlot>();
+	if (!TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(Slot->Root)) return false;
+	FRequestPlaySessionParams Play;
+	Play.EditorPlaySettings = NewObject<ULevelEditorPlaySettings>();
+	Play.EditorPlaySettings->NewWindowWidth = 1280;
+	Play.EditorPlaySettings->NewWindowHeight = 720;
+	GEditor->RequestPlaySession(Play);
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FPreview(this, Slot));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FReleaseSlot(Slot));
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatPlayTest, "TunaSweeper.Retreat.Play",

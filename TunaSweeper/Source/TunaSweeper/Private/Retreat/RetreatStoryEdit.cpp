@@ -10,6 +10,8 @@ void ARetreatBuilder::DraftUpper(FVector Point, bool bStart, bool bErase)
 		    Buildings().FindByPredicate([&](const FRetreatPlan& B) { return B.Inside(B.CellAt(Point)); });
 		if (!Building)
 		{
+			if (!bErase)
+				Draft.Pieces.Add({FVector(Point.X, Point.Y, UpperDeck - Slab * .5), FVector(Size, Size, Slab)});
 			Draft.Error = TEXT("support");
 			return;
 		}
@@ -29,16 +31,7 @@ void ARetreatBuilder::DraftUpper(FVector Point, bool bStart, bool bErase)
 		return;
 	}
 	const auto Required = Landings(Plan);
-	const auto Transform = Plan.Transform();
-	const auto Line = [&](FIntPoint A, FIntPoint B)
-	{
-		for (const auto V : {A, B})
-			Draft.Lines.Add(Transform.TransformPosition(FVector(V.X * Size, V.Y * Size, UpperDeck + 2)));
-	};
-	for (int32 X = Min.X; X <= Max.X + 1; ++X)
-		Line({X, Min.Y}, {X, Max.Y + 1});
-	for (int32 Y = Min.Y; Y <= Max.Y + 1; ++Y)
-		Line({Min.X, Y}, {Max.X + 1, Y});
+	const auto& Existing = From.Base.UpperFloors;
 	Draft.bUnchanged = true;
 	for (int32 X = Min.X; X <= Max.X; ++X)
 	{
@@ -46,7 +39,10 @@ void ARetreatBuilder::DraftUpper(FVector Point, bool bStart, bool bErase)
 		{
 			const FIntPoint Cell(X, Y);
 			if (!Plan.Inside(Cell))
+			{
 				Draft.Error = TEXT("support");
+				Draft.Pieces.Add({FVector(X * Size + 100, Y * Size + 100, UpperDeck - 9), FVector(Size, Size, Slab)});
+			}
 			else if (bErase)
 			{
 				if (Required.Contains(Cell))
@@ -60,6 +56,16 @@ void ARetreatBuilder::DraftUpper(FVector Point, bool bStart, bool bErase)
 				Draft.bUnchanged = false;
 			}
 		}
+	}
+	// The same subtracted panels as the finished upper deck keep the stair opening readable.
+	for (const FIntRect& R : UpperPanels(bErase ? From.Base : Plan))
+	{
+		const FIntPoint Cell(FMath::FloorToInt32(R.Min.X / double(Size)), FMath::FloorToInt32(R.Min.Y / double(Size)));
+		if (Cell.X < Min.X || Cell.Y < Min.Y || Cell.X > Max.X || Cell.Y > Max.Y) continue;
+		if (!bErase && (Existing.Contains(Cell) || Required.Contains(Cell))) continue;
+		Draft.Pieces.Add(
+		    {FVector((R.Min.X + R.Max.X) * .5, (R.Min.Y + R.Max.Y) * .5, UpperDeck - Slab * .5 + (bErase ? 3 : 0)),
+		     FVector(R.Width(), R.Height(), Slab)});
 	}
 	if (bErase && Draft.bUnchanged && Draft.Error.IsNone()) Draft.Error = TEXT("invalid_target");
 }
@@ -98,36 +104,29 @@ bool ARetreatBuilder::PickStair(FVector Eye, FVector Ray, const FRetreatPlan*& P
 	return Stair != nullptr;
 }
 
-void ARetreatBuilder::StairOutline(const FRetreatPlan& Plan, const FRetreatStair& Stair)
+void ARetreatBuilder::PreviewStair(const FRetreatStair& Stair)
 {
 	using namespace RetreatLayout;
-	const FTransform T = Plan.Transform();
-	auto Line = [&](FVector A, FVector B)
+	const FQuat Turn = FRotator(0, Stair.Facing * 90., 0).Quaternion();
+	const auto Part = [&](double X, double Y, double Z, FVector Dimensions, double Pitch = 0.)
+	{ Draft.Pieces.Add({Stair.Point(X, Y, Z), Dimensions, Turn * FRotator(Pitch, 0, 0).Quaternion()}); };
+	constexpr double Half = Rise * .5, Tread = Flight / 7., Step = Half / 8.;
+	Part(Flight + Lane * .5, 0, Half - 8, {Lane, 2 * Lane, 18});
+	Part(Flight * .5, 0, Half, {Flight, 9, Rise});
+	for (int32 Run = 0; Run < 2; ++Run)
 	{
-		Draft.Lines.Add(T.TransformPosition(A));
-		Draft.Lines.Add(T.TransformPosition(B));
-	};
-	auto P = [&](double X, double Y, double Z) { return Stair.Point(X, Y, Z); };
-	auto Rect = [&](int32 A, int32 B, int32 Left, int32 Right, int32 Z)
-	{
-		Line(P(A, Left, Z), P(B, Left, Z));
-		Line(P(A, Right, Z), P(B, Right, Z));
-		Line(P(A, Left, Z), P(A, Right, Z));
-		Line(P(B, Left, Z), P(B, Right, Z));
-	};
-	Rect(-Lane, 0, -Lane, 0, 0);
-	Rect(-Lane, 0, 0, Lane, Rise);
-	Rect(Flight, StairLength, -Lane, Lane, Rise / 2);
-	Rect(0, StairLength, -Lane, Lane, Rise);
-	for (int32 I = 0; I <= 7; ++I)
-	{
-		const double X = Flight * I / 7., Z = Rise * .5 * I / 7.;
-		Line(P(X, -Lane, Z), P(X, 0, Z));
-		Line(P(X, 0, Rise - Z), P(X, Lane, Rise - Z));
+		const double Sign = Run ? -1. : 1., Y = -Sign * Lane * .5, Base = Run * Half;
+		for (int32 I = 0; I < 7; ++I)
+		{
+			const double X = Run ? Flight - (I + .5) * Tread : (I + .5) * Tread;
+			Part(X, Y, Base + (I + .5) * Step, {Tread, 116, Step});
+		}
+		for (int32 I = 0; I <= 3; ++I)
+			Part(Flight * I / 3., Y * 1.9, Base + (Run ? Half : 0.) + Sign * Half * I / 3. + 39, {7, 7, 82});
+		Part(Flight * .5, Y * 1.9, Base + Half * .5 + 79, {FMath::Sqrt(Flight * Flight + Half * Half), 9, 8},
+		     Sign * FMath::RadiansToDegrees(FMath::Atan2(Half, double(Flight))));
 	}
-	Line(P(-Lane, -60, 0), P(0, -60, 0));
-	for (int32 Y : {-82, -38})
-		Line(P(-25, Y, 0), P(0, -60, 0));
+	Part(-Lane * .5, Lane * .5, Rise - 6, {Lane, Lane, 12});
 }
 
 void ARetreatBuilder::DraftStairs(FVector Point, bool bStart)
@@ -152,6 +151,10 @@ void ARetreatBuilder::DraftStairs(FVector Point, bool bStart)
 		}
 		if (!Building)
 		{
+			FRetreatStair Invalid;
+			Invalid.Center = {FMath::RoundToInt32(Point.X), FMath::RoundToInt32(Point.Y)};
+			Invalid.Facing = StairFacing;
+			PreviewStair(Invalid);
 			Draft.Error = TEXT("stair_space");
 			return;
 		}
@@ -166,7 +169,7 @@ void ARetreatBuilder::DraftStairs(FVector Point, bool bStart)
 	Stair.Facing = From.StairFacing;
 	Stair.Id = From.Moving.IsValid() ? From.Moving : FGuid::NewGuid();
 	Stair.Center = {FMath::RoundToInt32(Center.X / 10.) * 10, FMath::RoundToInt32(Center.Y / 10.) * 10};
-	StairOutline(Plan, Stair);
+	PreviewStair(Stair);
 	if (!CanPlaceStair(Plan, Stair))
 	{
 		Draft.Error = TEXT("stair_space");

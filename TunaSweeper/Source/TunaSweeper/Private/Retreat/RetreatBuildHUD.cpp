@@ -19,7 +19,7 @@ namespace RetreatHUD
 	const FLinearColor Ink(.011f, .032f, .041f, .85f), Hover(.045f, .13f, .145f, .94f),
 	    Selected(.038f, .16f, .165f, .96f);
 	const FLinearColor Edge(.57f, .78f, .77f, .4f), Mint(.41f, .96f, .8f), Gold(1.f, .72f, .28f);
-	const FLinearColor Paper(.99f, .97f, .9f), Alert(1.f, .39f, .27f), KeyInk(.008f, .02f, .023f);
+	const FLinearColor Paper(.99f, .97f, .9f), Alert(1.f, .39f, .27f);
 
 	// Layout and text use the same reference units. Hit testing and world lines use viewport pixels.
 	struct FPainter
@@ -28,6 +28,100 @@ namespace RetreatHUD
 		FSlateFontMeasure& Measure;
 		double Scale;
 		FCanvasTriangleItem Shape{FCanvasUVTri{}, GWhiteTexture};
+
+		const FRetreatBuildMenu* Clip = nullptr;
+		FCanvasTriangleItem Clipped{FCanvasUVTri{}, GWhiteTexture};
+
+		// Clip the artwork and the rounded frames at exactly the same two edges. Splitting
+		// at the fade stops lets the GPU interpolate alpha without a dark overlay on the scene.
+		void Submit()
+		{
+			if (!Clip)
+			{
+				Canvas->DrawItem(Shape);
+				return;
+			}
+			struct FPoint
+			{
+				FVector2D Pos, UV;
+				FLinearColor Tint;
+			};
+			using FPolygon = TArray<FPoint, TInlineAllocator<6>>;
+			const auto Cut = [](const FPolygon& Input, FPolygon& Out, double Y, bool KeepBelow)
+			{
+				Out.Reset();
+				if (Input.IsEmpty()) return;
+				FPoint A = Input.Last();
+				for (const FPoint& B : Input)
+				{
+					if ((A.Pos.Y < Y) != (B.Pos.Y < Y))
+					{
+						const double U = (Y - A.Pos.Y) / (B.Pos.Y - A.Pos.Y);
+						Out.Add({FMath::Lerp(A.Pos, B.Pos, U), FMath::Lerp(A.UV, B.UV, U),
+						         FMath::Lerp(A.Tint, B.Tint, float(U))});
+					}
+					if ((B.Pos.Y >= Y) == KeepBelow) Out.Add(B);
+					A = B;
+				}
+			};
+			Clipped.Texture = Shape.Texture;
+			Clipped.BlendMode = SE_BLEND_Translucent;
+			Clipped.TriangleList.Reset();
+			const double Stops[] = {Clip->Top, Clip->Top + FMath::Min(Clip->Fade, Clip->Offset),
+			                        Clip->Bottom - FMath::Min(Clip->Fade, Clip->Range() - Clip->Offset), Clip->Bottom};
+			FPolygon Source, Lower, Band;
+			for (const FCanvasUVTri& T : Shape.TriangleList)
+			{
+				Source.Reset();
+				Source.Add({T.V0_Pos, T.V0_UV, T.V0_Color});
+				Source.Add({T.V1_Pos, T.V1_UV, T.V1_Color});
+				Source.Add({T.V2_Pos, T.V2_UV, T.V2_Color});
+				for (int32 I = 1; I < UE_ARRAY_COUNT(Stops); ++I)
+				{
+					if (Stops[I] <= Stops[I - 1]) continue;
+					Cut(Source, Lower, Stops[I - 1] * Scale, true);
+					Cut(Lower, Band, Stops[I] * Scale, false);
+					for (FPoint& V : Band)
+						V.Tint.A *= Clip->Opacity(FMath::Clamp(V.Pos.Y / Scale, Clip->Top, Clip->Bottom));
+					for (int32 J = 2; J < Band.Num(); ++J)
+					{
+						auto& Face = Clipped.TriangleList.AddDefaulted_GetRef();
+						Face.V0_Pos = Band[0].Pos;
+						Face.V1_Pos = Band[J - 1].Pos;
+						Face.V2_Pos = Band[J].Pos;
+						Face.V0_UV = Band[0].UV;
+						Face.V1_UV = Band[J - 1].UV;
+						Face.V2_UV = Band[J].UV;
+						Face.V0_Color = Band[0].Tint;
+						Face.V1_Color = Band[J - 1].Tint;
+						Face.V2_Color = Band[J].Tint;
+					}
+				}
+			}
+			if (!Clipped.TriangleList.IsEmpty()) Canvas->DrawItem(Clipped);
+		}
+
+		void Icon(UTexture2D* Atlas, FVector2D Start, double Size, FVector2D UV, FVector2D UVSize)
+		{
+			if (!Atlas || !Atlas->GetResource()) return;
+			Shape.Texture = Atlas->GetResource();
+			Shape.BlendMode = SE_BLEND_Translucent;
+			Shape.TriangleList.SetNum(2);
+			for (int32 I = 0; I < 2; ++I)
+			{
+				const FVector2D Corner = I ? FVector2D(1., 0.) : FVector2D(0., 1.);
+				auto& Face = Shape.TriangleList[I];
+				Face.V0_Pos = (Start + Corner * Size) * Scale;
+				Face.V1_Pos = (Start + FVector2D(Size) * I) * Scale;
+				Face.V2_Pos = (Start + FVector2D(Size) * (1 - I)) * Scale;
+				Face.V0_UV = UV + Corner * UVSize;
+				Face.V1_UV = UV + UVSize * I;
+				Face.V2_UV = UV + UVSize * (1 - I);
+				Face.V0_Color = Face.V1_Color = Face.V2_Color = FLinearColor::White;
+			}
+			Submit();
+			Shape.Texture = GWhiteTexture;
+		}
 
 		FSlateFontInfo Font(double Height) const
 		{
@@ -43,6 +137,12 @@ namespace RetreatHUD
 		void Text(const FString& Label, double X, double Y, double W, double H, FLinearColor Color) const
 		{
 			if (Label.IsEmpty()) return;
+			if (Clip)
+			{
+				const double Margin = FMath::Min(Y - Clip->Top, Clip->Bottom - Y);
+				Color.A *= Clip->Opacity(Y) * FMath::Clamp((Margin - H * .5) / (H * .5), 0., 1.);
+				if (Color.A <= .001f) return;
+			}
 			const auto Info = Font(H);
 			const auto Size = Measure.Measure(Label, Info);
 			const double Fit = FMath::Min(1., W * Scale / FMath::Max(1., double(Size.X)));
@@ -101,7 +201,7 @@ namespace RetreatHUD
 				Outer = A;
 				Inner = B;
 			}
-			Canvas->DrawItem(Shape);
+			Submit();
 		}
 
 		void Mouse(double X, double Y)
@@ -110,10 +210,10 @@ namespace RetreatHUD
 			Panel(X - 1.5, Y - 8, 3, 8, 1.5, Mint);
 		}
 
-		void Keycap(double X, double Y, double W, const FString& Key, bool bActive = false)
+		void Keycap(double X, double Y, double W, const FString& Key)
 		{
-			Panel(X, Y - 12, W, 24, 6, bActive ? Gold : FLinearColor(.12f, .22f, .235f, .86f));
-			Text(Key, X + W * .5, Y, W - 5, 17, bActive ? KeyInk : Paper);
+			Panel(X, Y - 12, W, 24, 6, FLinearColor(.12f, .22f, .235f, .86f));
+			Text(Key, X + W * .5, Y, W - 5, 17, Paper);
 		}
 	};
 }
@@ -171,17 +271,14 @@ void ARetreatBuilder::PostRenderFor(APlayerController* OwnerPC, UCanvas* Canvas,
 		Line(Border[I], Border[(I + 1) % Border.Num()], Gold, 1.5f);
 	for (int32 I = 1; I < UpperGuides.Num(); I += 2)
 		Line(UpperGuides[I - 1], UpperGuides[I], Gold, 1.f);
-	const bool bError = !Draft.Error.IsNone() && (Drag.IsSet() || !Draft.Lines.IsEmpty());
-	const auto Stroke = bError ? Alert : Tool == ERetreatTool::Erase ? Gold : Mint;
-	for (int32 I = 1; I < Draft.Lines.Num(); I += 2)
-		Line(Draft.Lines[I - 1], Draft.Lines[I], Stroke, 2.f);
+	const bool bError = !Draft.Error.IsNone() && (Drag.IsSet() || LastPreviewTool != ERetreatTool::Passive);
 
 	using E = ERetreatTool;
 	constexpr int32 Tools = static_cast<int32>(E::Undo);
 	constexpr int32 Actions = static_cast<int32>(E::Passive);
+	PartsMenu.Resize(Scale, H);
 	const int32 Hovered = ButtonAtMouse();
-	Buttons.Reset();
-	Buttons.SetNum(Actions);
+	Buttons.Init(FBox2D(ForceInit), Actions);
 	auto HitBox = [&](double X, double Y, double Width, double Height, E Button = E::Passive)
 	{
 		const FBox2D Box(FVector2D(X, Y) * Scale, FVector2D(X + Width, Y + Height) * Scale);
@@ -226,44 +323,58 @@ void ARetreatBuilder::PostRenderFor(APlayerController* OwnerPC, UCanvas* Canvas,
 	Header(W - 154, 134, TEXT("close"), Key(EKeys::B), 26, E::Close);
 
 	static const FName Names[] = {TEXT("floor"), TEXT("deck"),   TEXT("door"),  TEXT("window"),    TEXT("wall"),
-	                              TEXT("erase"), TEXT("stairs"), TEXT("upper"), TEXT("dirt_path"), TEXT("stone_path")};
-	static const FName Hints[] = {TEXT("floor_hint"), TEXT("deck_hint"),   TEXT("opening_hint"), TEXT("opening_hint"),
-	                              TEXT("wall_hint"),  TEXT("erase_level"), TEXT("stairs_hint"),  TEXT("upper_hint"),
-	                              TEXT("path_hint"),  TEXT("path_hint")};
-	constexpr E Order[] = {E::Floor, E::Porch,  E::Stairs, E::Upper, E::DirtPath,
-	                       E::Door,  E::Window, E::Finish, E::Erase, E::StonePath};
-	static_assert(UE_ARRAY_COUNT(Order) == Tools && UE_ARRAY_COUNT(Names) == Tools && UE_ARRAY_COUNT(Hints) == Tools);
-	constexpr double CardW = 120, CardH = 101, Gap = 10;
-	for (int32 I = 0; I < Tools; ++I)
+	                              TEXT("erase"), TEXT("stairs"), TEXT("upper"), TEXT("dirt_path"), TEXT("stone_path"),
+	                              TEXT("fence"), TEXT("bed"),    TEXT("bush"),  TEXT("flowers")};
+	static const FName Hints[] = {TEXT("floor_hint"),  TEXT("deck_hint"),   TEXT("opening_hint"), TEXT("opening_hint"),
+	                              TEXT("wall_hint"),   TEXT("erase_level"), TEXT("stairs_hint"),  TEXT("upper_hint"),
+	                              TEXT("path_hint"),   TEXT("stone_hint"),  TEXT("fence_hint"),   TEXT("garden_hint"),
+	                              TEXT("garden_hint"), TEXT("garden_hint")};
+	static_assert(UE_ARRAY_COUNT(Names) == Tools && UE_ARRAY_COUNT(Hints) == Tools);
+	using Menu = FRetreatBuildMenu;
+	auto DrawCard = [&](E Part, double X, double Y)
 	{
-		const int32 Index = int32(Order[I]);
-		const double X = I < 5 ? 20 : W - 20 - CardW;
-		const double Y = (H - 5 * CardH - 4 * Gap) * .5 + (I % 5) * (CardH + Gap);
-		HitBox(X, Y, CardW, CardH, Order[I]);
-		const bool bSelected = Tool == Order[I], bHover = Hovered == Index;
-		P.Panel(X, Y + 3, CardW, CardH, 16, FLinearColor(0, 0, 0, .22f));
-		P.Panel(X, Y, CardW, CardH, 16,
+		const int32 Index = int32(Part);
+		const bool bSelected = Tool == Part, bHover = Hovered == Index;
+		const auto Accent = Part == E::Erase ? Alert : Gold;
+		P.Panel(X, Y + 3, Menu::Width, Menu::Height, 16, FLinearColor(0, 0, 0, .22f));
+		P.Panel(X, Y, Menu::Width, Menu::Height, 16,
 		        bSelected ? Selected
 		        : bHover  ? Hover
 		                  : Ink,
-		        bSelected ? Gold
+		        bSelected ? Accent
 		        : bHover  ? Mint
 		                  : Edge,
 		        bSelected ? 2.6 : 1.2);
-		const bool bPath = Order[I] == E::DirtPath || Order[I] == E::StonePath;
-		auto* Atlas = bPath ? PathAtlas.Get() : ToolAtlas.Get();
-		if (Atlas)
-		{
-			const FVector2D UVSize = bPath ? FVector2D(.5, 1) : FVector2D(.25, .5);
-			const FVector2D UV =
-			    bPath ? FVector2D((Index - 8) * .5, 0) : FVector2D((Index % 4) * .25, (Index / 4) * .5);
-			const double Size = bSelected ? 72 : 68;
-			Canvas->K2_DrawTexture(Atlas, FVector2D(X + CardW * .5 + 4 - Size * .5, Y + 40 - Size * .5) * Scale,
-			                       FVector2D(Size, Size) * Scale, UV, UVSize, FLinearColor::White, BLEND_Translucent);
-		}
-		P.Keycap(X + 7, Y + 19, 22, FString::FromInt((Index + 1) % 10), bSelected);
-		P.Text(Local(Names[Index]).ToString(), X + CardW * .5, Y + 85, CardW - 12, 20, bSelected ? Gold : Paper);
+		const bool bGarden = Part >= E::Fence;
+		const bool bPath = Part == E::DirtPath || Part == E::StonePath;
+		auto* Atlas = bGarden ? GardenAtlas.Get() : bPath ? PathAtlas.Get() : ToolAtlas.Get();
+		const int32 Cell = Index - (bGarden ? int32(E::Fence) : bPath ? int32(E::DirtPath) : 0);
+		const int32 Columns = bGarden || bPath ? 2 : 4;
+		const FVector2D UVSize(1. / Columns, bPath ? 1. : .5);
+		const FVector2D UV = FVector2D(Cell % Columns, Cell / Columns) * UVSize;
+		const double Size = bSelected ? 74 : 70;
+		P.Icon(Atlas, {X + (Menu::Width - Size) * .5, Y + 39 - Size * .5}, Size, UV, UVSize);
+		P.Text(Local(Names[Index]).ToString(), X + Menu::Width * .5, Y + 83, Menu::Width - 12, 20,
+		       bSelected ? Accent : Paper);
+	};
+
+	for (int32 I = 0; I < Menu::Count; ++I)
+	{
+		const double Y = PartsMenu.RowY(I);
+		if (Y >= PartsMenu.Bottom || Y + Menu::Height + 4 < Menu::Top) continue;
+		if (Y < Menu::Top + Menu::Fade || Y + Menu::Height + 4 > PartsMenu.Bottom - Menu::Fade) P.Clip = &PartsMenu;
+		DrawCard(Menu::Parts[I], Menu::Left, Y);
+		P.Clip = nullptr;
 	}
+	if (PartsMenu.Range() > 0)
+	{
+		P.Panel(Menu::Track - 2, Menu::Top, 4, PartsMenu.Bottom - Menu::Top, 2, FLinearColor(.02f, .04f, .04f, .36f));
+		P.Panel(Menu::Track - 2.5, PartsMenu.ThumbY(), 5, PartsMenu.ThumbSize(), 2.5,
+		        PartsMenu.Grab.IsSet() ? Gold : FLinearColor(.47f, .84f, .76f, .83f));
+	}
+	const double RightX = W - Menu::Left - Menu::Width;
+	HitBox(RightX, Menu::Top, Menu::Width, Menu::Height, E::Erase);
+	DrawCard(E::Erase, RightX, Menu::Top);
 
 	const bool bNotice = !Notice.IsNone() && NoticeUntil > GetWorld()->GetTimeSeconds();
 	const auto Hint = bNotice ? Notice : bError ? Draft.Error : Hints[int32(Tool)];
@@ -276,7 +387,7 @@ void ARetreatBuilder::PostRenderFor(APlayerController* OwnerPC, UCanvas* Canvas,
 		Help = FText::Format(Local(TEXT("dimensions")), Args).ToString() + TEXT("     ") + Help;
 	}
 	if (Drag.IsSet()) Help += TEXT("     ") + Local(TEXT("cancel")).ToString();
-	const double Width = FMath::Clamp(P.Width(Help, 20) + 54, 190., W - 80);
+	const double Width = FMath::Clamp(P.Width(Help, 20) + 54, 190., W - 2 * (Menu::Track + 20.));
 	HitBox((W - Width) * .5, H - 64, Width, 46);
 	P.Panel((W - Width) * .5, H - 64, Width, 46, 20, Ink, bError || bNotice ? Alert : Edge, 1.4);
 	P.Text(Help, W * .5, H - 41, Width - 40, 20, bError || bNotice ? Alert : Paper);

@@ -3,11 +3,13 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Retreat/RetreatLayout.h"
+#include "Retreat/RetreatBuildMenu.h"
 #include "RetreatBuilder.generated.h"
 
 class ACameraActor;
 class AHUD;
 class ARetreatBoundary;
+class ARetreatGardenActor;
 class ARetreatHouse;
 class ATunaSweeperPlayerController;
 class ATunaSweeperTopDownCharacter;
@@ -16,14 +18,10 @@ class URetreatSave;
 class UTexture2D;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
+class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
+struct FProcMeshSection;
 struct FInputKeyEventArgs;
-
-enum class ERetreatTool : uint8
-{
-	Floor, Porch, Door, Window, Finish, Erase, Stairs, Upper, DirtPath, StonePath,
-	Undo, Close, ToggleStory, Walk, Passive
-};
 
 /** Local build session. A slot owns its plans and actors are rebuilt from those plans. */
 UCLASS(Transient, NotBlueprintable)
@@ -43,6 +41,7 @@ public:
 	bool Pointer(FVector Eye, FVector Ray, EInputEvent Event);
 	const TArray<FRetreatPlan>& Buildings() const;
 	const TMap<FIntPoint, ERetreatPath>& Paths() const;
+	const TArray<FRetreatGardenItem>& Garden() const;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -53,6 +52,8 @@ private:
 	{
 		FRetreatPlan Plan;
 		TMap<FIntPoint, ERetreatPath> Paths;
+		TOptional<FRetreatGardenItem> GardenItem;
+		bool bRemovedGarden = false;
 	};
 	struct FDrag
 	{
@@ -63,15 +64,29 @@ private:
 		FVector StairOffset = FVector::ZeroVector;
 		int32 StairFacing = 0;
 		bool bPath = false;
+		TOptional<bool> LiftStones;
 		TOptional<FVector2D> LastBrush;
 		TSet<FIntPoint> Stroke;
+		FVector GardenStart = FVector::ZeroVector;
+		TOptional<FRetreatGardenItem> GardenItem;
+	};
+	struct FGhostBox
+	{
+		FVector Center, Size;
+		FQuat Rotation = FQuat::Identity;
+		bool operator==(const FGhostBox& Other) const
+		{
+			return Center == Other.Center && Size == Other.Size && Rotation == Other.Rotation;
+		}
 	};
 	struct FDraft
 	{
 		FRetreatPlan Plan;
 		FVector Eye = FVector::ZeroVector;
 		FVector Ray = FVector::ZeroVector;
-		TArray<FVector> Lines;
+		TArray<FGhostBox> Pieces;
+		TSet<FIntPoint> PathCells;
+		TOptional<FRetreatGardenItem> GardenItem;
 		FIntPoint Dimensions = FIntPoint::ZeroValue;
 		FName Error;
 		bool bUnchanged = false;
@@ -96,6 +111,7 @@ private:
 	void AttachOverlay(AHUD* HUD, UCanvas* DebugCanvas);
 	bool CanStart(const ATunaSweeperPlayerController* PC) const;
 	bool CursorRay(FVector& Eye, FVector& Dir) const;
+	bool MousePixel(FVector2D& Pixel) const;
 	int32 ButtonAtMouse() const;
 	void ShowBuilding(const FRetreatPlan& Plan);
 	void RefreshStory();
@@ -105,6 +121,14 @@ private:
 	void DraftPath(FVector Point, bool bStart);
 	void PaintPath();
 	void RebuildPaths();
+	void MakePathMesh(FProcMeshSection& Soil, FProcMeshSection& Stones, bool bPreview) const;
+	void UpdateGhost();
+	void ClearGhost();
+	void DraftGarden(FVector Point, bool bStart);
+	bool PickGardenForErase();
+	bool GardenOverlaps(FVector Center, const FQuat& Facing, FVector2D HalfSize) const;
+	void ShowGarden(const FRetreatGardenItem& Item);
+	void ApplyGarden(const FRetreatGardenItem& Item, bool bRemove, bool bUndo);
 	void CacheLawn();
 	void UpdateLawn();
 	bool PathTouchesFloor(const FRetreatPlan& Plan, FIntPoint Cell) const;
@@ -116,21 +140,31 @@ private:
 	void DraftStairs(FVector Point, bool bStart);
 	bool PickStair(FVector Eye, FVector Ray, const FRetreatPlan*& Plan, const FRetreatStair*& Stair,
 		double Nearest = TNumericLimits<double>::Max()) const;
-	void StairOutline(const FRetreatPlan& Plan, const FRetreatStair& Stair);
+	void PreviewStair(const FRetreatStair& Stair);
 	void DraftErase(FVector Point, const FTarget& Target);
 	FTarget TraceWalls(FVector Eye, FVector Ray) const;
 	FName ValidateTile(const FRetreatPlan& Plan, FIntPoint Cell) const;
 	FName ValidateAccess(const FRetreatPlan& Plan) const;
 	bool HasDoorSpace(const FRetreatPlan& Plan, const FRetreatOpening& Opening) const;
-	void Outline(const FRetreatPlan& Plan, const RetreatLayout::FWall& Wall, double A, double B, double Bottom, double Top);
+	void PreviewWall(const RetreatLayout::FWall& Wall, double A, double B, double Bottom, double Top);
 
 	UPROPERTY(Transient) TObjectPtr<URetreatSave> State;
 	UPROPERTY() TObjectPtr<UTexture2D> ToolAtlas;
 	UPROPERTY() TObjectPtr<UTexture2D> PathAtlas;
+	UPROPERTY() TObjectPtr<UTexture2D> GardenAtlas;
+	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Projection;
+	UPROPERTY() TObjectPtr<UMaterialInterface> ProjectionMaterial;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ProjectionInstance;
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> PathSurface;
 	UPROPERTY() TObjectPtr<UMaterialInterface> PathMaterial;
+	UPROPERTY() TObjectPtr<UMaterialInterface> StoneMaterial;
 	UPROPERTY(Transient) TObjectPtr<ARetreatBoundary> Boundary;
 	UPROPERTY(Transient) TMap<FGuid, TObjectPtr<ARetreatHouse>> Houses;
+	UPROPERTY(Transient) TMap<FGuid, TObjectPtr<ARetreatGardenActor>> GardenActors;
+	TArray<FGhostBox> LastPieces;
+	TSet<FIntPoint> LastPathCells;
+	TOptional<FRetreatGardenItem> LastGarden;
+	ERetreatTool LastPreviewTool = ERetreatTool::Passive;
 	TWeakObjectPtr<ATunaSweeperPlayerController> Controller;
 	TWeakObjectPtr<ATunaSweeperTopDownCharacter> Player;
 	FVector ReturnPosition = FVector::ZeroVector;
@@ -141,6 +175,7 @@ private:
 	TWeakObjectPtr<ACameraActor> Camera;
 	TWeakObjectPtr<AActor> PreviousView;
 	TOptional<uint8> HudVisibility;
+	FRetreatBuildMenu PartsMenu;
 	TArray<FBox2D> Buttons;
 	TArray<FVector> Border;
 	TArray<FVector> UpperGuides;

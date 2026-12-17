@@ -10,11 +10,13 @@
 #include "Framework/Commands/InputChord.h"
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "InputKeyEventArgs.h"
 #include "Player/TunaSweeperPlayerController.h"
 #include "Retreat/RetreatBoundary.h"
 #include "Retreat/RetreatHouse.h"
+#include "Retreat/RetreatGardenActor.h"
 #include "Retreat/RetreatSave.h"
 #include "Retreat/RetreatSubsystem.h"
 #include "UI/TunaSweeperGameHudWidget.h"
@@ -28,14 +30,31 @@ ARetreatBuilder::ARetreatBuilder()
 	static ConstructorHelpers::FObjectFinder<UTexture2D> Trails(
 	    TEXT("/Game/UI/Retreat/T_RetreatPathTools.T_RetreatPathTools"));
 	PathAtlas = Trails.Object;
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Tint(
-	    TEXT("/Game/Prototype/M_Voxel_VertexColor.M_Voxel_VertexColor"));
-	PathMaterial = Tint.Object;
+	static ConstructorHelpers::FObjectFinder<UTexture2D> GardenTools(
+	    TEXT("/Game/UI/Retreat/T_RetreatGardenTools.T_RetreatGardenTools"));
+	GardenAtlas = GardenTools.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Hologram(
+	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatPlacement.M_RetreatPlacement"));
+	ProjectionMaterial = Hologram.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Trail(
+	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatDirtTrail.M_RetreatDirtTrail"));
+	PathMaterial = Trail.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Slate(
+	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatFlagstone.M_RetreatFlagstone"));
+	StoneMaterial = Slate.Object;
 	PathSurface = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Paths"));
 	SetRootComponent(PathSurface);
 	PathSurface->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PathSurface->SetCanEverAffectNavigation(false);
-	PathSurface->SetCastShadow(false);
+	PathSurface->SetCastShadow(true);
+	Projection = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PlacementPreview"));
+	Projection->SetupAttachment(PathSurface);
+	Projection->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Projection->SetGenerateOverlapEvents(false);
+	Projection->SetCanEverAffectNavigation(false);
+	Projection->SetCastShadow(false);
+	Projection->SetVisibility(false);
+	Projection->SetTranslucentSortPriority(3);
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 }
@@ -43,6 +62,13 @@ ARetreatBuilder::ARetreatBuilder()
 void ARetreatBuilder::BeginPlay()
 {
 	Super::BeginPlay();
+	// Prepare both path sections and the shared solid preview before the first pointer event.
+	if (ProjectionMaterial)
+	{
+		ProjectionInstance = UMaterialInstanceDynamic::Create(ProjectionMaterial, this);
+		Projection->SetMaterial(0, ProjectionInstance);
+		Projection->SetMaterial(1, ProjectionInstance);
+	}
 	HudHandle = AHUD::OnHUDPostRender.AddUObject(this, &ARetreatBuilder::AttachOverlay);
 }
 
@@ -81,6 +107,9 @@ void ARetreatBuilder::BindSlot(URetreatSave* Save, ARetreatBoundary* Bounds)
 	for (auto& Entry : Houses)
 		if (IsValid(Entry.Value)) Entry.Value->Destroy();
 	Houses.Reset();
+	for (auto& Entry : GardenActors)
+		if (IsValid(Entry.Value)) Entry.Value->Destroy();
+	GardenActors.Reset();
 	History.Reset();
 	State = Save;
 	Boundary = Bounds;
@@ -96,6 +125,8 @@ void ARetreatBuilder::BindSlot(URetreatSave* Save, ARetreatBoundary* Bounds)
 	if (Lawn.IsEmpty()) CacheLawn();
 	for (const auto& Plan : Buildings())
 		ShowBuilding(Plan);
+	for (const auto& Item : Garden())
+		ShowGarden(Item);
 	RebuildPaths();
 }
 
@@ -156,6 +187,12 @@ void ARetreatBuilder::Undo()
 {
 	Cancel();
 	if (History.IsEmpty()) return;
+	if (History.Last().GardenItem.IsSet())
+	{
+		const auto Before = History.Pop();
+		ApplyGarden(Before.GardenItem.GetValue(), !Before.bRemovedGarden, true);
+		return;
+	}
 	if (!History.Last().Paths.IsEmpty())
 	{
 		for (const auto& Entry : History.Last().Paths)
@@ -196,6 +233,7 @@ void ARetreatBuilder::Enter(ATunaSweeperPlayerController* PC)
 	View->GetCameraComponent()->PostProcessSettings.bOverride_MotionBlurAmount = true;
 	View->GetCameraComponent()->PostProcessSettings.MotionBlurAmount = 0.f;
 	View->GetCameraComponent()->SetFieldOfView(55);
+	PartsMenu = {};
 	Tool = ERetreatTool::Floor;
 	bUpperView = false;
 	// The combat hotbar also labels V. Leave it hidden for the entire build session.
@@ -229,7 +267,9 @@ void ARetreatBuilder::Exit(bool bTeardown)
 
 void ARetreatBuilder::Cancel()
 {
+	PartsMenu.Grab.Reset();
 	Drag.Reset();
+	ClearGhost();
 	Draft = {};
 	Notice = NAME_None;
 }
@@ -254,11 +294,13 @@ void ARetreatBuilder::SelectTool(ERetreatTool Next)
 	{
 		bUpperView = !bUpperView;
 		if (Tool != ERetreatTool::Erase) Tool = bUpperView ? ERetreatTool::Upper : ERetreatTool::Floor;
+		PartsMenu.Reveal(Tool);
 		RefreshStory();
 	}
 	else
 	{
 		Tool = Next;
+		PartsMenu.Reveal(Tool);
 		if (Next != ERetreatTool::Erase) bUpperView = Next == ERetreatTool::Upper;
 		RefreshStory();
 	}
@@ -304,21 +346,28 @@ void ARetreatBuilder::UpdateCamera(float DeltaSeconds)
 	Camera->SetActorLocationAndRotation(Focus - ViewRotation.Vector() * CameraDistance, ViewRotation);
 }
 
+bool ARetreatBuilder::MousePixel(FVector2D& Pixel) const
+{
+	float X, Y;
+	if (!Controller.IsValid() || !Controller->GetMousePosition(X, Y)) return false;
+	Pixel = FVector2D(X, Y);
+	return true;
+}
+
 bool ARetreatBuilder::CursorRay(FVector& Eye, FVector& Dir) const
 {
-	return Controller.IsValid() && Controller->DeprojectMousePositionToWorld(Eye, Dir);
+	FVector2D Pixel;
+	return MousePixel(Pixel) && Controller->DeprojectScreenPositionToWorld(Pixel.X, Pixel.Y, Eye, Dir);
 }
 
 int32 ARetreatBuilder::ButtonAtMouse() const
 {
-	float X, Y;
-	if (Controller.IsValid() && Controller->GetMousePosition(X, Y))
-	{
-		const int32 Found =
-		    Buttons.IndexOfByPredicate([&](const FBox2D& Box) { return Box.IsInside(FVector2D(X, Y)); });
-		return FMath::Min(Found, int32(ERetreatTool::Passive));
-	}
-	return INDEX_NONE;
+	FVector2D Pixel;
+	if (!MousePixel(Pixel)) return INDEX_NONE;
+	if (PartsMenu.Contains(Pixel)) return int32(PartsMenu.PartAt(Pixel));
+	const int32 Found =
+	    Buttons.IndexOfByPredicate([&](const FBox2D& Box) { return Box.bIsValid && Box.IsInside(Pixel); });
+	return FMath::Min(Found, int32(ERetreatTool::Passive));
 }
 
 bool ARetreatBuilder::HandleKey(ATunaSweeperPlayerController* PC, const FInputKeyEventArgs& Params)
@@ -366,18 +415,35 @@ bool ARetreatBuilder::HandleKey(ATunaSweeperPlayerController* PC, const FInputKe
 	{
 		int32& Facing = Drag.IsSet() ? Drag->StairFacing : StairFacing;
 		Facing = (Facing + 1) % 4;
+		ClearGhost();
 		Draft = {};
 	}
 	else if (Down && Key == EKeys::R && !Drag.IsSet())
 	{
 		Rotation = (Rotation + 1) % 24;
+		ClearGhost();
 		Draft = {};
 	}
 	else if (Down && (Key == EKeys::MouseScrollUp || Key == EKeys::MouseScrollDown))
-		CameraDistance =
-		    FMath::Clamp(CameraDistance * (Key == EKeys::MouseScrollUp ? .88f : 1.f / .88f), 850.f, 4200.f);
+	{
+		FVector2D Pixel;
+		if (PartsMenu.Grab.IsSet()) return true;
+		if (MousePixel(Pixel) && PartsMenu.Contains(Pixel))
+			PartsMenu.Scroll(Key == EKeys::MouseScrollUp ? -1 : 1);
+		else
+			CameraDistance =
+			    FMath::Clamp(CameraDistance * (Key == EKeys::MouseScrollUp ? .88f : 1.f / .88f), 850.f, 4200.f);
+	}
 	else if (Key == EKeys::LeftMouseButton && (Down || Up))
 	{
+		FVector2D Pixel;
+		if (Up && PartsMenu.Grab.IsSet())
+		{
+			if (MousePixel(Pixel)) PartsMenu.DragTo(Pixel);
+			PartsMenu.Grab.Reset();
+			return true;
+		}
+		if (Down && MousePixel(Pixel) && PartsMenu.BeginDrag(Pixel)) return true;
 		const int32 Button = ButtonAtMouse();
 		if (Button != INDEX_NONE)
 		{
@@ -395,14 +461,6 @@ bool ARetreatBuilder::HandleKey(ATunaSweeperPlayerController* PC, const FInputKe
 				Cancel();
 		}
 	}
-	else if (Down)
-	{
-		const FKey Keys[]{EKeys::One, EKeys::Two,   EKeys::Three, EKeys::Four, EKeys::Five,
-		                  EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero};
-		static_assert(UE_ARRAY_COUNT(Keys) == int32(ERetreatTool::Undo));
-		for (int32 I = 0; I < UE_ARRAY_COUNT(Keys); ++I)
-			if (Key == Keys[I]) SelectTool(static_cast<ERetreatTool>(I));
-	}
 	// All gameplay input is suspended while the construction camera is active.
 	return true;
 }
@@ -418,12 +476,16 @@ void ARetreatBuilder::Tick(float DeltaSeconds)
 	}
 	if (bWalking) return;
 	UpdateCamera(DeltaSeconds);
+	PartsMenu.Advance(DeltaSeconds);
+	FVector2D Pixel;
+	if (PartsMenu.Grab.IsSet() && MousePixel(Pixel)) PartsMenu.DragTo(Pixel);
 	FVector Eye, Ray;
-	if (ButtonAtMouse() == INDEX_NONE && CursorRay(Eye, Ray))
+	if (!PartsMenu.Grab.IsSet() && ButtonAtMouse() == INDEX_NONE && CursorRay(Eye, Ray))
 		Pointer(Eye, Ray, IE_Axis);
 	else
 	{
 		if (Drag.IsSet()) Drag->LastBrush.Reset();
+		ClearGhost();
 		Draft = {};
 	}
 }

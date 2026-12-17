@@ -1055,6 +1055,13 @@ ui.retreat.build.camera_turn,시점 회전,Rotate View,視点回転,旋转视角
 ui.retreat.build.floor_hint,드래그로 바닥 그리기  ·  R 새 집 회전  ·  외벽 자동 생성,Drag to Draw Floor  ·  R Rotate New House  ·  Outer Walls Form Automatically,ドラッグで床を描く  ·  R 新しい家を回転  ·  外壁は自動で作成,拖动绘制地板  ·  R 旋转新房屋  ·  自动生成外墙,拖曳繪製地板  ·  R 旋轉新房屋  ·  自動生成外牆,"Тяните, чтобы начертить пол  ·  R — поворот нового дома  ·  Наружные стены ставятся сами"
 ui.retreat.build.deck_hint,드래그로 마루 그리기  ·  외벽 없이 연결,Drag to Draw Deck  ·  Connects Without Outer Walls,ドラッグでデッキを描く  ·  外壁なしで接続,拖动绘制门廊地板  ·  连接处无外墙,拖曳繪製門廊地板  ·  連接處無外牆,"Тяните, чтобы начертить настил  ·  Соединяется без наружных стен"
 ui.retreat.build.path_hint,드래그로 길 깔기  ·  지우기로 녹지 복원,Drag to Lay a Path  ·  Erase to Restore Grass,ドラッグで小道を敷く  ·  削除すると草地に戻る,拖动铺路  ·  移除可恢复草地,拖曳鋪路  ·  移除可恢復草地,"Тяните, чтобы проложить тропинку  ·  Удаление вернёт траву"
+ui.retreat.build.stone_hint,잔디나 흙 위에 돌 놓기  ·  지우면 원래 지면이 드러납니다,Lay Stones on Grass or Dirt  ·  Erase to Reveal the Ground Below,草地や土の上に石を敷く  ·  削除すると下の地面が現れる,在草地或泥土上铺石  ·  移除后露出原地面,在草地或泥土上鋪石  ·  移除後露出原本的地面,"Кладите камни на траву или грунт  ·  Уберите их, чтобы открыть нижний слой"
+ui.retreat.build.fence,울타리,Fence,柵,栅栏,柵欄,Забор
+ui.retreat.build.bed,텃밭,Garden Bed,畑の畝,菜畦,菜畦,Грядка
+ui.retreat.build.bush,덤불,Bush,茂み,灌木丛,灌木叢,Куст
+ui.retreat.build.flowers,꽃밭,Flower Bed,花壇,花坛,花壇,Клумба
+ui.retreat.build.fence_hint,클릭해 놓기  ·  드래그로 길이 조절  ·  R 회전,Click to Place  ·  Drag to Adjust Length  ·  R Rotate,クリックで設置  ·  ドラッグで長さを調整  ·  R 回転,点击放置  ·  拖动调整长度  ·  R 旋转,點擊放置  ·  拖曳調整長度  ·  R 旋轉,Щелчок — установка  ·  Потяните для изменения длины  ·  R — поворот
+ui.retreat.build.garden_hint,클릭해 놓기  ·  R 회전,Click to Place  ·  R Rotate,クリックで設置  ·  R 回転,点击放置  ·  R 旋转,點擊放置  ·  R 旋轉,Щелчок — установка  ·  R — поворот
 ui.retreat.build.opening_hint,벽에 설치  ·  기존 문이나 창을 드래그해 이동,Place on a Wall  ·  Drag Existing Doors or Windows to Move,壁に取り付ける  ·  設置済みのドアや窓はドラッグで移動,安装在墙上  ·  拖动已安装的门窗即可移动,安裝在牆上  ·  拖曳已安裝的門窗即可移動,Установите на стену  ·  Перетащите уже установленные двери или окна
 ui.retreat.build.wall_hint,벽 한 구간을 선택해 마감 변경,Select a Wall Segment to Change Its Finish,壁の区画を選んで仕上げを変更,选择一段墙来更换饰面,選取一段牆來更換飾面,"Выберите секцию стены, чтобы сменить отделку"
 ui.retreat.build.erase_hint,"문, 창문 또는 바닥 선택  ·  우클릭 취소","Select a Door, Window, or Floor  ·  Right-click to Cancel",ドア・窓・床を選択  ·  右クリックでキャンセル,选择门、窗或地板  ·  右键取消,選取門、窗或地板  ·  右鍵取消,"Выберите дверь, окно или пол  ·  ПКМ — отмена"

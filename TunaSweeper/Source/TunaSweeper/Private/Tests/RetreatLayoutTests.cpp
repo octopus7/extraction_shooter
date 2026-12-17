@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Retreat/RetreatLayout.h"
+#include "Retreat/RetreatBuildMenu.h"
 #include "Misc/AutomationTest.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatLayoutTest, "TunaSweeper.Retreat.Layout",
@@ -126,6 +127,48 @@ bool FRetreatStairLayoutTest::RunTest(const FString&)
 	TestTrue(TEXT("No derived landing after removing stairs"), UpperPanels(Plan).IsEmpty());
 	Plan.UpperFloors.Add({0,0});
 	TestFalse(TEXT("Unsupported upper tile"), IsValidPlan(Plan));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatMenuTest, "TunaSweeper.Retreat.PartsMenu",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatMenuTest::RunTest(const FString&)
+{
+	using E = ERetreatTool;
+	for (double Scale : {.75, 1., 1.5})
+	{
+		FRetreatBuildMenu List;
+		List.Resize(Scale, 720.);
+		const auto At = [&](double Y) { return FVector2D(List.Left + List.Width * .5, Y) * Scale; };
+		TestTrue(TEXT("Floor visible at start"), List.PartAt(At(List.Top + 12)) == E::Floor);
+		TestTrue(TEXT("Card gap has no action"), List.PartAt(At(List.Top + List.Height + 5)) == E::Passive);
+		TestFalse(TEXT("World is outside menu"), List.Contains(FVector2D(380, 300) * Scale));
+		List.Scroll(3);
+		List.Advance(.02);
+		TestTrue(TEXT("Scroll eases through partial cards"), List.Offset > 0 && List.Offset < 3 * List.Pitch);
+		List.Advance(1.);
+		TestTrue(TEXT("Scroll and click use same offset"), List.PartAt(At(List.Top + 50)) == E::Window);
+		TestTrue(TEXT("Both edges fade over fixed bands"), List.Opacity(List.Top) == 0 &&
+			List.Opacity(List.Top + List.Fade * .5) == .5 && List.Opacity(List.Bottom - List.Fade * .5) == .5 &&
+			List.Opacity(List.Bottom) == 0);
+		TestTrue(TEXT("Invisible area never selects a part"), List.PartAt(At(List.Top - 1)) == E::Passive);
+		TestTrue(TEXT("Thumb captures drag"), List.BeginDrag(FVector2D(List.Track, List.ThumbY() + 1) * Scale));
+		List.DragTo(At(900.));
+		List.Grab.Reset();
+		TestTrue(TEXT("Last part visible at end"), List.Offset == List.Range() && List.PartAt(At(List.Bottom - 20)) == E::Flowers);
+		TSet<E> Seen;
+		for (int32 I = 0; I < List.Count; ++I)
+		{
+			List.Reveal(List.Parts[I]);
+			List.Advance(1.);
+			const auto Part = List.PartAt(At(List.RowY(I) + List.Height * .5));
+			TestTrue(TEXT("One column contains every part once"), Part == List.Parts[I] && Part != E::Erase && !Seen.Contains(Part));
+			Seen.Add(Part);
+		}
+		List.Resize(Scale, 1800.);
+		TestTrue(TEXT("Tall viewport needs no scroll or fade"), List.Range() == 0 && List.Offset == 0 && List.Opacity(List.Top) == 1);
+	}
 	return true;
 }
 #endif

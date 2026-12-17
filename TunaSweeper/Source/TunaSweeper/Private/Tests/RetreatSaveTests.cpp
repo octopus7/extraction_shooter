@@ -73,7 +73,25 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 		One->Buildings.Num() == 1 && One->Buildings[0].UpperFloors.Contains({0,0}))) return false;
 	One->Paths.Add({-1, 0}, ERetreatPath::Dirt);
 	One->Paths.Add({-2, 0}, ERetreatPath::Stone);
-	if (!TestTrue(TEXT("Upgrade on first path edit"), One->Write() && One->Version == 4)) return false;
+	One->Version = 4;
+	if (!TestTrue(TEXT("Write version 4 paths"), TunaSweeperSafeSave::SaveGameFileFailClosed(
+		One, Primary, [](const USaveGame& Object)
+		{
+			const auto* Save = Cast<URetreatSave>(&Object);
+			return Save && (Save->Version == 3 || Save->Version == 4);
+		}, TunaSweeperSafeSave::EReadPolicy::RequireEnvelope))) return false;
+	One = URetreatSave::Load(1);
+	if (!TestTrue(TEXT("Preserve legacy paths without inventing a dirt underlay"), One && One->Version == 4 &&
+		One->Paths.FindRef({-1,0}) == ERetreatPath::Dirt && One->Paths.FindRef({-2,0}) == ERetreatPath::Stone &&
+		One->Garden.IsEmpty())) return false;
+	One->Paths.Add({-3, 0}, ERetreatPath::StoneOnDirt);
+	auto& Fence = One->Garden.AddDefaulted_GetRef();
+	Fence.Id = FGuid::NewGuid();
+	Fence.Length = 0;
+	TestFalse(TEXT("No zero-length fences"), One->Write());
+	Fence.Length = 230;
+	Fence.Yaw = 37.f;
+	if (!TestTrue(TEXT("Upgrade on first layered edit"), One->Write() && One->Version == 5)) return false;
 	auto* Two = URetreatSave::Load(2);
 	if (!TestNotNull(TEXT("Second slot"), Two)) return false;
 	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty() && Two->Buildings.IsEmpty());
@@ -89,11 +107,13 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	Loaded = URetreatSave::Load(1);
 	if (!TestNotNull(TEXT("Recover previous"), Loaded)) return false;
 	TestEqual(TEXT("Recovered edits"), Loaded->ClearedIds.Num(), 4);
-	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 4 && Loaded->Buildings.Num() == 1 &&
+	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 5 && Loaded->Buildings.Num() == 1 &&
 		Loaded->Buildings[0].Id == BuildingId && Loaded->Buildings[0].Inside({0, 0}) &&
 		Loaded->Buildings[0].UpperFloors.Contains({0, 0}) &&
 		Loaded->Buildings[0].Floors.FindRef({1, 0}) == ERetreatFloor::Porch);
-	TestTrue(TEXT("Recovered both path surfaces"),Loaded->Paths.OrderIndependentCompareEqual(One->Paths));
+	TestTrue(TEXT("Recovered both ground layers"), Loaded->Paths.OrderIndependentCompareEqual(One->Paths));
+	TestTrue(TEXT("Recovered fence"), Loaded->Garden.Num() == 1 && Loaded->Garden[0].Id == Fence.Id &&
+	         Loaded->Garden[0].Length == 230 && Loaded->Garden[0].Yaw == 37.f);
 	TestTrue(TEXT("Recovered path and weeds"), Loaded->ClearedIds.Contains(TEXT("Path.001")) &&
 		Loaded->ClearedIds.Contains(TEXT("Weeds.001")));
 	TestTrue(TEXT("Detect other slot"), IFileManager::Get().Copy(*Primary, *URetreatSave::FilePath(2)) == COPY_OK);
