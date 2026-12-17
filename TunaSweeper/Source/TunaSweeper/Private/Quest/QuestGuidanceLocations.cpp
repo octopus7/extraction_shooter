@@ -463,9 +463,7 @@ bool FQuestGuidanceBakeTest::RunTest(const FString& Parameters)
 	const FName Wildwood(TEXT("RaidForest_Wildwood"));
 	const FName Prairie(TEXT("RaidVillage_Prairie"));
 	const auto* NewForest = Maps.Find(Wildwood);
-	const auto* NewVillage = Maps.Find(Prairie);
-	if (!TestNotNull(TEXT("Wildwood has its own coordinates"), NewForest) ||
-		!TestNotNull(TEXT("Prairie has its own coordinates"), NewVillage)) return false;
+	if (!TestNotNull(TEXT("Wildwood has its own coordinates"), NewForest)) return false;
 
 	// Include multiplicity for repeated spawn IDs, memo interactions and shared progress IDs.
 	auto Remaining = *NewForest;
@@ -481,14 +479,25 @@ bool FQuestGuidanceBakeTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("Layouts have separate extraction coordinates"), Remaining[Match].Location != Original.Location);
 		Remaining.RemoveAtSwap(Match);
 	}
-	TestTrue(TEXT("Prairie maintenance tools"), NewVillage->ContainsByPredicate([](const FBakedLocation& Row)
+	const FName LiftId(TEXT("region.forest.plains.lift"));
+	for (const FName Layout : {TunaSweeperRaidLevels::Village, Prairie})
 	{
-		return Row.Kind == TEXT("contents") && Row.NumericKey == 8024;
-	}));
-	TestTrue(TEXT("Prairie has a route to the plains"), NewVillage->ContainsByPredicate([](const FBakedLocation& Row)
-	{
-		return Row.Kind == TEXT("travel") && Row.Key == TunaSweeperRaidLevels::Plains;
-	}));
+		const auto* VillageRows = Maps.Find(Layout);
+		if (!TestNotNull(*FString::Printf(TEXT("%s is baked"), *Layout.ToString()), VillageRows)) continue;
+		const auto ExpectOne = [&](FName Kind, FName Key, FName Detail = NAME_None)
+		{
+			int32 Count = 0;
+			for (const auto& Row : *VillageRows)
+				if (Row.Kind == Kind && Row.Key == Key && Row.Detail == Detail) ++Count;
+			TestEqual(*FString::Printf(TEXT("%s has one %s %s %s"), *Layout.ToString(),
+				*Kind.ToString(), *Key.ToString(), *Detail.ToString()), Count, 1);
+		};
+		ExpectOne(TEXT("contents"), TEXT("8024"));
+		ExpectOne(TEXT("travel"), TunaSweeperRaidLevels::Plains);
+		ExpectOne(TEXT("progress"), LiftId);
+		ExpectOne(TEXT("repair_cost"), LiftId, TEXT("6010:1"));
+		ExpectOne(TEXT("repair_cost"), LiftId, TEXT("6034:1"));
+	}
 	TestTrue(TEXT("Quest level filters accept region aliases"),
 		UTunaSweeperQuestSubsystem::MatchesLevelFilter(TunaSweeperRaidLevels::Forest, Wildwood) &&
 		UTunaSweeperQuestSubsystem::MatchesLevelFilter(TunaSweeperRaidLevels::Village, Prairie) &&
@@ -508,6 +517,13 @@ bool FQuestGuidanceBakeTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Crafted explosive is not a loot marker"), Craft.MissingItems.Contains(6031));
 	TestTrue(TEXT("Missing materials do not point to a workbench"), Craft.Workbenches.IsEmpty());
 	const auto Costs = IndexRepairCosts(Maps);
+	for (const FName Current : {TunaSweeperRaidLevels::Village, Prairie, Wildwood})
+	{
+		int32 Parts = 0;
+		for (auto It = Costs.CreateConstKeyIterator(LiftId); It; ++It)
+			if (UsesLayout(It.Value().Level, Current)) Parts += It.Value().Quantity;
+		TestEqual(*FString::Printf(TEXT("Only one lift recipe applies in %s"), *Current.ToString()), Parts, 2);
+	}
 	const FRepairCost* Rockfall = Costs.Find(TEXT("region.forest.village.obstacle"));
 	if (!TestNotNull(TEXT("Rockfall recipe requirement baked from the actual actor"), Rockfall)) return false;
 	TestEqual(TEXT("Rockfall requires the crafted explosive"), Rockfall->ItemId, 6031);

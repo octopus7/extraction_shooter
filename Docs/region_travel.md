@@ -14,7 +14,7 @@
 - `TunaSweeperRaidLevels`가 등록된 패키지를 논리 지역 `RaidForest`, `RaidVillage`로 해석한다. 기존 맵을 에디터에서 직접 실행해도 퀘스트, 도전과제, 스폰 데이터, 진행 ID를 공유한다. 기지 출구의 `RaidMap` 목적지는 본편의 선택된 숲으로 연결한다. 데모 맵 선택은 별도다.
 - 추가 후보는 고유한 짧은 맵 이름을 사용해 목록과 본편 `MapsToCook`에 함께 등록한다. 새 맵으로 바꾸려면 필수 액터와 해당 지역의 배치 ID를 유지한다. 목록 순서만 바꾸는 경우에는 좌표를 다시 추출할 필요가 없다.
 - 배치 좌표와 지도 이미지는 각 맵 전용이다. 배치를 변경하면 UE 5.8에서 `Tools/QuestGuidance/bake.py`를 실행하고 해당 맵을 열어 `TunaSweeper.MapCapture.Generate 0 0 20400 20400 0`으로 숲 지도를 갱신한다. 마을은 두 크기 인수에 `30400`을 사용한다. 캡처 범위가 달라진 경우 실제 중심과 크기를 사용한다.
-- 기존 `RaidVillage`에는 정비 도구 상자와 평원행 승강기가 빠져 있다. 두 액터를 복원한 `RaidVillage_Prairie`가 전체 진행을 위한 기본 마을이다.
+- `RaidVillage`와 `RaidVillage_Prairie` 모두 정비 공구 상자(내용물 8024, 정비 공구 6013)와 평원행 승강기를 갖춘다. 어느 마을에서 수리해도 같은 저장 슬롯에서는 두 마을의 승강기가 함께 열린다. 기본 선택은 `RaidVillage_Prairie`다.
 
 교체 뒤 에디터의 자동화 검사에서 아래 항목을 실행한다.
 
@@ -22,7 +22,7 @@
 | --- | --- |
 | `TunaSweeper.BuildFlavor.RegionSwitch` | 숲과 마을 독립 선택, 임의 이름 등록, 빈 목록 복구, 기존 저장 키 |
 | `TunaSweeper.Map.RaidLayouts` | 등록된 맵의 존재, 고유한 지도 ID, 월드 참조와 텍스처 해상도 |
-| `TunaSweeper.Quest.Guidance.BakedLocations` | 숲의 진행 요소와 개수, 마을의 공구와 평원 통로, 활성 지도 선택 |
+| `TunaSweeper.Quest.Guidance.BakedLocations` | 숲의 진행 요소와 개수, 두 마을의 공구·평원 통로·수리 재료, 활성 지도 선택과 재료 중복 방지 |
 | `TunaSweeper.Region.LiftArrival` | 맵 전환 시 도착 그룹 전달과 잘못된 요청 폐기 |
 
 ## 연결
@@ -37,7 +37,7 @@
 
 일반 통로를 통한 기지 귀환과 익스트랙션 귀환은 별개다. 익스트랙션 완료 목표는 익스트랙션 포인트에서 귀환해야 인정된다. 기지 리프트의 카드별 도착 그룹은 [레이드 리프트 저작](raid_lift.md)을 참고한다.
 
-## 기본 맵 주요 배치
+## 주요 배치
 
 월드 좌표 단위는 cm이며 +X가 북쪽이다.
 
@@ -51,10 +51,10 @@
 | Wildwood | Forest_TunnelRockfall | 8246, -178, 0 |
 | Wildwood | Forest_VillagePassage | 8870, -170, 0 |
 | Wildwood | BP_ExtractionPoint | -1550, 3350, 0.3 |
-| Prairie | Village_MaintenanceToolCrate | -2580, -1080, 151.2 |
-| Prairie | Village_PlainsLift | 14149.29, 1787.32, 147.2 |
-| Prairie | RaidVillage_Extraction_1 | -973, -7188, 158.37 |
-| Prairie | RaidVillage_Extraction_2 | 5781, 13549, 150.5 |
+| 기존 마을·Prairie | Village_MaintenanceToolCrate | -2580, -1080, 151.2 |
+| 기존 마을·Prairie | Village_PlainsLift | 14149.29, 1787.32, 147.2 |
+| 기존 마을·Prairie | RaidVillage_Extraction_1 | -973, -7188, 158.37 |
+| 기존 마을·Prairie | RaidVillage_Extraction_2 | 5781, 13549, 150.5 |
 
 낙석과 통로는 저장 ID `region.forest.village.obstacle`을 공유한다. 마을의 평원행 승강기는 기존 저장 ID `region.forest.plains.lift`를 사용한다. 독립된 통로를 추가할 때는 고유한 저장 ID를 부여한다.
 
