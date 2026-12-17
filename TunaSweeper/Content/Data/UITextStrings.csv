@@ -1028,3 +1028,7 @@ ui.floor_clock.afternoon,오후,Afternoon,午後,下午,下午,После пол
 ui.floor_clock.sunset,노을,Sunset,夕焼け,晚霞,晚霞,Закат
 ui.floor_clock.dusk,해 질 녘,Dusk,夕暮れ,黄昏,黃昏,Сумерки
 ui.floor_clock.night,밤,Night,夜,夜晚,夜晚,Ночь
+ui.interaction.retreat_fell_tree,나무 베기,Chop Down Tree,木を切り倒す,砍树,砍樹,Срубить дерево
+ui.interaction.retreat_clear_weeds,잡초 뽑기,Pull Weeds,雑草を抜く,拔杂草,拔雜草,Выполоть сорняки
+ui.interaction.retreat_lift_path,길 걷어내기,Remove Path Segment,小道の一部を取り除く,移除这段小径,移除這段小徑,Убрать участок тропинки
+ui.interaction.retreat_remove_bed,이랑 치우기,Remove Garden Bed,畝を片付ける,移除菜畦,移除菜畦,Убрать грядку

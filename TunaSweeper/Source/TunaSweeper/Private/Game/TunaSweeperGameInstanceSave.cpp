@@ -3,6 +3,8 @@
 
 #include "Game/TunaSweeperSafeSave.h"
 #include "Game/TunaSweeperMapMarkerSave.h"
+#include "Retreat/RetreatSave.h"
+#include "Retreat/RetreatSubsystem.h"
 #include "Character/TunaSweeperOutfitCatalog.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
@@ -162,9 +164,13 @@ namespace TunaSweeperSave
 
 		bool DeleteGameplaySlot(const FString& SlotName, int32 SlotIndex)
 		{
-			// Keep the markers if the progress slot could not be deleted.
-			return DeleteFlavorSave(SlotName) && TunaSweeperSafeSave::DeleteSaveArtifacts(
+			if (!DeleteFlavorSave(SlotName))
+			{
+				return false;
+			}
+			const bool bMarkersDeleted = TunaSweeperSafeSave::DeleteSaveArtifacts(
 				TunaSweeperMapMarkerSave::GetFilePath(GetFlavorSaveFilePath(SlotName), SlotIndex));
+			return URetreatSave::Delete(SlotIndex) && bMarkersDeleted;
 		}
 
 		bool TryReadSaveVersion(const FString& SaveFilePath, int32& OutSaveVersion)
@@ -430,6 +436,14 @@ bool UTunaSweeperGameInstance::ActivateSaveSlot(int32 SaveSlotIndex, bool bStart
 		if (bSaved)
 		{
 			bPendingBunkerItemStateSave = false;
+			if (!URetreatSave::Delete(ActiveSaveSlotIndex))
+			{
+				return false;
+			}
+			if (auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld()))
+			{
+				Retreat->LoadSlot(ActiveSaveSlotIndex);
+			}
 		}
 		return bSaved;
 	}
@@ -467,8 +481,17 @@ bool UTunaSweeperGameInstance::SetActiveSaveSlotDifficultyStage(int32 Difficulty
 
 bool UTunaSweeperGameInstance::SetActiveSaveSlotIndex(int32 SaveSlotIndex)
 {
+	auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld());
+	if (Retreat && !Retreat->Flush())
+	{
+		return false;
+	}
 	ActiveSaveSlotIndex = SanitizeSaveSlotIndex(SaveSlotIndex);
 	ResetRuntimeStateForSaveSlotSelection();
+	if (Retreat)
+	{
+		Retreat->LoadSlot(ActiveSaveSlotIndex);
+	}
 	return SaveActiveSaveSlotSelection();
 }
 
@@ -477,12 +500,17 @@ bool UTunaSweeperGameInstance::DeleteSaveSlot(int32 SaveSlotIndex)
 	const int32 SanitizedSlotIndex = SanitizeSaveSlotIndex(SaveSlotIndex);
 	const FString SlotName = GetSaveGameSlotName(SanitizedSlotIndex);
 	const FString MarkerPath = TunaSweeperMapMarkerSave::GetFilePath(GetSaveGameFilePath(SlotName), SanitizedSlotIndex);
-	const bool bHadData = TunaSweeperSave::DoesFlavorSaveExist(SlotName) || FPaths::FileExists(MarkerPath) ||
+	const bool bHadData = URetreatSave::Exists(SanitizedSlotIndex) ||
+		TunaSweeperSave::DoesFlavorSaveExist(SlotName) || FPaths::FileExists(MarkerPath) ||
 		FPaths::FileExists(TunaSweeperSafeSave::GetPreviousFilePath(MarkerPath));
 	const bool bDeleted = TunaSweeperSave::DeleteGameplaySlot(SlotName, SanitizedSlotIndex) && bHadData;
 
 	if (ActiveSaveSlotIndex == SanitizedSlotIndex)
 	{
+		if (auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld()))
+		{
+			Retreat->LoadSlot(SanitizedSlotIndex);
+		}
 		ResetRuntimeStateForSaveSlotSelection();
 		ActiveSaveSlotIndex = SanitizedSlotIndex;
 	}
@@ -499,6 +527,13 @@ bool UTunaSweeperGameInstance::DeleteSaveSlotAndStartNewGame(int32 SaveSlotIndex
 		return false;
 	}
 
+	if (ActiveSaveSlotIndex == SanitizedSlotIndex)
+	{
+		if (auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld()))
+		{
+			Retreat->LoadSlot(SanitizedSlotIndex);
+		}
+	}
 	ResetRuntimeStateForSaveSlotSelection();
 	return ActivateSaveSlot(SanitizedSlotIndex, true);
 }

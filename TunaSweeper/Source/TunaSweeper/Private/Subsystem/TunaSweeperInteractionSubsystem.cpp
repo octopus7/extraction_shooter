@@ -32,6 +32,7 @@
 #include "Interaction/TunaSweeperPersistentDoorActor.h"
 #include "Interaction/TunaSweeperChainLinkGate.h"
 #include "Interaction/TunaSweeperGateLockControl.h"
+#include "Retreat/RetreatClearable.h"
 #include "Tutorial/VRTutorialDoorPanel.h"
 #include "Interaction/TunaSweeperPickupItemActor.h"
 #include "Interaction/TunaSweeperResearchStationActor.h"
@@ -292,6 +293,12 @@ bool UTunaSweeperInteractionSubsystem::RequestInteraction(UTunaSweeperInteractab
 	bool bHandled = false;
 	switch (RequestedInteractionType)
 	{
+	case ETunaSweeperInteractionType::RetreatClear:
+		if (auto* Object = Cast<ARetreatClearable>(Interactable->GetOwner()))
+		{
+			return Object->Clear();
+		}
+		return false;
 	case ETunaSweeperInteractionType::RailStation:
 		if (auto* Rail = Cast<UTunaSweeperRailInteractionComponent>(Interactable)) return Rail->Interact(InstigatorPawn);
 		return false;
@@ -481,6 +488,11 @@ bool UTunaSweeperInteractionSubsystem::CanOfferInteraction(const UTunaSweeperInt
 		return false;
 	}
 
+	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::RetreatClear)
+	{
+		const auto* Object = Cast<ARetreatClearable>(Interactable->GetOwner());
+		return Object && Object->CanClear();
+	}
 	if (const auto* Feeding = Cast<UTunaSweeperNpcFeedingComponent>(Interactable); Feeding && !Feeding->IsUnlocked()) return false;
 	if (const auto* Barter = Cast<UTunaSweeperNpcBarterComponent>(Interactable); Barter && !Barter->IsUnlocked()) return false;
 	if (const auto* Rail = Cast<UTunaSweeperRailInteractionComponent>(Interactable); Rail && !Rail->CanOffer()) return false;

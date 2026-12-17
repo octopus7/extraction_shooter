@@ -1,0 +1,65 @@
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Game/TunaSweeperGameInstance.h"
+#include "Game/TunaSweeperSafeSave.h"
+#include "HAL/FileManager.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
+#include "Misc/ScopeExit.h"
+#include "Retreat/RetreatSave.h"
+#include "Settings/TunaSweeperBuildFlavor.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatSaveTest, "TunaSweeper.Save.Retreat",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatSaveTest::RunTest(const FString& Parameters)
+{
+	const FString Root = FPaths::ProjectSavedDir() / TEXT("Automation/WaveDefense/Retreat") / FGuid::NewGuid().ToString();
+	if (!TestTrue(TEXT("Use isolated storage"), TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(Root)))
+	{
+		return false;
+	}
+	ON_SCOPE_EXIT
+	{
+		TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(FString());
+		IFileManager::Get().DeleteDirectory(*Root, false, true);
+	};
+
+	const FString Main = Root / TEXT("TunaSweeperSave_Slot01.sav");
+	const FString Primary = URetreatSave::FilePath(1);
+	const FString Previous = TunaSweeperSafeSave::GetPreviousFilePath(Primary);
+	const TArray<uint8> Original = {45, 50, 90, 150};
+	TestTrue(TEXT("Fixture"), FFileHelper::SaveArrayToFile(Original, *Main));
+	auto* One = URetreatSave::Load(1);
+	if (!TestNotNull(TEXT("Initial slot"), One)) return false;
+	TestTrue(TEXT("No write before the first edit"), One->ClearedIds.IsEmpty() && !URetreatSave::Exists(1));
+	One->ClearedIds = {TEXT("Tree.001"), TEXT("Weeds.001"), TEXT("Path.001"), TEXT("Bed.001")};
+	if (!TestTrue(TEXT("First edit"), One->Write())) return false;
+	auto* Two = URetreatSave::Load(2);
+	if (!TestNotNull(TEXT("Second slot"), Two)) return false;
+	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty());
+	Two->ClearedIds.Add(TEXT("Tree.099"));
+	TestTrue(TEXT("Other slot can save"), Two->Write());
+	One->ClearedIds.Add(TEXT("Tree.002"));
+	TestTrue(TEXT("Second edit"), One->Write());
+	auto* Loaded = URetreatSave::Load(1);
+	if (!TestNotNull(TEXT("Reload"), Loaded)) return false;
+	TestEqual(TEXT("All cleared objects"), Loaded->ClearedIds.Num(), 5);
+
+	TestTrue(TEXT("Replace primary with damaged bytes"), FFileHelper::SaveArrayToFile(Original, *Primary));
+	Loaded = URetreatSave::Load(1);
+	if (!TestNotNull(TEXT("Recover previous"), Loaded)) return false;
+	TestEqual(TEXT("Recovered edits"), Loaded->ClearedIds.Num(), 4);
+	TestTrue(TEXT("Recovered path and weeds"), Loaded->ClearedIds.Contains(TEXT("Path.001")) &&
+		Loaded->ClearedIds.Contains(TEXT("Weeds.001")));
+	TestTrue(TEXT("Detect other slot"), IFileManager::Get().Copy(*Primary, *URetreatSave::FilePath(2)) == COPY_OK);
+	TestTrue(TEXT("Damage previous"), FFileHelper::SaveArrayToFile(Original, *Previous));
+	TestNull(TEXT("Do not open another slot or reset the plot"), URetreatSave::Load(1));
+	TestFalse(TEXT("Fail closed on mismatch"), One->Write());
+	TArray<uint8> After;
+	TestTrue(TEXT("No progress changes"), FFileHelper::LoadFileToArray(After, *Main) && After == Original);
+	TestTrue(TEXT("Delete sidecar-only slot"), NewObject<UTunaSweeperGameInstance>()->DeleteSaveSlot(1));
+	TestFalse(TEXT("No previous or primary remains"), URetreatSave::Exists(1));
+	TestTrue(TEXT("Other slot untouched"), URetreatSave::Exists(2));
+	return true;
+}
+#endif

@@ -53,7 +53,8 @@ enum class ETunaSweeperInteractionType : uint8
 	ChainLinkGate = 42 UMETA(DisplayName = "Chain-link Gate"),
 	GateLockControl = 43 UMETA(DisplayName = "Gate Lock Control"),
 	TrainingDoorPanel = 44 UMETA(DisplayName = "Training Door Panel"),
-	FloorClock = 45 UMETA(DisplayName = "Grandfather Clock")
+	FloorClock = 45 UMETA(DisplayName = "Grandfather Clock"),
+	RetreatClear = 46 UMETA(DisplayName = "Clear Retreat Object")
 };
 
 UCLASS(BlueprintType, Blueprintable, ClassGroup=(TunaSweeper), meta=(BlueprintSpawnableComponent))

@@ -63,7 +63,7 @@ namespace TunaSweeperSafeSave
 			return !Writer.IsError();
 		}
 
-		bool DecodeSaveEnvelope(const TArray<uint8>& FileBytes, TArray<uint8>& OutPayload)
+		bool DecodeSaveEnvelope(const TArray<uint8>& FileBytes, TArray<uint8>& OutPayload, EReadPolicy Policy)
 		{
 			if (FileBytes.Num() < static_cast<int32>(sizeof(uint32)))
 			{
@@ -75,6 +75,10 @@ namespace TunaSweeperSafeSave
 			Reader << Magic;
 			if (Magic != EnvelopeMagic)
 			{
+				if (Policy == EReadPolicy::RequireEnvelope)
+				{
+					return false;
+				}
 				OutPayload = FileBytes;
 				return true;
 			}
@@ -114,7 +118,7 @@ namespace TunaSweeperSafeSave
 				return false;
 			}
 
-			if (!LoadVerifiedSaveFile(CandidateFilePath, Validator))
+			if (!LoadVerifiedSaveFile(CandidateFilePath, Validator, EReadPolicy::RequireEnvelope))
 			{
 				DeleteFileIfPresent(CandidateFilePath);
 				return false;
@@ -126,14 +130,15 @@ namespace TunaSweeperSafeSave
 		bool CopyVerifiedFile(
 			const FString& SourceFilePath,
 			const FString& DestinationFilePath,
-			const FSaveValidator& Validator)
+			const FSaveValidator& Validator,
+			EReadPolicy Policy)
 		{
 			TArray<uint8> SourceBytes;
 			const FString DestinationCandidateFilePath = GetCandidateFilePath(DestinationFilePath);
 			DeleteFileIfPresent(DestinationCandidateFilePath);
 			if (!FFileHelper::LoadFileToArray(SourceBytes, *SourceFilePath) ||
 				!WriteBytesAndFlush(DestinationCandidateFilePath, SourceBytes) ||
-				!LoadVerifiedSaveFile(DestinationCandidateFilePath, Validator) ||
+				!LoadVerifiedSaveFile(DestinationCandidateFilePath, Validator, Policy) ||
 				!IFileManager::Get().Move(
 					*DestinationFilePath,
 					*DestinationCandidateFilePath,
@@ -141,7 +146,7 @@ namespace TunaSweeperSafeSave
 					true,
 					false,
 					true) ||
-				!LoadVerifiedSaveFile(DestinationFilePath, Validator))
+				!LoadVerifiedSaveFile(DestinationFilePath, Validator, Policy))
 			{
 				DeleteFileIfPresent(DestinationCandidateFilePath);
 				return false;
@@ -163,12 +168,13 @@ namespace TunaSweeperSafeSave
 
 	USaveGame* LoadVerifiedSaveFile(
 		const FString& SaveFilePath,
-		const FSaveValidator& Validator)
+		const FSaveValidator& Validator,
+		EReadPolicy Policy)
 	{
 		TArray<uint8> FileBytes;
 		TArray<uint8> Payload;
 		if (!FFileHelper::LoadFileToArray(FileBytes, *SaveFilePath) ||
-			!DecodeSaveEnvelope(FileBytes, Payload))
+			!DecodeSaveEnvelope(FileBytes, Payload, Policy))
 		{
 			return nullptr;
 		}
@@ -181,7 +187,8 @@ namespace TunaSweeperSafeSave
 		const FString& PrimaryFilePath,
 		const TArray<FString>& RecoveryFilePaths,
 		const FSaveValidator& Validator,
-		FString* OutRecoveryFilePath)
+		FString* OutRecoveryFilePath,
+		EReadPolicy Policy)
 	{
 		if (OutRecoveryFilePath)
 		{
@@ -189,14 +196,14 @@ namespace TunaSweeperSafeSave
 		}
 
 		DeleteFileIfPresent(GetCandidateFilePath(PrimaryFilePath));
-		if (USaveGame* PrimarySave = LoadVerifiedSaveFile(PrimaryFilePath, Validator))
+		if (USaveGame* PrimarySave = LoadVerifiedSaveFile(PrimaryFilePath, Validator, Policy))
 		{
 			return PrimarySave;
 		}
 
 		for (const FString& RecoveryFilePath : RecoveryFilePaths)
 		{
-			USaveGame* RecoverySave = LoadVerifiedSaveFile(RecoveryFilePath, Validator);
+			USaveGame* RecoverySave = LoadVerifiedSaveFile(RecoveryFilePath, Validator, Policy);
 			if (!RecoverySave)
 			{
 				continue;
@@ -207,9 +214,9 @@ namespace TunaSweeperSafeSave
 				*OutRecoveryFilePath = RecoveryFilePath;
 			}
 
-			if (CopyVerifiedFile(RecoveryFilePath, PrimaryFilePath, Validator))
+			if (CopyVerifiedFile(RecoveryFilePath, PrimaryFilePath, Validator, Policy))
 			{
-				return LoadVerifiedSaveFile(PrimaryFilePath, Validator);
+				return LoadVerifiedSaveFile(PrimaryFilePath, Validator, Policy);
 			}
 
 			return RecoverySave;
@@ -221,7 +228,8 @@ namespace TunaSweeperSafeSave
 	bool SaveGameFileFailClosed(
 		USaveGame* SaveGame,
 		const FString& PrimaryFilePath,
-		const FSaveValidator& Validator)
+		const FSaveValidator& Validator,
+		EReadPolicy Policy)
 	{
 		if (!SaveGame || !Validator(*SaveGame))
 		{
@@ -234,7 +242,7 @@ namespace TunaSweeperSafeSave
 
 		if (FPaths::FileExists(PrimaryFilePath))
 		{
-			if (!LoadVerifiedSaveFile(PrimaryFilePath, Validator))
+			if (!LoadVerifiedSaveFile(PrimaryFilePath, Validator, Policy))
 			{
 				return false;
 			}
@@ -250,7 +258,7 @@ namespace TunaSweeperSafeSave
 		}
 
 		if (FPaths::FileExists(PrimaryFilePath) &&
-			!CopyVerifiedFile(PrimaryFilePath, PreviousFilePath, Validator))
+			!CopyVerifiedFile(PrimaryFilePath, PreviousFilePath, Validator, Policy))
 		{
 			DeleteFileIfPresent(CandidateFilePath);
 			return false;
@@ -263,12 +271,12 @@ namespace TunaSweeperSafeSave
 				true,
 				false,
 				true) ||
-			!LoadVerifiedSaveFile(PrimaryFilePath, Validator))
+			!LoadVerifiedSaveFile(PrimaryFilePath, Validator, Policy))
 		{
 			DeleteFileIfPresent(CandidateFilePath);
 			if (FPaths::FileExists(PreviousFilePath))
 			{
-				CopyVerifiedFile(PreviousFilePath, PrimaryFilePath, Validator);
+				CopyVerifiedFile(PreviousFilePath, PrimaryFilePath, Validator, Policy);
 			}
 			return false;
 		}
