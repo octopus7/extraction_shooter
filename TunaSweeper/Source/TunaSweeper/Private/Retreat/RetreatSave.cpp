@@ -13,13 +13,20 @@ namespace
 			const auto* Save = Cast<URetreatSave>(&Object);
 			if (!Save || Slot <= 0 || Save->SlotIndex != Slot || Save->BuildFlavor != Flavor ||
 				Save->ClearedIds.Contains(NAME_None)) return false;
+			if (Save->Version < 4 && !Save->Paths.IsEmpty()) return false;
 			if (Save->Version == 1) return Save->Buildings.IsEmpty();
 			if (Save->Version == 2)
 			{
 				for (const auto& Plan : Save->Buildings)
 					if (!Plan.UpperFloors.IsEmpty() || !Plan.Stairs.IsEmpty()) return false;
 			}
-			else if (Save->Version != 3) return false;
+			else if (Save->Version != 3 && Save->Version != 4) return false;
+			if (Save->Paths.Num() > 65536) return false;
+			for (const auto& Tile : Save->Paths)
+			{
+				if (Tile.Key.X < -400 || Tile.Key.X >= 400 || Tile.Key.Y < -400 || Tile.Key.Y >= 400 ||
+					(Tile.Value != ERetreatPath::Dirt && Tile.Value != ERetreatPath::Stone)) return false;
+			}
 			return RetreatLayout::IsValidSave(Save->Buildings);
 		};
 	}
@@ -61,7 +68,7 @@ URetreatSave* URetreatSave::Load(int32 Slot)
 
 bool URetreatSave::Write()
 {
-	Version = 3;
+	Version = 4;
 	return TunaSweeperSafeSave::SaveGameFileFailClosed(this, FilePath(SlotIndex), ValidateRetreat(SlotIndex),
 		TunaSweeperSafeSave::EReadPolicy::RequireEnvelope);
 }

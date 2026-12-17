@@ -3,6 +3,15 @@
 #include "CoreMinimal.h"
 #include "RetreatLayout.generated.h"
 
+// Ground cover is independent of every building's origin and heading. Grass has no saved entry.
+UENUM()
+enum class ERetreatPath : uint8
+{
+	Grass,
+	Dirt,
+	Stone
+};
+
 UENUM()
 enum class ERetreatFloor : uint8
 {
@@ -71,6 +80,7 @@ struct TUNASWEEPER_API FRetreatPlan
 
 namespace RetreatLayout
 {
+	constexpr int32 PathSize = 50;
 	constexpr int32 Size = 200;
 	constexpr int32 Deck = 42;
 	constexpr int32 Height = 260;

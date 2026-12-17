@@ -216,7 +216,7 @@ void ARetreatHouse::Build(const FRetreatPlan& Plan)
 			Mesh->SetCanEverAffectNavigation(false);
 			Mesh->RegisterComponent();
 			MakeLeaf(Mesh, Surface);
-			Doors.Add({Leaf, Center, Yaw});
+			Doors.Add({Leaf, Mesh, Center, Yaw, 0.f, {}});
 		}
 	}
 	Shell.Submit(Geometry, 0, Surface);
@@ -350,6 +350,32 @@ void ARetreatHouse::SetBuildView(bool bEditing, bool bUpper)
 {
 	bEditingView = bEditing;
 	ShowUpper(!bEditing || bUpper);
+	// Only dim the opaque ground floor and its doors. Preserve exact vertex colors across view toggles.
+	const auto Tint = [bDim = bEditing && bUpper](UProceduralMeshComponent* Mesh, TArray<FColor>& Saved)
+	{
+		if (!Mesh || bDim == !Saved.IsEmpty()) return;
+		auto* Section = Mesh->GetProcMeshSection(0);
+		if (!Section) return;
+		auto& Vertices = Section->ProcVertexBuffer;
+		if (bDim)
+		{
+			Saved.Reserve(Vertices.Num());
+			for (auto& Vertex : Vertices)
+			{
+				const FColor C = Vertex.Color;
+				Saved.Add(C);
+				Vertex.Color = FColor(C.R * .54f, C.G * .65f, C.B * .71f, C.A);
+			}
+		}
+		else
+		{
+			for (int32 I = 0; I < Vertices.Num(); ++I) Vertices[I].Color = Saved[I];
+			Saved.Reset();
+		}
+		Mesh->MarkRenderStateDirty();
+	};
+	Tint(Geometry, OriginalColors);
+	for (auto& Door : Doors) Tint(Door.Mesh.Get(), Door.OriginalColors);
 }
 
 void ARetreatHouse::Tick(float DeltaSeconds)
@@ -370,7 +396,7 @@ void ARetreatHouse::Tick(float DeltaSeconds)
 		auto* Box = Door.Leaf.Get();
 		if (!Box) continue;
 		const double Distance = FVector::Dist2D(P, Door.Center);
-		const bool bOpen = Distance < (Door.Angle > 0 ? 205. : 170.) && FMath::Abs(P.Z - Door.Center.Z) < 180;
+		const bool bOpen = !bEditingView && Distance < (Door.Angle > 0 ? 205. : 170.) && FMath::Abs(P.Z - Door.Center.Z) < 180;
 		const float Angle = FMath::FInterpConstantTo(Door.Angle, bOpen ? 90.f : 0.f, DeltaSeconds, 290.f);
 		if (Door.Angle == Angle) continue;
 		Door.Angle = Angle;

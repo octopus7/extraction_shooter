@@ -25,9 +25,11 @@ private:
 	struct FDoor
 	{
 		TWeakObjectPtr<UBoxComponent> Leaf;
+		TWeakObjectPtr<UProceduralMeshComponent> Mesh;
 		FVector Center;
 		float ClosedYaw;
 		float Angle = 0.f;
+		TArray<FColor> OriginalColors;
 	};
 
 	UBoxComponent* Collider(FVector Center, FVector Size);
@@ -37,6 +39,7 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInterface> Surface;
 	UPROPERTY() TObjectPtr<UMaterialInterface> Glass;
 	TArray<FDoor> Doors;
+	TArray<FColor> OriginalColors;
 	TSet<FIntPoint> Interior;
 	bool bEditingView = false;
 	bool bUpperVisible = true;

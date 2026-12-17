@@ -26,6 +26,9 @@ public:
 	UPROPERTY()
 	TArray<FRetreatPlan> Buildings;
 
+	UPROPERTY()
+	TMap<FIntPoint, ERetreatPath> Paths;
+
 	static FString FilePath(int32 Slot);
 	static bool Exists(int32 Slot);
 	static bool Delete(int32 Slot);

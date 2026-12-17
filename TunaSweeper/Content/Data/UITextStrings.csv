@@ -1037,15 +1037,24 @@ ui.retreat.build.entry,B  별장 건축,B  Retreat Build Mode,B  別荘の建築
 ui.retreat.build.title,별장 건축,Retreat Build Mode,別荘の建築,别墅建造,別墅建造,Строительство в усадьбе
 ui.retreat.build.floor,실내 바닥,Indoor Floor,室内の床,室内地板,室內地板,Пол в доме
 ui.retreat.build.deck,앞마루,Deck,デッキ,门廊地板,門廊地板,Настил
+ui.retreat.build.dirt_path,흙길,Dirt Path,土の小道,泥土小径,泥土小徑,Грунтовая тропинка
+ui.retreat.build.stone_path,돌길,Stone Path,石の小道,石径,石徑,Каменная тропинка
 ui.retreat.build.door,문,Door,ドア,门,門,Дверь
 ui.retreat.build.window,창문,Window,窓,窗户,窗戶,Окно
 ui.retreat.build.wall,개별 벽,Wall Segment,壁の区画,单段墙,單段牆,Секция стены
 ui.retreat.build.erase,지우기,Erase,削除,移除,移除,Удалить
 ui.retreat.build.undo,실행 취소,Undo,元に戻す,撤销,復原,Отменить
 ui.retreat.build.close,건축 종료,Exit Build Mode,建築を終了,退出建造,退出建造,Завершить строительство
+ui.retreat.build.walk,걸어보기,Walk Around,歩いてみる,试走,試走,Прогуляться
+ui.retreat.build.resume,편집 복귀,Resume Editing,編集に戻る,返回编辑,返回編輯,К редактированию
+ui.retreat.build.no_return,돌아갈 수 있는 안전한 자리를 확보해 주세요,Find a safe spot to return to,安全に戻れる場所を確保してください,请留出可安全返回的位置,請留出可安全返回的位置,Найдите безопасное место для возвращения
 ui.retreat.build.camera,WASD 이동  ·  휠 확대/축소  ·  Q/E 시점 회전,WASD Move  ·  Scroll to Zoom  ·  Q/E Rotate View,WASD 移動  ·  ホイールで拡大・縮小  ·  Q/E 視点回転,WASD 移动  ·  滚轮缩放  ·  Q/E 旋转视角,WASD 移動  ·  滾輪縮放  ·  Q/E 旋轉視角,WASD — движение  ·  Колесо — масштаб  ·  Q/E — поворот камеры
+ui.retreat.build.camera_move,이동,Move,移動,移动,移動,Движение
+ui.retreat.build.camera_zoom,확대/축소,Zoom,拡大・縮小,缩放,縮放,Масштаб
+ui.retreat.build.camera_turn,시점 회전,Rotate View,視点回転,旋转视角,旋轉視角,Поворот камеры
 ui.retreat.build.floor_hint,드래그로 바닥 그리기  ·  R 새 집 회전  ·  외벽 자동 생성,Drag to Draw Floor  ·  R Rotate New House  ·  Outer Walls Form Automatically,ドラッグで床を描く  ·  R 新しい家を回転  ·  外壁は自動で作成,拖动绘制地板  ·  R 旋转新房屋  ·  自动生成外墙,拖曳繪製地板  ·  R 旋轉新房屋  ·  自動生成外牆,"Тяните, чтобы начертить пол  ·  R — поворот нового дома  ·  Наружные стены ставятся сами"
 ui.retreat.build.deck_hint,드래그로 마루 그리기  ·  외벽 없이 연결,Drag to Draw Deck  ·  Connects Without Outer Walls,ドラッグでデッキを描く  ·  外壁なしで接続,拖动绘制门廊地板  ·  连接处无外墙,拖曳繪製門廊地板  ·  連接處無外牆,"Тяните, чтобы начертить настил  ·  Соединяется без наружных стен"
+ui.retreat.build.path_hint,드래그로 길 깔기  ·  지우기로 녹지 복원,Drag to Lay a Path  ·  Erase to Restore Grass,ドラッグで小道を敷く  ·  削除すると草地に戻る,拖动铺路  ·  移除可恢复草地,拖曳鋪路  ·  移除可恢復草地,"Тяните, чтобы проложить тропинку  ·  Удаление вернёт траву"
 ui.retreat.build.opening_hint,벽에 설치  ·  기존 문이나 창을 드래그해 이동,Place on a Wall  ·  Drag Existing Doors or Windows to Move,壁に取り付ける  ·  設置済みのドアや窓はドラッグで移動,安装在墙上  ·  拖动已安装的门窗即可移动,安裝在牆上  ·  拖曳已安裝的門窗即可移動,Установите на стену  ·  Перетащите уже установленные двери или окна
 ui.retreat.build.wall_hint,벽 한 구간을 선택해 마감 변경,Select a Wall Segment to Change Its Finish,壁の区画を選んで仕上げを変更,选择一段墙来更换饰面,選取一段牆來更換飾面,"Выберите секцию стены, чтобы сменить отделку"
 ui.retreat.build.erase_hint,"문, 창문 또는 바닥 선택  ·  우클릭 취소","Select a Door, Window, or Floor  ·  Right-click to Cancel",ドア・窓・床を選択  ·  右クリックでキャンセル,选择门、窗或地板  ·  右键取消,選取門、窗或地板  ·  右鍵取消,"Выберите дверь, окно или пол  ·  ПКМ — отмена"
@@ -1070,4 +1079,4 @@ ui.retreat.build.upper_hint,1층 실내 바닥 위를 드래그  ·  계단 자�
 ui.retreat.build.stair_space,계단과 발판이 들어갈 실내 공간이 필요합니다,Leave room indoors for the stairs and landing,屋内に階段と踊り場を置くスペースが必要です,室内需留出楼梯和平台的空间,室內需留出樓梯和平台的空間,В помещении нужно место для лестницы и площадки
 ui.retreat.build.support,1층 실내 바닥 위에 놓으세요,Place above the indoor flooring on Floor 1,1階の室内床の上に配置してください,请放在一楼室内地板上方,請放在一樓室內地板上方,Разместите над полом помещения на 1-м этаже
 ui.retreat.build.stair_conflict,계단을 먼저 옮겨 발판 자리를 비워 주세요,Move the stairs first to clear the landing,階段を先に移動して踊り場を空けてください,请先移开楼梯，腾出平台位置,請先移開樓梯，騰出平台位置,"Сначала перенесите лестницу, чтобы освободить площадку"
-ui.retreat.build.erase_level,대상을 클릭해 지우기  ·  Tab 층 전환,Click to Erase  ·  Tab Switch Floors,対象をクリックして削除  ·  Tab で階を切り替え,点击目标移除  ·  Tab 切换楼层,點擊目標移除  ·  Tab 切換樓層,"Щёлкните по объекту, чтобы удалить  ·  Tab — смена этажа"
+ui.retreat.build.erase_level,클릭해 지우기  ·  길은 드래그로 지우기  ·  Tab 층 전환,Click to Erase  ·  Drag to Erase Paths  ·  Tab Switch Floors,クリックで削除  ·  小道はドラッグで削除  ·  Tab で階を切り替え,点击移除  ·  拖动移除小径  ·  Tab 切换楼层,點擊移除  ·  拖曳移除小徑  ·  Tab 切換樓層,Щелчок — удалить  ·  Тропинки — перетаскиванием  ·  Tab — смена этажа

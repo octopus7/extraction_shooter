@@ -9,44 +9,48 @@
 #include "Retreat/RetreatHouse.h"
 #include "Retreat/RetreatSave.h"
 
-namespace RetreatPlacement
+bool ARetreatBuilder::InBounds(FVector Center, const FQuat& Facing, double Radius) const
 {
-	using namespace RetreatLayout;
-	bool InBounds(const TArray<FVector>& Border, const FTransform& T, FIntPoint Cell)
+	// A concave bank can enter and leave the footprint even when all corners are inside.
+	const FBox Box(FVector(-Radius, -Radius, -1), FVector(Radius, Radius, 1));
+	bool bInside = false;
+	FVector Prev = Facing.UnrotateVector(Border.Last() - Center);
+	Prev.Z = 0;
+	for (auto Vertex : Border)
 	{
-		// A concave bank can enter and leave the footprint even when all corners are inside.
-		const FVector Center = T.TransformPosition(FVector(Cell.X * Size + 100, Cell.Y * Size + 100, 0));
-		const FBox Box(FVector(-110, -110, -1), FVector(110, 110, 1));
-		bool bInside = false;
-		FVector Prev = T.InverseTransformVector(Border.Last() - Center);
-		Prev.Z = 0;
-		for (auto Vertex : Border)
-		{
-			FVector Next = T.InverseTransformVector(Vertex - Center);
-			Next.Z = 0;
-			if ((Prev.Y > 0) != (Next.Y > 0) && Prev.X - Prev.Y * (Next.X - Prev.X) / (Next.Y - Prev.Y) > 0)
-				bInside = !bInside;
-			if (FMath::LineBoxIntersection(Box, Prev, Next, Next - Prev)) return false;
-			Prev = Next;
-		}
-		return bInside;
+		FVector Next = Facing.UnrotateVector(Vertex - Center);
+		Next.Z = 0;
+		if ((Prev.Y > 0) != (Next.Y > 0) && Prev.X - Prev.Y * (Next.X - Prev.X) / (Next.Y - Prev.Y) > 0)
+			bInside = !bInside;
+		if (FMath::LineBoxIntersection(Box, Prev, Next, Next - Prev)) return false;
+		Prev = Next;
 	}
+	return bInside;
+}
 
-	bool HasPlayer(const ATunaSweeperPlayerController* PC, const FRetreatPlan& Plan, FIntPoint P)
+bool ARetreatBuilder::HasGroundCover(FVector Center, const FQuat& Facing, double HalfWidth) const
+{
+	// Ground-cover actors and decals deliberately have no physical collision.
+	for (TActorIterator<ARetreatClearable> It(GetWorld()); It; ++It)
 	{
-		if (!PC || !PC->GetPawn()) return false;
-		const FVector Relative = Plan.Transform().InverseTransformPosition(PC->GetPawn()->GetActorLocation());
-		return FMath::Abs(Relative.X - P.X * Size - 100.) < 145. && FMath::Abs(Relative.Y - P.Y * Size - 100.) < 145.;
+		if (It->IsHidden()) continue;
+		const FVector D = Facing.UnrotateVector(It->GetActorLocation() - Center);
+		const double Radius = It->IsA<ARetreatFellableTree>() ? 38. : It->IsA<ARetreatPathSegment>() ? 140. : 124.;
+		if (FMath::Square(FMath::Max(0., FMath::Abs(D.X) - HalfWidth)) +
+		        FMath::Square(FMath::Max(0., FMath::Abs(D.Y) - HalfWidth)) <
+		    Radius * Radius)
+			return true;
 	}
+	return false;
 }
 
 FName ARetreatBuilder::ValidateTile(const FRetreatPlan& Plan, FIntPoint Cell) const
 {
 	using namespace RetreatLayout;
 	const auto T = Plan.Transform();
-	if (!RetreatPlacement::InBounds(Border, T, Cell)) return TEXT("outside");
-	if (RetreatPlacement::HasPlayer(Controller.Get(), Plan, Cell)) return TEXT("player");
 	const FVector Base = T.TransformPosition(FVector(Cell.X * Size + 100, Cell.Y * Size + 100, 0));
+	if (!InBounds(Base, T.GetRotation(), 110)) return TEXT("outside");
+	if (PathTouchesFloor(Plan, Cell)) return TEXT("blocked");
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(RetreatBuild), false);
 	if (auto* Current = Houses.Find(Plan.Id)) Query.AddIgnoredActor(Current->Get());
 	for (const FVector Offset :
@@ -83,56 +87,8 @@ FName ARetreatBuilder::ValidateTile(const FRetreatPlan& Plan, FIntPoint Cell) co
 		}
 	}
 
-	// Ground-cover actors and decals deliberately have no physical collision.
-	for (TActorIterator<ARetreatClearable> It(GetWorld()); It; ++It)
-	{
-		if (It->IsHidden()) continue;
-		const FVector D = T.InverseTransformVector(It->GetActorLocation() - Base);
-		const double Radius = It->IsA<ARetreatFellableTree>() ? 38. : It->IsA<ARetreatPathSegment>() ? 140. : 124.;
-		if (FMath::Square(FMath::Max(0., FMath::Abs(D.X) - 100)) +
-		        FMath::Square(FMath::Max(0., FMath::Abs(D.Y) - 100)) <
-		    Radius * Radius)
-			return TEXT("blocked");
-	}
+	if (HasGroundCover(Base, T.GetRotation(), 100)) return TEXT("blocked");
 	return NAME_None;
-}
-
-bool ARetreatBuilder::CanReplace(const FRetreatPlan& Plan) const
-{
-	// Restoring a wall or raising a platform under the player is unsafe, even during undo.
-	if (!Controller.IsValid() || !Controller->GetPawn()) return false;
-	const auto* Old = Buildings().FindByPredicate([&](const auto& P) { return P.Id == Plan.Id; });
-	for (const auto& Tile : Plan.Floors)
-	{
-		if ((!Old || !Old->Floors.Contains(Tile.Key)) && RetreatPlacement::HasPlayer(Controller.Get(), Plan, Tile.Key))
-			return false;
-	}
-	const FVector P = Plan.Transform().InverseTransformPosition(Controller->GetPawn()->GetActorLocation());
-	if ((Old && (!Old->Stairs.IsEmpty() || !Old->UpperFloors.IsEmpty())) || !Plan.Stairs.IsEmpty())
-	{
-		const FVector Player = Controller->GetPawn()->GetActorLocation();
-		const FVector Local = (Old ? Old->Transform() : Plan.Transform()).InverseTransformPosition(Player);
-		const FIntPoint Feet(FMath::RoundToInt32(Local.X), FMath::RoundToInt32(Local.Y));
-		const FIntPoint Radius(40,40);
-		const FIntRect Footprint(Feet - Radius, Feet + Radius);
-		for (const auto& Stair : Plan.Stairs)
-			if ((!Old || !Old->Stairs.Contains(Stair)) && Stair.Opening().Intersect(Footprint)) return false;
-		if (Old && Local.Z - Controller->GetPawn()->GetSimpleCollisionHalfHeight() > RetreatLayout::Deck + 5)
-		{
-			for (const auto& Stair : Old->Stairs)
-				if (!Plan.Stairs.Contains(Stair) && Stair.Opening().Intersect(Footprint)) return false;
-			const FIntPoint Under = Old->CellAt(Player);
-			if (Old->Inside(Under) && !Old->Stairs.IsEmpty() && Plan.Stairs.IsEmpty()) return false;
-			if ((Old->UpperFloors.Contains(Under) || RetreatLayout::Landings(*Old).Contains(Under)) &&
-				!Plan.UpperFloors.Contains(Under) && !RetreatLayout::Landings(Plan).Contains(Under)) return false;
-		}
-	}
-	for (const auto& Wall : RetreatLayout::Walls(Plan))
-	{
-		const double At = FMath::Clamp(P[1 - Wall.Side % 2], double(Wall.Start), double(Wall.End));
-		if (FVector::Dist2D(P, Wall.Point(At)) < 46.) return false;
-	}
-	return true;
 }
 
 bool ARetreatBuilder::HasDoorSpace(const FRetreatPlan& Plan, const FRetreatOpening& O) const
@@ -159,7 +115,6 @@ bool ARetreatBuilder::HasDoorSpace(const FRetreatPlan& Plan, const FRetreatOpeni
 FName ARetreatBuilder::ValidateAccess(const FRetreatPlan& Plan) const
 {
 	if (!RetreatLayout::SupportsUpper(Plan)) return TEXT("stair_conflict");
-	if (!CanReplace(Plan)) return TEXT("player");
 	for (const auto& O : Plan.Openings)
 	{
 		if (O.bDoor && !HasDoorSpace(Plan, O)) return TEXT("no_space");
@@ -353,7 +308,7 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 	if (PickStair(Draft.Eye, Draft.Ray, OwnerPlan, Stair, Target.Distance))
 	{
 		Draft.Plan = *OwnerPlan;
-		StairOutline(*OwnerPlan,*Stair);
+		StairOutline(*OwnerPlan, *Stair);
 		Draft.Plan.Stairs.Remove(*Stair);
 		return;
 	}
@@ -377,7 +332,8 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 		}
 		Draft.Plan.Floors.Remove(Cell);
 		TrimFinishes(Draft.Plan);
-		if (!SupportsUpper(Draft.Plan)) Draft.Error = TEXT("stair_conflict");
+		if (!SupportsUpper(Draft.Plan))
+			Draft.Error = TEXT("stair_conflict");
 		else if (Draft.Plan.Floors.IsEmpty() ? !Draft.Plan.Openings.IsEmpty() : !IsValidPlan(Draft.Plan))
 			Draft.Error = TEXT("conflict");
 		return;
@@ -399,10 +355,15 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 	const bool bFloor = Tool == ERetreatTool::Floor || Tool == ERetreatTool::Porch;
 	const double Plane = bUpperView ? RetreatLayout::UpperDeck : RetreatLayout::Deck;
 	const FVector Point = Eye + Ray * ((Plane - Eye.Z) / Ray.Z);
-	if (bUpperView)
-		DraftUpper(Point,bStart,Tool == ERetreatTool::Erase);
+	const FVector Ground = Eye - Ray * (Eye.Z / Ray.Z);
+	const bool bPainting =
+	    Tool == ERetreatTool::DirtPath || Tool == ERetreatTool::StonePath || (Drag.IsSet() && Drag->bPath);
+	if (bPainting)
+		DraftPath(Ground, bStart);
+	else if (bUpperView)
+		DraftUpper(Point, bStart, Tool == ERetreatTool::Erase);
 	else if (Tool == ERetreatTool::Stairs)
-		DraftStairs(Point,bStart);
+		DraftStairs(Point, bStart);
 	else if (bFloor)
 		DraftFloor(Point, bStart);
 	else
@@ -410,17 +371,25 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 		if (bStart) Drag.Emplace();
 		const auto Target = TraceWalls(Eye, Ray);
 		if (Tool == ERetreatTool::Erase)
+		{
 			DraftErase(Point, Target);
+			// Lock each gesture to its initial target type, even when it crosses the porch.
+			if (Draft.Error == TEXT("invalid_target") && (bStart || !Drag.IsSet()) && !Target.Plan)
+				DraftPath(Ground, bStart);
+		}
 		else
 			DraftWall(Target, bStart);
 	}
-	if (Draft.Error.IsNone()) Draft.Error = ValidateAccess(Draft.Plan);
+	if (!Draft.bPath && Draft.Error.IsNone()) Draft.Error = ValidateAccess(Draft.Plan);
 	const bool bValid = Draft.Error.IsNone();
 	if (bEnd)
 	{
 		if (bValid)
 		{
-			if (!Draft.bUnchanged) Apply(Draft.Plan, false);
+			if (Draft.bPath)
+				PaintPath();
+			else if (!Draft.bUnchanged)
+				Apply(Draft.Plan, false);
 		}
 		else
 		{

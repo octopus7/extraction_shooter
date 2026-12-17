@@ -61,7 +61,19 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 		One->Buildings.Num() == 1 && One->Buildings[0].Id == BuildingId && One->Buildings[0].Stairs.IsEmpty() &&
 		One->Buildings[0].UpperFloors.IsEmpty() && One->ClearedIds.Num() == 4)) return false;
 	One->Buildings[0].UpperFloors.Add(FIntPoint(0, 0));
-	if (!TestTrue(TEXT("Upgrade on first edit"), One->Write() && One->Version == 3)) return false;
+	One->Version = 3;
+	if (!TestTrue(TEXT("Write version 3 fixture"), TunaSweeperSafeSave::SaveGameFileFailClosed(
+		One, Primary, [](const USaveGame& Object)
+		{
+			const auto* Save = Cast<URetreatSave>(&Object);
+			return Save && (Save->Version == 2 || Save->Version == 3);
+		}, TunaSweeperSafeSave::EReadPolicy::RequireEnvelope))) return false;
+	One = URetreatSave::Load(1);
+	if (!TestTrue(TEXT("Version 3 starts with green space"), One && One->Paths.IsEmpty() &&
+		One->Buildings.Num() == 1 && One->Buildings[0].UpperFloors.Contains({0,0}))) return false;
+	One->Paths.Add({-1, 0}, ERetreatPath::Dirt);
+	One->Paths.Add({-2, 0}, ERetreatPath::Stone);
+	if (!TestTrue(TEXT("Upgrade on first path edit"), One->Write() && One->Version == 4)) return false;
 	auto* Two = URetreatSave::Load(2);
 	if (!TestNotNull(TEXT("Second slot"), Two)) return false;
 	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty() && Two->Buildings.IsEmpty());
@@ -77,10 +89,11 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	Loaded = URetreatSave::Load(1);
 	if (!TestNotNull(TEXT("Recover previous"), Loaded)) return false;
 	TestEqual(TEXT("Recovered edits"), Loaded->ClearedIds.Num(), 4);
-	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 3 && Loaded->Buildings.Num() == 1 &&
+	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 4 && Loaded->Buildings.Num() == 1 &&
 		Loaded->Buildings[0].Id == BuildingId && Loaded->Buildings[0].Inside({0, 0}) &&
 		Loaded->Buildings[0].UpperFloors.Contains({0, 0}) &&
 		Loaded->Buildings[0].Floors.FindRef({1, 0}) == ERetreatFloor::Porch);
+	TestTrue(TEXT("Recovered both path surfaces"),Loaded->Paths.OrderIndependentCompareEqual(One->Paths));
 	TestTrue(TEXT("Recovered path and weeds"), Loaded->ClearedIds.Contains(TEXT("Path.001")) &&
 		Loaded->ClearedIds.Contains(TEXT("Weeds.001")));
 	TestTrue(TEXT("Detect other slot"), IFileManager::Get().Copy(*Primary, *URetreatSave::FilePath(2)) == COPY_OK);

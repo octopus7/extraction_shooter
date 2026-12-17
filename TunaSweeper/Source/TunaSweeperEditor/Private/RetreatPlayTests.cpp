@@ -8,6 +8,7 @@
 #include "Misc/FileHelper.h"
 #include "UnrealClient.h"
 #include "Editor.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
@@ -17,6 +18,8 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "InputKeyEventArgs.h"
+#include "Player/TunaSweeperPlayerController.h"
+#include "UI/TunaSweeperGameHudWidget.h"
 #include "Misc/AutomationTest.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
@@ -167,8 +170,14 @@ namespace RetreatPlayTest
 			{
 				if (FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture")))
 					Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
+				Pawn->SetActorLocation(FVector(200, -1000, 95), false, nullptr, ETeleportType::TeleportPhysics);
+				auto* HUD = CastChecked<ATunaSweeperPlayerController>(PC)->GetGameHudWidget();
+				if (!Test->TestNotNull(TEXT("Gameplay HUD ready"), HUD)) return true;
+				InitialVisibility = HUD->GetVisibility();
 				Press(EKeys::B);
 				if (!Test->TestTrue(TEXT("B enters build mode"), Builder->IsEditing())) return true;
+				Test->TestTrue(TEXT("Character leaves the lot while editing"),
+				               Pawn->IsHidden() && !Pawn->GetActorEnableCollision() && PC->IsMoveInputIgnored());
 				Floor(-500, 2300, IE_Pressed);
 				Test->TestFalse(TEXT("Bridge outside edit zone"), Floor(-500, 2300, IE_Released));
 				Floor(300, -1200, IE_Pressed);
@@ -178,6 +187,25 @@ namespace RetreatPlayTest
 				if (!Test->TestTrue(TEXT("Draw 6x4 room"), Floor(500, -800, IE_Released)) || Plans.Num() != 1)
 					return true;
 				Test->TestEqual(TEXT("Six floor tiles"), Plans[0].Floors.Num(), 6);
+				Floor(300, -600, IE_Pressed);
+				Press(EKeys::V);
+				if (!Test->TestTrue(TEXT("V restores pawn, camera and controls"),
+				                    Builder->IsWalking() && !Builder->IsEditing() && !Pawn->IsHidden() &&
+				                    Pawn->GetActorEnableCollision() && PC->GetViewTarget() == Pawn &&
+				                    !PC->IsMoveInputIgnored() && !PC->IsLookInputIgnored())) return true;
+				Test->TestTrue(TEXT("Blocked location moved outside the new closed room"),
+				               Pawn->GetActorLocation().X < 163 &&
+				               FVector::Dist2D(Pawn->GetActorLocation(), FVector(200, -1000, 95)) < 120.);
+				Test->TestFalse(TEXT("Walking cannot place a floor"), Floor(300, -600, IE_Pressed));
+				Test->TestTrue(TEXT("Preview hides conflicting combat shortcut"),
+				               HUD->GetVisibility() == ESlateVisibility::Collapsed);
+				Press(EKeys::V);
+				Test->TestFalse(TEXT("Interrupted stroke stays canceled"), Floor(300, -600, IE_Released));
+				Test->TestEqual(TEXT("No new tile on return"), Plans[0].Floors.Num(), 6);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Test->TestTrue(TEXT("Undo history survives walking"), Plans.IsEmpty());
+				Floor(300, -1200, IE_Pressed);
+				if (!Test->TestTrue(TEXT("Floor tool retained"), Floor(500, -800, IE_Released))) return true;
 				Test->TestTrue(TEXT("Outer wall blocks pawn"), Solid(-800, 145));
 				Test->TestFalse(
 				    TEXT("No internal dividing wall"),
@@ -260,6 +288,8 @@ namespace RetreatPlayTest
 				Press(EKeys::B);
 				Test->TestFalse(TEXT("Close restores gameplay"),
 				                Builder->IsEditing() || PC->IsMoveInputIgnored() || PC->IsLookInputIgnored());
+				auto* HUD = CastChecked<ATunaSweeperPlayerController>(PC)->GetGameHudWidget();
+				Test->TestTrue(TEXT("Close restores previous HUD"), HUD && HUD->GetVisibility() == InitialVisibility);
 				Pawn->SetActorLocation(FVector(-85, -800, 95), false, nullptr, ETeleportType::TeleportPhysics);
 				Since = Now;
 				++Step;
@@ -307,6 +337,7 @@ namespace RetreatPlayTest
 		FAutomationTestBase* Test;
 		TSharedRef<FIsolatedSlot> Slot;
 		FGuid BuildingId;
+		ESlateVisibility InitialVisibility = ESlateVisibility::Visible;
 		double Started = FPlatformTime::Seconds(), Since = 0;
 		int32 Step = 0, Frames = 0;
 	};
@@ -321,7 +352,7 @@ namespace RetreatPlayTest
 		bool Update() override
 		{
 			const double Now = FPlatformTime::Seconds();
-			if (Now - Started > 75.)
+			if (Now - Started > 150.)
 			{
 				Test->AddError(FString::Printf(TEXT("Stair walk timed out at step %d"), Step));
 				return true;
@@ -419,6 +450,46 @@ namespace RetreatPlayTest
 				Builder->SelectTool(ERetreatTool::Undo);
 				Press(EKeys::Tab);
 				Test->TestFalse(TEXT("Cannot remove support"), Drag(550, -800, 550, -800));
+				// Pave the approach in freehand strokes. One stroke can span several frames.
+				Test->TestTrue(TEXT("Grass on a new slot"), Builder->Paths().IsEmpty());
+				Press(EKeys::Nine);
+				Test->TestFalse(TEXT("Cannot paint outside the bank"), Drag(10000, 9000, 10000, 9000));
+				Test->TestFalse(TEXT("Cannot paint through a house"), Drag(350, -1000, 350, -1000));
+				Builder->Pointer(FVector(-210, -1930, 900), -FVector::UpVector, IE_Pressed);
+				Press(EKeys::RightMouseButton);
+				Test->TestTrue(TEXT("Canceled strokes leave no path"), Builder->Paths().IsEmpty());
+				Builder->Pointer(FVector(-210, -1930, 900), -FVector::UpVector, IE_Pressed);
+				Builder->Pointer(FVector(-125, -1630, 900), -FVector::UpVector, IE_Axis);
+				Test->TestTrue(TEXT("Dirt path bends toward porch"),
+				               Builder->Pointer(FVector(-240, -1190, 900), -FVector::UpVector, IE_Released));
+				const auto Dirt = Builder->Paths();
+				const FIntPoint Common(-5, -24);
+				if (!Test->TestTrue(TEXT("Dirt deposited"), Dirt.FindRef(Common) == ERetreatPath::Dirt)) return true;
+				Press(EKeys::Zero);
+				auto Pave = [&]()
+				{
+					Builder->Pointer(FVector(-30, -1190, 900), -FVector::UpVector, IE_Pressed);
+					Builder->Pointer(FVector(-240, -1190, 900), -FVector::UpVector, IE_Axis);
+					Builder->Pointer(FVector(-280, -900, 900), -FVector::UpVector, IE_Axis);
+					Builder->Pointer(FVector(-170, -600, 900), -FVector::UpVector, IE_Axis);
+					return Builder->Pointer(FVector(75, -310, 900), -FVector::UpVector, IE_Released);
+				};
+				Test->TestTrue(TEXT("Replace part of the soil with paving"),
+				               Pave() && Builder->Paths().FindRef(Common) == ERetreatPath::Stone);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Test->TestTrue(TEXT("Single undo restores dirt and grass"),
+				               Builder->Paths().OrderIndependentCompareEqual(Dirt));
+				Test->TestTrue(TEXT("Repeat stroke"), Pave());
+				SavedPaths = Builder->Paths();
+				Press(EKeys::Six);
+				Test->TestTrue(TEXT("Return a stroke to grass"),
+				               Drag(-240, -1190, -280, -900) && !Builder->Paths().Contains(Common));
+				Builder->SelectTool(ERetreatTool::Undo);
+				Test->TestTrue(TEXT("Undo restores paving"), Builder->Paths().OrderIndependentCompareEqual(SavedPaths));
+				Press(EKeys::One);
+				Test->TestFalse(TEXT("Cannot cover paving with a building"), Drag(-250, -1050, -250, -1050));
+				Press(EKeys::MouseScrollDown);
+				Press(EKeys::MouseScrollDown);
 				Press(EKeys::Seven);
 				return Advance();
 			}
@@ -446,6 +517,17 @@ namespace RetreatPlayTest
 					Press(EKeys::Eight);
 					return Advance();
 				}
+				const auto* Camera = PC->GetViewTarget();
+				const auto CameraPose = Camera->GetActorTransform();
+				Builder->SelectTool(ERetreatTool::Walk);
+				if (!Test->TestTrue(TEXT("Walk toolbar action"), Builder->IsWalking())) return true;
+				Press(EKeys::V);
+				Test->TestTrue(TEXT("V resumes the same upper camera pose"),
+				               Builder->IsEditing() && PC->GetViewTarget() == Camera &&
+				                   Camera->GetActorTransform().Equals(CameraPose, .01));
+				Press(EKeys::Six);
+				Test->TestTrue(TEXT("Still editing upstairs"), Drag(550, -800, 550, -800) && !FloorAt(550, -800));
+				Builder->SelectTool(ERetreatTool::Undo);
 				if (bCapture) Game->SetTextLanguageOverride({});
 				Press(EKeys::B);
 				return Advance();
@@ -459,8 +541,11 @@ namespace RetreatPlayTest
 				{
 					Test->TestTrue(TEXT("Separate empty slot"), Game->SetActiveSaveSlotIndex(2));
 					Test->TestFalse(TEXT("No leaked landing"), FloorAt(340, -1180));
+					Test->TestTrue(TEXT("Other slot remains grass"), Builder->Paths().IsEmpty());
 				}
 				Test->TestTrue(TEXT("Reload saved second floor"), Game->SetActiveSaveSlotIndex(1));
+				Test->TestTrue(TEXT("Restore paths exactly after idle save"),
+				               Builder->Paths().OrderIndependentCompareEqual(SavedPaths));
 				const auto& Plans = Builder->Buildings();
 				if (!Test->TestTrue(TEXT("Stair and six authored upper cells survived"),
 				                    Plans.Num() == 1 && Plans[0].Stairs.Num() == 1 && Plans[0].Stairs[0].Id == Id &&
@@ -468,6 +553,9 @@ namespace RetreatPlayTest
 				                        FloorAt(340, -1180) && !FloorAt(340, -960)))
 					return true;
 				Pawn->SetActorLocation(FVector(-85, -1190, 95), false, nullptr, ETeleportType::TeleportPhysics);
+				Press(EKeys::B);
+				Press(EKeys::V);
+				if (!Test->TestTrue(TEXT("Walk the actual saved house in preview"), Builder->IsWalking())) return true;
 				return Advance();
 			}
 
@@ -492,19 +580,38 @@ namespace RetreatPlayTest
 				const double Speed = Move ? Move->GetMaxSpeed() : 0.;
 				const double BrakingDistance = FMath::Max(90., Speed * World->GetDeltaSeconds() * 1.5);
 				const float Input = FMath::Clamp(float(Delta.Size2D() / BrakingDistance), .06f, .56f);
-				Pawn->AddMovementInput(Delta.GetSafeNormal2D(), Input, true);
+				Pawn->AddMovementInput(Delta.GetSafeNormal2D(), Input);
 				return false;
 			}
 			if (auto* Move = Pawn->GetMovementComponent()) Move->StopMovementImmediately();
 			if (FMath::Abs(Feet - Target.Z) > 6.) return false;
 			if (Step == 7)
 			{
+				Press(EKeys::V);
+				Press(EKeys::Six);
+				Test->TestTrue(TEXT("Can remove stairs while player is absent"), Drag(460, -1000, 460, -1000));
+				Builder->SelectTool(ERetreatTool::Undo);
+				Press(EKeys::V);
+				Test->TestTrue(TEXT("Safe upstairs position retained"),
+				               Builder->IsWalking() && Position.Equals(Pawn->GetActorLocation(), 5.));
+			}
+			if (Step == 11)
+			{
+				Press(EKeys::B);
+				Test->TestTrue(TEXT("B ends preview in place"), !Builder->IsWalking() && !Builder->IsEditing() &&
+				                                                    Position.Equals(Pawn->GetActorLocation(), .1) &&
+				                                                    PC->GetViewTarget() == Pawn);
+				Pawn->SetActorLocation(FVector(340, -1190, 322 + Pawn->GetSimpleCollisionHalfHeight() + 2.));
 				Press(EKeys::B);
 				Press(EKeys::Six);
-				Test->TestFalse(TEXT("Keep stair beneath upstairs character"), Drag(460, -1000, 460, -1000));
+				Test->TestTrue(TEXT("Remove final staircase"), Drag(460, -1000, 460, -1000));
 				Press(EKeys::B);
+				Test->TestTrue(
+				    TEXT("Exit never strands player upstairs"),
+				    !Pawn->IsHidden() && !Builder->IsEditing() && Pawn->GetActorLocation().Z < 160 &&
+				        !Builder->Buildings()[0].Inside(Builder->Buildings()[0].CellAt(Pawn->GetActorLocation())));
+				return true;
 			}
-			if (Step == 11) return true;
 			return Advance();
 		}
 
@@ -512,6 +619,7 @@ namespace RetreatPlayTest
 		FAutomationTestBase* Test;
 		TSharedRef<FIsolatedSlot> Slot;
 		FGuid Id;
+		TMap<FIntPoint, ERetreatPath> SavedPaths;
 		double Started = FPlatformTime::Seconds(), Since = 0;
 		int32 Step = 0, Frames = 0;
 	};
@@ -543,6 +651,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatConstructionTest, "TunaSweeper.Retreat.
 
 bool FRetreatConstructionTest::RunTest(const FString&)
 {
+	for (const auto* Path : {TEXT("/Game/UI/Retreat/T_RetreatConstructionTools.T_RetreatConstructionTools"),
+	                         TEXT("/Game/UI/Retreat/T_RetreatPathTools.T_RetreatPathTools")})
+	{
+		const auto* Atlas = LoadObject<UTexture2D>(nullptr, Path);
+		if (!TestNotNull(TEXT("Construction thumbnail atlas"), Atlas)) return false;
+		TestTrue(TEXT("Square thumbnail cells, UI compression and sRGB"),
+			Atlas->GetSizeX() == 2 * Atlas->GetSizeY() && Atlas->LODGroup == TEXTUREGROUP_UI &&
+			Atlas->CompressionSettings == TC_EditorIcon && Atlas->SRGB);
+	}
 	if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir() / TEXT("Maps/WildwoodRetreat.umap"), false, true)) return false;
 	const auto Slot = MakeShared<RetreatPlayTest::FIsolatedSlot>();
 	if (!TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(Slot->Root)) return false;
