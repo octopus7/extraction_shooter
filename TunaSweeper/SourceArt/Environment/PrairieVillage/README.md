@@ -19,6 +19,7 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 | 자재 공터 | `PC_LotA_`부터 `PC_LotD_` | 각 부지 한가운데 7×6m를 비우고 목재, 천막, 상자 등을 가장자리에 배치 |
 | 외곽 폐가 | `PC_RuinA_`부터 `PC_RuinC_` | 각 4×4m 바닥과 2m 벽체 모듈을 조합한 옛 주택, 수레 작업장, 식당 |
 | 동쪽 역 | `PE_` | 업무건물 여섯 동의 로비, 공장 두 곳, 변전소와 송전선 |
+| 북동쪽 철길 안쪽 | `PE_RelayHill`, `PE_RelayDish` | 두 공장의 담장 사이에서 시작해 흙비탈을 감아 오르는 길과 정상의 위성 접시 |
 | 텃밭 | `PG_` | 작물이 다른 여덟 구역과 한쪽에만 난 출입구 |
 | 동서 외곽 | `PR_WestCrown_`, `PR_EastCrown_` | 넓고 평평한 암반과 단차가 있는 산기슭 |
 | 서쪽 진입로 | `PT_PassCapRock_01` | 능선에 이어지는 사암 지붕, 양쪽 암벽과 무너진 돌계단 |
@@ -32,6 +33,16 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 추가한 레벨 액터는 `Environment/Prairie` 아래에 구역별로 정리했다. 상가와 주택은 기존 건물 블루프린트의 방과 출입구를 유지하고 인스턴스별로 외장과 가구를 지정했다. 간판은 외장에 포함해 실내 진입 시 지붕과 함께 가려진다. 상점, 관공서, 목장은 배경 시설이며 판매나 목축 로직은 포함하지 않는다.
 
 수로는 북쪽 큰길 남측을 따라 약 60m 이어진다. 도로 기준 높이는 약 150cm, 하부 보행로는 −86cm, 수면은 −110cm, 물속 바닥은 −130cm다. `PC_MillraceCut`의 충돌면과 파낸 랜드스케이프를 함께 사용한다. `PC_MillRun`은 물 접촉 판정을 위해 CPU 접근을 허용하고 컴포넌트 태그 `WaterSurface`를 사용한다. `M_Prairie_Race`의 `FlowCmPerSecond`는 +Y 방향 유속, `Clarity`는 불투명도다. 수로를 옮길 때는 지형과 다리, 수면의 월드 좌표 기반 물가·유입구 마스크도 맞춰야 한다.
+
+## 북동쪽 위성 접시 언덕
+
+동쪽 역에서 제분소(`PE_GrainMill`)와 보일러 공장(`PE_BoilerWorks`) 사이로 들어가면 철길 안쪽을 따라 정상까지 약 111m의 흙길이 이어진다. 정상은 마을보다 약 10.2m 높다. 아웃라이너의 `Environment/Prairie/EastStation/Relay` 아래에 지형과 접시, 수목(`PE_RelayGrove`), 비탈의 작은 풀과 꽃(`PE_RelayBanks`), 길가 풀(`PE_RelayGrasses`)을 나누어 두었다.
+
+[PrairieRelay.blend](PrairieRelay.blend)는 언덕을 원점으로 두고 [위성 접시 원본](../VillageSatellite/VillageSatellite.blend)의 `Antenna mesh` 컬렉션을 상대 경로로 연결한다. 언덕만 수정할 때는 `SM_Prairie_RelayHill`만 [FBX](SM_Prairie_RelayHill.fbx)로 내보낸다. UE에서 `/Game/Environment/PrairieVillage/Relay/SM_Prairie_RelayHill`을 다시 가져올 때 선형 정점 색과 노멀을 유지하고 `M_VillageSpiralHill` 재질과 `Use Complex Collision As Simple`을 확인한다. 경사를 바꾸면 식생의 높이와 기울기, 두 담장 사이의 통행 폭과 열차 회전 구간의 간격도 다시 확인한다.
+
+`PE_RelayDish`의 첫 번째 슬롯에만 `M_Prairie_RelayDish`를 지정했다. 정상 가까이에서 카메라가 안테나 안으로 들어가면 옥상 난간 위의 접시와 지지대가 걷힌다. 하부에는 공용 `MF_PlantedTreeHeightReveal`을 사용해 캐릭터와 커서 주변의 시야를 확보한다. 원경과 지도에서는 접시 전체가 보인다. 받침대 원점을 옮기거나 크기를 바꿀 때는 재질의 높이 기준(384.5cm)도 확인한다.
+
+멀리서 나선형 길 끝까지 한 번에 길을 찾을 수 있게 이 맵의 `Village_Region2_Recast`에서 `Heuristic Scale`을 1.47로 조정했다. 경로를 바꾸면 마을 시작점과 서쪽 터널에서 정상까지 길이 이어지는지, 공구 상자와 승강기 앞까지 기존 동선이 유지되는지 확인한다.
 
 ## 서쪽 첫차식당과 마을의 조각상
 
