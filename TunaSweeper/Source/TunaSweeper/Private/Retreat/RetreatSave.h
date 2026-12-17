@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "Retreat/RetreatLayout.h"
 #include "RetreatSave.generated.h"
 
 UCLASS()
@@ -21,6 +22,9 @@ public:
 
 	UPROPERTY()
 	TSet<FName> ClearedIds;
+
+	UPROPERTY()
+	TArray<FRetreatPlan> Buildings;
 
 	static FString FilePath(int32 Slot);
 	static bool Exists(int32 Slot);

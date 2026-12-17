@@ -5,6 +5,7 @@
 #include "RetreatSubsystem.generated.h"
 
 class ARetreatClearable;
+class ARetreatBuilder;
 class URetreatSave;
 
 UCLASS()
@@ -20,12 +21,17 @@ public:
 	bool Clear(ARetreatClearable& Object);
 	bool Flush();
 	void LoadSlot(int32 Slot);
+	void MarkDirty();
+	ARetreatBuilder* GetBuilder() const { return Builder; }
 
 private:
 	void CheckIdle();
 
 	UPROPERTY(Transient)
 	TObjectPtr<URetreatSave> State;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ARetreatBuilder> Builder;
 
 	FTimerHandle IdleTimer;
 	double NextSaveTime = 0;

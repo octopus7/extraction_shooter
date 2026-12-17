@@ -10,6 +10,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "InputKeyEventArgs.h"
+#include "Retreat/RetreatBuilder.h"
+#include "Retreat/RetreatSubsystem.h"
 #include "Scenario/TrailerGameMode.h"
 #include "UI/TunaSweeperGameHudWidget.h"
 
@@ -35,6 +37,10 @@ void ATunaSweeperPlayerController::ProcessPlayerInput(float DeltaTime, bool bGam
 bool ATunaSweeperPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
 	if (GetWorld() && GetWorld()->GetAuthGameMode<ATrailerGameMode>()) return true;
+	if (auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld()))
+	{
+		if (auto* Builder = Retreat->GetBuilder(); IsValid(Builder) && Builder->HandleKey(this, Params)) return true;
+	}
 	const FKey& Key = Params.Key;
 	const bool bWasHeld = PhysicalKeysDown.Contains(Key);
 	const bool bAnalog = Key.IsAnalog();
@@ -64,6 +70,10 @@ bool ATunaSweeperPlayerController::InputKey(const FInputKeyEventArgs& Params)
 
 void ATunaSweeperPlayerController::FlushPressedKeys()
 {
+	if (auto* Retreat = UWorld::GetSubsystem<URetreatSubsystem>(GetWorld()))
+	{
+		if (auto* Builder = Retreat->GetBuilder(); IsValid(Builder)) Builder->ResetInput();
+	}
 	PhysicalKeysDown.Reset();
 	VRTrainingKeysAwaitingRelease.Reset();
 	Super::FlushPressedKeys();

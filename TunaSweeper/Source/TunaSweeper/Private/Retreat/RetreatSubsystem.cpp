@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Retreat/RetreatClearable.h"
 #include "Retreat/RetreatBoundary.h"
+#include "Retreat/RetreatBuilder.h"
 #include "Retreat/RetreatSave.h"
 #include "TimerManager.h"
 
@@ -66,7 +67,7 @@ void URetreatSubsystem::LoadSlot(int32 Slot)
 
 	// Keep authored actors available to restore the original layout on a live slot switch.
 	TActorIterator<ARetreatBoundary> Boundaries(GetWorld());
-	const ARetreatBoundary* Boundary = Boundaries ? *Boundaries : nullptr;
+	ARetreatBoundary* Boundary = Boundaries ? *Boundaries : nullptr;
 	if (Boundary)
 	{
 		++Boundaries;
@@ -92,6 +93,8 @@ void URetreatSubsystem::LoadSlot(int32 Slot)
 		const bool bEditable = bUnique && State && Boundary && Boundary->ContainsPoint(It->GetActorLocation());
 		It->ApplyState(bEditable && State->ClearedIds.Contains(Id), bEditable);
 	}
+	if (!IsValid(Builder)) Builder = GetWorld()->SpawnActor<ARetreatBuilder>();
+	if (Builder) Builder->BindSlot(State, Boundary);
 }
 
 bool URetreatSubsystem::Clear(ARetreatClearable& Object)
@@ -103,6 +106,12 @@ bool URetreatSubsystem::Clear(ARetreatClearable& Object)
 	}
 	State->ClearedIds.Add(Object.PersistentId);
 	Object.ApplyState(true, true);
+	MarkDirty();
+	return true;
+}
+
+void URetreatSubsystem::MarkDirty()
+{
 	bDirty = true;
 	NextSaveTime = FPlatformTime::Seconds() + IdleDelay;
 	FTimerManager& Timers = GetWorld()->GetTimerManager();
@@ -110,13 +119,12 @@ bool URetreatSubsystem::Clear(ARetreatClearable& Object)
 	{
 		Timers.SetTimer(IdleTimer, this, &URetreatSubsystem::CheckIdle, 0.25f, true);
 	}
-	return true;
 }
 
 void URetreatSubsystem::CheckIdle()
 {
 	const double Now = FPlatformTime::Seconds();
-	if (IsOperating(GetWorld()->GetFirstPlayerController()))
+	if ((IsValid(Builder) && Builder->IsOperating()) || IsOperating(GetWorld()->GetFirstPlayerController()))
 	{
 		NextSaveTime = Now + IdleDelay;
 		return;

@@ -1033,3 +1033,31 @@ ui.interaction.retreat_fell_tree,나무 베기,Chop Down Tree,木を切り倒す
 ui.interaction.retreat_clear_weeds,잡초 뽑기,Pull Weeds,雑草を抜く,拔杂草,拔雜草,Выполоть сорняки
 ui.interaction.retreat_lift_path,길 걷어내기,Remove Path Segment,小道の一部を取り除く,移除这段小径,移除這段小徑,Убрать участок тропинки
 ui.interaction.retreat_remove_bed,이랑 치우기,Remove Garden Bed,畝を片付ける,移除菜畦,移除菜畦,Убрать грядку
+ui.retreat.build.entry,B  별장 건축,B  Retreat Build Mode,B  別荘の建築,B  别墅建造,B  別墅建造,B  Строительство в усадьбе
+ui.retreat.build.title,별장 건축,Retreat Build Mode,別荘の建築,别墅建造,別墅建造,Строительство в усадьбе
+ui.retreat.build.floor,실내 바닥,Indoor Floor,室内の床,室内地板,室內地板,Пол в доме
+ui.retreat.build.deck,앞마루,Deck,デッキ,门廊地板,門廊地板,Настил
+ui.retreat.build.door,문,Door,ドア,门,門,Дверь
+ui.retreat.build.window,창문,Window,窓,窗户,窗戶,Окно
+ui.retreat.build.wall,개별 벽,Wall Segment,壁の区画,单段墙,單段牆,Секция стены
+ui.retreat.build.erase,지우기,Erase,削除,移除,移除,Удалить
+ui.retreat.build.undo,실행 취소,Undo,元に戻す,撤销,復原,Отменить
+ui.retreat.build.close,건축 종료,Exit Build Mode,建築を終了,退出建造,退出建造,Завершить строительство
+ui.retreat.build.camera,WASD 이동  ·  휠 확대/축소  ·  Q/E 시점 회전,WASD Move  ·  Scroll to Zoom  ·  Q/E Rotate View,WASD 移動  ·  ホイールで拡大・縮小  ·  Q/E 視点回転,WASD 移动  ·  滚轮缩放  ·  Q/E 旋转视角,WASD 移動  ·  滾輪縮放  ·  Q/E 旋轉視角,WASD — движение  ·  Колесо — масштаб  ·  Q/E — поворот камеры
+ui.retreat.build.floor_hint,드래그로 바닥 그리기  ·  R 새 집 회전  ·  외벽 자동 생성,Drag to Draw Floor  ·  R Rotate New House  ·  Outer Walls Form Automatically,ドラッグで床を描く  ·  R 新しい家を回転  ·  外壁は自動で作成,拖动绘制地板  ·  R 旋转新房屋  ·  自动生成外墙,拖曳繪製地板  ·  R 旋轉新房屋  ·  自動生成外牆,"Тяните, чтобы начертить пол  ·  R — поворот нового дома  ·  Наружные стены ставятся сами"
+ui.retreat.build.deck_hint,드래그로 마루 그리기  ·  외벽 없이 연결,Drag to Draw Deck  ·  Connects Without Outer Walls,ドラッグでデッキを描く  ·  外壁なしで接続,拖动绘制门廊地板  ·  连接处无外墙,拖曳繪製門廊地板  ·  連接處無外牆,"Тяните, чтобы начертить настил  ·  Соединяется без наружных стен"
+ui.retreat.build.opening_hint,벽에 설치  ·  기존 문이나 창을 드래그해 이동,Place on a Wall  ·  Drag Existing Doors or Windows to Move,壁に取り付ける  ·  設置済みのドアや窓はドラッグで移動,安装在墙上  ·  拖动已安装的门窗即可移动,安裝在牆上  ·  拖曳已安裝的門窗即可移動,Установите на стену  ·  Перетащите уже установленные двери или окна
+ui.retreat.build.wall_hint,벽 한 구간을 선택해 마감 변경,Select a Wall Segment to Change Its Finish,壁の区画を選んで仕上げを変更,选择一段墙来更换饰面,選取一段牆來更換飾面,"Выберите секцию стены, чтобы сменить отделку"
+ui.retreat.build.erase_hint,"문, 창문 또는 바닥 선택  ·  우클릭 취소","Select a Door, Window, or Floor  ·  Right-click to Cancel",ドア・窓・床を選択  ·  右クリックでキャンセル,选择门、窗或地板  ·  右键取消,選取門、窗或地板  ·  右鍵取消,"Выберите дверь, окно или пол  ·  ПКМ — отмена"
+ui.retreat.build.outside,별장 편집 구역 안에 놓으세요,Place inside the retreat build area,別荘の建築エリア内に配置してください,请放在别墅建造区内,請放在別墅建造區內,Разместите в зоне строительства усадьбы
+ui.retreat.build.blocked,겹치는 물체를 먼저 치워 주세요,Clear overlapping objects first,重なっている物を先に片付けてください,请先移走重叠的物体,請先移開重疊的物體,Сначала уберите мешающие предметы
+ui.retreat.build.slope,평평한 지면이 필요합니다,Requires level ground,平らな地面が必要です,需要平坦的地面,需要平坦的地面,Нужна ровная площадка
+ui.retreat.build.invalid_wall,문이나 창이 들어갈 빈 벽을 선택하세요,Select an empty wall with room for a door or window,ドアや窓を付けられる空いた壁を選んでください,请选择能装下门或窗的空墙,請選擇能裝下門或窗的空牆,"Выберите свободную стену, где поместится дверь или окно"
+ui.retreat.build.conflict,변경할 벽의 문과 창을 먼저 옮겨 주세요,Move doors and windows off this wall first,この壁のドアや窓を先に移動してください,请先移走这面墙上的门窗,請先移走這面牆上的門窗,Сначала перенесите двери и окна с этой стены
+ui.retreat.build.no_space,출입구 앞뒤에 공간이 필요합니다,Leave space on both sides of the doorway,出入口の前後に空間が必要です,出入口前后需要留出空间,出入口前後需要留出空間,Оставьте свободное место по обе стороны прохода
+ui.retreat.build.invalid_target,대상을 선택하세요,Select a target,対象を選んでください,请选择目标,請選擇目標,Выберите объект
+ui.retreat.build.invalid_save,별장 저장 데이터를 불러올 수 없습니다,Couldn’t load the retreat save data,別荘のセーブデータを読み込めません,无法加载别墅存档,無法載入別墅存檔,Не удалось загрузить сохранение усадьбы
+ui.retreat.build.player,캐릭터와 겹치지 않는 곳에 놓으세요,Place clear of your character,キャラクターと重ならない位置に配置してください,请放在不会与角色重叠的位置,請放在不與角色重疊的位置,"Разместите там, где нет персонажа"
+ui.retreat.build.limit,한 번에 그리는 영역을 줄여 주세요,Draw a smaller area at a time,一度に描く範囲を小さくしてください,请缩小每次绘制的范围,請縮小每次繪製的範圍,Уменьшите площадь за один раз
+ui.retreat.build.dimensions,{X} × {Y} m,{X} × {Y} m,{X} × {Y} m,{X} × {Y} 米,{X} × {Y} 公尺,{X} × {Y} м
+ui.retreat.build.cancel,우클릭 취소,Right-click to Cancel,右クリックでキャンセル,右键取消,右鍵取消,ПКМ — отмена

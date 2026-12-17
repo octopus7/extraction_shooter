@@ -33,10 +33,24 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	if (!TestNotNull(TEXT("Initial slot"), One)) return false;
 	TestTrue(TEXT("No write before the first edit"), One->ClearedIds.IsEmpty() && !URetreatSave::Exists(1));
 	One->ClearedIds = {TEXT("Tree.001"), TEXT("Weeds.001"), TEXT("Path.001"), TEXT("Bed.001")};
-	if (!TestTrue(TEXT("First edit"), One->Write())) return false;
+	const auto Legacy = [](const USaveGame& Object)
+	{
+		const auto* Save = Cast<URetreatSave>(&Object);
+		return Save && Save->Version == 1 && Save->Buildings.IsEmpty();
+	};
+	if (!TestTrue(TEXT("Empty building list in version 1"), TunaSweeperSafeSave::SaveGameFileFailClosed(
+			One, Primary, Legacy, TunaSweeperSafeSave::EReadPolicy::RequireEnvelope))) return false;
+	One = URetreatSave::Load(1);
+	if (!TestTrue(TEXT("Preserve legacy clearing on read"), One && One->Version == 1 &&
+		One->ClearedIds.Num() == 4 && One->Buildings.IsEmpty())) return false;
+	FRetreatPlan& Cabin = One->Buildings.AddDefaulted_GetRef();
+	Cabin.Id = FGuid::NewGuid();
+	Cabin.Floors.Add(FIntPoint(0, 0), ERetreatFloor::Interior);
+	Cabin.Floors.Add(FIntPoint(1, 0), ERetreatFloor::Porch);
+	if (!TestTrue(TEXT("Upgrade on first edit"), One->Write() && One->Version == 2)) return false;
 	auto* Two = URetreatSave::Load(2);
 	if (!TestNotNull(TEXT("Second slot"), Two)) return false;
-	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty());
+	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty() && Two->Buildings.IsEmpty());
 	Two->ClearedIds.Add(TEXT("Tree.099"));
 	TestTrue(TEXT("Other slot can save"), Two->Write());
 	One->ClearedIds.Add(TEXT("Tree.002"));
@@ -49,6 +63,9 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	Loaded = URetreatSave::Load(1);
 	if (!TestNotNull(TEXT("Recover previous"), Loaded)) return false;
 	TestEqual(TEXT("Recovered edits"), Loaded->ClearedIds.Num(), 4);
+	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 2 && Loaded->Buildings.Num() == 1 &&
+		Loaded->Buildings[0].Id == Cabin.Id && Loaded->Buildings[0].Inside({0, 0}) &&
+		Loaded->Buildings[0].Floors.FindRef({1, 0}) == ERetreatFloor::Porch);
 	TestTrue(TEXT("Recovered path and weeds"), Loaded->ClearedIds.Contains(TEXT("Path.001")) &&
 		Loaded->ClearedIds.Contains(TEXT("Weeds.001")));
 	TestTrue(TEXT("Detect other slot"), IFileManager::Get().Copy(*Primary, *URetreatSave::FilePath(2)) == COPY_OK);
