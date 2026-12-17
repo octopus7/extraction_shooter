@@ -21,7 +21,8 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 | 동쪽 역 | `PE_` | 업무건물 여섯 동의 로비, 공장 두 곳, 변전소와 송전선 |
 | 북동쪽 철길 안쪽 | `PE_RelayHill`, `PE_RelayDish` | 두 공장의 담장 사이에서 시작해 흙비탈을 감아 오르는 길과 정상의 위성 접시 |
 | 텃밭 | `PG_` | 작물이 다른 여덟 구역과 한쪽에만 난 출입구 |
-| 동서 외곽 | `PR_WestCrown_`, `PR_EastCrown_` | 넓고 평평한 암반과 단차가 있는 산기슭 |
+| 남쪽 해변길 안쪽 | `PV_Seaview_Belvedere`, `PV_Seaview_Fountain` | 언덕 위 본관과 주택 세 채, 분수 중정과 바다 쪽 전망 정자 |
+| 동서 외곽 | `PR_WestCrown_`, `PR_EastCrown_` | 수직으로 갈라진 사암 절벽, 바위턱과 산기슭에 쌓인 돌 |
 | 서쪽 진입로 | `PT_PassCapRock_01` | 능선에 이어지는 사암 지붕, 양쪽 암벽과 무너진 돌계단 |
 | 서남 해변 | `PT_CWWreck_01`, `PT_TideLugger_01` | 난파선 주점과 계단, 어망 수선장, 해적 고양이의 범선 |
 | 동남 해변 | `PT_CGLookout_01`, `PT_TideLaunch_01` | 해병 고양이의 망루, 숙소, 보급소와 순찰선 |
@@ -33,6 +34,20 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 추가한 레벨 액터는 `Environment/Prairie` 아래에 구역별로 정리했다. 상가와 주택은 기존 건물 블루프린트의 방과 출입구를 유지하고 인스턴스별로 외장과 가구를 지정했다. 간판은 외장에 포함해 실내 진입 시 지붕과 함께 가려진다. 상점, 관공서, 목장은 배경 시설이며 판매나 목축 로직은 포함하지 않는다.
 
 수로는 북쪽 큰길 남측을 따라 약 60m 이어진다. 도로 기준 높이는 약 150cm, 하부 보행로는 −86cm, 수면은 −110cm, 물속 바닥은 −130cm다. `PC_MillraceCut`의 충돌면과 파낸 랜드스케이프를 함께 사용한다. `PC_MillRun`은 물 접촉 판정을 위해 CPU 접근을 허용하고 컴포넌트 태그 `WaterSurface`를 사용한다. `M_Prairie_Race`의 `FlowCmPerSecond`는 +Y 방향 유속, `Clarity`는 불투명도다. 수로를 옮길 때는 지형과 다리, 수면의 월드 좌표 기반 물가·유입구 마스크도 맞춰야 한다.
+
+## 남쪽 해변길의 언덕 주택가
+
+해변으로 내려가기 전 철길 안쪽에 약 1,237㎡의 주택가가 있다. 서쪽 진입로에서 분수를 거쳐 전망 정자까지 오르는 길은 약 73m이고, 북쪽 수박밭 옆 계단을 오르면 본관 뒤뜰로 연결된다. 길과 정원, 주택, 조명은 아웃라이너의 `Environment/Prairie/Seaview`에서 찾을 수 있다. 수레 작업장 폐허(`PC_RuinB_`)는 서쪽 풀밭으로, 삼륜차(`PA_Village_RabbitTrike_009`)는 주택가 동쪽으로 옮겼다.
+
+[SeaviewHeights.blend](SeaviewHeights.blend)의 메시 8개는 모두 월드 좌표 (−8200, 2000, 150.2)cm에 회전 없이 배치한다. `PV_Seaview_Hill`이 계단과 경사로의 보행면을 제공하고 `PV_Seaview_Parapets`가 돌담과 난간의 통과를 막는다. 분수의 물은 `M_Prairie_SpringFlow`에서 UV0와 정점 색 알파로 위아래 수면, 네 갈래 물줄기, 물거품과 물방울을 구분해 움직인다. 물의 정점 변위를 위해 분수 컴포넌트에서 `Evaluate World Position Offset`을 켠다.
+
+`SM_Prairie_SeaviewBorders`에 동남쪽 주택(`Oriel`) 아래의 비탈 식생을 묶었다. 옹벽 아래에는 연보라색 데이지를 두 무리로 심고, 흙이 드러난 비탈에는 세이지와 야생 메밀, 가는 풀을 흩어 놓았다. 돌 사이에는 잎이 장미 모양으로 모인 두들레야를 배치했다. 이 메시의 충돌은 끄고, 지형을 바꾸면 옹벽 아래와 전망 정자 쪽의 식물이 비탈에 붙어 있는지 낮은 카메라로 확인한다.
+
+[SeaviewVillas.blend](SeaviewVillas.blend)의 본관(`Belvedere`, 외벽 기준 12.6×8.35m)과 `Cypress`, `Rosebay`, `Oriel`은 각각 `Seaview/BP_Prairie_*` 블루프린트에 대응한다. 네 건물 모두 현관으로 들어가 층고 280cm의 2층까지 걸어서 오를 수 있다. 별장과 같은 두 줄 계단을 사용하며, 폭은 120cm이고 각 경사로의 수평 길이는 210cm다. 계단과 난간의 보이는 부분은 `_Rooms`에, 실제 계단과 중간참, 2층 바닥의 충돌은 `_Support`에 있다. 현관과 본관 뒤쪽 문을 옮길 때는 지형 쪽 문턱도 함께 확인한다.
+
+건물의 `VillageInterior` 영역 안에서는 플레이어의 높이에 따라 외벽과 지붕을 걷어 내고 2층 바닥과 위층 가구를 함께 표시한다. `M_Prairie_SeaviewUpper`의 `StoreySection` 값은 외벽과 외장에 0, 2층에 1, 계단과 실내에 2를 쓴다. 재질이나 정점 색을 바꿀 때는 계단을 오르내리며 중간참, 위층 창틀과 아래층 가구가 잘 보이는지 확인한다.
+
+좁은 계단의 양쪽 난간 사이에서도 길을 찾도록 네 주택의 `StairNavigation` 컴포넌트가 해당 내비게이션 타일에 높은 해상도를 요청한다. 이 레벨의 `Village_Region2_Recast`는 기본 셀 19cm를 유지하고 고해상도 셀은 폭 4.75cm, 높이 5cm로 설정했다. 타일 한 변 988cm는 기본 셀 52칸과 고해상도 셀 208칸이 정확히 맞닿는 길이다. 해상도를 바꾸면 실내뿐 아니라 출입문, 담장 옆길, 외부 계단에서 타일 경계를 넘어가는 경로도 확인한다.
 
 ## 북동쪽 위성 접시 언덕
 
@@ -143,7 +158,9 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 
 ## 동서 외곽의 사암층
 
-`Environment/Prairie/RimRock`의 앞줄에는 폭 약 50~60m인 암반 14개를, 뒤에는 높은 암반 10개를 겹쳤다. 기존 `VillageSideRidge_` 바위 68개의 높이를 낮추고 작은 암반 32개와 바위 위 잡목을 더했다. [Rimrock.blend](Rimrock.blend)에 큰 바위 4종, 작은 바위 3종, 잡목 3종이 있다. `M_Prairie_Mesa`는 월드 높이와 위치에 따라 사암층의 색, 풍화된 면과 물가의 어두운 부분을 만든다.
+[WeatheredRim.blend](WeatheredRim.blend)에 동서 외곽의 암반 56개를 레벨 배치대로 모았다. 높이와 방향이 다른 능선과 수직 균열, 비스듬하게 무너진 면, 골짜기 아래 쌓인 바위를 구역별로 다르게 조형했다. 개별 메시의 `Prairie actor`가 레벨의 기존 액터 이름이다. UE의 `WeatheredRim/SM_Prairie_Weathered*`로 다시 가져올 때는 위치·회전·스케일을 메시 자체에 굽지 않는다. `Use Complex Collision As Simple`, `Unwalkable`과 발판 오르기 금지를 유지한다.
+
+큰 암벽에는 `M_Prairie_Mesa`를 쓰고 산기슭의 기존 `VillageSideRidge_` 바위는 `M_Prairie_Talus`로 주변 사암의 색에 맞췄다. 서쪽 터널 입구는 원래 재질을 유지한다. 잡목 원본은 [Rimrock.blend](Rimrock.blend)에 있다. 바위턱을 옮길 때는 `PR_WestScrub_`과 `PR_EastScrub_`의 접지, 선로 곡선과 에탄올 시설 옆 통로, 서쪽 터널과 동쪽 탈출구를 확인한다.
 
 ## 플레이 화면
 
@@ -167,7 +184,7 @@ UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 P
 
 ## 모델 편집
 
-UE 자산은 `/Game/Environment/PrairieVillage`에 있다. 아래 Blender 4.5 파일의 각 오브젝트는 같은 이름의 스태틱 메시와 대응한다. 오브젝트의 `UnrealAsset` 속성에 UE 경로를 기록했다.
+UE 자산은 `/Game/Environment/PrairieVillage`에 있다. 아래 파일에서 모델 오브젝트는 같은 이름의 스태틱 메시와 대응한다. `WeatheredRim`, `SeaviewHeights`, `SeaviewVillas`는 Blender 5.2로 작업했다. 세 파일은 오브젝트 로컬 좌표로 하나씩 내보낸다. FBX 축은 −Y 전방과 Z 위쪽, 스케일은 `FBX All`, 색상은 `Linear`로 지정하고 `Paint`의 알파와 커스텀 노멀을 보존한다.
 
 | 파일 | 모델 수 | 구성 |
 | --- | ---: | --- |
@@ -188,7 +205,10 @@ UE 자산은 `/Game/Environment/PrairieVillage`에 있다. 아래 Blender 4.5 �
 | [Construction.blend](Construction.blend) | 47 | 자재, 무너진 벽과 바닥 모듈, 폐가별 가구, 화물 적재장 |
 | [StationDistrict.blend](StationDistrict.blend) | 100 | 역세권 업무건물, 입구와 조경, 제분소, 보일러 공장, 철망 담장과 송전 설비 |
 | [KitchenPlots.blend](KitchenPlots.blend) | 30 | 작물 여덟 종류와 수확 흔적, 울타리, 밭고랑과 농기구 |
-| [Rimrock.blend](Rimrock.blend) | 10 | 넓은 정상부와 산기슭 암반, 마른 잡목 |
+| [Rimrock.blend](Rimrock.blend) | 10 | 이전 외곽 암반과 현재 사용하는 마른 잡목 |
+| [WeatheredRim.blend](WeatheredRim.blend) | 56 | 동서 외곽의 사암 절벽과 산기슭 |
+| [SeaviewHeights.blend](SeaviewHeights.blend) | 8 | 해변 언덕, 계단, 담장, 정자, 조경과 분수 |
+| [SeaviewVillas.blend](SeaviewVillas.blend) | 20 | 본관과 주택 세 채의 외벽, 외장, 실내, 2층과 계단 충돌 |
 | [WestPass.blend](WestPass.blend) | 11 | 서쪽 터널 입구, 암벽과 잔돌 |
 | [Corsairs.blend](Corsairs.blend) | 24 | 난파선 주점, 해적 야영지와 건어물 |
 | [Coastguard.blend](Coastguard.blend) | 31 | 해병 망루, 숙소, 보급시설과 부두 장비 |
