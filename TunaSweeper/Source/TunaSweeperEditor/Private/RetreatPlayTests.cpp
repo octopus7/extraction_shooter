@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Retreat/RetreatBoundary.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Retreat/RetreatClearable.h"
 #include "Retreat/RetreatBuilder.h"
 #include "ImageUtils.h"
@@ -178,8 +180,8 @@ namespace RetreatPlayTest
 				InitialVisibility = HUD->GetVisibility();
 				Press(EKeys::B);
 				if (!Test->TestTrue(TEXT("B enters build mode"), Builder->IsEditing())) return true;
-				Test->TestTrue(TEXT("Character leaves the lot while editing"),
-				               Pawn->IsHidden() && !Pawn->GetActorEnableCollision() && PC->IsMoveInputIgnored());
+				Test->TestTrue(TEXT("Character stays visible and cannot block editing"),
+				               !Pawn->IsHidden() && !Pawn->GetActorEnableCollision() && PC->IsMoveInputIgnored());
 				Floor(-500, 2300, IE_Pressed);
 				Test->TestFalse(TEXT("Bridge outside edit zone"), Floor(-500, 2300, IE_Released));
 				Floor(300, -1200, IE_Pressed);
@@ -747,7 +749,7 @@ namespace RetreatPlayTest
 				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Released, 0.f, 1));
 			};
 			const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture"));
-			if (Step && ++Frames < (bCapture ? (Step == 1 ? 42 : 16) : 2)) return false;
+			if (Step > 0 && ++Frames < (bCapture ? (Step == 1 ? 42 : 16) : 2)) return false;
 			Frames = 0;
 			const auto Capture = [&](const TCHAR* Name, bool bExpectBlue = true)
 			{
@@ -759,13 +761,16 @@ namespace RetreatPlayTest
 				                    View.IsValid() &&
 				                        FSlateApplication::Get().TakeScreenshot(View.ToSharedRef(), Pixels, Size)))
 					return;
-				// A populated component may still render nothing. Sample the build site, excluding the HUD.
+				// A populated component may still render nothing. Exclude both HUD and blue character.
 				if (bExpectBlue)
 				{
+					FVector2D Avatar;
+					const bool bOnScreen = PC->ProjectWorldLocationToScreen(PC->GetPawn()->GetActorLocation(), Avatar);
 					int32 Blue = 0;
 					for (int32 Y = Size.Y / 9; Y < Size.Y * 8 / 9; Y += 2)
 						for (int32 X = Size.X / 5; X < Size.X * 4 / 5; X += 2)
 						{
+							if (bOnScreen && FMath::Abs(X - Avatar.X) < 35 && FMath::Abs(Y - Avatar.Y) < 55) continue;
 							const FColor& Pixel = Pixels[Y * Size.X + X];
 							if (Pixel.B >= 115 && Pixel.B > Pixel.G + 20 && Pixel.B > Pixel.R + 50) ++Blue;
 						}
@@ -794,10 +799,15 @@ namespace RetreatPlayTest
 			};
 			switch (Step)
 			{
-			case 0:
+			case -1:
 				if (bCapture) Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
 				Press(EKeys::B);
 				if (!Test->TestTrue(TEXT("Enter preview test"), Builder->IsEditing())) return true;
+				Since = World->GetTimeSeconds();
+				break;
+			case 0:
+				// Let the real outfit turn blue before freezing simulated input for the captures.
+				if (World->GetTimeSeconds() - Since < .6) return false;
 				// Retain the simulated rays independently of the desktop cursor between renders.
 				Builder->SetActorTickEnabled(false);
 				// The old part shortcuts must not change what a click will build.
@@ -958,8 +968,153 @@ namespace RetreatPlayTest
 	  private:
 		FAutomationTestBase* Test;
 		TSharedRef<FIsolatedSlot> Slot;
-		int32 Step = 0, Frames = 0;
+		int32 Step = -1, Frames = 0;
 		double Started = FPlatformTime::Seconds(), Since = 0;
+	};
+
+	class FWanderCheck : public IAutomationLatentCommand
+	{
+	  public:
+		explicit FWanderCheck(FAutomationTestBase* InTest) : Test(InTest)
+		{
+		}
+		bool Update() override
+		{
+			if (FPlatformTime::Seconds() - Started > 90.)
+			{
+				Test->AddError(TEXT("Retreat walk timed out"));
+				return true;
+			}
+			UWorld* World = GEditor->PlayWorld;
+			auto* PC = World ? World->GetFirstPlayerController() : nullptr;
+			auto* Pawn = PC ? Cast<ATunaSweeperTopDownCharacter>(PC->GetPawn()) : nullptr;
+			if (!Pawn || World->GetTimeSeconds() < 1.) return false;
+			TActorIterator<ARetreatBuilder> It(World);
+			if (!Test->TestTrue(TEXT("Build session exists"), bool(It))) return true;
+			auto* Builder = *It;
+			auto* Body = Pawn->GetMesh();
+			auto Press = [PC](FKey Key)
+			{
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Pressed, 1.f, 1));
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Released, 0.f, 1));
+			};
+			const double Now = World->GetTimeSeconds();
+			const auto Capture = [&](const TCHAR* Name)
+			{
+				if (!FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture"))) return;
+				const auto View = GEngine->GetGameViewportWidget();
+				TArray<FColor> Pixels;
+				FIntVector Size = FIntVector::ZeroValue;
+				if (!Test->TestTrue(TEXT("Capture roaming player"),
+				                    View.IsValid() &&
+				                        FSlateApplication::Get().TakeScreenshot(View.ToSharedRef(), Pixels, Size)))
+					return;
+				FVector2D Pixel;
+				if (!Test->TestTrue(TEXT("Player projects into build viewport"),
+				                    PC->ProjectWorldLocationToScreen(Pawn->GetActorLocation(), Pixel)))
+					return;
+				// The green lawn shows through more strongly while yielding to the pointer.
+				int32 Blue = 0;
+				for (int32 Y = FMath::Max(0, int32(Pixel.Y) - 27); Y < FMath::Min(Size.Y, int32(Pixel.Y) + 27); ++Y)
+					for (int32 X = FMath::Max(0, int32(Pixel.X) - 18); X < FMath::Min(Size.X, int32(Pixel.X) + 18); ++X)
+					{
+						const FColor Color = Pixels[Y * Size.X + X];
+						if (Color.B > 110 && Color.B > Color.G + 5 && Color.B > Color.R + 55) ++Blue;
+					}
+				Test->TestTrue(FString::Printf(TEXT("%s has a blue player silhouette (%d pixels)"), Name, Blue),
+				               Blue > 28);
+				TArray64<uint8> Png;
+				FImageUtils::PNGCompressImageArray(Size.X, Size.Y,
+				                                   TArrayView64<const FColor>(Pixels.GetData(), Pixels.Num()), Png);
+				FFileHelper::SaveArrayToFile(
+				    Png, *(FPaths::ProjectSavedDir() / TEXT("WildwoodRetreat") / (FString(Name) + TEXT(".png"))));
+			};
+			switch (Step)
+			{
+			case -2:
+				if (auto* Game = World->GetGameInstance<UTunaSweeperGameInstance>())
+					Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
+				Press(EKeys::B);
+				Since = Now;
+				break;
+			case -1:
+				if (Now - Since < .65) return false;
+				Test->TestTrue(TEXT("Entering from the bridge brings the character into the work area"),
+				               FVector::Dist2D(Pawn->GetActorLocation(), FVector(300, -1000, 0)) < 1050.);
+				Capture(TEXT("WanderEntry"));
+				Press(EKeys::B);
+				break;
+			case 0:
+				Pawn->SetActorLocationAndRotation(FVector(160, -970, Pawn->GetSimpleCollisionHalfHeight() + 2.2),
+				                                  FRotator::ZeroRotator, false, nullptr,
+				                                  ETeleportType::TeleportPhysics);
+				Origin = Pawn->GetActorLocation();
+				Original = Body->GetMaterial(0);
+				Overlay = Body->GetOverlayMaterial();
+				bShadow = Body->CastShadow;
+				Press(EKeys::B);
+				if (!Test->TestTrue(TEXT("Visible while shifting into focus"),
+				                    Builder->IsEditing() && !Pawn->IsHidden() && Body->IsVisible() &&
+				                        Body->GetOverlayMaterial() != Overlay.Get()))
+					return true;
+				Since = Now;
+				break;
+			case 1:
+				if (Now - Since < .42) return false;
+				Test->TestTrue(TEXT("Blue body without collision or shadow"),
+				               !Pawn->GetActorEnableCollision() && !Body->CastShadow && Body->IsVisible() &&
+				                   Body->GetMaterial(0) && Body->GetMaterial(0) != Original.Get());
+				Capture(TEXT("WanderBlue"));
+				Builder->Pointer(Origin + FVector(-18, 0, 900), -FVector::UpVector, IE_Axis);
+				break;
+			case 2:
+				if (Now - Since < .78) return false;
+				Test->TestTrue(TEXT("Hover interrupts the first pause"),
+				               Pawn->GetRetreatWalkGait().Get(0.f) > .05f ||
+				                   FVector::Dist2D(Pawn->GetActorLocation(), Origin) > 5.);
+				Capture(TEXT("WanderDodge"));
+				break;
+			case 3:
+				if (Now - Since < 1.85) return false;
+				Departure = Pawn->GetActorLocation();
+				Test->TestTrue(TEXT("Moves clear of the pointer without a click"),
+				               FVector::Dist2D(Departure, Origin) > 95. && Builder->Buildings().IsEmpty() &&
+				                   !Builder->IsOperating());
+				Capture(TEXT("WanderAway"));
+				Press(EKeys::V);
+				Test->TestTrue(TEXT("Take control of the same player at the new spot"),
+				               Builder->IsWalking() && PC->GetPawn() == Pawn && Pawn->GetActorEnableCollision() &&
+				                   FVector::Dist2D(Departure, Pawn->GetActorLocation()) < 3.);
+				Test->TestTrue(TEXT("Body shading restored"),
+				               Body->GetMaterial(0) == Original.Get() && Body->GetOverlayMaterial() == Overlay.Get() &&
+				                   Body->CastShadow == bShadow && !Pawn->GetRetreatWalkGait().IsSet());
+				Press(EKeys::V);
+				Since = Now;
+				break;
+			case 4:
+				if (Now - Since < 2.45) return false;
+				Test->TestTrue(TEXT("Autonomous stroll after re-entering"),
+				               Builder->IsEditing() && FVector::Dist2D(Pawn->GetActorLocation(), Departure) > 65.);
+				Capture(TEXT("WanderIdle"));
+				Press(EKeys::B);
+				if (auto* Game = World->GetGameInstance<UTunaSweeperGameInstance>()) Game->SetTextLanguageOverride({});
+				Test->TestTrue(TEXT("Focus exit restores original material after repeated transition"),
+				               !Builder->IsEditing() && !Pawn->GetRetreatWalkGait().IsSet() &&
+				                   Body->GetMaterial(0) == Original.Get() &&
+				                   Body->GetOverlayMaterial() == Overlay.Get() && !PC->IsMoveInputIgnored());
+				return true;
+			}
+			++Step;
+			return false;
+		}
+
+	  private:
+		FAutomationTestBase* Test;
+		int32 Step = -2;
+		double Started = FPlatformTime::Seconds(), Since = 0;
+		TWeakObjectPtr<UMaterialInterface> Original, Overlay;
+		bool bShadow = false;
+		FVector Origin, Departure;
 	};
 
 	// Keep the test directory selected until after PIE has finished its final flush.
@@ -968,6 +1123,30 @@ namespace RetreatPlayTest
 	{
 		return !GEditor->PlayWorld;
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatWanderTest, "TunaSweeper.Retreat.Wander",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatWanderTest::RunTest(const FString&)
+{
+	auto* Blue = LoadObject<UMaterialInterface>(
+	    nullptr, TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatFocus.M_RetreatFocus"));
+	if (!TestNotNull(TEXT("Character projection material"), Blue)) return false;
+	if (FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture"))) Blue->EnsureIsComplete();
+	if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir() / TEXT("Maps/WildwoodRetreat.umap"), false, true))
+		return false;
+	const auto Slot = MakeShared<RetreatPlayTest::FIsolatedSlot>();
+	if (!TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(Slot->Root)) return false;
+	FRequestPlaySessionParams Play;
+	Play.EditorPlaySettings = NewObject<ULevelEditorPlaySettings>();
+	Play.EditorPlaySettings->NewWindowWidth = 1280;
+	Play.EditorPlaySettings->NewWindowHeight = 720;
+	GEditor->RequestPlaySession(Play);
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FWanderCheck(this));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FReleaseSlot(Slot));
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatPreviewTest, "TunaSweeper.Retreat.Preview",

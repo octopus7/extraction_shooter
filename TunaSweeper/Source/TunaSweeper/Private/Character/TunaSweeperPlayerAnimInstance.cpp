@@ -8,6 +8,13 @@ void UTunaSweeperPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Super::NativeUpdateAnimation(DeltaSeconds);
 
 	const auto* Player = Cast<ATunaSweeperTopDownCharacter>(TryGetPawnOwner());
+	if (Player && Player->GetRetreatWalkGait().IsSet())
+	{
+		bUseUnarmedLocomotion = true;
+		TravelAngle = 0.f;
+		UnarmedGait = FMath::FInterpTo(UnarmedGait, Player->GetRetreatWalkGait().GetValue(), DeltaSeconds, 14.f);
+		return;
+	}
 	bUseUnarmedLocomotion = Player && !Player->GetEquippedWeapon();
 	if (!bUseUnarmedLocomotion)
 	{

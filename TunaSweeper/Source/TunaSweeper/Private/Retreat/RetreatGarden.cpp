@@ -39,6 +39,7 @@ void ARetreatBuilder::ApplyGarden(const FRetreatGardenItem& Item, bool bRemove, 
 		State->Garden.Add(Item);
 		ShowGarden(Item);
 	}
+	Wander.bCheckSpace = true;
 	UpdateLawn();
 	GetWorld()->GetSubsystem<URetreatSubsystem>()->MarkDirty();
 }

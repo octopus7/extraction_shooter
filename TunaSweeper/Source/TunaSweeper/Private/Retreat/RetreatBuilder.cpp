@@ -36,6 +36,9 @@ ARetreatBuilder::ARetreatBuilder()
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Hologram(
 	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatPlacement.M_RetreatPlacement"));
 	ProjectionMaterial = Hologram.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Avatar(
+	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatFocus.M_RetreatFocus"));
+	WanderMaterial = Avatar.Object;
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Trail(
 	    TEXT("/Game/Environment/Wildwood/Retreat/Editable/M_RetreatDirtTrail.M_RetreatDirtTrail"));
 	PathMaterial = Trail.Object;
@@ -179,6 +182,7 @@ void ARetreatBuilder::Apply(const FRetreatPlan& Plan, bool bUndo)
 		State->Buildings[Index] = Plan;
 
 	ShowBuilding(Plan);
+	Wander.bCheckSpace = true;
 	if (bUpperView) RefreshStory();
 	GetWorld()->GetSubsystem<URetreatSubsystem>()->MarkDirty();
 }
@@ -488,4 +492,5 @@ void ARetreatBuilder::Tick(float DeltaSeconds)
 		ClearGhost();
 		Draft = {};
 	}
+	UpdateWander(DeltaSeconds);
 }

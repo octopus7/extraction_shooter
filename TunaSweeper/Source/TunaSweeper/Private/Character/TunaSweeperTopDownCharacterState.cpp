@@ -8,6 +8,13 @@ float ATunaSweeperTopDownCharacter::GetStaminaPercent() const
 		: 0.0f;
 }
 
+void ATunaSweeperTopDownCharacter::SetRetreatWalkGait(TOptional<float> Gait)
+{
+	const bool bChangedMode = RetreatWalkGait.IsSet() != Gait.IsSet();
+	RetreatWalkGait = Gait;
+	if (bChangedMode) SetHousingModeVisualHidden(Gait.IsSet());
+}
+
 void ATunaSweeperTopDownCharacter::SetHousingModeVisualHidden(bool bShouldHide)
 {
 	if (bHousingModeVisualHidden == bShouldHide)
@@ -53,18 +60,19 @@ void ATunaSweeperTopDownCharacter::RefreshCarryWeightConditionDebuffs()
 
 void ATunaSweeperTopDownCharacter::RefreshCharacterVisualVisibility()
 {
+	const bool bHideBody = bHousingModeVisualHidden && !RetreatWalkGait.IsSet();
 	USkeletalMeshComponent* CharacterMesh = GetMesh();
 	if (CharacterMesh)
 	{
-		CharacterMesh->SetHiddenInGame(bHousingModeVisualHidden);
-		CharacterMesh->SetVisibility(!bHousingModeVisualHidden, true);
+		CharacterMesh->SetHiddenInGame(bHideBody);
+		CharacterMesh->SetVisibility(!bHideBody, true);
 	}
 
 	const bool bHasCharacterMesh = CharacterMesh && CharacterMesh->GetSkeletalMeshAsset();
 	if (VisualMesh)
 	{
-		VisualMesh->SetHiddenInGame(bHousingModeVisualHidden || bHasCharacterMesh);
-		VisualMesh->SetVisibility(!bHousingModeVisualHidden && !bHasCharacterMesh, true);
+		VisualMesh->SetHiddenInGame(bHideBody || bHasCharacterMesh);
+		VisualMesh->SetVisibility(!bHideBody && !bHasCharacterMesh, true);
 	}
 
 	if (EquippedWeapon)
@@ -81,7 +89,7 @@ void ATunaSweeperTopDownCharacter::RefreshCharacterVisualVisibility()
 			StaminaGaugeWidgetComponent->SetVisibility(false);
 		}
 	}
-	if (OutfitComponent) OutfitComponent->RefreshVisibility(bHousingModeVisualHidden);
+	if (OutfitComponent) OutfitComponent->RefreshVisibility(bHideBody);
 }
 
 void ATunaSweeperTopDownCharacter::CacheBaseSurvivalStats()

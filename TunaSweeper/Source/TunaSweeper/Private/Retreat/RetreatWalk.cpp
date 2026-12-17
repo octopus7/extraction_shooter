@@ -73,7 +73,7 @@ void ARetreatBuilder::ResumeEditing()
 			break;
 		}
 
-	// Keep possession and inventory intact. No gravity, collision, equipped weapon or outfit in the build view.
+	// Keep the real pawn and its animated outfit. Only the editor drives it until walking resumes.
 	auto* Move = Character->GetCharacterMovement();
 	MovementMode = Move->MovementMode;
 	CustomMovement = Move->CustomMovementMode;
@@ -81,8 +81,7 @@ void ARetreatBuilder::ResumeEditing()
 	Move->StopMovementImmediately();
 	Move->DisableMovement();
 	Character->SetActorEnableCollision(false);
-	Character->SetHousingModeVisualHidden(true);
-	Character->SetActorHiddenInGame(true);
+	BeginWander();
 	PC->SetIgnoreMoveInput(true);
 	PC->SetIgnoreLookInput(true);
 	UpdateCamera(0);
@@ -121,7 +120,8 @@ bool ARetreatBuilder::FindReturnSpot(FVector& OutPosition) const
 		OutPosition = Spot;
 		return true;
 	};
-	if (Try(ReturnPosition, true)) return true;
+	// Hand control back where the character finished walking, with the original entry point as a fallback.
+	if (Try(Character->GetActorLocation(), true) || Try(ReturnPosition, true)) return true;
 
 	// A replaced floor, deleted stair or new wall may have consumed the old spot.
 	// Search outwards at ground level, accepting only the lawn and exterior decking.
@@ -153,14 +153,13 @@ bool ARetreatBuilder::RestorePlayer(bool bTeardown)
 		return false;
 	}
 
+	EndWander();
 	bWalking = true;
 	Buttons.Reset();
 	if (Character)
 	{
 		Character->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
 		Character->SetActorEnableCollision(true);
-		Character->SetActorHiddenInGame(false);
-		Character->SetHousingModeVisualHidden(false);
 		if (!Character->IsDead())
 			Character->GetCharacterMovement()->SetMovementMode(static_cast<EMovementMode>(MovementMode),
 			                                                   CustomMovement);

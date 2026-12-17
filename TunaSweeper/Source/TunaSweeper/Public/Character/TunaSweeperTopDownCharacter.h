@@ -217,6 +217,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Housing")
 	void SetHousingModeVisualHidden(bool bShouldHide);
+	// In the retreat editor the pawn has no physical velocity. Drive its visual walk independently.
+	void SetRetreatWalkGait(TOptional<float> Gait);
+	TOptional<float> GetRetreatWalkGait() const { return RetreatWalkGait; }
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Weapon")
 	bool SelectWeaponSlot(int32 SlotNumber);
@@ -752,5 +755,6 @@ private:
 	bool bFootstepMovementStateInitialized = false;
 	bool bFootstepWasSprinting = false;
 	bool bHousingModeVisualHidden = false;
+	TOptional<float> RetreatWalkGait;
 	bool bBaseSurvivalStatsCached = false;
 };

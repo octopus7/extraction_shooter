@@ -358,6 +358,7 @@ void ATunaSweeperTopDownCharacter::MoveAmmoSelectionFocus(int32 FocusDelta)
 
 bool ATunaSweeperTopDownCharacter::IsGameplayActionInputLocked() const
 {
+	if (RetreatWalkGait.IsSet()) return true;
 	if (IsMountedInVehicle() || Cast<ATunaSweeperRaidLiftActor>(GetAttachParentActor())) return true;
 	const ATunaSweeperPlayerController* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetController());
 	return TunaPlayerController &&

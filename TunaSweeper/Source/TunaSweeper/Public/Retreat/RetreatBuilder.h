@@ -14,6 +14,7 @@ class ARetreatHouse;
 class ATunaSweeperPlayerController;
 class ATunaSweeperTopDownCharacter;
 class UCanvas;
+class UMeshComponent;
 class URetreatSave;
 class UTexture2D;
 class UInstancedStaticMeshComponent;
@@ -22,6 +23,18 @@ class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
 struct FProcMeshSection;
 struct FInputKeyEventArgs;
+
+/** Material assignments on a visible part of the player's current outfit, held through GC. */
+USTRUCT()
+struct FRetreatAvatarPart
+{
+	GENERATED_BODY()
+
+	TWeakObjectPtr<UMeshComponent> Mesh;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInterface>> Overrides;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Overlay = nullptr;
+	bool bCastShadow = false;
+};
 
 /** Local build session. A slot owns its plans and actors are rebuilt from those plans. */
 UCLASS(Transient, NotBlueprintable)
@@ -104,6 +117,13 @@ private:
 	void Enter(ATunaSweeperPlayerController* PC);
 	void Exit(bool bTeardown = false);
 	void ResumeEditing();
+	void BeginWander();
+	void EndWander();
+	bool FindWanderStart(FVector& Spot) const;
+	void HoverPlayer(const FVector& Eye, const FVector& Ray);
+	void UpdateWander(float DeltaSeconds);
+	bool WanderStep(const FVector& From, FVector& To) const;
+	bool ChooseWanderGoal(const FVector& From);
 	bool RestorePlayer(bool bTeardown = false);
 	bool FindReturnSpot(FVector& OutPosition) const;
 	void Cancel();
@@ -167,6 +187,23 @@ private:
 	ERetreatTool LastPreviewTool = ERetreatTool::Passive;
 	TWeakObjectPtr<ATunaSweeperPlayerController> Controller;
 	TWeakObjectPtr<ATunaSweeperTopDownCharacter> Player;
+	UPROPERTY() TObjectPtr<UMaterialInterface> WanderMaterial;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WanderTint;
+	UPROPERTY(Transient) TArray<FRetreatAvatarPart> AvatarParts;
+	struct FWander
+	{
+		TOptional<FVector> Goal;
+		TOptional<FVector> Avoid;
+		float Age = 0.f;
+		float Rest = .85f;
+		float Speed = 0.f;
+		float Cooldown = 0.f;
+		float Strength = 0.f;
+		bool bTinted = false;
+		bool bCheckSpace = false;
+		bool bEscaping = false;
+	};
+	FWander Wander;
 	FVector ReturnPosition = FVector::ZeroVector;
 	FGuid PreviousInterior;
 	uint8 MovementMode = 0;

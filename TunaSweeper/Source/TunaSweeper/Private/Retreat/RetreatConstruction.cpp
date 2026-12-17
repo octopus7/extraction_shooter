@@ -392,6 +392,7 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 	if (!IsEditing() || !State || !Boundary || Ray.Z >= -.001) return false;
 	const bool bStart = Event == IE_Pressed, bEnd = Event == IE_Released;
 	if (bEnd && !Drag.IsSet()) return false;
+	HoverPlayer(Eye, Ray);
 	// Reuse the preview while the pointer and camera are still. Always revalidate a click or drop.
 	if (Event == IE_Axis && Draft.Eye.Equals(Eye, .01) && Draft.Ray.Equals(Ray, 1.e-6)) return Draft.Error.IsNone();
 	if (bStart) Cancel();
