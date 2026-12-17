@@ -1,10 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Map/TunaSweeperMapDefinition.h"
+#include "Settings/TunaSweeperBuildTargetSettings.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "UI/TunaSweeperMapWidget.h"
 
 #include "Components/CanvasPanel.h"
+#include "Engine/Texture2D.h"
 #include "Input/HittestGrid.h"
+#include "Misc/PackageName.h"
 #include "Rendering/DrawElements.h"
 #include "Types/PaintArgs.h"
 #include "UObject/StrongObjectPtr.h"
@@ -16,6 +20,42 @@ namespace TunaSweeperMapDefinitionTests
 {
 	constexpr EAutomationTestFlags TestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaSweeperRaidMapLayoutsTest,
+	"TunaSweeper.Map.RaidLayouts", TunaSweeperMapDefinitionTests::TestFlags)
+
+bool FTunaSweeperRaidMapLayoutsTest::RunTest(const FString& Parameters)
+{
+	const auto* Registry = LoadObject<UTunaSweeperMapRegistry>(nullptr, TEXT("/Game/UI/Map/DA_UIMapRegistry.DA_UIMapRegistry"));
+	if (!TestNotNull(TEXT("Map registry"), Registry)) return false;
+	const auto* Settings = GetDefault<UTunaSweeperBuildTargetSettings>();
+	TArray<FName> Packages = Settings->ForestMaps;
+	Packages.Append(Settings->VillageMaps);
+	TSet<FName> Seen;
+	for (const FName Package : Packages)
+	{
+		const FName Id = TunaSweeperRaidLevels::ShortName(Package);
+		TestFalse(TEXT("Distinct layouts require unique map IDs"), Seen.Contains(Id));
+		Seen.Add(Id);
+		TestTrue(*FString::Printf(TEXT("World exists: %s"), *Package.ToString()), FPackageName::DoesPackageExist(Package.ToString()));
+		int32 Matches = 0;
+		for (const UTunaSweeperMapDefinition* Definition : Registry->Definitions)
+		{
+			if (!Definition || Definition->MapId != Id) continue;
+			++Matches;
+			TestTrue(TEXT("Valid projection"), Definition->IsValidDefinition());
+			TestEqual(TEXT("Projection belongs to this physical world"),
+				Definition->World.ToSoftObjectPath().GetLongPackageName(), Package.ToString());
+			const auto* Texture = Definition->Texture.LoadSynchronous();
+			if (!TestNotNull(TEXT("Map texture"), Texture)) continue;
+			// NullRHI and asynchronous compilation may have no platform resource yet.
+			TestEqual(*FString::Printf(TEXT("Map texture size for %s"), *Id.ToString()),
+				Texture->GetImportedSize(), Definition->TextureSize);
+		}
+		TestEqual(*FString::Printf(TEXT("One projection for %s"), *Id.ToString()), Matches, 1);
+	}
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(

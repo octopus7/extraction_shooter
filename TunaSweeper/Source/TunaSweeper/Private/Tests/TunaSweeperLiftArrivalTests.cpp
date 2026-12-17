@@ -24,6 +24,12 @@ bool FTunaSweeperLiftArrivalTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("PIE destination consumes east request"),
         Pending.Consume(TEXT("UEDPIE_0_Village")) == ETunaSweeperRaidArrivalGroup::VillageEast);
     TestTrue(TEXT("Request consumed only once"), Pending.Consume(TEXT("Village")) == ETunaSweeperRaidArrivalGroup::None);
+    Pending.Prepare(TEXT("/Game/MainRaid/RaidVillage"), ETunaSweeperRaidArrivalGroup::VillageTunnel);
+    TestTrue(TEXT("Tunnel arrival follows the village selection"),
+        Pending.Consume(TEXT("UEDPIE_1_RaidVillage_Prairie")) == ETunaSweeperRaidArrivalGroup::VillageTunnel);
+    Pending.Prepare(TEXT("RaidForest"), ETunaSweeperRaidArrivalGroup::Forest);
+    TestTrue(TEXT("Forest arrivals accept the configured world"),
+        Pending.Consume(TEXT("/Game/MainRaid/RaidForest_Wildwood")) == ETunaSweeperRaidArrivalGroup::Forest);
     Pending.Prepare(TEXT("Village"), ETunaSweeperRaidArrivalGroup::VillageWest);
     TestTrue(TEXT("Wrong map discards pending request"), Pending.Consume(TEXT("Forest")) == ETunaSweeperRaidArrivalGroup::None);
     TestTrue(TEXT("Discarded request cannot leak to later trip"), Pending.Consume(TEXT("Village")) == ETunaSweeperRaidArrivalGroup::None);

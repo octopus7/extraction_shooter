@@ -12,10 +12,10 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
-#include "Misc/PackageName.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Subsystem/TunaSweeperEnemySpawnSubsystem.h"
 #include "Subsystem/TunaSweeperItemDataSubsystem.h"
 #include "Subsystem/TunaSweeperQuestSubsystem.h"
@@ -27,20 +27,6 @@ namespace TunaSweeperRaidPlacement
 	const TCHAR* EnemySpawnProfilesFileName = TEXT("EnemySpawnProfiles.json");
 	const TCHAR* EnemySpawnsFileName = TEXT("EnemySpawns.json");
 	const TCHAR* LootContainerSpawnsFileName = TEXT("LootContainerSpawns.json");
-
-	FString NormalizeLevelId(FName RawLevelId)
-	{
-		FString LevelId = FPackageName::GetShortName(RawLevelId.ToString());
-		if (LevelId.StartsWith(TEXT("UEDPIE_")))
-		{
-			const int32 SecondUnderscore = LevelId.Find(TEXT("_"), ESearchCase::CaseSensitive, ESearchDir::FromStart, 7);
-			if (SecondUnderscore != INDEX_NONE)
-			{
-				LevelId.RightChopInline(SecondUnderscore + 1);
-			}
-		}
-		return LevelId;
-	}
 
 	bool TryGetPlacementId(const TSharedPtr<FJsonObject>& JsonObject, int32& OutPlacementId)
 	{
@@ -598,8 +584,8 @@ bool UTunaSweeperRaidPlacementSubsystem::DoesLevelIdMatchWorld(FName LevelId, co
 {
 	return World &&
 		!LevelId.IsNone() &&
-		TunaSweeperRaidPlacement::NormalizeLevelId(TunaSweeperBuildFlavor::ResolveGameplayLevelName(LevelId)) ==
-			TunaSweeperRaidPlacement::NormalizeLevelId(FName(*World->GetMapName()));
+		TunaSweeperRaidLevels::SameLevel(TunaSweeperBuildFlavor::ResolveGameplayLevelName(LevelId),
+			FName(*World->GetMapName()));
 }
 
 bool UTunaSweeperRaidPlacementSubsystem::DoesSpawnConditionPass(FName ConditionId, const FString& DebugId) const
@@ -656,7 +642,9 @@ void UTunaSweeperRaidPlacementSubsystem::RefreshQuestLootPlacements()
 
 FName UTunaSweeperRaidPlacementSubsystem::MakeRuntimeInstanceId(FName LevelId, int32 PlacementId) const
 {
-	return FName(*FString::Printf(TEXT("raid_runtime_%s_%d_%d"), *TunaSweeperRaidPlacement::NormalizeLevelId(LevelId), PlacementId, RaidSeed));
+	const FName Region = TunaSweeperRaidLevels::RegionForLevel(LevelId);
+	const FName Id = Region.IsNone() ? TunaSweeperRaidLevels::ShortName(LevelId) : Region;
+	return FName(*FString::Printf(TEXT("raid_runtime_%s_%d_%d"), *Id.ToString(), PlacementId, RaidSeed));
 }
 
 void UTunaSweeperRaidPlacementSubsystem::HandlePostLoadMapWithWorld(UWorld* LoadedWorld)

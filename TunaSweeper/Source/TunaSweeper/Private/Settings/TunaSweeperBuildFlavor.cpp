@@ -1,4 +1,5 @@
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "Dom/JsonObject.h"
 #include "Game/TunaSweeperSaveDirectory.h"
@@ -18,41 +19,12 @@ namespace TunaSweeperBuildFlavor
 	namespace
 	{
 		constexpr const TCHAR* MainPayloadManifestName = TEXT("main-payload.json");
-		constexpr const TCHAR* MainRaidLevelPath = TEXT("/Game/MainRaid/RaidForest");
 		constexpr const TCHAR* DemoRaidLevelName = TEXT("DemoRaidMap");
 		constexpr const TCHAR* DemoBoxRaidLevelName = TEXT("DemoBoxRaidMap");
 
 		FString GetPublicDataPath(const TCHAR* FileName)
 		{
 			return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Data"), FileName));
-		}
-
-		FString NormalizeLevelName(FName LevelName)
-		{
-			FString Result = LevelName.ToString();
-			int32 SlashIndex = INDEX_NONE;
-			if (Result.FindLastChar(TEXT('/'), SlashIndex))
-			{
-				Result.RightChopInline(SlashIndex + 1);
-			}
-			while (Result.StartsWith(TEXT("UEDPIE_")))
-			{
-				int32 PrefixEnd = INDEX_NONE;
-				if (!Result.FindChar(TEXT('_'), PrefixEnd))
-				{
-					break;
-				}
-				Result.RightChopInline(PrefixEnd + 1);
-				if (Result.Len() > 0 && FChar::IsDigit(Result[0]))
-				{
-					int32 NextUnderscore = INDEX_NONE;
-					if (Result.FindChar(TEXT('_'), NextUnderscore))
-					{
-						Result.RightChopInline(NextUnderscore + 1);
-					}
-				}
-			}
-			return Result;
 		}
 	}
 
@@ -206,7 +178,13 @@ FString GetExternalMainPayloadRoot()
 
 	FName GetBunkerLevelName()
 	{
-		return FName(TEXT("BunkerMap"));
+		static const FName LevelName = TunaSweeperRaidLevels::ShortName(GetBunkerPackage());
+		return LevelName;
+	}
+
+	FName GetBunkerPackage()
+	{
+		return FName(TEXT("/Game/Maps/BunkerMap"));
 	}
 
 	FName GetRaidGameplayLevelName()
@@ -219,26 +197,26 @@ FString GetExternalMainPayloadRoot()
 				: DemoRaidLevelName);
 		}
 
-		return FName(MainRaidLevelPath);
+		return TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest);
 	}
 
 	bool IsRaidGameplayLevelName(FName LevelName)
 	{
-		const FString Name = NormalizeLevelName(LevelName);
-		if (IsDemo()) return Name == NormalizeLevelName(GetRaidGameplayLevelName());
-		return Name == TEXT("RaidForest") || Name == TEXT("RaidVillage") ||
-			Name == TEXT("RaidPlains") || Name == TEXT("RaidAntCave");
+		if (IsDemo()) return TunaSweeperRaidLevels::ShortName(LevelName) == TunaSweeperRaidLevels::ShortName(GetRaidGameplayLevelName());
+		return !TunaSweeperRaidLevels::RegionForLevel(LevelName).IsNone();
 	}
 
 	FName ResolveGameplayLevelName(FName LevelName)
 	{
-		const FString Normalized = NormalizeLevelName(LevelName);
+		const FName Normalized = TunaSweeperRaidLevels::ShortName(LevelName);
 		if (Normalized == TEXT("RaidMap") ||
 			Normalized == DemoRaidLevelName ||
 			Normalized == DemoBoxRaidLevelName)
 		{
 			return GetRaidGameplayLevelName();
 		}
+		if (!IsDemo() && (LevelName == TunaSweeperRaidLevels::Forest || LevelName == TunaSweeperRaidLevels::Village))
+			return TunaSweeperRaidLevels::TravelPackage(LevelName);
 		return LevelName;
 	}
 

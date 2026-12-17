@@ -1,4 +1,5 @@
 #include "Interaction/TunaSweeperChainLinkGate.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -133,8 +134,8 @@ FName ATunaSweeperChainLinkGate::GetUnlockFlag() const
 	{
 		return NAME_None;
 	}
-	return FName(FString::Printf(TEXT("gate.unlocked:%s:%s"),
-		*UWorld::RemovePIEPrefix(GetLevel()->GetOutermost()->GetName()), *GateId.ToString()));
+	const FName Package = TunaSweeperRaidLevels::ProgressPackage(GetLevel()->GetOutermost()->GetFName());
+	return FName(FString::Printf(TEXT("gate.unlocked:%s:%s"), *Package.ToString(), *GateId.ToString()));
 }
 
 void ATunaSweeperChainLinkGate::ApplyPose()

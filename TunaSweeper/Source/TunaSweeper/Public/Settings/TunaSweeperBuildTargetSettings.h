@@ -28,6 +28,13 @@ public:
 	UPROPERTY(config)
 	bool bUseBoxRaidLevel = false;
 
+	/** Main world packages in travel preference order. Variants share logical gameplay IDs. */
+	UPROPERTY(config, EditDefaultsOnly, Category = "Raid")
+	TArray<FName> ForestMaps;
+
+	UPROPERTY(config, EditDefaultsOnly, Category = "Raid")
+	TArray<FName> VillageMaps;
+
 	FString GetDistributionChannel() const;
 	bool IsDemoBuild() const;
 };

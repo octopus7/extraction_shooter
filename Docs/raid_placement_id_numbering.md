@@ -15,6 +15,8 @@ The range identifies the owning anchor kind for authoring and review. Runtime be
 
 ## Identity rules
 
+The [configured forest and village layouts](region_travel.md) share the logical IDs `RaidForest` and `RaidVillage` within their respective regions. Keep a placement’s existing ID and duplicate permission across layouts. Only its transform belongs to the physical map.
+
 - A `PlacementId` must be a positive integer and unique across every raid-placement anchor kind in one logical level. Enemy anchors may share an id only when every anchor in that duplicate group is `Enemy` and explicitly enables `Allow Duplicate Placement Id`; loot and authored-actor anchors never allow duplicates.
 - The stable identity is `(LevelId, PlacementId)`. Keep the number stable when moving or rotating an existing anchor.
 - Allocate the next unused number in the kind's range. Do not fill a gap by reusing an ID that previously identified another placement.

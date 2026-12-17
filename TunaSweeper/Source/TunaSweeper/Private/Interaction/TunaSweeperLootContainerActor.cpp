@@ -1,4 +1,5 @@
 #include "Interaction/TunaSweeperLootContainerActor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "Component/TunaSweeperVisionSubjectComponent.h"
 #include "Components/SceneComponent.h"
@@ -235,7 +236,7 @@ bool ATunaSweeperLootContainerActor::OpenRuntimeContainer(
 	}
 
 	const UWorld* World = GetWorld();
-	if (World && UWorld::RemovePIEPrefix(World->GetOutermost()->GetName()) == TEXT("/Game/MainRaid/RaidVillage"))
+	if (World && TunaSweeperRaidLevels::RegionForLevel(World->GetOutermost()->GetFName()) == TunaSweeperRaidLevels::Village)
 	{
 		constexpr int32 VillageSnackContentsId = 8052;
 		FTunaSweeperLootContainerInstance SnackRoll;

@@ -1,5 +1,13 @@
 # Save/Load Persistence Contract
 
+## Wildwood Retreat
+
+Only the game world for `/Game/Maps/WildwoodRetreat` creates `URetreatSubsystem`. Its closed landscape contour covers the clearing, the garden and the connecting trails. Each tree, weed patch, garden bed or path segment inside it has one stable `PersistentId`. Clearing an object hides the entire actor and disables its collision and interaction. Outside scenery is fixed. Missing or duplicate IDs cannot be cleared. Keep an ID when editing an existing placement and never reuse a retired one.
+
+The active account and build flavor's save directory contains `TunaSweeperSave_SlotNN/WildwoodRetreat.sav`. Version 1 stores the slot index, flavor and set of cleared IDs. The gameplay progress and map marker files stay independent. An absent retreat file starts with the authored layout. An existing file must pass the envelope checksum, version, flavor and slot checks. A verified `.previous` can restore a damaged primary. If both fail, clearing stays disabled and the files remain available for recovery.
+
+Edits are coalesced until two seconds without player input. Held controls defer a write. A failed write stays pending and retries after five seconds. Leaving the world or changing slots attempts to flush outstanding edits. Selecting a slot reapplies that slot's changes to the authored actors. Explicit slot deletion and new-game creation clean up that slot's retreat files, including candidates and the previous copy. No gameplay save version change is required.
+
 ## Research facility tutorial
 
 The first Mole conversation uses the active scenario pack's existing completion flag. When that conversation is complete, the base exit passage offers the tutorial once per gameplay slot. Choosing No records `tutorial.facility.skipped` in `CompletedScenarioFlags`. Reaching the tutorial map records `tutorial.facility.visited`. Either flag suppresses future passage prompts. A visit takes precedence over a previous skip for the kiosk glow. The kiosk remains usable in both states. Older slots without these flags receive the offer when eligible.
@@ -46,7 +54,7 @@ Player-attributed enemy deaths now record the exact `FSoftClassPath` alongside t
 
 ## Chain-link gates
 
-Each gate uses a unique, stable instance `GateId` within its level. `CompletedScenarioFlags` stores `gate.unlocked:<level package>:<GateId>` in the selected gameplay slot, with the PIE prefix removed from the package. The linked control writes the flag immediately through the standard gameplay save. A failed write rolls back the flag and leaves the gate locked for a retry. A successful write starts the hinge animation. On subsequent entry the gate starts in its fully open pose. Old saves start with the gate locked. The opening animation's progress has no separate save data.
+Each gate uses a unique, stable instance `GateId` within its logical region. Forest and village layouts use the original `/Game/MainRaid/RaidForest` and `/Game/MainRaid/RaidVillage` package keys respectively. Matching gates keep their unlock state across layout changes. Other levels retain their own package keys. `CompletedScenarioFlags` stores `gate.unlocked:<level package>:<GateId>` in the selected gameplay slot, with the PIE prefix removed from the package. The linked control writes the flag immediately through the standard gameplay save. A failed write rolls back the flag and leaves the gate locked for a retry. A successful write starts the hinge animation. On subsequent entry the gate starts in its fully open pose. Old saves start with the gate locked. The opening animation's progress has no separate save data.
 
 The helper's separate world-progress popup can explicitly reset a selected, currently loaded rotating chain-link gate while cheats are enabled. This removes only that gate's unlock flag from the current slot through the normal gameplay save, then restores the closed/locked pose and interaction. Save failure restores the flag and leaves the live gate unchanged. The resulting slot follows ordinary cloud synchronization; the reset request, process selection, context token and result mailbox are never persisted. World/slot/load changes invalidate earlier selections and requests. Automatic cheat activation does not submit reset requests.
 

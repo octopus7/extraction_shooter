@@ -9,6 +9,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperEnemySpawn, Log, All);
 
@@ -73,21 +74,6 @@ namespace TunaSweeperEnemySpawn
 			return true;
 		}
 		return false;
-	}
-
-	FString NormalizeLevelName(const FString& RawLevelName)
-	{
-		FString LevelName = FPackageName::GetShortName(RawLevelName);
-		if (LevelName.StartsWith(TEXT("UEDPIE_")))
-		{
-			const int32 SearchStart = FString(TEXT("UEDPIE_")).Len();
-			const int32 SecondUnderscoreIndex = LevelName.Find(TEXT("_"), ESearchCase::CaseSensitive, ESearchDir::FromStart, SearchStart);
-			if (SecondUnderscoreIndex != INDEX_NONE)
-			{
-				LevelName = LevelName.Mid(SecondUnderscoreIndex + 1);
-			}
-		}
-		return LevelName;
 	}
 
 	bool TryReadVectorField(const TSharedPtr<FJsonObject>& JsonObject, const TCHAR* FieldName, FVector& OutVector)
@@ -446,10 +432,8 @@ bool UTunaSweeperEnemySpawnSubsystem::DoesLevelNameMatchWorld(FName LevelName, c
 	{
 		return false;
 	}
-	const FString SpawnLevelName = TunaSweeperEnemySpawn::NormalizeLevelName(TunaSweeperBuildFlavor::ResolveGameplayLevelName(LevelName).ToString());
-	const FString WorldMapName = TunaSweeperEnemySpawn::NormalizeLevelName(World->GetMapName());
-	const FString WorldPackageName = TunaSweeperEnemySpawn::NormalizeLevelName(World->GetOutermost()->GetName());
-	return SpawnLevelName.Equals(WorldMapName, ESearchCase::IgnoreCase) || SpawnLevelName.Equals(WorldPackageName, ESearchCase::IgnoreCase);
+	return TunaSweeperRaidLevels::SameLevel(TunaSweeperBuildFlavor::ResolveGameplayLevelName(LevelName),
+		FName(*World->GetMapName()));
 }
 
 void UTunaSweeperEnemySpawnSubsystem::GetGuaranteedLootLocations(const UWorld* World,

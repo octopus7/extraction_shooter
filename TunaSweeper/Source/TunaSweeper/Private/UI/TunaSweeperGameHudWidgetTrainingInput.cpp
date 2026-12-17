@@ -2,6 +2,7 @@
 #include "TunaSweeperGameHudWidgetShared.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Components/Image.h"
 #include "Components/TileView.h"
 #include "Fonts/FontMeasure.h"
 #include "Interaction/TunaSweeperInteractableComponent.h"

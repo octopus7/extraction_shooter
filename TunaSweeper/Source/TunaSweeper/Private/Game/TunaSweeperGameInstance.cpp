@@ -5,6 +5,7 @@
 #include "GameFramework/GameUserSettings.h"
 #include "Raid/TunaSweeperSupplyDropDataAsset.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
 #include "Title/TunaSweeperDisplaySettings.h"
 #include "TunaWarpTransitionProfile.h"
@@ -49,16 +50,16 @@ bool UTunaSweeperGameInstance::TryResolveLevelTravel(
 		OutTargetLevelName = TunaSweeperBuildFlavor::GetRaidGameplayLevelName();
 		break;
 	case ETunaSweeperLevelTravelDestination::Forest:
-		OutTargetLevelName = TEXT("/Game/MainRaid/RaidForest");
+		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest);
 		break;
 	case ETunaSweeperLevelTravelDestination::Village:
-		OutTargetLevelName = TEXT("/Game/MainRaid/RaidVillage");
+		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Village);
 		break;
 	case ETunaSweeperLevelTravelDestination::Plains:
-		OutTargetLevelName = TEXT("/Game/MainRaid/RaidPlains");
+		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Plains);
 		break;
 	case ETunaSweeperLevelTravelDestination::AntCave:
-		OutTargetLevelName = TEXT("/Game/MainRaid/RaidAntCave");
+		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::AntCave);
 		break;
 	case ETunaSweeperLevelTravelDestination::Basement:
 		OutTargetLevelName = FName(TEXT("/Game/Environment/Basement/Maps/L_Basement"));

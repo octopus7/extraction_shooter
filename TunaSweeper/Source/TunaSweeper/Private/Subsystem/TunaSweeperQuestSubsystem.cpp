@@ -13,6 +13,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Serialization/Csv/CsvParser.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -973,7 +974,7 @@ void UTunaSweeperQuestSubsystem::BeginExtractionReturn(FName SourceLevelName, FN
 {
 	CancelExtractionReturn();
 	if (const auto* Instance = Cast<UTunaSweeperGameInstance>(GetGameInstance()); Instance && Instance->IsCombatTestSession()) return;
-	const FName Destination(*UWorld::RemovePIEPrefix(FPackageName::GetShortName(TargetLevelName.ToString())));
+	const FName Destination = TunaSweeperRaidLevels::ShortName(TargetLevelName);
 	const FName Bunker = TunaSweeperBuildFlavor::GetBunkerLevelName();
 	if (!EnsureQuestDataLoaded() || !TunaSweeperBuildFlavor::IsRaidGameplayLevelName(SourceLevelName) ||
 		Destination != Bunker) return;
@@ -985,8 +986,8 @@ void UTunaSweeperQuestSubsystem::BeginExtractionReturn(FName SourceLevelName, FN
 		for (const auto& Objective : Pair.Value.Objectives)
 		{
 			if (Objective.Type == ETunaSweeperObjectiveType::ExtractionReturn &&
-				(Objective.SourceLevelName.IsNone() || IsMapNameMatch(SourceLevelName, *Objective.SourceLevelName.ToString())) &&
-				(Objective.TargetLevelName.IsNone() || IsMapNameMatch(Destination, *Objective.TargetLevelName.ToString())))
+				MatchesLevelFilter(Objective.SourceLevelName, SourceLevelName) &&
+				MatchesLevelFilter(Objective.TargetLevelName, Destination))
 			{
 				PendingExtractionObjectives.FindOrAdd(Pair.Key).Add(Objective.ObjectiveId);
 			}
@@ -1003,7 +1004,7 @@ void UTunaSweeperQuestSubsystem::HandleExtractionArrival(UWorld* World)
 
 void UTunaSweeperQuestSubsystem::CompleteExtractionReturn(FName ArrivedLevelName)
 {
-	const FName Arrived(*UWorld::RemovePIEPrefix(FPackageName::GetShortName(ArrivedLevelName.ToString())));
+	const FName Arrived = TunaSweeperRaidLevels::ShortName(ArrivedLevelName);
 	const bool bArrived = !PendingExtractionDestination.IsNone() && Arrived == PendingExtractionDestination;
 	const auto Pending = MoveTemp(PendingExtractionObjectives);
 	CancelExtractionReturn(); // Consume before callbacks/save; repeated map notifications cannot double count.
@@ -1655,21 +1656,11 @@ FText UTunaSweeperQuestSubsystem::ResolveQuestText(FName StringKey, const FText&
 	return FallbackText.IsEmpty() ? FText::FromString(StringKey.ToString()) : FallbackText;
 }
 
-bool UTunaSweeperQuestSubsystem::IsMapNameMatch(FName ActualMapName, const TCHAR* ExpectedMapName) const
+bool UTunaSweeperQuestSubsystem::MatchesLevelFilter(FName Expected, FName Actual)
 {
-	if (ActualMapName.IsNone() || !ExpectedMapName)
-	{
-		return false;
-	}
-	const FName ActualShortName(*UWorld::RemovePIEPrefix(FPackageName::GetShortName(ActualMapName.ToString())));
-	const FName ExpectedShortName(*UWorld::RemovePIEPrefix(FPackageName::GetShortName(ExpectedMapName)));
-	if (ExpectedShortName == FName(TEXT("RaidMap")) &&
-		TunaSweeperBuildFlavor::IsRaidGameplayLevelName(ActualShortName))
-	{
-		return true;
-	}
-
-	return !ActualShortName.IsNone() && ActualShortName == ExpectedShortName;
+	return Expected.IsNone() || TunaSweeperRaidLevels::SameLevel(Actual, Expected) ||
+		(TunaSweeperRaidLevels::ShortName(Expected) == TEXT("RaidMap") &&
+			TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Actual));
 }
 
 bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchLevelTravel(
@@ -1678,8 +1669,8 @@ bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchLevelTravel(
 	FName TargetLevelName) const
 {
 	return Objective.Type == ETunaSweeperObjectiveType::LevelTravel &&
-		(Objective.SourceLevelName.IsNone() || IsMapNameMatch(SourceLevelName, *Objective.SourceLevelName.ToString())) &&
-		(Objective.TargetLevelName.IsNone() || IsMapNameMatch(TargetLevelName, *Objective.TargetLevelName.ToString()));
+		MatchesLevelFilter(Objective.SourceLevelName, SourceLevelName) &&
+		MatchesLevelFilter(Objective.TargetLevelName, TargetLevelName);
 }
 
 bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchBunkerRescueReturn(
@@ -1688,8 +1679,8 @@ bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchBunkerRescueReturn(
 	FName TargetLevelName) const
 {
 	return Objective.Type == ETunaSweeperObjectiveType::BunkerRescueReturn &&
-		(Objective.SourceLevelName.IsNone() || IsMapNameMatch(SourceLevelName, *Objective.SourceLevelName.ToString())) &&
-		(Objective.TargetLevelName.IsNone() || IsMapNameMatch(TargetLevelName, *Objective.TargetLevelName.ToString()));
+		MatchesLevelFilter(Objective.SourceLevelName, SourceLevelName) &&
+		MatchesLevelFilter(Objective.TargetLevelName, TargetLevelName);
 }
 
 bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchWarpPointUsed(
@@ -1699,7 +1690,7 @@ bool UTunaSweeperQuestSubsystem::DoesObjectiveMatchWarpPointUsed(
 	FName TargetWarpPointId) const
 {
 	return Objective.Type == ETunaSweeperObjectiveType::WarpPointUsed &&
-		(Objective.SourceLevelName.IsNone() || IsMapNameMatch(LevelName, *Objective.SourceLevelName.ToString())) &&
+		MatchesLevelFilter(Objective.SourceLevelName, LevelName) &&
 		(Objective.WarpPointId.IsNone() || Objective.WarpPointId == WarpPointId) &&
 		(Objective.TargetWarpPointId.IsNone() || Objective.TargetWarpPointId == TargetWarpPointId);
 }

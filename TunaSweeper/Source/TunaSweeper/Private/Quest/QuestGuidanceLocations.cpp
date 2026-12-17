@@ -7,9 +7,9 @@
 #include "Engine/World.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Misc/FileHelper.h"
-#include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Subsystem/TunaSweeperEnemySpawnSubsystem.h"
 #include "Subsystem/TunaSweeperInteractionSubsystem.h"
 #include "Subsystem/TunaSweeperItemDataSubsystem.h"
@@ -31,6 +31,7 @@ namespace
 	using FBakedMaps = TMap<FName, TArray<FBakedLocation>>;
 	struct FRepairCost
 	{
+		FName Level;
 		FName Kind;
 		int32 ItemId;
 		int32 Quantity;
@@ -70,7 +71,7 @@ namespace
 				if (Row.Kind != TEXT("repair_cost") && Row.Kind != TEXT("repair_tool") && Row.Kind != TEXT("repair_deposit")) continue;
 				FString Id, Count;
 				if (Row.Detail.ToString().Split(TEXT(":"), &Id, &Count))
-					Costs.Add(Row.Key, {Row.Kind, FCString::Atoi(*Id), FCString::Atoi(*Count)});
+					Costs.Add(Row.Key, {Map.Key, Row.Kind, FCString::Atoi(*Id), FCString::Atoi(*Count)});
 			}
 		return Costs;
 	}
@@ -121,15 +122,15 @@ namespace
 		return Maps;
 	}
 
-	FName ShortLevel(FName Level)
+	// Coordinate rows are physical. For costs on another map use the intended travel
+	// destination, never both copies of a shared recipe. Direct PIE uses its own map.
+	bool UsesLayout(FName Source, FName Current)
 	{
-		return FName(*UWorld::RemovePIEPrefix(FPackageName::GetShortName(Level.ToString())));
-	}
-
-	bool MatchesLevel(FName Expected, FName Actual)
-	{
-		return Expected.IsNone() || ShortLevel(Expected) == ShortLevel(Actual) ||
-			(ShortLevel(Expected) == TEXT("RaidMap") && TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Actual));
+		if (Source == Current) return true;
+		const FName Region = TunaSweeperRaidLevels::RegionForLevel(Source);
+		if (Region.IsNone()) return true;
+		return Region != TunaSweeperRaidLevels::RegionForLevel(Current) &&
+			Source == TunaSweeperRaidLevels::ShortName(TunaSweeperRaidLevels::TravelPackage(Region));
 	}
 
 	struct FObjectiveLocations
@@ -176,7 +177,8 @@ namespace
 			case EType::LevelTravel:
 			case EType::ExtractionReturn:
 				return (Row.Kind == TEXT("extract") || (Objective.Type == EType::LevelTravel && Row.Kind == TEXT("travel"))) &&
-					MatchesLevel(Objective.TargetLevelName, TunaSweeperBuildFlavor::ResolveGameplayLevelName(Row.Key));
+					UTunaSweeperQuestSubsystem::MatchesLevelFilter(Objective.TargetLevelName,
+						TunaSweeperBuildFlavor::ResolveGameplayLevelName(Row.Key));
 			case EType::WorkbenchRecipeCrafted:
 				return Row.Kind == TEXT("workbench") && Row.NumericKey == WorkbenchId;
 			default:
@@ -280,7 +282,7 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 	static const FBakedMaps Maps = LoadBakedMaps();
 	static const FRepairCosts RepairCosts = IndexRepairCosts(Maps);
 	static const auto Production = IndexProduction(Maps);
-	const FName Level = ShortLevel(FName(*World->GetMapName()));
+	const FName Level = TunaSweeperRaidLevels::ShortName(FName(*World->GetMapName()));
 	const auto* Rows = Maps.Find(Level);
 	auto* Items = Game->GetSubsystem<UTunaSweeperItemDataSubsystem>();
 	if (!Items) return;
@@ -292,7 +294,7 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 	{
 		const auto& Objective = Quest->Objectives[Index];
 		const auto& State = Progress[Index];
-		if (State.bCompleted || !MatchesLevel(Objective.SourceLevelName, Level)) continue;
+		if (State.bCompleted || !UTunaSweeperQuestSubsystem::MatchesLevelFilter(Objective.SourceLevelName, Level)) continue;
 
 		using EType = ETunaSweeperObjectiveType;
 		if (Objective.Type == EType::EnemyKilled)
@@ -300,7 +302,8 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 			AddLivingEnemyLocations(World, Objective, OutLocations);
 			continue;
 		}
-		if (Level == TEXT("RaidVillage") && Objective.Type == EType::InteractionCompleted &&
+		if (TunaSweeperRaidLevels::RegionForLevel(Level) == TunaSweeperRaidLevels::Village &&
+			Objective.Type == EType::InteractionCompleted &&
 			Objective.InteractionEventId == TEXT("vehicle.atv.refuel"))
 		{
 			AddRefuelLocations(World, Objective.InteractionEventId,
@@ -326,6 +329,7 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 			for (auto Cost = RepairCosts.CreateConstKeyIterator(Objective.WorldProgressId); Cost; ++Cost)
 			{
 				const FRepairCost& Requirement = Cost.Value();
+				if (!UsesLayout(Requirement.Level, Level)) continue;
 				const int32 Owned = Requirement.Kind == TEXT("repair_tool") ? Game->CountCarriedItemById(Requirement.ItemId)
 					: Game->CountInventoryItemById(Requirement.ItemId);
 				const int32 Deposited = Requirement.Kind == TEXT("repair_deposit") ? SavedProgress.ProgressQuantity : 0;
@@ -350,6 +354,7 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 				for (auto It = Production.CreateConstKeyIterator(Objective.ItemId); It; ++It)
 				{
 					const auto& Source = It.Value();
+					if (!UsesLayout(Source.Level, Level)) continue;
 					const int32 Batches = FMath::DivideAndRoundUp(Remaining, Source.OutputQuantity);
 					const int32 Missing = Batches * Source.InputQuantity - Game->CountInventoryItemById(Source.InputId);
 					if (Missing > 0) Craft.NeedItem(Source.InputId, Missing);
@@ -453,8 +458,45 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FQuestGuidanceBakeTest, "TunaSweeper.Quest.Guid
 bool FQuestGuidanceBakeTest::RunTest(const FString& Parameters)
 {
 	const FBakedMaps Maps = LoadBakedMaps();
-	const auto* Forest = Maps.Find(TEXT("RaidForest"));
+	const auto* Forest = Maps.Find(TunaSweeperRaidLevels::Forest);
 	if (!TestNotNull(TEXT("Forest map is baked"), Forest)) return false;
+	const FName Wildwood(TEXT("RaidForest_Wildwood"));
+	const FName Prairie(TEXT("RaidVillage_Prairie"));
+	const auto* NewForest = Maps.Find(Wildwood);
+	const auto* NewVillage = Maps.Find(Prairie);
+	if (!TestNotNull(TEXT("Wildwood has its own coordinates"), NewForest) ||
+		!TestNotNull(TEXT("Prairie has its own coordinates"), NewVillage)) return false;
+
+	// Include multiplicity for repeated spawn IDs, memo interactions and shared progress IDs.
+	auto Remaining = *NewForest;
+	for (const auto& Original : *Forest)
+	{
+		const int32 Match = Remaining.IndexOfByPredicate([&Original](const FBakedLocation& Row)
+		{
+			return Row.Kind == Original.Kind && Row.Key == Original.Key && Row.Detail == Original.Detail;
+		});
+		if (!TestTrue(*FString::Printf(TEXT("Wildwood has %s %s %s"), *Original.Kind.ToString(),
+			*Original.Key.ToString(), *Original.Detail.ToString()), Match != INDEX_NONE)) continue;
+		if (Original.Kind == TEXT("extract"))
+			TestTrue(TEXT("Layouts have separate extraction coordinates"), Remaining[Match].Location != Original.Location);
+		Remaining.RemoveAtSwap(Match);
+	}
+	TestTrue(TEXT("Prairie maintenance tools"), NewVillage->ContainsByPredicate([](const FBakedLocation& Row)
+	{
+		return Row.Kind == TEXT("contents") && Row.NumericKey == 8024;
+	}));
+	TestTrue(TEXT("Prairie has a route to the plains"), NewVillage->ContainsByPredicate([](const FBakedLocation& Row)
+	{
+		return Row.Kind == TEXT("travel") && Row.Key == TunaSweeperRaidLevels::Plains;
+	}));
+	TestTrue(TEXT("Quest level filters accept region aliases"),
+		UTunaSweeperQuestSubsystem::MatchesLevelFilter(TunaSweeperRaidLevels::Forest, Wildwood) &&
+		UTunaSweeperQuestSubsystem::MatchesLevelFilter(TunaSweeperRaidLevels::Village, Prairie) &&
+		!UTunaSweeperQuestSubsystem::MatchesLevelFilter(Prairie, Wildwood));
+	TestTrue(TEXT("Direct play uses just the opened layout"), UsesLayout(Wildwood, Wildwood) &&
+		!UsesLayout(TunaSweeperRaidLevels::Forest, Wildwood) && !UsesLayout(Wildwood, TunaSweeperRaidLevels::Forest));
+	TestTrue(TEXT("Other maps consider one layout per region"),
+		UsesLayout(Wildwood, Prairie) != UsesLayout(TunaSweeperRaidLevels::Forest, Prairie));
 	auto* Items = NewObject<UTunaSweeperItemDataSubsystem>(NewObject<UGameInstance>());
 	TArray<FTunaSweeperWorkbenchRecipeDefinition> Recipes;
 	if (!TestTrue(TEXT("Load workbench recipes"), Items->GetAllWorkbenchRecipeDefinitions(Recipes))) return false;

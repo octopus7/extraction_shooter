@@ -1,4 +1,5 @@
 #include "AI/Hopper/HopperEnemyCharacter.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "AI/TunaSweeperAttackTelegraph.h"
 #include "Engine/DamageEvents.h"
 #include "Combat/TunaSweeperCombatValue.h"
@@ -31,7 +32,7 @@ namespace
 {
     UTunaSweeperGameUserSettings* GetVillageIntroSettings(const UWorld& World)
     {
-        return !World.GetAuthGameMode<ATrailerGameMode>() && UWorld::RemovePIEPrefix(World.GetOutermost()->GetName()) == TEXT("/Game/MainRaid/RaidVillage")
+        return !World.GetAuthGameMode<ATrailerGameMode>() && TunaSweeperRaidLevels::RegionForLevel(World.GetOutermost()->GetFName()) == TunaSweeperRaidLevels::Village
             ? UTunaSweeperGameUserSettings::Get() : nullptr;
     }
 

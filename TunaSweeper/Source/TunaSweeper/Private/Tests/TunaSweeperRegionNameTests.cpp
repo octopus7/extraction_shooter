@@ -39,6 +39,8 @@ bool FTunaSweeperQuestLevelTravelPathsTest::RunTest(const FString& Parameters)
     Check(TEXT("BunkerMap"), TEXT("/Game/MainRaid/RaidForest"), true);
     Check(TEXT("/Game/Maps/UEDPIE_0_BunkerMap"), TEXT("/Game/MainRaid/UEDPIE_0_RaidForest"), true);
     Check(TEXT("UEDPIE_2_BunkerMap"), TEXT("RaidForest"), true);
+    Check(TEXT("BunkerMap"), TEXT("/Game/MainRaid/UEDPIE_3_RaidForest_Wildwood"), true);
+    Check(TEXT("BunkerMap"), TEXT("RaidVillage_Prairie"), false);
     Check(TEXT("BunkerMap"), TEXT("/Game/MainRaid/RaidMap"), false);
     Check(TEXT("BunkerMap"), TEXT("/Game/MainRaid/RaidVillage"), false);
     Check(TEXT("Other_BunkerMap"), TEXT("RaidForest"), false);
@@ -88,8 +90,10 @@ bool FTunaAchievementRegionEntryTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Development map does not unlock forest entry"), Subject->IsAchievementUnlocked(TEXT("01")));
     Visit(TEXT("Other_RaidForest"), nullptr);
     TestFalse(TEXT("Similarly named map does not unlock forest entry"), Subject->IsAchievementUnlocked(TEXT("01")));
+    Visit(TEXT("RaidForest_Wildwood"), TEXT("01"));
     Visit(TEXT("RaidForest"), TEXT("01"));
     TestFalse(TEXT("Forest does not unlock village"), Subject->IsAchievementUnlocked(TEXT("07")));
+    Visit(TEXT("RaidVillage_Prairie"), TEXT("07"));
     Visit(TEXT("RaidVillage"), TEXT("07"));
     TestFalse(TEXT("Village does not unlock plains"), Subject->IsAchievementUnlocked(TEXT("19")));
     Visit(TEXT("RaidPlains"), TEXT("19"));

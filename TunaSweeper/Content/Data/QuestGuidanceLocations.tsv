@@ -1,7 +1,9 @@
 Map	Kind	Key	Detail	X	Y	Z
-BunkerMap	event	None	difficulty_adjustment	560.66	-577.66	70.42
-BunkerMap	event	None	ladder_transfer	-3010.00	-2200.00	194.00
+BunkerMap	event	None	difficulty_adjustment	564.00	-575.38	70.42
+BunkerMap	event	None	floor_clock	677.00	-270.00	6.07
+BunkerMap	event	None	ladder_transfer	-3010.00	-2200.00	0.00
 BunkerMap	event	None	ladder_transfer	17.00	-499.00	42.00
+BunkerMap	event	None	level_travel	-277.00	760.00	8.74
 BunkerMap	event	None	level_travel	-807.37	-295.49	27.36
 BunkerMap	event	None	level_travel	-90.00	615.00	12.00
 BunkerMap	event	None	mole_dialogue	140.00	-20.00	10.00
@@ -10,6 +12,7 @@ BunkerMap	event	None	quest	140.00	-20.00	10.00
 BunkerMap	event	None	quest	50.00	-260.00	8.41
 BunkerMap	event	None	quest_reward_locker_open	235.44	331.81	0.00
 BunkerMap	event	None	shop_open	50.00	-260.00	8.41
+BunkerMap	event	None	wardrobe_open	510.00	-643.00	6.07
 BunkerMap	event	None	workbench_blueprint_register	-162.00	-621.00	6.00
 BunkerMap	event	None	workbench_craft	-162.00	-621.00	6.00
 BunkerMap	event	None	workbench_dismantle	-162.00	-621.00	6.00
@@ -22,6 +25,7 @@ BunkerMap	provider	provider.mole		140.00	-20.00	10.00
 BunkerMap	provider	provider.vending_machine		50.00	-260.00	8.41
 BunkerMap	repair_cost	world.passage.raid_lift	6025:1	-607.20	-74.10	6.24
 BunkerMap	travel	L_Basement		-90.00	615.00	12.00
+BunkerMap	travel	RaidMap		-277.00	760.00	8.74
 BunkerMap	travel	RaidMap		-607.20	-74.10	6.24
 BunkerMap	travel	RaidMap		-807.37	-295.49	27.36
 BunkerMap	workbench	1		-162.00	-621.00	6.00
@@ -79,6 +83,7 @@ RaidForest	anchor	2	ENEMY	1900.00	-2670.00	63.00
 RaidForest	anchor	2	ENEMY	2350.00	-2260.00	63.00
 RaidForest	anchor	3	ENEMY	5450.00	-4740.00	382.94
 RaidForest	anchor	4	ENEMY	5497.00	7450.00	64.48
+RaidForest	anchor	5	ENEMY	-6033.58	-5798.56	210.00
 RaidForest	contents	8016		-5435.00	-4175.00	1.00
 RaidForest	contents	8017		-5075.00	-3735.00	1.00
 RaidForest	contents	8018		-1225.00	5885.00	6.20
@@ -158,15 +163,101 @@ RaidForest	provider	provider.baby_boar		-3640.00	-3061.00	0.00
 RaidForest	repair_cost	region.forest.village.obstacle	6031:1	8635.86	6036.89	0.00
 RaidForest	travel	BunkerMap		-8026.16	-8520.13	32.00
 RaidForest	travel	RaidVillage		9259.86	6044.89	0.00
+RaidForest_Wildwood	anchor	1	ENEMY	560.00	-3040.00	62.00
+RaidForest_Wildwood	anchor	1	ENEMY	640.00	-3770.00	62.00
+RaidForest_Wildwood	anchor	2	ENEMY	2800.00	-4720.00	66.38
+RaidForest_Wildwood	anchor	2	ENEMY	2930.00	-4170.00	65.95
+RaidForest_Wildwood	anchor	3	ENEMY	5440.00	-5360.00	382.94
+RaidForest_Wildwood	anchor	4	ENEMY	4160.00	7840.00	64.00
+RaidForest_Wildwood	anchor	5	ENEMY	1720.00	-4572.50	210.00
+RaidForest_Wildwood	contents	8016		5415.00	1955.00	2.00
+RaidForest_Wildwood	contents	8017		2030.00	-3170.00	1.00
+RaidForest_Wildwood	contents	8018		1275.00	4915.00	7.20
+RaidForest_Wildwood	contents	8019		-2625.00	-5405.00	1.94
+RaidForest_Wildwood	contents	8020		4975.00	1995.00	2.00
+RaidForest_Wildwood	contents	8021		5755.00	1995.00	2.00
+RaidForest_Wildwood	contents	8022		1495.00	5375.00	7.20
+RaidForest_Wildwood	contents	8026		880.00	-6410.00	1.00
+RaidForest_Wildwood	contents	8030		-5525.00	-4155.00	1.90
+RaidForest_Wildwood	contents	8031		-3385.00	2095.00	7.20
+RaidForest_Wildwood	contents	8032		-5545.00	-4495.00	1.90
+RaidForest_Wildwood	contents	8033		-3045.00	2055.00	7.20
+RaidForest_Wildwood	contents	8034		-5805.00	-4335.00	1.90
+RaidForest_Wildwood	contents	8035		1435.00	5055.00	7.20
+RaidForest_Wildwood	contents	8036		-2005.00	-5345.00	1.94
+RaidForest_Wildwood	contents	8037		-2465.00	-5565.00	1.94
+RaidForest_Wildwood	contents	8038		7335.00	-5125.00	327.10
+RaidForest_Wildwood	contents	8039		6561.16	-4382.87	329.14
+RaidForest_Wildwood	contents	8040		-2385.00	-5145.00	1.94
+RaidForest_Wildwood	contents	8041		6271.16	-4007.87	329.14
+RaidForest_Wildwood	contents	8051		2284.00	-2515.00	0.00
+RaidForest_Wildwood	event	None	chain_link_gate	5980.00	-4070.00	318.94
+RaidForest_Wildwood	event	None	door_open	-2133.00	-5660.00	1.00
+RaidForest_Wildwood	event	None	door_open	-2733.00	1440.00	1.00
+RaidForest_Wildwood	event	None	door_open	-5900.00	-4047.00	1.00
+RaidForest_Wildwood	event	None	door_open	1687.00	4800.00	1.00
+RaidForest_Wildwood	event	None	door_open	5467.00	1280.00	1.00
+RaidForest_Wildwood	event	None	door_open	7207.00	-5680.00	320.94
+RaidForest_Wildwood	event	None	gate_lock_control	5862.00	-4060.00	320.94
+RaidForest_Wildwood	event	None	level_travel	2090.00	-2335.00	32.00
+RaidForest_Wildwood	event	None	loot_container_open	-2005.00	-5345.00	1.94
+RaidForest_Wildwood	event	None	loot_container_open	-2385.00	-5145.00	1.94
+RaidForest_Wildwood	event	None	loot_container_open	-2465.00	-5565.00	1.94
+RaidForest_Wildwood	event	None	loot_container_open	-2625.00	-5405.00	1.94
+RaidForest_Wildwood	event	None	loot_container_open	-3045.00	2055.00	7.20
+RaidForest_Wildwood	event	None	loot_container_open	-3385.00	2095.00	7.20
+RaidForest_Wildwood	event	None	loot_container_open	-5525.00	-4155.00	1.90
+RaidForest_Wildwood	event	None	loot_container_open	-5545.00	-4495.00	1.90
+RaidForest_Wildwood	event	None	loot_container_open	-5805.00	-4335.00	1.90
+RaidForest_Wildwood	event	None	loot_container_open	1275.00	4915.00	7.20
+RaidForest_Wildwood	event	None	loot_container_open	1435.00	5055.00	7.20
+RaidForest_Wildwood	event	None	loot_container_open	1495.00	5375.00	7.20
+RaidForest_Wildwood	event	None	loot_container_open	2030.00	-3170.00	1.00
+RaidForest_Wildwood	event	None	loot_container_open	2284.00	-2515.00	0.00
+RaidForest_Wildwood	event	None	loot_container_open	4975.00	1995.00	2.00
+RaidForest_Wildwood	event	None	loot_container_open	5415.00	1955.00	2.00
+RaidForest_Wildwood	event	None	loot_container_open	5755.00	1995.00	2.00
+RaidForest_Wildwood	event	None	loot_container_open	6271.16	-4007.87	329.14
+RaidForest_Wildwood	event	None	loot_container_open	6561.16	-4382.87	329.14
+RaidForest_Wildwood	event	None	loot_container_open	7335.00	-5125.00	327.10
+RaidForest_Wildwood	event	None	loot_container_open	880.00	-6410.00	1.00
+RaidForest_Wildwood	event	None	memo	-1460.00	2810.00	1.00
+RaidForest_Wildwood	event	None	memo	-2720.00	4270.00	1.00
+RaidForest_Wildwood	event	None	memo	-4780.00	3760.00	1.00
+RaidForest_Wildwood	event	None	memo	-5570.00	5710.00	0.99
+RaidForest_Wildwood	event	None	memo	-5910.00	-3000.00	1.00
+RaidForest_Wildwood	event	None	memo	-6310.00	-3250.00	1.00
+RaidForest_Wildwood	event	None	memo	1120.00	-3480.00	1.00
+RaidForest_Wildwood	event	None	memo	1190.00	-6530.00	1.00
+RaidForest_Wildwood	event	None	memo	2180.00	-1895.00	1.00
+RaidForest_Wildwood	event	None	memo	2690.00	-2790.00	1.37
+RaidForest_Wildwood	event	None	memo	4620.00	1430.00	1.00
+RaidForest_Wildwood	event	None	memo	4930.00	-4780.00	320.94
+RaidForest_Wildwood	event	None	memo	5660.00	-4450.00	320.94
+RaidForest_Wildwood	event	None	memo	6990.00	-5950.00	320.94
+RaidForest_Wildwood	event	None	memo	7610.00	-725.00	1.00
+RaidForest_Wildwood	event	None	quest	870.00	-6810.00	0.00
+RaidForest_Wildwood	event	None	vehicle_mount	2170.00	-1455.00	2.00
+RaidForest_Wildwood	event	None	world_progress	8246.00	-178.00	0.00
+RaidForest_Wildwood	event	power.primary.repair	world_progress	2000.00	-3410.00	0.00
+RaidForest_Wildwood	extract	BunkerMap		-1550.00	3350.00	0.30
+RaidForest_Wildwood	progress	None		2090.00	-2335.00	32.00
+RaidForest_Wildwood	progress	power.facility.primary		2000.00	-3410.00	0.00
+RaidForest_Wildwood	progress	region.forest.village.obstacle		8246.00	-178.00	0.00
+RaidForest_Wildwood	progress	region.forest.village.obstacle		8870.00	-170.00	0.00
+RaidForest_Wildwood	provider	provider.baby_boar		870.00	-6810.00	0.00
+RaidForest_Wildwood	repair_cost	region.forest.village.obstacle	6031:1	8246.00	-178.00	0.00
+RaidForest_Wildwood	travel	BunkerMap		2090.00	-2335.00	32.00
+RaidForest_Wildwood	travel	RaidVillage		8870.00	-170.00	0.00
 RaidMap	event	None	item_spawn	-843.00	874.00	0.00
 RaidMap	event	None	level_travel	92.00	1239.00	-4.00
 RaidMap	travel	BunkerMap		92.00	1239.00	-4.00
 RaidPlains	arrival	plains.signal.arrival		-1240.00	1940.00	200.00
-RaidPlains	contents	8001		158.72	-136.51	228.66
-RaidPlains	event	None	ending	28.90	221.81	269.26
-RaidPlains	event	None	ladder_transfer	402.84	107.27	241.84
-RaidPlains	event	None	ladder_transfer	709.73	-322.58	42.76
-RaidPlains	event	None	loot_container_open	158.72	-136.51	228.66
+RaidPlains	contents	8001		-71.87	-353.00	326.16
+RaidPlains	event	None	ending	-24.36	236.34	381.61
+RaidPlains	event	None	ladder_transfer	409.24	23.94	342.05
+RaidPlains	event	None	ladder_transfer	750.94	-451.55	48.12
+RaidPlains	event	None	loot_container_open	-71.87	-353.00	326.16
 RaidPlains	event	None	memo	-2213.98	-6756.19	115.38
 RaidPlains	event	None	memo	-2841.90	341.45	18.31
 RaidPlains	event	None	memo	-5098.07	-6119.74	114.09
@@ -179,7 +270,7 @@ RaidPlains	event	None	memo	-909.10	6130.44	92.70
 RaidPlains	event	None	memo	4419.53	-5469.44	121.12
 RaidPlains	event	None	wave_defense	4400.00	0.00	82.19
 RaidPlains	extract	BunkerMap		992.06	1785.71	51.63
-RaidVillage	anchor	1	ENEMY	-9581.79	-7560.70	360.64
+RaidVillage	anchor	1	ENEMY	-9581.79	-7560.70	218.08
 RaidVillage	anchor	10	ENEMY	-3300.00	-2800.00	230.20
 RaidVillage	anchor	1002	LOOT_CONTAINER	1884.41	-5476.18	152.20
 RaidVillage	anchor	1003	LOOT_CONTAINER	-1484.41	5476.18	152.20
@@ -188,7 +279,7 @@ RaidVillage	anchor	12	ENEMY	1100.00	-2550.00	230.20
 RaidVillage	anchor	13	ENEMY	1250.00	2750.00	230.20
 RaidVillage	anchor	14	ENEMY	5300.00	-3300.00	230.20
 RaidVillage	anchor	15	ENEMY	5700.00	3350.00	230.20
-RaidVillage	anchor	2	ENEMY	-9981.07	-7072.26	409.38
+RaidVillage	anchor	2	ENEMY	-9981.07	-7072.26	205.84
 RaidVillage	anchor	3	ENEMY	-8616.74	6602.24	213.63
 RaidVillage	anchor	4	ENEMY	-1985.62	-6541.01	212.20
 RaidVillage	anchor	5	ENEMY	2490.64	3300.00	227.02
@@ -199,7 +290,6 @@ RaidVillage	anchor	9	ENEMY	-6400.00	3450.00	230.20
 RaidVillage	arrival	village.station.east		577.12	9674.79	415.00
 RaidVillage	arrival	village.station.north		6950.77	4593.83	415.00
 RaidVillage	arrival	village.station.west		377.89	-7398.58	415.00
-RaidVillage	contents	8024		-2580.00	-1080.00	152.20
 RaidVillage	contents	8042		3670.00	-1450.00	150.55
 RaidVillage	contents	8043		-1705.00	-725.00	150.55
 RaidVillage	contents	8044		-9135.00	9500.00	145.70
@@ -211,8 +301,8 @@ RaidVillage	contents	8049		7850.00	1037.00	164.35
 RaidVillage	contents	8050		400.00	320.00	150.55
 RaidVillage	delivery	30	deliver_parcel	-700.00	3200.00	188.20
 RaidVillage	delivery	41	deliver_parcel	-650.00	-2900.00	152.18
+RaidVillage	event	None	level_travel	2250.00	-10700.00	150.20
 RaidVillage	event	None	loot_container_open	-1705.00	-725.00	150.55
-RaidVillage	event	None	loot_container_open	-2580.00	-1080.00	152.20
 RaidVillage	event	None	loot_container_open	-9070.00	-9410.00	199.53
 RaidVillage	event	None	loot_container_open	-9135.00	9500.00	145.70
 RaidVillage	event	None	loot_container_open	-9740.00	9190.00	153.56
@@ -260,7 +350,6 @@ RaidVillage	event	None	quest	-9402.81	9531.11	153.31
 RaidVillage	event	None	quest	-9411.59	-9479.40	217.54
 RaidVillage	event	None	quest	42.70	-9684.44	128.56
 RaidVillage	event	None	shop_open	42.70	-9684.44	128.56
-RaidVillage	event	None	world_progress	14149.29	1787.32	147.20
 RaidVillage	event	quest.atv_warehouse.repair	world_progress	-3638.49	2450.06	124.21
 RaidVillage	event	quest.ethanol.repair	world_progress	8534.13	13599.61	150.20
 RaidVillage	event	vehicle.atv.repair	world_progress	-1480.00	-730.00	185.20
@@ -275,7 +364,6 @@ RaidVillage	progress	facility.village.ethanol		8534.13	13599.61	150.20
 RaidVillage	progress	rail.lubrication.village_01		1727.16	-6859.58	165.00
 RaidVillage	progress	rail.lubrication.village_02		7015.88	6045.32	165.00
 RaidVillage	progress	rail.lubrication.village_03		-540.41	8746.25	165.00
-RaidVillage	progress	region.forest.plains.lift		14149.29	1787.32	147.20
 RaidVillage	provider	provider.marine_cat		-9402.81	9531.11	153.31
 RaidVillage	provider	provider.pirate_cat		-9411.59	-9479.40	217.54
 RaidVillage	provider	provider.vending_machine		42.70	-9684.44	128.56
@@ -286,7 +374,118 @@ RaidVillage	repair_cost	facility.village.ethanol	6027:1	8534.13	13599.61	150.20
 RaidVillage	repair_cost	rail.lubrication.village_01	6014:1	1727.16	-6859.58	165.00
 RaidVillage	repair_cost	rail.lubrication.village_02	6014:1	7015.88	6045.32	165.00
 RaidVillage	repair_cost	rail.lubrication.village_03	6014:1	-540.41	8746.25	165.00
-RaidVillage	repair_cost	region.forest.plains.lift	6010:1	14149.29	1787.32	147.20
-RaidVillage	repair_cost	region.forest.plains.lift	6034:1	14149.29	1787.32	147.20
-RaidVillage	travel	RaidPlains		14149.29	1787.32	147.20
+RaidVillage	travel	RaidAntCave		2250.00	-10700.00	150.20
 RaidVillage	vehicle_arrival	village.vehicle.north		5856.79	337.32	566.62
+RaidVillage_Prairie	anchor	1	ENEMY	-9581.79	-7560.70	218.08
+RaidVillage_Prairie	anchor	10	ENEMY	-3300.00	-2800.00	230.20
+RaidVillage_Prairie	anchor	1002	LOOT_CONTAINER	1884.41	-5476.18	152.20
+RaidVillage_Prairie	anchor	1003	LOOT_CONTAINER	-1484.41	5476.18	152.20
+RaidVillage_Prairie	anchor	11	ENEMY	-3100.00	2700.00	230.20
+RaidVillage_Prairie	anchor	12	ENEMY	1100.00	-2550.00	230.20
+RaidVillage_Prairie	anchor	13	ENEMY	1250.00	2750.00	230.20
+RaidVillage_Prairie	anchor	14	ENEMY	5300.00	-3300.00	230.20
+RaidVillage_Prairie	anchor	15	ENEMY	5700.00	3350.00	230.20
+RaidVillage_Prairie	anchor	2	ENEMY	-9981.07	-7072.26	205.84
+RaidVillage_Prairie	anchor	3	ENEMY	-8616.74	6602.24	213.63
+RaidVillage_Prairie	anchor	4	ENEMY	-1985.62	-6541.01	212.20
+RaidVillage_Prairie	anchor	5	ENEMY	2490.64	3300.00	227.02
+RaidVillage_Prairie	anchor	6	ENEMY	1764.78	4200.00	228.34
+RaidVillage_Prairie	anchor	7	ENEMY	8149.29	337.32	257.20
+RaidVillage_Prairie	anchor	8	ENEMY	-6350.00	-3700.00	230.20
+RaidVillage_Prairie	anchor	9	ENEMY	-6400.00	3450.00	230.20
+RaidVillage_Prairie	arrival	village.station.east		577.12	9674.79	415.00
+RaidVillage_Prairie	arrival	village.station.north		6950.77	4593.83	415.00
+RaidVillage_Prairie	arrival	village.station.west		377.89	-7398.58	415.00
+RaidVillage_Prairie	contents	8024		-2580.00	-1080.00	151.20
+RaidVillage_Prairie	contents	8042		3670.00	-1450.00	150.55
+RaidVillage_Prairie	contents	8043		-1705.00	-725.00	150.55
+RaidVillage_Prairie	contents	8044		-9135.00	9500.00	145.70
+RaidVillage_Prairie	contents	8045		-9070.00	-9410.00	199.53
+RaidVillage_Prairie	contents	8046		-9740.00	9190.00	153.56
+RaidVillage_Prairie	contents	8047		-9925.00	-9100.00	122.62
+RaidVillage_Prairie	contents	8048		6380.00	1810.00	150.55
+RaidVillage_Prairie	contents	8049		7850.00	1037.00	164.35
+RaidVillage_Prairie	contents	8050		400.00	320.00	150.55
+RaidVillage_Prairie	delivery	30	deliver_parcel	-700.00	3200.00	188.20
+RaidVillage_Prairie	delivery	41	deliver_parcel	-650.00	-2900.00	152.18
+RaidVillage_Prairie	event	None	level_travel	2250.00	-10700.00	150.20
+RaidVillage_Prairie	event	None	loot_container_open	-1705.00	-725.00	150.55
+RaidVillage_Prairie	event	None	loot_container_open	-2580.00	-1080.00	151.20
+RaidVillage_Prairie	event	None	loot_container_open	-9070.00	-9410.00	199.53
+RaidVillage_Prairie	event	None	loot_container_open	-9135.00	9500.00	145.70
+RaidVillage_Prairie	event	None	loot_container_open	-9740.00	9190.00	153.56
+RaidVillage_Prairie	event	None	loot_container_open	-9925.00	-9100.00	122.62
+RaidVillage_Prairie	event	None	loot_container_open	3670.00	-1450.00	150.55
+RaidVillage_Prairie	event	None	loot_container_open	400.00	320.00	150.55
+RaidVillage_Prairie	event	None	loot_container_open	6380.00	1810.00	150.55
+RaidVillage_Prairie	event	None	loot_container_open	7850.00	1037.00	164.35
+RaidVillage_Prairie	event	None	memo	-1174.71	-567.19	151.27
+RaidVillage_Prairie	event	None	memo	-1283.98	-858.95	151.20
+RaidVillage_Prairie	event	None	memo	-1318.33	-547.02	151.23
+RaidVillage_Prairie	event	None	memo	-1374.10	1570.42	151.22
+RaidVillage_Prairie	event	None	memo	-1439.25	612.94	151.18
+RaidVillage_Prairie	event	None	memo	-1587.16	-1929.51	151.20
+RaidVillage_Prairie	event	None	memo	-1734.46	-1933.81	151.26
+RaidVillage_Prairie	event	None	memo	-1843.20	-1322.32	151.21
+RaidVillage_Prairie	event	None	memo	-1956.47	-1935.91	151.24
+RaidVillage_Prairie	event	None	memo	-2332.04	-490.66	151.23
+RaidVillage_Prairie	event	None	memo	-240.32	1801.38	151.25
+RaidVillage_Prairie	event	None	memo	-258.38	-1589.85	151.25
+RaidVillage_Prairie	event	None	memo	-678.95	1581.23	151.31
+RaidVillage_Prairie	event	None	memo	-967.10	1588.41	151.20
+RaidVillage_Prairie	event	None	memo	1080.78	766.87	151.20
+RaidVillage_Prairie	event	None	memo	1082.68	1752.64	151.21
+RaidVillage_Prairie	event	None	memo	1203.31	775.63	151.20
+RaidVillage_Prairie	event	None	memo	1494.94	-967.69	151.20
+RaidVillage_Prairie	event	None	memo	1520.05	702.72	151.20
+RaidVillage_Prairie	event	None	memo	1548.63	863.37	151.21
+RaidVillage_Prairie	event	None	memo	1761.67	905.52	151.24
+RaidVillage_Prairie	event	None	memo	1833.73	1632.81	151.23
+RaidVillage_Prairie	event	None	memo	270.11	-766.98	151.20
+RaidVillage_Prairie	event	None	memo	316.14	1738.48	151.15
+RaidVillage_Prairie	event	None	memo	444.17	-783.22	151.20
+RaidVillage_Prairie	event	None	memo	539.71	1607.80	151.20
+RaidVillage_Prairie	event	None	memo	540.84	-788.08	151.20
+RaidVillage_Prairie	event	None	memo	550.16	-911.61	151.20
+RaidVillage_Prairie	event	None	memo	574.18	-1029.73	151.11
+RaidVillage_Prairie	event	None	memo	687.18	-774.50	151.20
+RaidVillage_Prairie	event	None	memo	707.61	-926.44	151.23
+RaidVillage_Prairie	event	None	memo	79.13	1683.41	151.29
+RaidVillage_Prairie	event	None	memo	805.49	-944.69	151.20
+RaidVillage_Prairie	event	None	memo	806.87	-815.48	151.20
+RaidVillage_Prairie	event	None	memo	816.86	-1240.09	151.20
+RaidVillage_Prairie	event	None	quest	-9402.81	9531.11	153.31
+RaidVillage_Prairie	event	None	quest	-9411.59	-9479.40	217.54
+RaidVillage_Prairie	event	None	quest	42.70	-9684.44	128.56
+RaidVillage_Prairie	event	None	shop_open	42.70	-9684.44	128.56
+RaidVillage_Prairie	event	None	world_progress	14149.29	1787.32	147.20
+RaidVillage_Prairie	event	quest.atv_warehouse.repair	world_progress	-3638.49	2450.06	124.21
+RaidVillage_Prairie	event	quest.ethanol.repair	world_progress	8534.13	13599.61	150.20
+RaidVillage_Prairie	event	vehicle.atv.repair	world_progress	-1480.00	-730.00	185.20
+RaidVillage_Prairie	extract	BunkerMap		-973.00	-7188.00	158.37
+RaidVillage_Prairie	extract	BunkerMap		5781.00	13549.00	150.50
+RaidVillage_Prairie	parcel	30	deliver_parcel	-2780.00	-530.00	152.20
+RaidVillage_Prairie	parcel	41	deliver_parcel	-2780.00	-1630.00	152.20
+RaidVillage_Prairie	production	6009	3007:2:1	8534.13	13599.61	150.20
+RaidVillage_Prairie	progress	facility.village.atv_repair		-1480.00	-730.00	185.20
+RaidVillage_Prairie	progress	facility.village.atv_warehouse		-3638.49	2450.06	124.21
+RaidVillage_Prairie	progress	facility.village.ethanol		8534.13	13599.61	150.20
+RaidVillage_Prairie	progress	rail.lubrication.village_01		1727.16	-6859.58	165.00
+RaidVillage_Prairie	progress	rail.lubrication.village_02		7015.88	6045.32	165.00
+RaidVillage_Prairie	progress	rail.lubrication.village_03		-540.41	8746.25	165.00
+RaidVillage_Prairie	progress	region.forest.plains.lift		14149.29	1787.32	147.20
+RaidVillage_Prairie	provider	provider.marine_cat		-9402.81	9531.11	153.31
+RaidVillage_Prairie	provider	provider.pirate_cat		-9411.59	-9479.40	217.54
+RaidVillage_Prairie	provider	provider.vending_machine		42.70	-9684.44	128.56
+RaidVillage_Prairie	repair_cost	facility.village.atv_repair	6016:1	-1480.00	-730.00	185.20
+RaidVillage_Prairie	repair_cost	facility.village.atv_warehouse	6029:1	-3638.49	2450.06	124.21
+RaidVillage_Prairie	repair_cost	facility.village.ethanol	6002:2	8534.13	13599.61	150.20
+RaidVillage_Prairie	repair_cost	facility.village.ethanol	6027:1	8534.13	13599.61	150.20
+RaidVillage_Prairie	repair_cost	rail.lubrication.village_01	6014:1	1727.16	-6859.58	165.00
+RaidVillage_Prairie	repair_cost	rail.lubrication.village_02	6014:1	7015.88	6045.32	165.00
+RaidVillage_Prairie	repair_cost	rail.lubrication.village_03	6014:1	-540.41	8746.25	165.00
+RaidVillage_Prairie	repair_cost	region.forest.plains.lift	6010:1	14149.29	1787.32	147.20
+RaidVillage_Prairie	repair_cost	region.forest.plains.lift	6034:1	14149.29	1787.32	147.20
+RaidVillage_Prairie	travel	RaidAntCave		2250.00	-10700.00	150.20
+RaidVillage_Prairie	travel	RaidPlains		14149.29	1787.32	147.20
+RaidVillage_Prairie	vehicle_arrival	village.vehicle.north		5856.79	337.32	566.62

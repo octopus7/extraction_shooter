@@ -1,5 +1,5 @@
-#include "Misc/PackageName.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "TunaSweeperGameInstanceShared.h"
 #include <tuple>
 
@@ -344,7 +344,7 @@ void UTunaSweeperGameInstance::HandleLevelTravelPersistence(FName SourceLevelNam
                 const auto& State = Vitals->GetVitalsState();
                 PendingRegionVitalsRatios = FVector(State.MaxHealth > 0 ? State.Health / State.MaxHealth : 1,
                     State.MaxFood > 0 ? State.Food / State.MaxFood : 1, State.MaxHydration > 0 ? State.Hydration / State.MaxHydration : 1);
-                PendingRegionVitalsDestination = FName(*FPackageName::GetShortName(TargetLevelName.ToString()));
+                PendingRegionVitalsDestination = TargetLevelName;
             }
         return;
     }
@@ -425,7 +425,7 @@ void UTunaSweeperGameInstance::ConsumePendingRegionVitals(UTunaSweeperVitalsComp
 {
     if (!Vitals || PendingRegionVitalsDestination.IsNone() || !GetWorld()) return;
     const FName Current(*UGameplayStatics::GetCurrentLevelName(GetWorld(), true));
-    if (Current == PendingRegionVitalsDestination)
+    if (TunaSweeperRaidLevels::SameLevel(Current, PendingRegionVitalsDestination))
     {
         auto State = Vitals->GetVitalsState();
         State.Health = State.MaxHealth * FMath::Clamp(PendingRegionVitalsRatios.X, 0.0, 1.0);

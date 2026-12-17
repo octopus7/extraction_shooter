@@ -12,6 +12,7 @@
 #include "Game/TunaSweeperGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Environment/WeatherSession.h"
 
 ADaylightCycle::ADaylightCycle()
@@ -39,9 +40,9 @@ ADaylightCycle::ADaylightCycle()
 
 bool ADaylightCycle::IsOutdoorLevel(FName Level)
 {
-	return Level == TEXT("RaidForest") || Level == TEXT("RaidForest_Wildwood") ||
-		Level == TEXT("RaidVillage") || Level == TEXT("RaidVillage_Prairie") || Level == TEXT("RaidPlains") ||
-		Level == TEXT("DemoRaidMap") || Level == TEXT("DemoBoxRaidMap");
+	const FName Region = TunaSweeperRaidLevels::RegionForLevel(Level);
+	return Region == TunaSweeperRaidLevels::Forest || Region == TunaSweeperRaidLevels::Village ||
+		Region == TunaSweeperRaidLevels::Plains || Level == TEXT("DemoRaidMap") || Level == TEXT("DemoBoxRaidMap");
 }
 
 void ADaylightCycle::StartForWorld(UWorld* World)

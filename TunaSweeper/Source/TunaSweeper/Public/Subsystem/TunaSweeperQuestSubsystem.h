@@ -22,6 +22,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Quest")
 	static FName GetMoleProviderId();
 
+	/** Shared by objective completion and guidance. An empty expected level allows any map. */
+	static bool MatchesLevelFilter(FName Expected, FName Actual);
+
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Quest")
 	bool LoadQuestData(bool bForceReload = false);
 
@@ -193,7 +196,6 @@ private:
 	FString GetQuestDefinitionsJsonPath() const;
 	void ResolveDefinitionText(FTunaSweeperQuestDefinition& Definition) const;
 	FText ResolveQuestText(FName StringKey, const FText& FallbackText = FText::GetEmpty()) const;
-	bool IsMapNameMatch(FName ActualMapName, const TCHAR* ExpectedMapName) const;
 	bool DoesObjectiveMatchLevelTravel(const FTunaSweeperObjectiveDefinition& Objective, FName SourceLevelName, FName TargetLevelName) const;
 	bool DoesObjectiveMatchBunkerRescueReturn(const FTunaSweeperObjectiveDefinition& Objective, FName SourceLevelName, FName TargetLevelName) const;
 	bool DoesObjectiveMatchWarpPointUsed(const FTunaSweeperObjectiveDefinition& Objective, FName LevelName, FName WarpPointId, FName TargetWarpPointId) const;

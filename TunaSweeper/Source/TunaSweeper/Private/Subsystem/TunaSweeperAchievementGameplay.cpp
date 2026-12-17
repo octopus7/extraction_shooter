@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/PackageName.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Subsystem/TunaSweeperTextSubsystem.h"
 
 bool UTunaSweeperAchievementSubsystem::IsGameplayReportingAllowed() const
@@ -100,7 +101,8 @@ void UTunaSweeperAchievementSubsystem::HandleGameplayWorldReady(UWorld* World)
 		GameplaySnapshot.bSuccessfulExtraction = false;
 	}
 	const bool bRaidWorld = TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Level);
-	const bool bContinueRaid = bRaidWorld && RaidState.bActive && Level == PendingRegionDestination;
+	const bool bContinueRaid = bRaidWorld && RaidState.bActive &&
+		TunaSweeperRaidLevels::SameLevel(Level, PendingRegionDestination);
 	const double PreviousSeconds = PendingRegionRaidSeconds;
 	if (!bContinueRaid) CancelRaid();
 	PendingRegionDestination = NAME_None;
@@ -110,7 +112,11 @@ void UTunaSweeperAchievementSubsystem::HandleGameplayWorldReady(UWorld* World)
 	const FName PackagePath(*PackageName);
 	for (const auto& Definition : Definitions)
 	{
-		if (!TunaSweeperAchievementModel::CanUnlock(Definition) || !Definition.MapPaths.Contains(PackagePath)) continue;
+		if (!TunaSweeperAchievementModel::CanUnlock(Definition) ||
+			!Definition.MapPaths.ContainsByPredicate([PackagePath](FName Path)
+			{
+				return TunaSweeperRaidLevels::SameLevel(PackagePath, Path);
+			})) continue;
 		if (Definition.ConditionType == ETunaSweeperAchievementConditionType::LocationReached)
 			ReportLocationReached(Definition.TargetId);
 	}

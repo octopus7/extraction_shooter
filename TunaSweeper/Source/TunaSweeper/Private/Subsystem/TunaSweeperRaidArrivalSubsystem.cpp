@@ -1,38 +1,24 @@
 #include "Subsystem/TunaSweeperRaidArrivalSubsystem.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/TunaSweeperGameInstance.h"
-#include "Misc/PackageName.h"
 #include "UObject/UObjectGlobals.h"
-
-namespace
-{
-FName NormalizeArrivalLevel(FName Level)
-{
-    FString ShortName = FPackageName::GetShortName(Level.ToString());
-    if (ShortName.StartsWith(TEXT("UEDPIE_")))
-    {
-        const int32 PrefixEnd = ShortName.Find(TEXT("_"), ESearchCase::CaseSensitive, ESearchDir::FromStart, 7);
-        if (PrefixEnd != INDEX_NONE) ShortName.RightChopInline(PrefixEnd + 1);
-    }
-    return FName(*ShortName);
-}
-}
 
 void FTunaSweeperPendingRaidArrival::Prepare(FName Destination, ETunaSweeperRaidArrivalGroup Group)
 {
     Reset();
     if (!Destination.IsNone() && Group != ETunaSweeperRaidArrivalGroup::None)
     {
-        DestinationName = NormalizeArrivalLevel(Destination);
+        DestinationName = Destination;
         ArrivalGroup = Group;
     }
 }
 
 ETunaSweeperRaidArrivalGroup FTunaSweeperPendingRaidArrival::Consume(FName LoadedLevel)
 {
-    const auto Result = !DestinationName.IsNone() && DestinationName == NormalizeArrivalLevel(LoadedLevel)
+    const auto Result = TunaSweeperRaidLevels::SameLevel(DestinationName, LoadedLevel)
         ? ArrivalGroup : ETunaSweeperRaidArrivalGroup::None;
     Reset();
     return Result;
@@ -54,7 +40,7 @@ void UTunaSweeperRaidArrivalSubsystem::Initialize(FSubsystemCollectionBase& Coll
         {
             Pending.Reset();
             if (auto* Game = Cast<UTunaSweeperGameInstance>(GetGameInstance()))
-                Game->RemoveVolatileItemsOnBaseArrival(NormalizeArrivalLevel(FName(*World->GetMapName())));
+                Game->RemoveVolatileItemsOnBaseArrival(TunaSweeperRaidLevels::ShortName(FName(*World->GetMapName())));
         }
     });
     if (GEngine) TravelFailureHandle = GEngine->OnTravelFailure().AddWeakLambda(this,

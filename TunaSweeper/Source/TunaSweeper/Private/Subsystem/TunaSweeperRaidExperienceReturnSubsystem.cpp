@@ -7,6 +7,7 @@
 #include "MediaSource.h"
 #include "Misc/PackageName.h"
 #include "Player/TunaSweeperPlayerController.h"
+#include "Settings/TunaSweeperBuildFlavor.h"
 #include "Subsystem/TunaSweeperLevelTransitionSubsystem.h"
 #include "UI/TunaSweeperLevelTransitionWidget.h"
 #include "UI/TunaSweeperRaidExperienceWidget.h"
@@ -221,12 +222,11 @@ FSoftObjectPath UTunaSweeperRaidExperienceReturnSubsystem::BuildTargetLevelSoftO
 		return FSoftObjectPath();
 	}
 
-	FString TargetLevelString = InTargetLevelName.ToString();
-	FString PackageName = FPackageName::ObjectPathToPackageName(TargetLevelString);
-	if (PackageName.IsEmpty() || !PackageName.StartsWith(TEXT("/")))
-	{
-		PackageName = FString::Printf(TEXT("/Game/%s"), *TargetLevelString);
-	}
+	// Travel and quest data can use the base's short name. Streaming requires the full package.
+	const FString PackageName = InTargetLevelName == TunaSweeperBuildFlavor::GetBunkerLevelName()
+		? TunaSweeperBuildFlavor::GetBunkerPackage().ToString()
+		: FPackageName::ObjectPathToPackageName(InTargetLevelName.ToString());
+	if (!FPackageName::IsValidLongPackageName(PackageName)) return FSoftObjectPath();
 
 	const FString AssetName = FPackageName::GetShortName(PackageName);
 	if (AssetName.IsEmpty())

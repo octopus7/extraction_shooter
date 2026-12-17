@@ -13,11 +13,24 @@ MAPS = (
     "MainRaid/RaidPlains", "Environment/Basement/Maps/L_Basement",
 )
 DESTINATIONS = dict(BUNKER="BunkerMap", RAID="RaidMap", BASEMENT="L_Basement",
-                    FOREST="RaidForest", VILLAGE="RaidVillage", PLAINS="RaidPlains")
+                    FOREST="RaidForest", VILLAGE="RaidVillage", PLAINS="RaidPlains",
+                    ANT_CAVE="RaidAntCave")
 
 
 def prop(obj, name):
     return obj.get_editor_property(name)
+
+
+def map_packages():
+    # Coordinates belong to individual worlds. Include inactive variants for direct PIE.
+    settings = unreal.get_default_object(unreal.load_class(None, "/Script/TunaSweeper.TunaSweeperBuildTargetSettings"))
+    paths = ["/Game/" + path for path in MAPS]
+    for field in ("ForestMaps", "VillageMaps"):
+        paths.extend(str(package) for package in prop(settings, field))
+    packages = list(dict.fromkeys(paths))
+    if len({path.rsplit("/", 1)[-1].lower() for path in packages}) != len(packages):
+        raise ValueError("Quest guidance needs a unique short name for each map")
+    return packages
 
 
 def bake_actor(actor, rows, level):
@@ -135,8 +148,8 @@ def main():
     rows = set()
     editor = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    for path in MAPS:
-        if not editor.load_level("/Game/" + path):
+    for path in map_packages():
+        if not editor.load_level(path):
             raise RuntimeError("Could not load " + path)
         level = path.rsplit("/", 1)[-1]
         for actor in actors.get_all_level_actors():

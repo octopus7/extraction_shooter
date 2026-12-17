@@ -28,6 +28,7 @@ namespace TunaSweeperBuildFlavor
 	TUNASWEEPER_API FName ResolveInitialGameplayLevel(FName DemoLevel, FName MainFallbackLevel);
 	TUNASWEEPER_API int32 GetMaximumSaveSlotIndex();
 	TUNASWEEPER_API FName GetBunkerLevelName();
+	TUNASWEEPER_API FName GetBunkerPackage();
 	TUNASWEEPER_API FName GetRaidGameplayLevelName();
 	TUNASWEEPER_API bool IsRaidGameplayLevelName(FName LevelName);
 	TUNASWEEPER_API FName ResolveGameplayLevelName(FName LevelName);

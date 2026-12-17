@@ -9,6 +9,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Subsystem/TunaSweeperQuestSubsystem.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperScenarioData, Log, All);
@@ -94,34 +95,6 @@ namespace TunaSweeperScenarioData
 			return true;
 		}
 		return false;
-	}
-
-	FString NormalizeLevelName(FName LevelName)
-	{
-		FString Result = LevelName.ToString();
-		int32 SlashIndex = INDEX_NONE;
-		if (Result.FindLastChar(TEXT('/'), SlashIndex))
-		{
-			Result.RightChopInline(SlashIndex + 1);
-		}
-		while (Result.StartsWith(TEXT("UEDPIE_")))
-		{
-			int32 PrefixEnd = INDEX_NONE;
-			if (!Result.FindChar(TEXT('_'), PrefixEnd))
-			{
-				break;
-			}
-			Result.RightChopInline(PrefixEnd + 1);
-			if (!Result.IsEmpty() && FChar::IsDigit(Result[0]))
-			{
-				int32 NextUnderscore = INDEX_NONE;
-				if (Result.FindChar(TEXT('_'), NextUnderscore))
-				{
-					Result.RightChopInline(NextUnderscore + 1);
-				}
-			}
-		}
-		return Result;
 	}
 }
 
@@ -419,7 +392,7 @@ bool UTunaSweeperScenarioSubsystem::AreConditionsMet(
 	bool bIgnoreOneShotCompletion) const
 {
 	if (!Definition.TriggerNames.Contains(TriggerName) ||
-		TunaSweeperScenarioData::NormalizeLevelName(Definition.LevelName) != TunaSweeperScenarioData::NormalizeLevelName(LevelName))
+		!TunaSweeperRaidLevels::SameLevel(Definition.LevelName, LevelName))
 	{
 		return false;
 	}

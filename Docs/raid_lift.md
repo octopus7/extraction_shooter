@@ -11,10 +11,12 @@
 
 | 카드 | 이동 맵 | 시작 지점 그룹 |
 |---|---|---|
-| 숲 | `/Game/MainRaid/RaidForest` | Forest |
-| 마을 동쪽 | `/Game/MainRaid/RaidVillage` | VillageEast |
-| 마을 서쪽 | `/Game/MainRaid/RaidVillage` | VillageWest |
+| 숲 | `ForestMaps`의 첫 번째 패키지 | Forest |
+| 마을 동쪽 | `VillageMaps`의 첫 번째 패키지 | VillageEast |
+| 마을 서쪽 | `VillageMaps`의 첫 번째 패키지 | VillageWest |
 | 평원 | `/Game/MainRaid/RaidPlains` | Plains |
+
+기본 목적지와 교체 절차는 [본편 지역 이동](region_travel.md)을 따른다.
 
 기지에서는 노란 의자 앞 바닥의 탑승 구역에서 상호작용하면 이미지 카드 4개가 열린다. 취소 또는 Escape로 닫는다. 목적지를 고를 때도 탑승 구역 안에 있는지 다시 검사한다.
 

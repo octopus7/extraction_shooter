@@ -418,7 +418,10 @@ void UTunaSweeperLevelTransitionSubsystem::ApplyTransitionInputMode(UObject* Wor
 	if (ActiveWidget)
 	{
 		FInputModeUIOnly InputMode;
-		InputMode.SetWidgetToFocus(ActiveWidget->TakeWidget());
+		if (ActiveWidget->IsFocusable())
+		{
+			InputMode.SetWidgetToFocus(ActiveWidget->TakeWidget());
+		}
 		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 		PlayerController->SetInputMode(InputMode);
 	}

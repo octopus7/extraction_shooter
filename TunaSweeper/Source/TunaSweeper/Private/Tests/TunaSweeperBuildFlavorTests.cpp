@@ -1,9 +1,12 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Blueprint.h"
+#include "Game/TunaSweeperGameInstance.h"
+#include "Misc/ScopeExit.h"
 #include "Engine/StaticMesh.h"
 #include "Interaction/TunaSweeperBlockedIntakeScreenActor.h"
 #include "Misc/AutomationTest.h"
@@ -94,13 +97,13 @@ bool FTunaSweeperBuildFlavorPathTest::RunTest(const FString& Parameters)
 	TestEqual(
 		TEXT("Full target ignores the demo box raid option"),
 		TunaSweeperBuildFlavor::GetRaidGameplayLevelName(),
-		FName(TEXT("/Game/MainRaid/RaidForest")));
+		TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest));
     TestTrue(TEXT("Forest is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("UEDPIE_0_RaidForest")));
     TestTrue(TEXT("Village is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("/Game/MainRaid/RaidVillage")));
     TestTrue(TEXT("Plains is a playable raid"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("RaidPlains")));
     TestTrue(TEXT("Ant cave keeps active raid state"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("/Game/MainRaid/UEDPIE_0_RaidAntCave")));
     TestFalse(TEXT("Development RaidMap is not gameplay"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(TEXT("RaidMap")));
-    TestEqual(TEXT("Legacy travel targets redirect to forest"), TunaSweeperBuildFlavor::ResolveGameplayLevelName(TEXT("RaidMap")), FName(TEXT("/Game/MainRaid/RaidForest")));
+    TestEqual(TEXT("Legacy travel targets redirect to forest"), TunaSweeperBuildFlavor::ResolveGameplayLevelName(TEXT("RaidMap")), TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest));
 	TestFalse(
 		TEXT("Main placement data does not use the Demo public placement file"),
 		TunaSweeperBuildFlavor::GetRuntimePlacementDataPath(TEXT("EnemySpawns.json"))
@@ -114,6 +117,75 @@ bool FTunaSweeperBuildFlavorPathTest::RunTest(const FString& Parameters)
 
 	Settings->BuildTarget = OriginalTarget;
 	Settings->bUseBoxRaidLevel = bOriginalUseBoxRaidLevel;
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FTunaSweeperRegionSwitchTest,
+	"TunaSweeper.BuildFlavor.RegionSwitch",
+	TunaSweeperBuildFlavorTests::TestFlags)
+
+bool FTunaSweeperRegionSwitchTest::RunTest(const FString& Parameters)
+{
+	using namespace TunaSweeperRaidLevels;
+	using EDestination = ETunaSweeperLevelTravelDestination;
+	auto* Settings = GetMutableDefault<UTunaSweeperBuildTargetSettings>();
+	TGuardValue<ETunaSweeperBuildTarget> Full(Settings->BuildTarget, ETunaSweeperBuildTarget::NoStoreFull);
+	const auto OldForests = Settings->ForestMaps;
+	const auto OldVillages = Settings->VillageMaps;
+	ON_SCOPE_EXIT { Settings->ForestMaps = OldForests; Settings->VillageMaps = OldVillages; };
+
+	const FName Wildwood(TEXT("/Game/MainRaid/RaidForest_Wildwood"));
+	const FName Prairie(TEXT("/Game/MainRaid/RaidVillage_Prairie"));
+	const FName OriginalForest(TEXT("/Game/MainRaid/RaidForest"));
+	const FName OriginalVillage(TEXT("/Game/MainRaid/RaidVillage"));
+	TestTrue(TEXT("Both forests registered"), OldForests.Contains(Wildwood) && OldForests.Contains(OriginalForest));
+	TestTrue(TEXT("Both villages registered"), OldVillages.Contains(Prairie) && OldVillages.Contains(OriginalVillage));
+	Settings->ForestMaps = {Wildwood, OriginalForest};
+	Settings->VillageMaps = {Prairie, OriginalVillage};
+	const auto* Game = GetDefault<UTunaSweeperGameInstance>();
+	const auto CheckTravel = [&](EDestination Destination, FName Expected)
+	{
+		FName Package;
+		FTunaSweeperLevelTravelPresentationDefinition Presentation;
+		TestTrue(TEXT("Resolve travel"), Game->TryResolveLevelTravel(Destination, Package, Presentation));
+		TestEqual(TEXT("Selected world"), Package, Expected);
+	};
+	CheckTravel(EDestination::Raid, Wildwood);
+	CheckTravel(EDestination::Forest, Wildwood);
+	CheckTravel(EDestination::Village, Prairie);
+	Settings->ForestMaps.Swap(0, 1);
+	CheckTravel(EDestination::Raid, OriginalForest);
+	CheckTravel(EDestination::Village, Prairie);
+	Settings->VillageMaps.Swap(0, 1);
+	CheckTravel(EDestination::Village, OriginalVillage);
+	TestTrue(TEXT("Direct PIE still uses the same logical data"),
+		SameLevel(TEXT("/Game/MainRaid/UEDPIE_2_RaidForest_Wildwood"), Forest) &&
+		SameLevel(TEXT("RaidVillage_Prairie"), OriginalVillage));
+	TestTrue(TEXT("Inactive variants remain raids"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Wildwood) &&
+		TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Prairie));
+	TestFalse(TEXT("Different regions"), SameLevel(Prairie, Forest));
+	TestFalse(TEXT("Unregistered package with the same leaf"), SameLevel(TEXT("/Game/Tests/RaidForest_Wildwood"), Wildwood));
+	TestFalse(TEXT("Suffixes are not aliases"), SameLevel(TEXT("Other_RaidVillage_Prairie"), Village));
+	TestEqual(TEXT("Legacy gate identity survives switching layouts"),
+		ProgressPackage(TEXT("/Game/MainRaid/UEDPIE_4_RaidForest_Wildwood")), OriginalForest);
+	TestEqual(TEXT("Village flags keep the original save namespace"), ProgressPackage(Prairie), OriginalVillage);
+	TestEqual(TEXT("Other maps retain their own flags"),
+		ProgressPackage(TEXT("/Game/Tests/UEDPIE_0_RaidForest")), FName(TEXT("/Game/Tests/RaidForest")));
+	TestEqual(TEXT("Base preloading resolves the world used for return travel"),
+		ShortName(TunaSweeperBuildFlavor::GetBunkerPackage()), TunaSweeperBuildFlavor::GetBunkerLevelName());
+	const FName Grove(TEXT("/Game/Tests/GreenGrove"));
+	Settings->ForestMaps = {Grove, OriginalForest};
+	CheckTravel(EDestination::Raid, Grove);
+	TestTrue(TEXT("Configured maps need no name prefix"), SameLevel(TEXT("UEDPIE_1_GreenGrove"), Forest));
+	TestFalse(TEXT("Unregistered maps are not inferred from their name"), SameLevel(Wildwood, Forest));
+	Settings->ForestMaps.Reset();
+	Settings->VillageMaps.Reset();
+	CheckTravel(EDestination::Forest, OriginalForest);
+	CheckTravel(EDestination::Village, OriginalVillage);
+	Settings->VillageMaps = {Prairie, OriginalVillage};
+	Settings->BuildTarget = ETunaSweeperBuildTarget::NoStoreDemo;
+	TestFalse(TEXT("Main variants never become demo raids"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Prairie));
 	return true;
 }
 
