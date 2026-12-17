@@ -72,4 +72,60 @@ bool FRetreatLayoutTest::RunTest(const FString&)
 	TestEqual(TEXT("L-shaped house"), Walls(Plan).Num(), 6);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatStairLayoutTest, "TunaSweeper.Retreat.StairLayout",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatStairLayoutTest::RunTest(const FString&)
+{
+	using namespace RetreatLayout;
+	FRetreatPlan Plan;
+	Plan.Id = FGuid::NewGuid();
+	Plan.RotationStep = 5;
+	for (int32 X = -2; X < 2; ++X)
+	{
+		for (int32 Y = -2; Y < 2; ++Y)
+		{
+			Plan.Floors.Add({X,Y},ERetreatFloor::Interior);
+			Plan.UpperFloors.Add({X,Y});
+		}
+	}
+	FRetreatStair Stair;
+	Stair.Id = FGuid::NewGuid();
+	Stair.Center = {-50,20};
+	for (int32 Facing = 0; Facing < 4; ++Facing)
+	{
+		Stair.Facing = Facing;
+		Plan.Stairs = {Stair};
+		TestTrue(TEXT("Rotated stair inside an offset grid"), IsValidPlan(Plan));
+		const auto Panels = UpperPanels(Plan);
+		int32 Area = 0;
+		for (int32 I = 0; I < Panels.Num(); ++I)
+		{
+			const auto& Panel = Panels[I];
+			TestTrue(TEXT("Panels stop at stairwell"), Panel.Area() > 0 && !Panel.Intersect(Stair.Opening()));
+			for (int32 J = 0; J < I; ++J)
+				TestFalse(TEXT("No duplicate supports"), Panel.Intersect(Panels[J]));
+			Area += Panel.Area();
+		}
+		TestEqual(TEXT("Only the 3.3 x 2.4 m opening is removed"),Area,640000 - 330*240);
+	}
+	auto Duplicate = Stair;
+	Duplicate.Id = FGuid::NewGuid();
+	Plan.Stairs.Add(Duplicate);
+	TestFalse(TEXT("Overlapping stairs rejected"), IsValidPlan(Plan));
+	Plan.Stairs.Pop();
+	Plan.Stairs[0].Facing = 4;
+	TestFalse(TEXT("Bad direction rejected before geometry"), IsValidPlan(Plan));
+	Plan.Stairs = {Stair};
+	Plan.UpperFloors.Reset();
+	TestTrue(TEXT("Stairs alone create an exit floor"), !UpperPanels(Plan).IsEmpty());
+	Plan.Floors.Remove({0,0});
+	TestFalse(TEXT("Missing stair support"), IsValidPlan(Plan));
+	Plan.Stairs.Reset();
+	TestTrue(TEXT("No derived landing after removing stairs"), UpperPanels(Plan).IsEmpty());
+	Plan.UpperFloors.Add({0,0});
+	TestFalse(TEXT("Unsupported upper tile"), IsValidPlan(Plan));
+	return true;
+}
 #endif

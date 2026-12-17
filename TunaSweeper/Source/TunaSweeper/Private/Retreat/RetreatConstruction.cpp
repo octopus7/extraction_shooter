@@ -108,6 +108,25 @@ bool ARetreatBuilder::CanReplace(const FRetreatPlan& Plan) const
 			return false;
 	}
 	const FVector P = Plan.Transform().InverseTransformPosition(Controller->GetPawn()->GetActorLocation());
+	if ((Old && (!Old->Stairs.IsEmpty() || !Old->UpperFloors.IsEmpty())) || !Plan.Stairs.IsEmpty())
+	{
+		const FVector Player = Controller->GetPawn()->GetActorLocation();
+		const FVector Local = (Old ? Old->Transform() : Plan.Transform()).InverseTransformPosition(Player);
+		const FIntPoint Feet(FMath::RoundToInt32(Local.X), FMath::RoundToInt32(Local.Y));
+		const FIntPoint Radius(40,40);
+		const FIntRect Footprint(Feet - Radius, Feet + Radius);
+		for (const auto& Stair : Plan.Stairs)
+			if ((!Old || !Old->Stairs.Contains(Stair)) && Stair.Opening().Intersect(Footprint)) return false;
+		if (Old && Local.Z - Controller->GetPawn()->GetSimpleCollisionHalfHeight() > RetreatLayout::Deck + 5)
+		{
+			for (const auto& Stair : Old->Stairs)
+				if (!Plan.Stairs.Contains(Stair) && Stair.Opening().Intersect(Footprint)) return false;
+			const FIntPoint Under = Old->CellAt(Player);
+			if (Old->Inside(Under) && !Old->Stairs.IsEmpty() && Plan.Stairs.IsEmpty()) return false;
+			if ((Old->UpperFloors.Contains(Under) || RetreatLayout::Landings(*Old).Contains(Under)) &&
+				!Plan.UpperFloors.Contains(Under) && !RetreatLayout::Landings(Plan).Contains(Under)) return false;
+		}
+	}
 	for (const auto& Wall : RetreatLayout::Walls(Plan))
 	{
 		const double At = FMath::Clamp(P[1 - Wall.Side % 2], double(Wall.Start), double(Wall.End));
@@ -139,6 +158,7 @@ bool ARetreatBuilder::HasDoorSpace(const FRetreatPlan& Plan, const FRetreatOpeni
 
 FName ARetreatBuilder::ValidateAccess(const FRetreatPlan& Plan) const
 {
+	if (!RetreatLayout::SupportsUpper(Plan)) return TEXT("stair_conflict");
 	if (!CanReplace(Plan)) return TEXT("player");
 	for (const auto& O : Plan.Openings)
 	{
@@ -151,7 +171,6 @@ ARetreatBuilder::FTarget ARetreatBuilder::TraceWalls(FVector Eye, FVector Ray) c
 {
 	using namespace RetreatLayout;
 	FTarget Target;
-	double Best = TNumericLimits<double>::Max();
 	for (const auto& Plan : Buildings())
 	{
 		const auto T = Plan.Transform();
@@ -161,11 +180,11 @@ ARetreatBuilder::FTarget ARetreatBuilder::TraceWalls(FVector Eye, FVector Ray) c
 			const int32 Axis = Wall.Side % 2;
 			if (FMath::Abs(Dir[Axis]) < 0.0001) continue;
 			const double Time = (Wall.Line * Size - Start[Axis]) / Dir[Axis];
-			if (Time <= 0 || Time >= Best) continue;
+			if (Time <= 0 || Time >= Target.Distance) continue;
 			const FVector Hit = Start + Dir * Time;
 			const double Along = Hit[1 - Axis];
 			if (Hit.Z < Deck - 8 || Hit.Z > Deck + Height + 12 || Along < Wall.Start || Along > Wall.End) continue;
-			Best = Time;
+			Target.Distance = Time;
 			Target.Plan = &Plan;
 			Target.Wall = Wall;
 			Target.Along = FMath::Clamp(FMath::FloorToInt32(Along), Wall.Start, Wall.End - 1);
@@ -262,7 +281,8 @@ void ARetreatBuilder::DraftFloor(FVector Point, bool bStart)
 	TrimFinishes(Plan);
 	for (const auto& Wall : Walls(Plan))
 		Outline(Plan, Wall, Wall.Start, Wall.End, 0, Height);
-	if (Draft.Error.IsNone() && !IsValidPlan(Plan)) Draft.Error = TEXT("conflict");
+	if (Draft.Error.IsNone() && !IsValidPlan(Plan))
+		Draft.Error = SupportsUpper(Plan) ? TEXT("conflict") : TEXT("stair_conflict");
 }
 
 void ARetreatBuilder::DraftWall(const FTarget& Target, bool bStart)
@@ -328,6 +348,15 @@ void ARetreatBuilder::DraftWall(const FTarget& Target, bool bStart)
 void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 {
 	using namespace RetreatLayout;
+	const FRetreatPlan* OwnerPlan = nullptr;
+	const FRetreatStair* Stair = nullptr;
+	if (PickStair(Draft.Eye, Draft.Ray, OwnerPlan, Stair, Target.Distance))
+	{
+		Draft.Plan = *OwnerPlan;
+		StairOutline(*OwnerPlan,*Stair);
+		Draft.Plan.Stairs.Remove(*Stair);
+		return;
+	}
 	if (Target.Opening)
 	{
 		Draft.Plan = *Target.Plan;
@@ -348,7 +377,8 @@ void ARetreatBuilder::DraftErase(FVector Point, const FTarget& Target)
 		}
 		Draft.Plan.Floors.Remove(Cell);
 		TrimFinishes(Draft.Plan);
-		if (Draft.Plan.Floors.IsEmpty() ? !Draft.Plan.Openings.IsEmpty() : !IsValidPlan(Draft.Plan))
+		if (!SupportsUpper(Draft.Plan)) Draft.Error = TEXT("stair_conflict");
+		else if (Draft.Plan.Floors.IsEmpty() ? !Draft.Plan.Openings.IsEmpty() : !IsValidPlan(Draft.Plan))
 			Draft.Error = TEXT("conflict");
 		return;
 	}
@@ -367,8 +397,13 @@ bool ARetreatBuilder::Pointer(FVector Eye, FVector Ray, EInputEvent Event)
 	Draft.Eye = Eye;
 	Draft.Ray = Ray;
 	const bool bFloor = Tool == ERetreatTool::Floor || Tool == ERetreatTool::Porch;
-	const FVector Point = Eye + Ray * ((RetreatLayout::Deck - Eye.Z) / Ray.Z);
-	if (bFloor)
+	const double Plane = bUpperView ? RetreatLayout::UpperDeck : RetreatLayout::Deck;
+	const FVector Point = Eye + Ray * ((Plane - Eye.Z) / Ray.Z);
+	if (bUpperView)
+		DraftUpper(Point,bStart,Tool == ERetreatTool::Erase);
+	else if (Tool == ERetreatTool::Stairs)
+		DraftStairs(Point,bStart);
+	else if (bFloor)
 		DraftFloor(Point, bStart);
 	else
 	{

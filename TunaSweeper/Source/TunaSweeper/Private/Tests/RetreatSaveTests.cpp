@@ -47,7 +47,21 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	Cabin.Id = FGuid::NewGuid();
 	Cabin.Floors.Add(FIntPoint(0, 0), ERetreatFloor::Interior);
 	Cabin.Floors.Add(FIntPoint(1, 0), ERetreatFloor::Porch);
-	if (!TestTrue(TEXT("Upgrade on first edit"), One->Write() && One->Version == 2)) return false;
+	const FGuid BuildingId = Cabin.Id;
+	One->Version = 2;
+	const auto FirstFloor = [](const USaveGame& Object)
+	{
+		const auto* Save = Cast<URetreatSave>(&Object);
+		return Save && (Save->Version == 1 || Save->Version == 2);
+	};
+	if (!TestTrue(TEXT("Save a first-floor-only home"), TunaSweeperSafeSave::SaveGameFileFailClosed(
+		One, Primary, FirstFloor, TunaSweeperSafeSave::EReadPolicy::RequireEnvelope))) return false;
+	One = URetreatSave::Load(1);
+	if (!TestTrue(TEXT("Read version 2 without changing the old plan"), One && One->Version == 2 &&
+		One->Buildings.Num() == 1 && One->Buildings[0].Id == BuildingId && One->Buildings[0].Stairs.IsEmpty() &&
+		One->Buildings[0].UpperFloors.IsEmpty() && One->ClearedIds.Num() == 4)) return false;
+	One->Buildings[0].UpperFloors.Add(FIntPoint(0, 0));
+	if (!TestTrue(TEXT("Upgrade on first edit"), One->Write() && One->Version == 3)) return false;
 	auto* Two = URetreatSave::Load(2);
 	if (!TestNotNull(TEXT("Second slot"), Two)) return false;
 	TestTrue(TEXT("Slot isolation"), Two->ClearedIds.IsEmpty() && Two->Buildings.IsEmpty());
@@ -63,8 +77,9 @@ bool FRetreatSaveTest::RunTest(const FString& Parameters)
 	Loaded = URetreatSave::Load(1);
 	if (!TestNotNull(TEXT("Recover previous"), Loaded)) return false;
 	TestEqual(TEXT("Recovered edits"), Loaded->ClearedIds.Num(), 4);
-	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 2 && Loaded->Buildings.Num() == 1 &&
-		Loaded->Buildings[0].Id == Cabin.Id && Loaded->Buildings[0].Inside({0, 0}) &&
+	TestTrue(TEXT("Recovered house and porch"), Loaded->Version == 3 && Loaded->Buildings.Num() == 1 &&
+		Loaded->Buildings[0].Id == BuildingId && Loaded->Buildings[0].Inside({0, 0}) &&
+		Loaded->Buildings[0].UpperFloors.Contains({0, 0}) &&
 		Loaded->Buildings[0].Floors.FindRef({1, 0}) == ERetreatFloor::Porch);
 	TestTrue(TEXT("Recovered path and weeds"), Loaded->ClearedIds.Contains(TEXT("Path.001")) &&
 		Loaded->ClearedIds.Contains(TEXT("Weeds.001")));

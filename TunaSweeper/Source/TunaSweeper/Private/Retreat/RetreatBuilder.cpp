@@ -93,6 +93,7 @@ void ARetreatBuilder::ShowBuilding(const FRetreatPlan& Plan)
 	if (auto* House = GetWorld()->SpawnActor<ARetreatHouse>())
 	{
 		House->Build(Plan);
+		House->SetBuildView(IsEditing(), bUpperView);
 		Houses.Add(Plan.Id, House);
 	}
 }
@@ -120,6 +121,7 @@ void ARetreatBuilder::Apply(const FRetreatPlan& Plan, bool bUndo)
 		State->Buildings[Index] = Plan;
 
 	ShowBuilding(Plan);
+	if (bUpperView) RefreshStory();
 	GetWorld()->GetSubsystem<URetreatSubsystem>()->MarkDirty();
 }
 
@@ -188,6 +190,7 @@ void ARetreatBuilder::Exit()
 	if (Camera.IsValid()) Camera->Destroy();
 	Camera.Reset();
 	Controller.Reset();
+	RefreshStory();
 	PreviousView.Reset();
 	HudVisibility.Reset();
 	Buttons.Reset();
@@ -215,7 +218,38 @@ void ARetreatBuilder::SelectTool(ERetreatTool Next)
 	else if (Next == ERetreatTool::Undo)
 		Undo();
 	else
+	{
 		Tool = Next;
+		if (Next != ERetreatTool::Erase) bUpperView = Next == ERetreatTool::Upper;
+		RefreshStory();
+	}
+}
+
+void ARetreatBuilder::RefreshStory()
+{
+	for (const auto& Pair : Houses)
+		if (IsValid(Pair.Value)) Pair.Value->SetBuildView(IsEditing(), bUpperView);
+
+	// Show the valid footprint at its real height before there is a surface to aim at.
+	UpperGuides.Reset();
+	if (!IsEditing() || Tool != ERetreatTool::Upper) return;
+	for (const auto& Plan : Buildings())
+	{
+		bool bIncomplete = false;
+		for (const auto& Cell : Plan.Floors)
+			if (Cell.Value == ERetreatFloor::Interior && !Plan.UpperFloors.Contains(Cell.Key))
+			{
+				bIncomplete = true;
+				break;
+			}
+		if (!bIncomplete) continue;
+		const FTransform T = Plan.Transform();
+		for (const auto& Wall : RetreatLayout::Walls(Plan))
+		{
+			UpperGuides.Add(T.TransformPosition(Wall.Point(Wall.Start, RetreatLayout::Rise)));
+			UpperGuides.Add(T.TransformPosition(Wall.Point(Wall.End, RetreatLayout::Rise)));
+		}
+	}
 }
 
 void ARetreatBuilder::UpdateCamera(float DeltaSeconds)
@@ -227,6 +261,7 @@ void ARetreatBuilder::UpdateCamera(float DeltaSeconds)
 	Focus += FRotator(0, CameraYaw, 0).RotateVector(Pan.GetSafeNormal()) * (DeltaSeconds * CameraDistance * .68);
 	Focus.X = FMath::Clamp(Focus.X, -3500., 2450.);
 	Focus.Y = FMath::Clamp(Focus.Y, -3400., 2400.);
+	Focus.Z = bUpperView ? RetreatLayout::Rise : 0;
 	Camera->SetActorLocationAndRotation(Focus - ViewRotation.Vector() * CameraDistance, ViewRotation);
 }
 
@@ -270,8 +305,27 @@ bool ARetreatBuilder::HandleKey(ATunaSweeperPlayerController* PC, const FInputKe
 	}
 	else if (Down && Key == EKeys::Z && (Held.Contains(EKeys::LeftControl) || Held.Contains(EKeys::RightControl)))
 		Undo();
+	else if (Down && Key == EKeys::Tab)
+	{
+		if (Tool == ERetreatTool::Erase)
+		{
+			Cancel();
+			bUpperView = !bUpperView;
+			RefreshStory();
+		}
+		else SelectTool(bUpperView ? ERetreatTool::Floor : ERetreatTool::Upper);
+	}
+	else if (Down && Key == EKeys::R && Tool == ERetreatTool::Stairs)
+	{
+		int32& Facing = Drag.IsSet() ? Drag->StairFacing : StairFacing;
+		Facing = (Facing + 1) % 4;
+		Draft = {};
+	}
 	else if (Down && Key == EKeys::R && !Drag.IsSet())
+	{
 		Rotation = (Rotation + 1) % 24;
+		Draft = {};
+	}
 	else if (Down && (Key == EKeys::MouseScrollUp || Key == EKeys::MouseScrollDown))
 		CameraDistance =
 		    FMath::Clamp(CameraDistance * (Key == EKeys::MouseScrollUp ? .88f : 1.f / .88f), 850.f, 4200.f);
@@ -296,7 +350,8 @@ bool ARetreatBuilder::HandleKey(ATunaSweeperPlayerController* PC, const FInputKe
 	}
 	else if (Down)
 	{
-		const FKey Keys[]{EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
+		const FKey Keys[]{EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six,
+		                  EKeys::Seven, EKeys::Eight};
 		for (int32 I = 0; I < UE_ARRAY_COUNT(Keys); ++I)
 			if (Key == Keys[I]) SelectTool(static_cast<ERetreatTool>(I));
 	}

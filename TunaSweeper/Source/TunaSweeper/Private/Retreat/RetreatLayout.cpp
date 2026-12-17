@@ -171,7 +171,7 @@ namespace RetreatLayout
 			if (!Opening.Id.IsValid() || Ids.Contains(Opening.Id) || !CanFit(Plan, Opening, Runs)) return false;
 			Ids.Add(Opening.Id);
 		}
-		return true;
+		return SupportsUpper(Plan);
 	}
 
 	bool IsValidSave(const TArray<FRetreatPlan>& Plans)

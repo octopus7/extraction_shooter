@@ -14,7 +14,7 @@ class UCanvas;
 class URetreatSave;
 struct FInputKeyEventArgs;
 
-enum class ERetreatTool : uint8 { Floor, Porch, Door, Window, Finish, Erase, Undo, Close };
+enum class ERetreatTool : uint8 { Floor, Porch, Door, Window, Finish, Erase, Stairs, Upper, Undo, Close };
 
 /** Local build session. A slot owns its plans and actors are rebuilt from those plans. */
 UCLASS(Transient, NotBlueprintable)
@@ -44,6 +44,8 @@ private:
 		FIntPoint Start = FIntPoint::ZeroValue;
 		FGuid Moving;
 		int32 GrabOffset = 0;
+		FVector StairOffset = FVector::ZeroVector;
+		int32 StairFacing = 0;
 	};
 	struct FDraft
 	{
@@ -59,6 +61,7 @@ private:
 	{
 		const FRetreatPlan* Plan = nullptr;
 		RetreatLayout::FWall Wall{};
+		double Distance = TNumericLimits<double>::Max();
 		int32 Along = 0;
 		const FRetreatOpening* Opening = nullptr;
 	};
@@ -72,10 +75,16 @@ private:
 	bool CursorRay(FVector& Eye, FVector& Dir) const;
 	int32 ButtonAtMouse() const;
 	void ShowBuilding(const FRetreatPlan& Plan);
+	void RefreshStory();
 	void Apply(const FRetreatPlan& Plan, bool bUndo);
 	void Undo();
 	void DraftFloor(FVector Point, bool bStart);
 	void DraftWall(const FTarget& Target, bool bStart);
+	void DraftUpper(FVector Point, bool bStart, bool bErase);
+	void DraftStairs(FVector Point, bool bStart);
+	bool PickStair(FVector Eye, FVector Ray, const FRetreatPlan*& Plan, const FRetreatStair*& Stair,
+		double Nearest = TNumericLimits<double>::Max()) const;
+	void StairOutline(const FRetreatPlan& Plan, const FRetreatStair& Stair);
 	void DraftErase(FVector Point, const FTarget& Target);
 	FTarget TraceWalls(FVector Eye, FVector Ray) const;
 	FName ValidateTile(const FRetreatPlan& Plan, FIntPoint Cell) const;
@@ -93,6 +102,7 @@ private:
 	TOptional<uint8> HudVisibility;
 	TArray<FBox2D> Buttons;
 	TArray<FVector> Border;
+	TArray<FVector> UpperGuides;
 	FName Notice;
 	double NoticeUntil = 0;
 	TArray<FRetreatPlan> History;
@@ -100,6 +110,8 @@ private:
 	FDraft Draft;
 	ERetreatTool Tool = ERetreatTool::Floor;
 	int32 Rotation = 0;
+	int32 StairFacing = 0;
+	bool bUpperView = false;
 	float CameraYaw = -28.f;
 	float CameraDistance = 2200.f;
 	FVector Focus = FVector(300, -1000, 0);

@@ -60,25 +60,32 @@ void ARetreatBuilder::PostRenderFor(APlayerController* OwnerPC, UCanvas* Canvas,
 	};
 	for (int32 I = 0; I < Border.Num(); ++I)
 		Line(Border[I], Border[(I + 1) % Border.Num()], Gold, 1.5f);
+	for (int32 I = 1; I < UpperGuides.Num(); I += 2)
+		Line(UpperGuides[I - 1], UpperGuides[I], Gold, 1.f);
 	const bool bError = !Draft.Error.IsNone() && (Drag.IsSet() || !Draft.Lines.IsEmpty());
 	const auto Stroke = bError ? Alert : Tool == ERetreatTool::Erase ? Gold : Mint;
 	for (int32 I = 1; I < Draft.Lines.Num(); I += 2)
 		Line(Draft.Lines[I - 1], Draft.Lines[I], Stroke, 2.f);
 
-	const double Total = FMath::Min(W - 24 * Scale, 1040 * Scale);
-	const double Left = (W - Total) / 2., Top = H - 105 * Scale, Width = Total / 8;
+	const double Total = FMath::Min(W - 24 * Scale, 1190 * Scale);
+	constexpr int32 Count = static_cast<int32>(ERetreatTool::Close) + 1;
+	constexpr int32 UndoIndex = static_cast<int32>(ERetreatTool::Undo);
+	const double Left = (W - Total) / 2., Top = H - 105 * Scale, Width = Total / Count;
 	Box(Left - 4 * Scale, Top - 4 * Scale, Total + 8 * Scale, 89 * Scale, Ink);
 	Box((W - 580 * Scale) * .5, 16 * Scale, 580 * Scale, 34 * Scale, Ink);
-	Text(Local(TEXT("title")).ToString(), W / 2 - 213 * Scale, 33 * Scale, 135 * Scale, 18 * Scale, Gold);
+	const auto Level = Local(bUpperView ? TEXT("upper_level") : TEXT("lower_level")).ToString();
+	Text(Local(TEXT("title")).ToString() + TEXT("  ·  ") + Level, W / 2 - 213 * Scale, 33 * Scale, 135 * Scale, 18 * Scale, Gold);
 	Text(Local(TEXT("camera")).ToString(), W / 2 + 68 * Scale, 33 * Scale, 420 * Scale, 16 * Scale, Paper);
 
 	const FName Keys[] = {TEXT("floor"), TEXT("deck"),  TEXT("door"), TEXT("window"),
-	                      TEXT("wall"),  TEXT("erase"), TEXT("undo"), TEXT("close")};
+	                      TEXT("wall"),  TEXT("erase"), TEXT("stairs"), TEXT("upper"), TEXT("undo"), TEXT("close")};
 	const FName Hints[] = {TEXT("floor_hint"),   TEXT("deck_hint"), TEXT("opening_hint"),
-	                       TEXT("opening_hint"), TEXT("wall_hint"), TEXT("erase_hint")};
+	                       TEXT("opening_hint"), TEXT("wall_hint"), TEXT("erase_level"),
+	                       TEXT("stairs_hint"), TEXT("upper_hint")};
+	static_assert(UE_ARRAY_COUNT(Keys) == Count && UE_ARRAY_COUNT(Hints) == UndoIndex);
 	const int32 Hover = ButtonAtMouse();
 	Buttons.Reset();
-	for (int32 I = 0; I < 8; ++I)
+	for (int32 I = 0; I < Count; ++I)
 	{
 		const double X = Left + I * Width;
 		Buttons.Add(FBox2D(FVector2D(X, Top), FVector2D(X + Width, Top + 43 * Scale)));
@@ -87,13 +94,13 @@ void ARetreatBuilder::PostRenderFor(APlayerController* OwnerPC, UCanvas* Canvas,
 		                   : I == Hover ? FLinearColor(.14f, .25f, .25f)
 		                                : FLinearColor(.05f, .09f, .1f);
 		Box(X + 2 * Scale, Top, Width - 4 * Scale, 43 * Scale, Color);
-		const FString Shortcut = I < 6    ? FString::FromInt(I + 1)
-		                         : I == 6 ? FInputChord(EKeys::Z, false, true, false, false).GetInputText().ToString()
+		const FString Shortcut = I < UndoIndex    ? FString::FromInt(I + 1)
+		                         : I == UndoIndex ? FInputChord(EKeys::Z, false, true, false, false).GetInputText().ToString()
 		                                  : EKeys::B.GetDisplayName().ToString();
 		const auto Title = Shortcut + TEXT("  ") + Local(Keys[I]).ToString();
 		Text(Title, X + Width * .5, Top + 21 * Scale, Width - 14 * Scale, 17 * Scale,
 		     bSelected                       ? Ink
-		     : (I == 6 && History.IsEmpty()) ? FLinearColor(.4f, .48f, .47f)
+		     : (I == UndoIndex && History.IsEmpty()) ? FLinearColor(.4f, .48f, .47f)
 		                                     : Paper);
 	}
 

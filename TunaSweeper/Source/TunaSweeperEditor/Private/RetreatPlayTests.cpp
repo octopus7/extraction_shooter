@@ -311,6 +311,211 @@ namespace RetreatPlayTest
 		int32 Step = 0, Frames = 0;
 	};
 
+	class FStairWalk : public IAutomationLatentCommand
+	{
+	  public:
+		FStairWalk(FAutomationTestBase* InTest, TSharedRef<FIsolatedSlot> InSlot) : Test(InTest), Slot(InSlot)
+		{
+		}
+
+		bool Update() override
+		{
+			const double Now = FPlatformTime::Seconds();
+			if (Now - Started > 75.)
+			{
+				Test->AddError(FString::Printf(TEXT("Stair walk timed out at step %d"), Step));
+				return true;
+			}
+			UWorld* World = GEditor->PlayWorld;
+			auto* PC = World ? World->GetFirstPlayerController() : nullptr;
+			auto* Game = World ? World->GetGameInstance<UTunaSweeperGameInstance>() : nullptr;
+			APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+			if (!PC || !Game || !Pawn || World->GetTimeSeconds() < 1.) return false;
+			TActorIterator<ARetreatBuilder> It(World);
+			if (!Test->TestTrue(TEXT("Build system exists"), bool(It))) return true;
+			auto* Builder = *It;
+			auto Press = [&](FKey Key)
+			{
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Pressed, 1.f, 1));
+				PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Released, 0.f, 1));
+			};
+			auto Drag = [&](int32 X, int32 Y, int32 X2, int32 Y2)
+			{
+				Builder->Pointer(FVector(X, Y, 1200), -FVector::UpVector, IE_Pressed);
+				return Builder->Pointer(FVector(X2, Y2, 1200), -FVector::UpVector, IE_Released);
+			};
+			auto FloorAt = [&](int32 X, int32 Y)
+			{
+				FCollisionQueryParams Query(SCENE_QUERY_STAT(StairCheck), false, Pawn);
+				return World->LineTraceTestByChannel(FVector(X, Y, 331), FVector(X, Y, 307), ECC_Pawn, Query);
+			};
+			const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("RetreatCapture"));
+			auto Advance = [&]()
+			{
+				++Step;
+				Since = Now;
+				Frames = 0;
+				return false;
+			};
+			if (Step == 0)
+			{
+				if (bCapture) Game->SetTextLanguageOverride(ETunaSweeperItemTextLanguage::Korean);
+				Press(EKeys::B);
+				if (!Test->TestTrue(TEXT("Draw room"), Drag(300, -1200, 500, -800))) return true;
+				Press(EKeys::Two);
+				Test->TestTrue(TEXT("Porch leading to staircase"), Drag(100, -1200, 100, -800));
+				auto Cut = [&](double Y)
+				{
+					const FVector Eye(-200, Y, 550);
+					const FVector Ray = FVector(1, 0, -1).GetSafeNormal();
+					Builder->Pointer(Eye, Ray, IE_Pressed);
+					return Builder->Pointer(Eye, Ray, IE_Released);
+				};
+				Press(EKeys::Three);
+				Test->TestTrue(TEXT("Door at foot of stairs"), Cut(-1190));
+				Press(EKeys::Four);
+				Test->TestTrue(TEXT("Window facing stairwell"), Cut(-900));
+				Press(EKeys::Seven);
+				Test->TestFalse(TEXT("The short axis has no room for the landing"), Drag(400, -1000, 400, -1000));
+				Press(EKeys::R);
+				if (!Test->TestTrue(TEXT("Start stairs before upper floor"), Drag(400, -1000, 400, -1000))) return true;
+				Test->TestTrue(TEXT("Automatic arrival pad"), FloorAt(340, -1180));
+				Test->TestFalse(TEXT("No unwanted floor on opposite side"), FloorAt(540, -800));
+				Press(EKeys::Eight);
+				Test->TestFalse(TEXT("An overhang is rejected"), Drag(300, -1200, 100, -1200));
+				Test->TestTrue(TEXT("Draw over stairs"), Drag(300, -1200, 500, -800));
+				Test->TestFalse(TEXT("Opening stays clear"), FloorAt(340, -960));
+				Builder->SelectTool(ERetreatTool::Undo);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Test->TestFalse(TEXT("Landing removed on undo"), FloorAt(340, -1180));
+				if (!Test->TestTrue(TEXT("Build full upper first"), Drag(300, -1200, 500, -800))) return true;
+				Test->TestTrue(TEXT("Full floor before stair cut"), FloorAt(340, -960));
+				Press(EKeys::Seven);
+				if (!Test->TestTrue(TEXT("Insert stairs"), Drag(400, -1000, 400, -1000))) return true;
+				Press(EKeys::Three);
+				Builder->Pointer(FVector(-200, -1190, 550), FVector(1, 0, -1).GetSafeNormal(), IE_Pressed);
+				Test->TestFalse(
+				    TEXT("Reject moving the entry into the stairwell"),
+				    Builder->Pointer(FVector(1000, -1000, 550), FVector(-1, 0, -1).GetSafeNormal(), IE_Released));
+				Press(EKeys::Seven);
+				const auto& Plan = Builder->Buildings()[0];
+				if (!Test->TestEqual(TEXT("Single stair"), Plan.Stairs.Num(), 1)) return true;
+				Id = Plan.Stairs[0].Id;
+				Test->TestFalse(TEXT("Opening through two rows"), FloorAt(340, -960));
+				Test->TestTrue(TEXT("Narrow strip retained"), FloorAt(550, -960));
+				Test->TestTrue(TEXT("Move stairs"), Drag(460, -1000, 510, -1000));
+				Test->TestTrue(TEXT("Old opening closes"), FloorAt(300, -960));
+				Test->TestFalse(TEXT("New opening cut"), FloorAt(550, -960));
+				Test->TestTrue(TEXT("Preserve stair identity"), Plan.Stairs.Num() == 1 && Plan.Stairs[0].Id == Id);
+				Builder->SelectTool(ERetreatTool::Undo);
+				Press(EKeys::Six);
+				Test->TestTrue(TEXT("Remove staircase"), Drag(460, -1000, 460, -1000));
+				Test->TestTrue(TEXT("Rebuild entire deck"), FloorAt(340, -960));
+				Builder->SelectTool(ERetreatTool::Undo);
+				Press(EKeys::Tab);
+				Test->TestFalse(TEXT("Protect arrival pad"), Drag(340, -1180, 340, -1180));
+				Test->TestTrue(TEXT("Remove a different upper tile"), Drag(550, -800, 550, -800));
+				Test->TestFalse(TEXT("Only upper tile goes away"), FloorAt(550, -800));
+				Builder->SelectTool(ERetreatTool::Undo);
+				Press(EKeys::Tab);
+				Test->TestFalse(TEXT("Cannot remove support"), Drag(550, -800, 550, -800));
+				Press(EKeys::Seven);
+				return Advance();
+			}
+			if (Step == 1 || Step == 2)
+			{
+				if (++Frames < (bCapture ? 40 : 3) || Now - Since < (bCapture ? 1.2 : .1)) return false;
+				if (bCapture)
+				{
+					const auto View = GEngine->GetGameViewportWidget();
+					TArray<FColor> Pixels;
+					FIntVector Size = FIntVector::ZeroValue;
+					if (Test->TestTrue(TEXT("Stairs view"), View.IsValid() && FSlateApplication::Get().TakeScreenshot(
+					                                                              View.ToSharedRef(), Pixels, Size)))
+					{
+						TArray64<uint8> Png;
+						FImageUtils::PNGCompressImageArray(
+						    Size.X, Size.Y, TArrayView64<const FColor>(Pixels.GetData(), Pixels.Num()), Png);
+						const auto Output = FPaths::ProjectSavedDir() / TEXT("WildwoodRetreat") /
+						                    (Step == 1 ? TEXT("Stairs.png") : TEXT("UpperFloor.png"));
+						Test->TestTrue(TEXT("Save floor preview"), FFileHelper::SaveArrayToFile(Png, *Output));
+					}
+				}
+				if (Step == 1)
+				{
+					Press(EKeys::Eight);
+					return Advance();
+				}
+				if (bCapture) Game->SetTextLanguageOverride({});
+				Press(EKeys::B);
+				return Advance();
+			}
+			if (Step == 3)
+			{
+				if (Now - Since < 2.5 ||
+				    !FPaths::FileExists(Slot->Root / TEXT("TunaSweeperSave_Slot01/WildwoodRetreat.sav")))
+					return false;
+				if (TunaSweeperBuildFlavor::GetMaximumSaveSlotIndex() > 1)
+				{
+					Test->TestTrue(TEXT("Separate empty slot"), Game->SetActiveSaveSlotIndex(2));
+					Test->TestFalse(TEXT("No leaked landing"), FloorAt(340, -1180));
+				}
+				Test->TestTrue(TEXT("Reload saved second floor"), Game->SetActiveSaveSlotIndex(1));
+				const auto& Plans = Builder->Buildings();
+				if (!Test->TestTrue(TEXT("Stair and six authored upper cells survived"),
+				                    Plans.Num() == 1 && Plans[0].Stairs.Num() == 1 && Plans[0].Stairs[0].Id == Id &&
+				                        Plans[0].UpperFloors.Num() == 6 && Plans[0].Openings.Num() == 2 &&
+				                        FloorAt(340, -1180) && !FloorAt(340, -960)))
+					return true;
+				Pawn->SetActorLocation(FVector(-85, -1190, 95), false, nullptr, ETeleportType::TeleportPhysics);
+				return Advance();
+			}
+
+			// Drive the actual pawn uphill, across the turning platform and onto the upper
+			// deck, then retrace the same route downstairs. No teleport on either flight.
+			const FVector Goals[] = {{460, -1190, 42}, {460, -835, 182}, {340, -835, 182}, {340, -1190, 322},
+			                         {340, -835, 182}, {460, -835, 182}, {460, -1190, 42}, {100, -1190, 42}};
+			const FVector Target = Goals[Step - 4];
+			const FVector Position = Pawn->GetActorLocation();
+			const FVector Delta = Target - Position;
+			const double Feet = Position.Z - Pawn->GetSimpleCollisionHalfHeight();
+			if (Now - Since > 8.)
+			{
+				Test->AddError(
+				    FString::Printf(TEXT("Stuck on leg %d at %s, feet %.1f cm"), Step - 3, *Position.ToString(), Feet));
+				return true;
+			}
+			if (Delta.Size2D() > 12.)
+			{
+				// Keep a slow rendering frame from taking the pawn back and forth across a waypoint.
+				const auto* Move = Pawn->GetMovementComponent();
+				const double Speed = Move ? Move->GetMaxSpeed() : 0.;
+				const double BrakingDistance = FMath::Max(90., Speed * World->GetDeltaSeconds() * 1.5);
+				const float Input = FMath::Clamp(float(Delta.Size2D() / BrakingDistance), .06f, .56f);
+				Pawn->AddMovementInput(Delta.GetSafeNormal2D(), Input, true);
+				return false;
+			}
+			if (auto* Move = Pawn->GetMovementComponent()) Move->StopMovementImmediately();
+			if (FMath::Abs(Feet - Target.Z) > 6.) return false;
+			if (Step == 7)
+			{
+				Press(EKeys::B);
+				Press(EKeys::Six);
+				Test->TestFalse(TEXT("Keep stair beneath upstairs character"), Drag(460, -1000, 460, -1000));
+				Press(EKeys::B);
+			}
+			if (Step == 11) return true;
+			return Advance();
+		}
+
+	  private:
+		FAutomationTestBase* Test;
+		TSharedRef<FIsolatedSlot> Slot;
+		FGuid Id;
+		double Started = FPlatformTime::Seconds(), Since = 0;
+		int32 Step = 0, Frames = 0;
+	};
+
 	// Keep the test directory selected until after PIE has finished its final flush.
 	DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FReleaseSlot, TSharedRef<FIsolatedSlot>, Slot);
 	bool FReleaseSlot::Update() { return !GEditor->PlayWorld; }
@@ -347,6 +552,25 @@ bool FRetreatConstructionTest::RunTest(const FString&)
 	Play.EditorPlaySettings->NewWindowHeight = 900;
 	GEditor->RequestPlaySession(Play);
 	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FConstruction(this, Slot));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FReleaseSlot(Slot));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetreatStairWalkTest, "TunaSweeper.Retreat.StairWalk",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRetreatStairWalkTest::RunTest(const FString&)
+{
+	if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir() / TEXT("Maps/WildwoodRetreat.umap"), false, true)) return false;
+	const auto Slot = MakeShared<RetreatPlayTest::FIsolatedSlot>();
+	if (!TunaSweeperBuildFlavor::SetWaveDefenseTestSaveDirectory(Slot->Root)) return false;
+	FRequestPlaySessionParams Play;
+	Play.EditorPlaySettings = NewObject<ULevelEditorPlaySettings>();
+	Play.EditorPlaySettings->NewWindowWidth = 1440;
+	Play.EditorPlaySettings->NewWindowHeight = 900;
+	GEditor->RequestPlaySession(Play);
+	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FStairWalk(this, Slot));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	ADD_LATENT_AUTOMATION_COMMAND(RetreatPlayTest::FReleaseSlot(Slot));
 	return true;

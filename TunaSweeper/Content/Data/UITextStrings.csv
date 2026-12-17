@@ -1061,3 +1061,13 @@ ui.retreat.build.player,캐릭터와 겹치지 않는 곳에 놓으세요,Place 
 ui.retreat.build.limit,한 번에 그리는 영역을 줄여 주세요,Draw a smaller area at a time,一度に描く範囲を小さくしてください,请缩小每次绘制的范围,請縮小每次繪製的範圍,Уменьшите площадь за один раз
 ui.retreat.build.dimensions,{X} × {Y} m,{X} × {Y} m,{X} × {Y} m,{X} × {Y} 米,{X} × {Y} 公尺,{X} × {Y} м
 ui.retreat.build.cancel,우클릭 취소,Right-click to Cancel,右クリックでキャンセル,右键取消,右鍵取消,ПКМ — отмена
+ui.retreat.build.stairs,계단,Stairs,階段,楼梯,樓梯,Лестница
+ui.retreat.build.upper,2층 바닥,Upper Floor,2階の床,二楼地板,二樓地板,Пол 2-го этажа
+ui.retreat.build.lower_level,1층,Floor 1,1階,一楼,一樓,1-й этаж
+ui.retreat.build.upper_level,2층,Floor 2,2階,二楼,二樓,2-й этаж
+ui.retreat.build.stairs_hint,실내에 놓기  ·  R 회전  ·  계단을 드래그해 이동  ·  2층 바닥 자동 개방,Place Indoors  ·  R Rotate  ·  Drag Stairs to Move  ·  Cuts an Opening Upstairs,屋内に設置  ·  R 回転  ·  ドラッグで階段を移動  ·  2階の床に開口部を自動作成,放在室内  ·  R 旋转  ·  拖动楼梯移动  ·  二楼地板自动开口,放在室內  ·  R 旋轉  ·  拖曳樓梯移動  ·  二樓地板自動開口,Ставьте в помещении  ·  R — поворот  ·  Перетащите лестницу  ·  Проём наверху появится сам
+ui.retreat.build.upper_hint,1층 실내 바닥 위를 드래그  ·  계단 자리는 자동으로 비웁니다,Drag Above Rooms on Floor 1  ·  Stair Opening Is Automatic,1階の室内床の上でドラッグ  ·  階段の位置は自動で空ける,在一楼室内上方拖动  ·  自动留出楼梯口,在一樓室內上方拖曳  ·  自動留出樓梯口,Тяните над помещением 1-го этажа  ·  Проём для лестницы останется свободным
+ui.retreat.build.stair_space,계단과 발판이 들어갈 실내 공간이 필요합니다,Leave room indoors for the stairs and landing,屋内に階段と踊り場を置くスペースが必要です,室内需留出楼梯和平台的空间,室內需留出樓梯和平台的空間,В помещении нужно место для лестницы и площадки
+ui.retreat.build.support,1층 실내 바닥 위에 놓으세요,Place above the indoor flooring on Floor 1,1階の室内床の上に配置してください,请放在一楼室内地板上方,請放在一樓室內地板上方,Разместите над полом помещения на 1-м этаже
+ui.retreat.build.stair_conflict,계단을 먼저 옮겨 발판 자리를 비워 주세요,Move the stairs first to clear the landing,階段を先に移動して踊り場を空けてください,请先移开楼梯，腾出平台位置,請先移開樓梯，騰出平台位置,"Сначала перенесите лестницу, чтобы освободить площадку"
+ui.retreat.build.erase_level,대상을 클릭해 지우기  ·  Tab 층 전환,Click to Erase  ·  Tab Switch Floors,対象をクリックして削除  ·  Tab で階を切り替え,点击目标移除  ·  Tab 切换楼层,點擊目標移除  ·  Tab 切換樓層,"Щёлкните по объекту, чтобы удалить  ·  Tab — смена этажа"

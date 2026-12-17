@@ -18,6 +18,7 @@ class ARetreatHouse : public AActor
 public:
 	ARetreatHouse();
 	void Build(const FRetreatPlan& Plan);
+	void SetBuildView(bool bEditing, bool bUpper);
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
@@ -30,8 +31,13 @@ private:
 	};
 
 	UBoxComponent* Collider(FVector Center, FVector Size);
+	void BuildUpper(const FRetreatPlan& Plan);
+	void ShowUpper(bool bVisible);
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Geometry;
 	UPROPERTY() TObjectPtr<UMaterialInterface> Surface;
 	UPROPERTY() TObjectPtr<UMaterialInterface> Glass;
 	TArray<FDoor> Doors;
+	TSet<FIntPoint> Interior;
+	bool bEditingView = false;
+	bool bUpperVisible = true;
 };

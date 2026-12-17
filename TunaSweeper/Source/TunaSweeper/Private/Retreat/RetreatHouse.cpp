@@ -24,7 +24,7 @@ namespace RetreatArt
 		TArray<FLinearColor> Colors;
 		TArray<FProcMeshTangent> Tangents;
 
-		void Box(FVector Center, FVector Size, FColor Color)
+		void Box(FVector Center, FVector Size, FColor Color, const FQuat& Rotation = FQuat::Identity)
 		{
 			struct FUnitBox
 			{
@@ -40,16 +40,16 @@ namespace RetreatArt
 			static const FUnitBox Unit;
 			const int32 Base = Points.Num();
 			const auto Tint = FLinearColor::FromSRGBColor(Color);
-			for (auto V : Unit.P)
+			for (int32 I = 0; I < Unit.P.Num(); ++I)
 			{
-				Points.Add(Center + V * Size);
+				Points.Add(Center + Rotation.RotateVector(Unit.P[I] * Size));
+				Normals.Add(Rotation.RotateVector(Unit.N[I]));
+				Tangents.Emplace(Rotation.RotateVector(Unit.Tangent[I].TangentX), Unit.Tangent[I].bFlipTangentY);
 				Colors.Add(Tint);
 			}
 			for (int32 I : Unit.I)
 				Indices.Add(Base + I);
 			UV.Append(Unit.T);
-			Normals.Append(Unit.N);
-			Tangents.Append(Unit.Tangent);
 		}
 
 		void Submit(UProceduralMeshComponent* Mesh, int32 Index, UMaterialInterface* Material) const
@@ -221,7 +221,135 @@ void ARetreatHouse::Build(const FRetreatPlan& Plan)
 	}
 	Shell.Submit(Geometry, 0, Surface);
 	Panes.Submit(Geometry, 1, Glass);
-	SetActorTickEnabled(!Doors.IsEmpty());
+	if (!Plan.Stairs.IsEmpty() || !Plan.UpperFloors.IsEmpty()) BuildUpper(Plan);
+	SetActorTickEnabled(!Doors.IsEmpty() || !Interior.IsEmpty());
+}
+
+void ARetreatHouse::BuildUpper(const FRetreatPlan& Plan)
+{
+	using namespace RetreatArt;
+	using namespace RetreatLayout;
+	FHouseMesh Upper, Steps;
+	for (const auto& Tile : Plan.Floors)
+		if (Tile.Value == ERetreatFloor::Interior) Interior.Add(Tile.Key);
+
+	const auto Solid = [&](FVector At, FVector Dimensions, FQuat Turn = FQuat::Identity)
+	{
+		auto* Component = Collider(At, Dimensions);
+		Component->SetRelativeRotation(Turn);
+		Component->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	};
+
+	// The plank edges, joists and solid floor all stop at exactly the same cut.
+	for (const FIntRect& R : UpperPanels(Plan))
+	{
+		const FVector Center((R.Min.X + R.Max.X) * .5, (R.Min.Y + R.Max.Y) * .5, UpperDeck);
+		const double W = R.Width(), D = R.Height();
+		Solid(Center - FVector(0, 0, Slab * .5), {W, D, Slab});
+		Upper.Box(Center - FVector(0, 0, 12), {W, D, 16}, Trim);
+		for (int32 Y = R.Min.Y; Y < R.Max.Y;)
+		{
+			const int32 Row = FMath::FloorToInt32(Y / 20.);
+			const int32 End = FMath::Min(R.Max.Y, (Row + 1) * 20);
+			Upper.Box({Center.X, (Y + End) * .5, UpperDeck - 2.}, {W - .25, End - Y - .45, 4},
+			          Boards[FMath::Abs(Row) % 4]);
+			Y = End;
+		}
+	}
+
+	for (const auto& Stair : Plan.Stairs)
+	{
+		const FQuat Yaw = FRotator(0, Stair.Facing * 90., 0).Quaternion();
+		auto P = [&](double X, double Y, double Z) { return Stair.Point(X, Y, Z); };
+		constexpr double Half = Rise * .5;
+		constexpr double Tread = Flight / 7.;
+		constexpr double Riser = Half / 8.;
+		constexpr double Middle = Flight + Lane * .5;
+		const FVector Platform = P(Middle, 0, Half - 9);
+		Steps.Box(Platform, {Lane, 2 * Lane, 18}, Post, Yaw);
+		Solid(Platform, {Lane, 2 * Lane, 18}, Yaw);
+		for (int32 I = 0; I < 6; ++I)
+			Steps.Box(P(Flight + 10 + I * 20, 0, Half - 1.5), {19.6, 2 * Lane, 4}, Boards[I % 4], Yaw);
+		for (int32 Side : {-1, 1})
+		{
+			Steps.Box(P(StairLength - 9, Side * 110, Half * .5), {14, 14, Half}, Post, Yaw);
+			Steps.Box(P(Flight + 9, Side * 110, Half * .5), {14, 14, Half}, Post, Yaw);
+		}
+		// Keep the two flights separated below the turn. The middle landing spans both lanes.
+		Solid(P(Flight * .5, 0, Half), {Flight, 8, Rise}, Yaw);
+		Steps.Box(P(Flight * .5, 0, Half), {Flight, 8, Rise}, Trim, Yaw);
+		Steps.Box(P(Flight * .5, 0, Rise - 3), {Flight + 2, 11, 6}, Honey, Yaw);
+		for (int32 Run = 0; Run < 2; ++Run)
+		{
+			const double Sign = Run ? -1. : 1.;
+			const double Y = -Sign * Lane * .5;
+			const double Base = Run * Half;
+			const double Length = FMath::Sqrt(Flight * Flight + Half * Half);
+			const FQuat Tilt =
+			    Yaw * FRotator(Sign * FMath::RadiansToDegrees(FMath::Atan2(Half, double(Flight))), 0, 0).Quaternion();
+			const FVector Mid = P(Flight * .5, Y, Base + Half * .5);
+			// The upper face of each ramp passes through the two finished floor heights.
+			Solid(Mid + Tilt.RotateVector(FVector(0, 0, -8)), {Length, Lane - 4., 16}, Tilt);
+			for (int32 I = 0; I < 7; ++I)
+			{
+				const double X = Run ? Flight - (I + .5) * Tread : (I + .5) * Tread;
+				const double Z = Base + (I + 1) * Riser;
+				Steps.Box(P(X, Y, Z - Riser * .5), {Tread, 114, Riser}, Trim, Yaw);
+				Steps.Box(P(X, Y, Z - 2), {Tread + 2, 116, 4}, Boards[(I + Run) % 4], Yaw);
+				Steps.Box(P(X - Sign * 14, Y, Z - 1.4), {3, 116, 3}, Honey, Yaw);
+			}
+			for (int32 Edge : {-1, 1})
+				Steps.Box(P(Flight * .5, Y + Edge * 54, Base + Half * .5 - 9), {Length, 8, 16}, Post, Tilt);
+			const double Outside = Y * 1.9;
+			for (int32 I = 0; I <= 3; ++I)
+			{
+				const double X = Flight * I / 3.;
+				const double Z = Base + (Run ? Half : 0.) + Sign * Half * I / 3.;
+				Steps.Box(P(X, Outside, Z + 39), {7, 7, 82}, Trim, Yaw);
+			}
+			Steps.Box(P(Flight * .5, Outside, Base + Half * .5 + 80), {Length + 6, 8, 7}, Honey, Tilt);
+			Solid(P(Flight * .5, Outside, Base + Half * .5 + 36), {Length, 6, 86}, Tilt);
+		}
+		// Guard the middle landing and the stairwell, keeping both entrances clear.
+		auto Guard = [&](FHouseMesh& Mesh, double X, double Y, double Length, bool bCross, double Z)
+		{
+			const FQuat Turn = bCross ? Yaw * FRotator(0, 90, 0).Quaternion() : Yaw;
+			const FVector A = P(X, Y, Z);
+			Solid(A + FVector(0, 0, 44), {Length, 6, 88}, Turn);
+			Mesh.Box(A + FVector(0, 0, 88), {Length + 4, 9, 7}, Honey, Turn);
+			Mesh.Box(A + FVector(0, 0, 22), {Length, 5, 5}, Trim, Turn);
+			const int32 Count = FMath::CeilToInt32(Length / 60.);
+			for (int32 I = 0; I <= Count; ++I)
+				Mesh.Box(A + Turn.RotateVector(FVector(Length * (I / double(Count) - .5), 0, 44)), {7, 7, 88}, Post,
+				         Turn);
+		};
+		for (int32 Side : {-1, 1})
+		{
+			Guard(Steps, Middle, Side * 115, Lane, false, Half);
+			Guard(Upper, StairLength * .5, Side * 121, StairLength, false, Rise);
+			Upper.Box(P(StairLength * .5, Side * 121, Rise - 9), {StairLength, 9, 18}, Post, Yaw);
+			Steps.Box(P(StairLength - 4, Side * 115, (Rise + Half) * .5), {9, 9, Half}, Post, Yaw);
+		}
+		Guard(Steps, StairLength - 4, 0, 2 * Lane, true, Half);
+		Guard(Upper, StairLength, 0, 2 * Lane, true, Rise);
+		Guard(Upper, 0, -Lane * .5, Lane, true, Rise);
+		Upper.Box(P(StairLength, 0, Rise - 9), {10, 2 * Lane, 18}, Post, Yaw);
+	}
+	Steps.Submit(Geometry, 2, Surface);
+	Upper.Submit(Geometry, 3, Surface);
+}
+
+void ARetreatHouse::ShowUpper(bool bVisible)
+{
+	if (Interior.IsEmpty() || bUpperVisible == bVisible) return;
+	bUpperVisible = bVisible;
+	Geometry->SetMeshSectionVisible(3, bVisible);
+}
+
+void ARetreatHouse::SetBuildView(bool bEditing, bool bUpper)
+{
+	bEditingView = bEditing;
+	ShowUpper(!bEditing || bUpper);
 }
 
 void ARetreatHouse::Tick(float DeltaSeconds)
@@ -231,6 +359,12 @@ void ARetreatHouse::Tick(float DeltaSeconds)
 	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	if (!Pawn) return;
 	const FVector P = GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+	if (!bEditingView && !Interior.IsEmpty())
+	{
+		const FIntPoint Cell(FMath::FloorToInt32(P.X / RetreatLayout::Size), FMath::FloorToInt32(P.Y / RetreatLayout::Size));
+		const double Feet = P.Z - Pawn->GetSimpleCollisionHalfHeight();
+		ShowUpper(!Interior.Contains(Cell) || Feet >= RetreatLayout::UpperDeck - (bUpperVisible ? 60 : 40));
+	}
 	for (auto& Door : Doors)
 	{
 		auto* Box = Door.Leaf.Get();

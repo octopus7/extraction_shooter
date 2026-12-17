@@ -11,10 +11,16 @@ namespace
 		return [Slot, Flavor = TunaSweeperBuildFlavor::GetName()](const USaveGame& Object)
 		{
 			const auto* Save = Cast<URetreatSave>(&Object);
-			return Save && Slot > 0 && Save->SlotIndex == Slot && Save->BuildFlavor == Flavor &&
-				!Save->ClearedIds.Contains(NAME_None) &&
-				((Save->Version == 1 && Save->Buildings.IsEmpty()) ||
-				 (Save->Version == 2 && RetreatLayout::IsValidSave(Save->Buildings)));
+			if (!Save || Slot <= 0 || Save->SlotIndex != Slot || Save->BuildFlavor != Flavor ||
+				Save->ClearedIds.Contains(NAME_None)) return false;
+			if (Save->Version == 1) return Save->Buildings.IsEmpty();
+			if (Save->Version == 2)
+			{
+				for (const auto& Plan : Save->Buildings)
+					if (!Plan.UpperFloors.IsEmpty() || !Plan.Stairs.IsEmpty()) return false;
+			}
+			else if (Save->Version != 3) return false;
+			return RetreatLayout::IsValidSave(Save->Buildings);
 		};
 	}
 }
@@ -55,7 +61,7 @@ URetreatSave* URetreatSave::Load(int32 Slot)
 
 bool URetreatSave::Write()
 {
-	Version = 2;
+	Version = 3;
 	return TunaSweeperSafeSave::SaveGameFileFailClosed(this, FilePath(SlotIndex), ValidateRetreat(SlotIndex),
 		TunaSweeperSafeSave::EReadPolicy::RequireEnvelope);
 }
