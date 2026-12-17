@@ -23,7 +23,15 @@ public class TunaSweeper : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] { "DLSSBlueprint", "DeveloperSettings", "ImageWrapper", "Json", "NavigationSystem", "OnlineSubsystem", "OnlineSubsystemUtils", "RenderCore", "RHI", "CanopyRim", "HTTP", "EngineSettings", "SocketSubsystemEOS", "CoreOnline", "LoopRail" });
 
-		bool bWorkshop = Target.Platform == UnrealTargetPlatform.Win64 && (Target.Name == "TunaSweeper" || Target.bBuildEditor);
+		bool bSteamFull = Target.Platform == UnrealTargetPlatform.Win64 && Target.Type == TargetType.Game
+			&& Target.Name == "TunaSweeper";
+		PrivateDefinitions.Add("WITH_TUNASWEEPER_STEAM_FULL=" + (bSteamFull ? "1" : "0"));
+		if (bSteamFull)
+		{
+			PrivateDependencyModuleNames.Add("SteamShared");
+		}
+
+		bool bWorkshop = bSteamFull || (Target.Platform == UnrealTargetPlatform.Win64 && Target.bBuildEditor);
 		PrivateDefinitions.Add("WITH_TUNASWEEPER_WORKSHOP=" + (bWorkshop ? "1" : "0"));
 		if (bWorkshop)
 		{

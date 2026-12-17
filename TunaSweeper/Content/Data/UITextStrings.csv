@@ -131,6 +131,7 @@ ui.title.new_game,새게임 시작,New Game,新しいゲーム,新游戏,新遊�
 ui.title.slot_select,슬롯 선택,Save Slots,セーブスロット,选择存档,選擇存檔,Выбор сохранения
 ui.title.settings,설정,Settings,設定,设置,設置,Настройки
 ui.title.quit,종료,Quit,終了,退出,退出,Выход
+ui.steam.startup_failed,"게임 실행 권한을 확인할 수 없습니다. Steam에 로그인한 뒤 라이브러리에서 게임을 실행해 주세요.","Could not verify your access to the game. Sign in to Steam and launch the game from your Library.","ゲームを起動する権限を確認できませんでした。Steamにログインし、ライブラリからゲームを起動してください。","无法验证你是否有权运行此游戏。请登录 Steam，然后从库中启动游戏。","無法確認你是否有權執行此遊戲。請登入 Steam，並從收藏庫啟動遊戲。","Не удалось подтвердить право на запуск игры. Войдите в Steam и запустите игру из библиотеки."
 ui.title.wishlist,위시리스트에 추가,Add to Wishlist,ウィッシュリストに追加,加入愿望单,加入願望單,Добавить в список желаемого
 ui.title.version_pattern,v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1}
 ui.title.primary_save_slot,세이브 슬롯 선택,Select Save Slot,セーブスロット選択,选择存档栏位,選擇存檔欄位,Выберите ячейку сохранения

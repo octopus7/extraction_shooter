@@ -141,6 +141,13 @@
 			]
 		},
 		{
+			"Name": "SteamShared",
+			"Enabled": true,
+			"PlatformAllowList": [
+				"Win64"
+			]
+		},
+		{
 			"Name": "SocketSubsystemEOS",
 			"Enabled": true,
 			"PlatformAllowList": [
