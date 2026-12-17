@@ -69,9 +69,11 @@ void ANearbyWaterReflection::RefreshObjects(const FBox& Bounds)
         TInlineComponentArray<UMeshComponent*> Meshes(Actor);
         for (UMeshComponent* Mesh : Meshes)
         {
-            if ((!Mesh->IsA<UStaticMeshComponent>() && !Mesh->IsA<USkeletalMeshComponent>()) ||
-                Mesh->IsA<UInstancedStaticMeshComponent>() || !Mesh->IsRegistered() || !Mesh->IsVisible() ||
-                !Mesh->bRenderInMainPass || !Area.Intersect(Mesh->Bounds.GetBox())) continue;
+            const bool bStandardMesh = Mesh->IsA<USkeletalMeshComponent>() ||
+                (Mesh->IsA<UStaticMeshComponent>() && !Mesh->IsA<UInstancedStaticMeshComponent>());
+            if (!bStandardMesh && (AdditionalMeshTag.IsNone() || !Mesh->ComponentHasTag(AdditionalMeshTag))) continue;
+            if (!Mesh->IsRegistered() || !Mesh->IsVisible() || !Mesh->bRenderInMainPass ||
+                Mesh->bHiddenInSceneCapture || !Area.Intersect(Mesh->Bounds.GetBox())) continue;
             const FVector Extent = Mesh->Bounds.BoxExtent;
             if (FMath::Max(Extent.X, Extent.Y) > MaxObjectHalfWidth) continue;
             Capture->ShowOnlyComponent(Mesh);
@@ -87,7 +89,8 @@ void ANearbyWaterReflection::Tick(float DeltaSeconds)
     if (!IsValid(Surface) || !Player || !Player->ViewportClient || !Player->ViewportClient->Viewport) return;
     FSceneViewProjectionData View;
     if (!Player->GetProjectionData(Player->ViewportClient->Viewport, View)) return;
-    const FBox Bounds = Surface->Bounds.GetBox();
+    FBox Bounds = Surface->Bounds.GetBox();
+    if (bUseTopFace) Bounds.Min.Z = Bounds.Max.Z;
     FConvexVolume Frustum;
     GetViewFrustumBounds(Frustum, View.ComputeViewProjectionMatrix(), true);
     if (!Frustum.IntersectBox(Bounds.GetCenter(), Bounds.GetExtent()) ||

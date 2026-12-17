@@ -19,7 +19,9 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Boss Test")
-	void ReturnToHub();
+	virtual void ReturnToHub();
+protected:
+	bool bTentacleTest = false;
 private:
 	void PreparePlayer();
 };

@@ -32,6 +32,7 @@ public class TunaSweeperEditor : ModuleRules
 			"UMG",
 			"UMGEditor",
 			"PropertyEditor",
+			"ProceduralMeshComponent", // PIE checks the tongue's posed surface and reach.
 			"RenderCore",
 			"RHI", // Anime-tree render validation checks the active shader platform.
 			"MeshDescription",

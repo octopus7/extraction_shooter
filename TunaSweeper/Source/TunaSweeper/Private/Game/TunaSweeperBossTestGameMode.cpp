@@ -26,7 +26,7 @@ ATunaSweeperBossTestGameMode::ATunaSweeperBossTestGameMode()
 void ATunaSweeperBossTestGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
-	if (auto* Instance = GetGameInstance<UTunaSweeperGameInstance>()) Instance->BeginCombatTestSession();
+	if (auto* Instance = GetGameInstance<UTunaSweeperGameInstance>()) Instance->BeginCombatTestSession(false, bTentacleTest);
 }
 
 void ATunaSweeperBossTestGameMode::BeginPlay()

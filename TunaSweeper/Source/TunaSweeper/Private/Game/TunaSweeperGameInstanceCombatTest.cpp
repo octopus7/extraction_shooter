@@ -17,15 +17,17 @@ struct UTunaSweeperGameInstance::FCombatTestInventoryBackup
 	bool bRaidSession = false;
 	bool bPendingAnimation = false;
 	bool bStartUnarmed = false;
+	bool bTentacleTest = false;
 	bool bVRTutorialSlotReplaced = false;
 };
 
-void UTunaSweeperGameInstance::BeginCombatTestSession(bool bStartUnarmed)
+void UTunaSweeperGameInstance::BeginCombatTestSession(bool bStartUnarmed, bool bTentacleTest)
 {
 	if (IsCombatTestSession()) return;
 	EnsureInventoryStateInitialized();
 	auto Backup = MakeShared<FCombatTestInventoryBackup>();
 	Backup->bStartUnarmed = bStartUnarmed;
+	Backup->bTentacleTest = bTentacleTest;
 	Backup->Items = ItemInstancesByUid;
 	Backup->Inventory = PlayerInventorySlots;
 	Backup->Equipment = EquipmentSlots;
@@ -66,7 +68,14 @@ void UTunaSweeperGameInstance::ResetCombatTestLoadout()
 	bHasActiveLootContainer = false;
 	bPendingBunkerItemStateSave = false;
 	bPendingRaidStorageSave = false;
-	if (CombatTestInventoryBackup->bStartUnarmed)
+	if (CombatTestInventoryBackup->bTentacleTest)
+	{
+		FString Json;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Data/TentacleTestLoadout.json");
+		if (!FFileHelper::LoadFileToString(Json, *Path) || !ApplyStartingLoadoutJson(Json))
+			UE_LOG(LogTunaSweeperGameInstance, Error, TEXT("Invalid tentacle test loadout: %s"), *Path);
+	}
+	else if (CombatTestInventoryBackup->bStartUnarmed)
 	{
 		RuntimeSelectedWeaponSlotNumber = 1;
 		bRuntimeSelectedMeleeWeapon = false;

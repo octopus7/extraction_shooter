@@ -155,9 +155,13 @@ void UTunaSweeperImpactEffectSubsystem::SpawnResolvedEffect(
 
 	UTunaSweeperEffectCandidateSubsystem::Record(this, Effect.NiagaraSystem.ToSoftObjectPath(), TEXT("Impact.Niagara"));
 	UTunaSweeperEffectCandidateSubsystem::Record(this, Effect.Sound.ToSoftObjectPath(), TEXT("Impact.Sound"));
-	if (UNiagaraSystem* NiagaraSystem = Effect.NiagaraSystem.LoadSynchronous())
+	// A receiver supplying its own particles can opt out while keeping the profile sound.
+	if (Context.EffectScaleMultiplier > 0.0f)
 	{
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, NiagaraSystem, SpawnLocation, SpawnRotation, FVector(Scale));
+		if (UNiagaraSystem* NiagaraSystem = Effect.NiagaraSystem.LoadSynchronous())
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, NiagaraSystem, SpawnLocation, SpawnRotation, FVector(Scale));
+		}
 	}
 	if (USoundBase* Sound = Effect.Sound.LoadSynchronous())
 	{

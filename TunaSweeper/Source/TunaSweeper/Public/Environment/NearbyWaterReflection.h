@@ -22,6 +22,10 @@ public:
 
     UPROPERTY(EditInstanceOnly, Category="Reflection") TObjectPtr<AActor> WaterActor;
     UPROPERTY(EditAnywhere, Category="Reflection") FName SurfaceName = TEXT("WaterSurface");
+    /** Use the top face for a solid floor whose bounds straddle the water line. */
+    UPROPERTY(EditAnywhere, Category="Reflection") bool bUseTopFace = false;
+    /** Opt in selected procedural meshes and instance groups without reflecting all foliage. */
+    UPROPERTY(EditAnywhere, Category="Reflection") FName AdditionalMeshTag;
     UPROPERTY(EditAnywhere, Category="Reflection", meta=(ClampMin="0", Units="cm")) float ShoreRange = 550.f;
     UPROPERTY(EditAnywhere, Category="Reflection", meta=(ClampMin="0", Units="cm")) float MaxHeightAboveWater = 450.f;
     UPROPERTY(EditAnywhere, Category="Reflection", meta=(ClampMin="1", Units="cm")) float MaxObjectHalfWidth = 1000.f;

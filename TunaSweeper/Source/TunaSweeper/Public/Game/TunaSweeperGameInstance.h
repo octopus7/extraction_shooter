@@ -982,7 +982,7 @@ public:
 	bool CommitPowerFacilityRepairs(const TArray<FName>& ObjectIds, const TArray<FTunaSweeperItemStack>& Requirements,
 		bool bConsumeItems, bool bSaveImmediately = true);
 	/** Temporary equipment for the local boss lab; restored when its game mode ends. */
-	void BeginCombatTestSession(bool bStartUnarmed = false);
+	void BeginCombatTestSession(bool bStartUnarmed = false, bool bTentacleTest = false);
 	void ResetCombatTestLoadout();
 	void EndCombatTestSession(bool bReturningFromVRTutorialHatch = false);
 	bool IsCombatTestSession() const { return CombatTestInventoryBackup.IsValid(); }
