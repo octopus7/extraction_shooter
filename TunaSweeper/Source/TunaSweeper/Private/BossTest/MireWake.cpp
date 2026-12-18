@@ -10,6 +10,8 @@ namespace Mire
 	constexpr int32 MaxSprites = 384;
 	constexpr float SplashLife = 1.12f;
 	constexpr float RippleLife = .74f;
+	constexpr int32 MaxHits = 3, Plumes = 8, Across = 6, Along = 9;
+	constexpr int32 Grid = Across*Along;
 
 	FVector Surface(const FVector& P)
 	{
@@ -43,11 +45,29 @@ void FMireWake::Initialize(UWorld* World, FWaterRadius InWaterRadius)
 	Data.SetNumZeroed(UV.Num());
 	Tints.Init(FColor::Transparent, UV.Num());
 	Mesh->CreateMeshSection(0, Positions, Indices, {}, UV, Data, {}, {}, Tints, {}, false);
+	if (!WaterRadius)
+	{
+		using namespace Mire;
+		UV.Reset();
+		Indices.Reset();
+		for (int32 I=0; I<MaxHits*Plumes; ++I)
+		for (int32 Y=0; Y<Along; ++Y)
+		for (int32 X=0; X<Across; ++X)
+		{
+			const int32 K = UV.Add({double(X)/(Across-1),1.-double(Y)/(Along-1)});
+			if (Y+1<Along && X+1<Across) Indices.Append({K,K+1,K+Across,K+Across,K+1,K+Across+1});
+		}
+		Jets.SetNumZeroed(UV.Num());
+		Foam.Init(FColor::Transparent,UV.Num());
+		Mesh->CreateMeshSection(1,Jets,Indices,{},UV,Foam,{},false);
+		Mesh->SetMaterial(1,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Environment/Tentacle/M_BreachSpray.M_BreachSpray")));
+		Mesh->SetMeshSectionVisible(1,false);
+	}
 
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		if (It->ActorHasTag(TEXT("MirePillar")) && (!WaterRadius || WaterRadius(It->GetActorLocation()) > 0.f))
-			Piers.Add(Mire::Surface(It->GetActorLocation()));
+			Piers.Add(*It);
 	}
 	FRandomStream Random(742);
 	auto AddVent = [&](const FVector& Position, float Size)
@@ -76,6 +96,8 @@ void FMireWake::Initialize(UWorld* World, FWaterRadius InWaterRadius)
 void FMireWake::Reset()
 {
 	Events.Reset();
+	Crowns = 0;
+	if (Batch.IsValid() && Jets.Num()) Batch->SetMeshSectionVisible(1,false);
 	BoilCharge = 0.f;
 	LastStep = FVector::ZeroVector;
 }
@@ -93,6 +115,49 @@ void FMireWake::Splash(const FVector& WorldLocation, float Radius)
 void FMireWake::Erupt(const FVector& WorldLocation, float Radius)
 {
 	Events.Add({Mire::Surface(WorldLocation), Radius, 0.f, false, true});
+}
+
+void FMireWake::Strike(const FVector& WorldLocation, float Radius, float Water)
+{
+	Events.Add({Mire::Surface(WorldLocation), Radius, 0.f, false, false, Water});
+}
+
+// The arm punches out an asymmetric crown. High narrow tongues of water
+// separate first, then lower sheets break sideways and leave falling drops.
+void FMireWake::DrawCrown(const FEvent& Event)
+{
+	using namespace Mire;
+	if (Crowns>=MaxHits || Jets.IsEmpty() || Event.Age>=.61f) return;
+	const int32 Base = Crowns++*Plumes*Grid;
+	const float Force = Event.Impact;
+	const float Seed = float(Event.Center.X*.013+Event.Center.Y*.009);
+	for (int32 I=0; I<Plumes; ++I)
+	{
+		const float A = Seed+I*2.4f;
+		const FVector Out(FMath::Cos(A),FMath::Sin(A),0);
+		const float Sign = Out.Y<0 ? -1.f : 1.f;
+		const float Fast = .5f+.5f*FMath::Sin(I*10.6f+Seed);
+		const float T = FMath::Clamp((Event.Age-.023f*Fast)/(.43f+.15f*Fast),0.f,1.f);
+		const float Throw = 1.f-FMath::Square(1.f-T);
+		const float Height = Force*(I%3==0 ? 336.f+82*Fast : 131.f+139*Fast)*4*Throw*(1-Throw);
+		const float Width = (92+69*Fast)*FMath::SmoothStep(0.f,.12f,T)*(.72f+.28f*Force);
+		const float Travel = Event.Radius*(I%3==0 ? .81f : 1.56f)*(.52f+.48f*Force);
+		const float Fade = FMath::SmoothStep(0.f,.066f,T)*(1-FMath::SmoothStep(.37f,.94f,T));
+		for (int32 Y=0; Y<Along; ++Y)
+		{
+			const float U = float(Y)/(Along-1);
+			const float Z = Height*U*(.78f+.22f*U);
+			const FVector Spine = Event.Center + Out*(18.+Travel*(.42*Throw+U*U*(.54*Throw+.32*T)));
+			for (int32 X=0; X<Across; ++X)
+			{
+				const int32 K = Base+I*Grid+Y*Across+X;
+				const float V = float(X)/(Across-1)-.324f;
+				const float Fold = V*V*Width;
+				Jets[K] = Spine + FVector(-.7*Fold+Z*.16,Sign*V*Width*(.48+.74*U),Z*(1.+.19*V));
+				Foam[K] = FColor(63+153*U,157+87*U,203+51*U,FMath::RoundToInt(215*Fade*(.38+.62*U)));
+			}
+		}
+	}
 }
 
 void FMireWake::Ripple(const FVector& WorldLocation, float Radius)
@@ -144,6 +209,22 @@ void FMireWake::DrawSplash(const FEvent& Event)
 	const float R = Event.Radius * (.23f + .93f * (1.f-FMath::Square(1.f-T)));
 	Quad(Event.Center, R, R, 0, Fade*(Event.bRippleOnly ? .47f : .96f), T*.39f);
 	if (Event.bRippleOnly) return;
+	if (Event.Impact>0.f)
+	{
+		DrawCrown(Event);
+		for (int32 I=0; I<45; ++I)
+		{
+			const float A = 2.4f*I+Event.Center.X*.003f;
+			const float Speed = .5f+.5f*FMath::Sin(7.17f*I);
+			const float U = (Event.Age-.068f*FMath::Frac(.41f*I))/(.41f+.36f*Speed);
+			if (U<=0 || U>=1.f) continue;
+			const float Rho = Event.Radius*(.14f+U*(.95f+.72f*Speed));
+			const float Z = 4*U*(1-U)*Event.Impact*(98.f+236.f*FMath::Frac(I*.312f));
+			const FVector P = Event.Center+FVector(Rho*FMath::Cos(A),Rho*FMath::Sin(A),Z);
+			const float Size = (5+9*Speed)*(1-.51f*U);
+			Quad(P,Size,Size*(1.42f+2*FMath::Abs(1-2*U)),2,Fade,-.93f*FMath::Sin(A)*(1-2*U));
+		}
+	}
 
 	Quad(Event.Center, R*.72f, R*.72f, 0, Fade*.69f, 1.2f-T*.4f);
 	if (Event.bHighSpray)
@@ -204,6 +285,8 @@ void FMireWake::Tick(float DeltaSeconds, const FVector& Player)
 	auto* Mesh = Batch.Get();
 	if (!Mesh) return;
 	const int32 Previous = Count;
+	const int32 LastCrowns = Crowns;
+	Crowns = 0;
 	Count = 0;
 	Time += DeltaSeconds;
 	const float Travel = FVector::Dist2D(Player, LastStep);
@@ -221,8 +304,16 @@ void FMireWake::Tick(float DeltaSeconds, const FVector& Player)
 			Events.RemoveAtSwap(i,1,EAllowShrinking::No);
 		else DrawSplash(Event);
 	}
-	for (const FVector& Pier : Piers)
+	if (Crowns>0)
 	{
+		for (int32 I=Crowns*Mire::Plumes*Mire::Grid; I<Jets.Num(); ++I) Jets[I] = FVector::ZeroVector;
+		Mesh->UpdateMeshSection(1,Jets,{}, {},Foam,{});
+	}
+	if ((Crowns>0)!=(LastCrowns>0)) Mesh->SetMeshSectionVisible(1,Crowns>0);
+	for (const auto& Shape : Piers)
+	{
+		if (!Shape.IsValid() || !Shape->GetActorEnableCollision()) continue;
+		const FVector Pier = Mire::Surface(Shape->GetActorLocation());
 		const float Tide = Time*2.1f+Pier.Y;
 		const float R = 146+9*FMath::Sin(Tide);
 		Quad(Pier,R,R,0,.37f+.15f*FMath::Cos(Tide),Time*.17f);

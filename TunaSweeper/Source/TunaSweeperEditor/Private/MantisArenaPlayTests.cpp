@@ -8,6 +8,7 @@
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PoseableMeshComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Editor.h"
 #include "Engine/World.h"
 #include "FileHelpers.h"
@@ -27,7 +28,7 @@ namespace MantisTests
 	enum class EStep
 	{
 		Entry, Passage, Threshold, Approach, Roar, Front, Portrait, Armor, Windup, Rush, Clash, Covered, Blocked,
-		Flank, Volley, Pearl, Bubbles, Burst, Dodge, DirectHit, SecondLure, OtherPillar, Collapse, SeaGate, ApproachChest, Reward, Return, Respawn
+		Flank, Volley, Pearl, Bubbles, Burst, Dodge, DirectHit, FarmingDash, SecondLure, OtherPillar, Collapse, SeaGate, ApproachChest, Reward, Return, Respawn
 	};
 
 	class FPlay final : public IAutomationLatentCommand
@@ -51,6 +52,12 @@ namespace MantisTests
 			if (!Test->TestTrue(TEXT("Isolated mantis encounter and player"),
 				Mode && IsValid(Mode->Boss) && Player && GI && GI->IsCombatTestSession())) return true;
 			auto* Boss = Mode->Boss.Get();
+			auto Visible = [&](FName Name)
+			{
+				for (auto* Component : TInlineComponentArray<UPrimitiveComponent*>(Boss))
+					if (Component->GetFName()==Name) return Component->IsVisible();
+				return false;
+			};
 			const auto Health = [Player]() { return Player->GetVitalsComponent()->GetVitalsState().Health; };
 			const auto Key = [PC](FKey Button, EInputEvent Event)
 			{
@@ -254,6 +261,8 @@ namespace MantisTests
 				break;
 			case EStep::Windup:
 				Capture(TEXT("Warning.png"));
+				Test->TestTrue(TEXT("The charge displaces sand without painting a lane"),
+					Visible(TEXT("GroundMotion")) && !Visible(TEXT("ChargeLane")));
 				Test->TestEqual(TEXT("Closed armor rejects rifle shots"), Boss->GetHealthFraction(), 1.f);
 				if (!Until(EPhase::Dash)) return true;
 				Boss->Tick(.13f);
@@ -321,6 +330,8 @@ namespace MantisTests
 				break;
 			case EStep::Bubbles:
 				Capture(TEXT("Bubbles.png"));
+				Test->TestTrue(TEXT("Bubbles cast shadows instead of target discs"),Visible(TEXT("GroundMotion")) &&
+					!Visible(TEXT("Ring0")) && !Visible(TEXT("Ring1")) && !Visible(TEXT("Ring2")));
 				Boss->Tick(.25f);
 				Test->TestEqual(TEXT("Moving away avoids the first burst"), Health(), HealthBefore);
 				Boss->Tick(.62f);
@@ -347,6 +358,7 @@ namespace MantisTests
 				Boss->Tick(.1f);
 				Test->TestTrue(TEXT("Backtracking cannot reset shell damage"),
 					Player->GetActorLocation().X > -1455 && Boss->IsAwake() && Boss->GetHealthFraction() < 1.f);
+				Test->TestTrue(TEXT("Farming on the next isolated attempt"),GI->SetActiveSaveSlotDifficultyStage(1,false));
 				Mode->ReturnToHub();
 				break;
 			case EStep::DirectHit:
@@ -359,15 +371,27 @@ namespace MantisTests
 				Player->GetVitalsComponent()->SetMaxVitals(300.f, 100.f, 100.f, true);
 				HealthBefore = Health();
 				if (!Until(EPhase::Windup)) return true;
-				Boss->Tick(2.06f);
+				Test->TestTrue(TEXT("Farming retains the charge lane"),Visible(TEXT("ChargeLane")) && !Visible(TEXT("GroundMotion")));
+				Boss->Tick(.65f);
+				Delay = .56f;
+				break;
+			case EStep::FarmingDash:
+				Capture(TEXT("FarmingDash.png"));
+				Boss->Tick(1.41f);
 				Test->TestTrue(TEXT("An unprotected hit registers even across a long frame"), Health() < HealthBefore);
 				if (!Until(EPhase::Drum)) return true;
 				for (int32 i = 0; i < 3; ++i)
 				{
 					HealthBefore = Health();
-					Boss->Tick(i == 0 ? 1.27f : .57f);
+					if (i==0)
+					{
+						Boss->Tick(.61f);
+						Test->TestTrue(TEXT("Farming retains bubble guides"),Visible(TEXT("Ring0")));
+					}
+					Boss->Tick(i == 0 ? .66f : .57f);
 					Test->TestTrue(TEXT("Each drum beat causes its own detonation"), Health() < HealthBefore);
 				}
+				Test->TestTrue(TEXT("Retry on normal"),GI->SetActiveSaveSlotDifficultyStage(2,false));
 				Mode->ReturnToHub();
 				break;
 			case EStep::SecondLure:

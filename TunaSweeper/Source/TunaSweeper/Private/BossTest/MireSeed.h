@@ -16,6 +16,9 @@ namespace MireSeed
 		FVector Velocity = FVector::ZeroVector;
 		float Life = -1.f;
 		float Burst = -1.f;
+		float DropAge = -1.f;
+		float SurfaceAge = -1.f;
+		double RollDistance = 0.;
 	};
 
 	void Draw(UProceduralMeshComponent* Mesh, TConstArrayView<FShot> Shots);

@@ -19,7 +19,7 @@ struct FTentacleBreach
 	};
 
 	void Begin(float Yaw);
-	void Advance(float Elapsed, UProceduralMeshComponent* Spray, FMireWake* Water);
+	uint8 Advance(float Elapsed, UProceduralMeshComponent* Spray, FMireWake* Water);
 	void Brace(int32 Arm, FVector (&Knots)[7]) const;
 	static FHead HeadAt(float Elapsed);
 	static float Recoil(float Elapsed);

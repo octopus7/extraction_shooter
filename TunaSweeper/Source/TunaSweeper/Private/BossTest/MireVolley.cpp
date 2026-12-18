@@ -1,11 +1,14 @@
 #include "MireVolley.h"
 
 #include "MireSeed.h"
+#include "MireWake.h"
 #include "TentacleModel.h"
+#include "BossTest/TentacleArena.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "CollisionShape.h"
 #include "Component/TunaSweeperScratchComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "ProceduralMeshComponent.h"
@@ -15,6 +18,18 @@ namespace MireVolley
 	constexpr float LockLead = .15f;
 	constexpr float Radius = 22.f;
 	constexpr float Step = 1.f / 45.f;
+	constexpr float RollSpeed = 725.f;
+
+	// The two outside shots peel apart. The last cuts back across the first
+	// lane, toward the nest. None of the three retargets after launch.
+	FVector RollVelocity(const FVector& Incoming, int32 Index)
+	{
+		const FVector Forward = Incoming.GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
+		const FVector Across = FVector::UpVector ^ Forward;
+		if (Index == 1) return -Across * RollSpeed;
+		if (Index == 2) return (Across - Forward * .46).GetSafeNormal2D() * (RollSpeed * .91);
+		return Across * RollSpeed;
+	}
 
 	// A tall arc must still stop at the same cover that blocks the low wave.
 	// Pick a point just inside the near face so the 3D sweep hits actual rock.
@@ -64,6 +79,45 @@ namespace MireVolley
 	}
 }
 
+FVector FMireVolley::FSeed::Position(float Age) const
+{
+	if (RollStart < 0.f)
+	{
+		const double T = Age - FMath::Max(DropStart, 0.f);
+		return Start + Velocity * T - FVector(0, 0, .5 * Gravity * T * T);
+	}
+	const double T = Age - RollStart;
+	if (TurnSeconds <= 0.f) return Start + Velocity * T;
+	const double Angle = TurnRate * FMath::Min(T, double(TurnSeconds));
+	const FVector Offset = Start - Pillar + Velocity * FMath::Max(0., T - TurnSeconds);
+	return Pillar + Offset.RotateAngleAxis(Angle, FVector::UpVector);
+}
+
+FVector FMireVolley::FSeed::VelocityAt(float Age) const
+{
+	if (RollStart < 0.f) return Velocity - FVector(0, 0, Gravity * (Age - FMath::Max(DropStart,0.f)));
+	if (TurnSeconds <= 0.f) return Velocity;
+	const double Angle = TurnRate * FMath::Min(Age - RollStart, TurnSeconds);
+	return Velocity.RotateAngleAxis(Angle, FVector::UpVector);
+}
+
+void FMireVolley::FSeed::RoundPillar(const FVector& Nest, int32 Index)
+{
+	// Follow the cylinder to the shoulder, then continue along its tangent.
+	// Aim from the pillar toward the nest, never toward a moving player.
+	Pillar.Z = Start.Z;
+	const FVector Front = (Nest - Pillar).GetSafeNormal2D();
+	const FVector Radial = (Start - Pillar).GetSafeNormal2D();
+	const double Side = Index == 1 ? -1. : 1.;
+	const double Bearing = FMath::Atan2((Front ^ Radial).Z, Front | Radial);
+	const double Arc = FMath::Max(0., FMath::DegreesToRadians(Index == 2 ? 56. : 77.) - Side * Bearing);
+	const double Speed = MireVolley::RollSpeed * (Index == 2 ? .71 : .86);
+	const double Rate = Speed / FMath::Max(1., FVector::Dist2D(Start,Pillar));
+	Velocity = (FVector::UpVector ^ Radial) * (Side * Speed);
+	TurnRate = FMath::RadiansToDegrees(Side * Rate);
+	TurnSeconds = float(Arc / Rate);
+}
+
 void FMireVolley::Begin()
 {
 	for (FSeed& Seed : Seeds) Seed = {};
@@ -81,6 +135,11 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 	const FTransform& Head, float Time)
 {
 	using namespace MireVolley;
+	if (Time >= Duration+AfterVolley)
+	{
+		Reset(Mesh);
+		return;
+	}
 	const FTransform& Root = Owner->GetActorTransform();
 	const double Water = Root.GetLocation().Z;
 	const FVector Current = Player->GetActorLocation();
@@ -122,40 +181,104 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 			Seed.Velocity = (Goal - Seed.Start) / Flight + FVector(0, 0, .5 * Seed.Gravity * Flight);
 		}
 
-		// Analytic flight and bounded chords keep the apex and sweep stable
-		// even if an entire volley is advanced in a single frame.
+		// Leave time for the terminal splash before the next attack. A chord
+		// ending at contact spends its remaining time on the new trajectory.
+		const float Expiry = Duration + AfterVolley - MireSeed::BurstSeconds - Launch;
+		const float Until = FMath::Min(Life, Expiry);
 		float Age = FMath::Max(0.f, Previous - Launch);
-		while (Seed.ImpactTime < 0.f && Age < Life)
+		while (Seed.ImpactTime < 0.f && Age < Until)
 		{
-			const float Next = FMath::Min(Age + Step, Life);
+			const float Next = FMath::Min(Age + Step, Until);
+			const bool bRolling = Seed.RollStart >= 0.f;
 			const FVector Start = Seed.Position(Age);
 			const FVector End = Seed.Position(Next);
 			FHitResult Wall;
-			bool bStop = Owner->GetWorld()->SweepSingleByChannel(Wall, Start, End,
+			const bool bWall = Owner->GetWorld()->SweepSingleByChannel(Wall, Start, End,
 				FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(Radius), Query);
-			float Fraction = bStop ? Wall.Time : 1.f;
-			if (End.Z <= Water + Radius)
+			float Fraction = bWall ? Wall.Time : 1.f;
+			bool bLand = !bRolling && bWall && Wall.ImpactNormal.Z > .75 && Wall.ImpactPoint.Z <= Water + 5.;
+			if (!bRolling && End.Z <= Water + Radius)
 			{
 				const float Fall = (Start.Z - Water - Radius) / FMath::Max(Start.Z - End.Z, 1.e-8);
-				Fraction = FMath::Clamp(Fall, 0.f, Fraction);
-				bStop = true;
+				if (Fall <= Fraction)
+				{
+					Fraction = FMath::Max(0.f, Fall);
+					bLand = true;
+				}
 			}
 			const bool bHit = Character && Contact(Owner, Character,
 				Start + Travel * (1 - Blend(Launch + Age)),
 				End + Travel * (1 - Blend(Launch + Next)), FirstAttackId + I, Seed.bNearMiss, Fraction);
-			if (bStop || bHit) Seed.ImpactTime = FMath::Lerp(Age, Next, Fraction);
-			if (bHit) UGameplayStatics::ApplyDamage(Player, 7.f, nullptr, Owner, nullptr);
-			Age = Next;
+			Age = FMath::Lerp(Age, Next, Fraction);
+			const FVector Point = FMath::Lerp(Start, End, Fraction);
+			if (bRolling) Seed.RollDistance += FVector::Dist2D(Start, Point);
+			if (bHit)
+			{
+				Seed.ImpactTime = Age;
+				UGameplayStatics::ApplyDamage(Player, 7.f, nullptr, Owner, nullptr);
+				break;
+			}
+			if (!bLand && !bWall) continue;
+			if (!bLand && Wall.GetActor() && Wall.GetActor()->ActorHasTag(TEXT("MirePillar")) &&
+				(bRolling || Seed.DropStart < 0.f))
+				UGameplayStatics::ApplyDamage(Wall.GetActor(),bRolling ? 6.f : 9.f,nullptr,Owner,nullptr);
+			if (!bLand && !bRolling && Seed.DropStart < 0.f && Wall.GetActor() &&
+				Wall.GetActor()->ActorHasTag(TEXT("MirePillar")) && Wall.GetComponent())
+			{
+				// Lose forward momentum against the rock and fall down its
+				// near face. Keep this seed's attack ID and remaining lifetime.
+				Seed.Pillar = Wall.GetComponent()->Bounds.Origin;
+				Seed.Support = Wall.GetActor();
+				const FVector Out = (Point - Seed.Pillar).GetSafeNormal2D(UE_SMALL_NUMBER,
+					(Root.GetLocation() - Seed.Pillar).GetSafeNormal2D());
+				Seed.DropStart = Age;
+				Seed.Start = Point + Out * 2.;
+				Seed.Velocity = Out * 46. - FVector::UpVector * 68.;
+				Seed.Gravity = 1640.;
+				continue;
+			}
+			if (bLand)
+			{
+				Seed.Start = FVector(Point.X, Point.Y, Water + Radius + 5.);
+				if (Seed.DropStart >= 0.f && Seed.Support.IsValid() && Seed.Support->GetActorEnableCollision())
+					Seed.RoundPillar(Root.GetLocation(),I);
+				else Seed.Velocity = RollVelocity(Seed.Velocity, I);
+				Seed.Gravity = 0.;
+			}
+			else
+			{
+				const FVector Normal = Wall.Normal.GetSafeNormal2D();
+				const FVector Incoming = Seed.VelocityAt(Age);
+				if (!bRolling || Seed.bRebounded || Wall.bStartPenetrating || (Incoming | Normal) >= 0.)
+				{
+					Seed.ImpactTime = Age;
+					break;
+				}
+				Seed.Start = Point + Normal * .5;
+				Seed.Velocity = Incoming.MirrorByVector(Normal) * .82;
+				Seed.TurnSeconds = 0.f;
+				Seed.bRebounded = true;
+			}
+			Seed.RollStart = Age;
+			if (auto* Arena = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>(); Arena && Arena->Wake)
+				Arena->Wake->Splash(Point, bLand ? 66.f : 90.f);
 		}
+		if (Seed.ImpactTime < 0.f && Life >= Expiry) Seed.ImpactTime = Expiry;
 
 		const float Burst = Seed.ImpactTime >= 0.f ? Life - Seed.ImpactTime : -1.f;
 		if (Burst >= MireSeed::BurstSeconds) continue;
 		const float At = Seed.ImpactTime >= 0.f ? Seed.ImpactTime : Life;
 		MireSeed::FShot& Shot = Shots[I];
 		Shot.Position = Root.InverseTransformPosition(Seed.Position(At));
-		Shot.Velocity = Root.InverseTransformVector(Seed.Velocity - FVector(0, 0, Seed.Gravity * At));
+		Shot.Velocity = Root.InverseTransformVector(Seed.VelocityAt(At));
 		Shot.Life = Life;
 		Shot.Burst = Burst;
+		if (Seed.DropStart >= 0.f) Shot.DropAge = At - Seed.DropStart;
+		if (Seed.RollStart >= 0.f)
+		{
+			Shot.SurfaceAge = At - Seed.RollStart;
+			Shot.RollDistance = Seed.RollDistance;
+		}
 	}
 	MireSeed::Draw(Mesh, Shots);
 	LastHead = Head;

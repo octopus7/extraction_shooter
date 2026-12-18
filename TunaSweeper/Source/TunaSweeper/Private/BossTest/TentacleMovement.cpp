@@ -148,6 +148,39 @@ void FTentacleDive::Pose(FVector (&Knots)[7]) const
 	}
 }
 
+void FTentacleWatch::Advance(float Dt, bool bWatching, float Target)
+{
+	Blend = FMath::FInterpConstantTo(Blend,bWatching ? 1.f : 0.f,Dt,bWatching ? 6.f : 8.f);
+	if (bWatching) Cycle = FMath::Fmod(Cycle+Dt,6.24f);
+	const float T = FMath::Fmod(Cycle,3.12f);
+	const float Side = Cycle<3.12f ? 1.f : -1.f;
+	auto Pulse = [T](float Start, float Peak, float End, float Off)
+	{
+		return FMath::SmoothStep(Start,Peak,T)*(1.f-FMath::SmoothStep(End,Off,T));
+	};
+	// The eyes lock first, then one cheek tugs and the throat closes. Hold
+	// the muscle clock briefly while the gaze and supporting feet stay live.
+	Lock = Blend*Pulse(.015f,.16f,.89f,1.36f);
+	Hold = Blend*Pulse(.38f,.49f,.77f,.91f);
+	Clock += Dt*(1.f-Hold);
+	Twitch = Side*Blend*(Pulse(.11f,.19f,.23f,.4f)-.59f*Pulse(.27f,.37f,.76f,1.14f)
+		+.63f*Pulse(1.83f,1.95f,2.03f,2.28f));
+	Draw = Blend*(Pulse(.19f,.45f,.79f,1.36f)+.48f*Pulse(1.91f,2.06f,2.09f,2.48f));
+	Swallow = Blend*(Pulse(.235f,.48f,.79f,1.29f)+.28f*Pulse(1.95f,2.16f,2.2f,2.45f));
+	const float Scan = (1.f-Lock)*(.23f*FMath::Sin(2.5f*Clock)+.16f*FMath::Sin(4.3f*Clock));
+	Gaze = FMath::FInterpTo(Gaze,Target+Scan,Dt,31.f);
+	Follow = FMath::FInterpTo(Follow,Gaze,Dt,7.4f);
+}
+
+float FTentacleWatch::Tension(int32 Arm, float Along) const
+{
+	// A contraction travels out from the shoulder and dies before the wrist.
+	const float Delay = .046f*(Arm/2) + .038f*(Arm%2) + Along*.35f;
+	const float T = FMath::Lerp(FMath::Fmod(Cycle,3.12f),.49f,Hold)-Delay;
+	return Blend*(FMath::SmoothStep(.01f,.16f,T)*(1-FMath::SmoothStep(.29f,.58f,T))
+		+.62f*FMath::SmoothStep(1.73f,1.92f,T)*(1-FMath::SmoothStep(1.94f,2.28f,T)));
+}
+
 FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const FTransform& Head,
 	float Age, bool bEntering, float Droop, float Life, float Attack, float Lift, const FVector& Target)
 {
@@ -206,6 +239,10 @@ FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const
 		{
 			const double Bow = FMath::Sin(UE_DOUBLE_PI*U);
 			P.Z += Strain*Bow*(83.*Elbow + 24.*Stance.Heave + 22.*FMath::Abs(Separation)/32.);
+			const double Pull = Watch.Tension(Index,U)*Bow*(1.-Elbow)*Strain;
+			P.Z += Pull*(Pair==0 ? 50. : 34.);
+			P.Y -= 37.*Pull;
+			P.X -= 21.*Pull;
 		}
 		P.Y *= Sign;
 		const double Bearing = J>=5 ? Foot.Angle() : Stance.ShoulderYaw+Grip*Separation;

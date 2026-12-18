@@ -5,6 +5,7 @@
 #include "BossTest/BossBounty.h"
 #include "MantisModel.h"
 #include "MireWake.h"
+#include "ArenaWindup.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Combat/TunaSweeperCombatValue.h"
@@ -212,6 +213,7 @@ void AMantisBoss::BeginPlay()
 {
 	Super::BeginPlay();
 	Rig = MakeShared<FMantisRig>();
+	GroundCues = MakeShared<FArenaWindup>(*this);
 	Rig->Build(this);
 	auto* Shell = LoadObject<UPhysicalMaterial>(nullptr,TEXT("/Game/Physics/PhysicalMaterials/PM_Stone.PM_Stone"));
 	BodyHit->SetPhysMaterialOverride(Shell);
@@ -301,7 +303,8 @@ void AMantisBoss::Enter(EPhase Next, float Seconds)
 	BodyHit->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 	ClamHit->SetCollisionEnabled(bSolid && !IsExposed() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 	PearlHit->SetCollisionEnabled(IsExposed() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
-	Trail->SetVisibility(Next == EPhase::Windup || Next == EPhase::Dash);
+	GroundCues->Clear();
+	Trail->SetVisibility(GroundCues->Guided() && (Next == EPhase::Windup || Next == EPhase::Dash));
 	for (auto& Ring : Rings) Ring->SetVisibility(false);
 	for (auto& Bubble : Foam) Bubble->SetVisibility(false);
 }
@@ -496,8 +499,8 @@ void AMantisBoss::ShowRing(int32 Index, const FVector& Center, float Radius, flo
 void AMantisBoss::UpdateBubbles(APawn* Player, float PreviousTime)
 {
 	using namespace MantisArena;
-	// Each contact fixes a new target. Later beats leave the earlier discs in
-	// place, so moving out of a disc always avoids that particular explosion.
+	// Each contact fixes a new target. Later beats leave the previous bubbles
+	// in place, so moving out of a cluster avoids that particular explosion.
 	for (int32 i = 0; i < BeatCount; ++i)
 	{
 		const float Beat = FirstBeat + i*BeatInterval;
@@ -519,12 +522,13 @@ void AMantisBoss::UpdateBubbles(APawn* Player, float PreviousTime)
 			Impact = FMath::Max(Impact, .36f);
 		}
 		const float Shock = After >= 0.f ? FMath::Max(0.f, 1.f-After/RippleTime) : 0.f;
-		if (After < RippleTime) ShowRing(i, Center, PopRadius, Charge, Shock, false);
+		if (GroundCues->Guided() && After < RippleTime) ShowRing(i, Center, PopRadius, Charge, Shock, false);
 		else Rings[i]->SetVisibility(false);
+		if (!GroundCues->Guided() && After < 0.f) GroundCues->Bubble(Center,PopRadius,Charge);
 
 		const int32 Base = i*GlobesPerBeat;
 		if (auto* Film = Cast<UMaterialInstanceDynamic>(Foam[Base]->GetMaterial(0)))
-			Film->SetScalarParameterValue(TEXT("Charge"), Charge);
+			Film->SetScalarParameterValue(TEXT("Charge"), GroundCues->Guided() ? Charge : 0.f);
 		for (int32 j = 0; j < GlobesPerBeat; ++j)
 		{
 			auto* Bubble = Foam[Base+j].Get();
@@ -532,7 +536,8 @@ void AMantisBoss::UpdateBubbles(APawn* Player, float PreviousTime)
 			if (After >= 0.f) continue;
 			const float Angle = j*2.0944f + i*1.34f + Charge*1.5f;
 			const float Offset = j == 0 ? 0.f : 48.f + Charge*56.f;
-			const float Radius = (j == 0 ? 70.f : 18.f + 5.f*j) * (.15f + .85f*Charge);
+			const float Radius = (j == 0 ? 70.f : 18.f + 5.f*j) *
+				(GroundCues->Guided() ? .15f+.85f*Charge : .38f+.73f*Charge);
 			const float Pulse = FMath::Sin(Charge*15.f + i+j);
 			Bubble->SetWorldLocation(Center + FVector(Offset*FMath::Cos(Angle), Offset*FMath::Sin(Angle),
 				Radius*(.53f + .35f*Charge + .09f*Pulse)));
@@ -586,6 +591,9 @@ void AMantisBoss::Animate()
 	Rig->Pose(Pose);
 	ClamHit->SetRelativeLocation(Rig->ClamLocation());
 	PearlHit->SetRelativeLocation(Rig->PearlLocation());
+	if (Phase == EPhase::Windup && !GroundCues->Guided())
+		GroundCues->Dash(LaneOrigin+GetActorForwardVector()*SwingStart,GetActorForwardVector(),Reach-SwingStart,ClamRadius,T);
+	GroundCues->Flush();
 	if (Trail->IsVisible())
 	{
 		if (auto* Material = Cast<UMaterialInstanceDynamic>(Trail->GetMaterial(0)))

@@ -1,7 +1,6 @@
 #include "MireSeed.h"
 
-#include "Materials/MaterialInterface.h"
-#include "ProceduralMeshComponent.h"
+#include "MireSurface.h"
 
 namespace MireSeed
 {
@@ -12,103 +11,8 @@ namespace
 	const FVector Pink(253, 34, 96);
 	const FVector Peach(255, 161, 100);
 
-	struct FAxis
-	{
-		FVector Along, Right, Up;
-
-		explicit FAxis(const FVector& Direction)
-		{
-			Along = Direction.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
-			Right = (FVector::UpVector ^ Along).GetSafeNormal(UE_SMALL_NUMBER, FVector::RightVector);
-			Up = Along ^ Right;
-		}
-
-		FVector Radial(double Angle) const
-		{
-			return Right * FMath::Cos(Angle) + Up * FMath::Sin(Angle);
-		}
-	};
-
-	// A seed and its splash each keep their own topology across volleys.
-	// Scratch buffers are shared by all the visible shots in this draw.
-	struct FSurface
-	{
-		TArray<FVector> Points, Normals;
-		TArray<FProcMeshTangent> Tangents;
-		TArray<FVector2D> Skin;
-		TArray<FColor> Colors;
-		TArray<int32> Indices;
-		bool bBuild = false;
-
-		void Begin(const FProcMeshSection* Existing)
-		{
-			bBuild = !Existing || Existing->ProcVertexBuffer.IsEmpty();
-			Points.Reset(512);
-			Normals.Reset(512);
-			Tangents.Reset(512);
-			Skin.Reset(512);
-			Colors.Reset(512);
-			Indices.Reset(bBuild ? 3072 : 0);
-		}
-
-		void Point(const FVector& P, const FVector& RGB, double Glow, double Roughness = .18)
-		{
-			const auto Byte = [](double C) { return uint8(FMath::Clamp(C + .5, 0., 255.)); };
-			Points.Add(P);
-			Colors.Emplace(Byte(RGB.X), Byte(RGB.Y), Byte(RGB.Z), 255);
-			Skin.Emplace(Glow, Roughness);
-		}
-
-		// Closed, smooth rings with one vertex per pole. The same sweep handles
-		// the taper of the seed and the small, stretched beads of liquid.
-		template<typename FSample>
-		void Sweep(const FAxis& Axis, int32 Rings, int32 Sides, FSample Sample)
-		{
-			const int32 Start = Points.Num();
-			Sample(0, 0.);
-			for (int32 I = 1; I <= Rings; ++I)
-				for (int32 J = 0; J < Sides; ++J)
-					Sample(I, J * UE_DOUBLE_TWO_PI / Sides);
-			const int32 End = Points.Num();
-			Sample(Rings + 1, 0.);
-			Normals.Add(-Axis.Along);
-			Tangents.Emplace(Axis.Right, false);
-			for (int32 I = 0; I < Rings; ++I)
-			{
-				const int32 First = Start + 1 + I * Sides;
-				for (int32 J = 0; J < Sides; ++J)
-				{
-					const int32 A = First + J, B = First + (J + 1) % Sides;
-					const int32 Prev = First + (J + Sides - 1) % Sides;
-					const FVector Around = (Points[B] - Points[Prev]).GetSafeNormal();
-					const FVector Along = Points[I == Rings - 1 ? End : A + Sides] -
-						Points[I == 0 ? Start : A - Sides];
-					Normals.Add((Around ^ Along).GetSafeNormal());
-					Tangents.Emplace(Around, false);
-					if (!bBuild) continue;
-					if (I == 0) Indices.Append({Start, A, B});
-					if (I == Rings - 1) Indices.Append({End, B, A});
-					else Indices.Append({A, A + Sides, B, B, A + Sides, B + Sides});
-				}
-			}
-			Normals.Add(Axis.Along);
-			Tangents.Emplace(Axis.Right, false);
-		}
-
-		void Submit(UProceduralMeshComponent* Mesh, int32 Slot) const
-		{
-			if (bBuild)
-			{
-				Mesh->CreateMeshSection(Slot, Points, Indices, Normals, {}, Skin, {}, {}, Colors, Tangents, false);
-				Mesh->SetMaterial(Slot, LoadObject<UMaterialInterface>(nullptr,
-					TEXT("/Game/Environment/Tentacle/M_AbyssSkin.M_AbyssSkin")));
-			}
-			else
-			{
-				Mesh->UpdateMeshSection(Slot, Points, Normals, {}, Skin, {}, {}, Colors, Tangents);
-			}
-		}
-	};
+	using MireSurface::FAxis;
+	using MireSurface::FSurface;
 
 	void Bead(FSurface& Surface, const FVector& Center, const FVector& Direction,
 		double Radius, double Length, bool bHusk, double Glow)
@@ -137,7 +41,9 @@ namespace
 			{21, 18}, {25, 12}, {27, 6}, {28, 0}
 		};
 		const double Age = Shot.Life;
-		const double Stretch = FMath::SmoothStep(0., .085, Age);
+		const double Stretch = Shot.DropAge < 0.f ? FMath::SmoothStep(0., .085, Age)
+			: .26 * FMath::SmoothStep(0., .24, double(Shot.DropAge));
+		const double Squash = Shot.DropAge < 0.f ? 0. : FMath::Exp(-Shot.DropAge * 19.);
 		const double Pulse = FMath::Sin(17. * Age + Phase);
 		Surface.Sweep(Axis, UE_ARRAY_COUNT(Profile) - 2, 20, [&](int32 I, double Angle)
 		{
@@ -145,8 +51,8 @@ namespace
 			const double Tail = FMath::Max(0., (-X - 28.) / 55.);
 			const double Vein = FMath::Square(FMath::Square(.5 + .5 *
 				FMath::Cos(3. * Angle - 8. * Age + Phase + X * .062)));
-			const double R = Profile[I][1] * (1. + .021 * Pulse + .038 * Vein);
-			const FVector P = Shot.Position + Axis.Along * (X + Tail * 40. * (1. - Stretch)) +
+			const double R = Profile[I][1] * (1. + .021 * Pulse + .038 * Vein + .19 * Squash);
+			const FVector P = Shot.Position + Axis.Along * ((X + Tail * 40. * (1. - Stretch)) * (1. - .30 * Squash)) +
 				Axis.Radial(Angle) * R + Axis.Radial(Phase + 23. * Age - Tail * 5.) * (Tail * 5.);
 			const double Nose = FMath::SmoothStep(18., 28., X);
 			const double Collar = 1. - FMath::SmoothStep(0., 21., FMath::Abs(X + 25.));
@@ -162,6 +68,43 @@ namespace
 			const FVector P = Shot.Position - Axis.Along * (32. + T * 66. * Stretch) +
 				Axis.Radial(Phase + 2.4 * I + T) * (11. + 6. * T);
 			Bead(Surface, P, Axis.Along, Size, Size * 1.75, false, 1.5 * (1. - T));
+		}
+	}
+
+	void Roll(FSurface& Surface, const FShot& Shot, double Phase)
+	{
+		const FVector Forward = Shot.Velocity.GetSafeNormal2D();
+		const FAxis Axle(FVector::UpVector ^ Forward);
+		const double Squash = FMath::Exp(-Shot.SurfaceAge * 15.) * FMath::Cos(Shot.SurfaceAge * 34.);
+		const double Spin = Phase + Shot.RollDistance / 28.;
+		// The raised, pale seam turns with the travelled distance. The contact
+		// edge stays in the water as the fruit compresses and springs back.
+		Surface.Sweep(Axle, 13, 20, [&](int32 I, double Angle)
+		{
+			const double T = I * UE_DOUBLE_PI / 14.;
+			const double U = -FMath::Cos(T);
+			const double V = FMath::Sin(T);
+			const double Seam = FMath::Exp(-5. * (1. - FMath::Cos(2. * Angle + 3.7 * U))) * V;
+			const double Flute = FMath::Cos(Angle * 5. - U * 4.) * V;
+			const double Radius = 29. + 3.6 * Seam + 1.5 * Flute;
+			FVector Offset = (Axle.Along * (.91 * U) + Axle.Radial(Angle + Spin) * V) * Radius;
+			Offset *= 1. + .13 * Squash;
+			Offset.Z = Offset.Z * (1. - .36 * Squash) - 6. * Squash;
+			const FVector Hue = FMath::Lerp(Plum, Pink, .51 + .36 * Flute + .1 * Offset.Z / Radius);
+			Surface.Point(Shot.Position + Offset, FMath::Lerp(Hue, Peach, Seam), .11 + 1.15 * Seam, .14);
+		});
+		// A low, forked wake makes the lateral path visible between splashes.
+		for (int32 Side : {-1, 1})
+		{
+			for (int32 I = 0; I < 5; ++I)
+			{
+				const double T = FMath::Frac(Shot.Life * 3. + I * .2);
+				const double Length = FMath::Min(Shot.SurfaceAge * Shot.Velocity.Size(), T * 112.);
+				const double Size = (1. - T) * 4.8 + .4;
+				const FVector Position = Shot.Position - Forward * Length + Axle.Along * (Side * (18. + 19. * T))
+					- FVector::UpVector * (19. - 12. * FMath::Sin(T * UE_DOUBLE_PI));
+				Bead(Surface, Position, Forward, Size, 3.1 * Size, false, 1.65 * (1. - T));
+			}
 		}
 	}
 
@@ -213,9 +156,11 @@ void Draw(UProceduralMeshComponent* Mesh, TConstArrayView<FShot> Shots)
 		const FShot& Shot = Shots[I];
 		if (Shot.Life < 0.f || Shot.Burst >= BurstSeconds) continue;
 		const bool bBurst = Shot.Burst >= 0.f;
-		const int32 Slot = 2 * I + int32(bBurst);
+		const bool bRolling = !bBurst && Shot.SurfaceAge >= 0.f;
+		const int32 Slot = bRolling ? 2 * Shots.Num() + I : 2 * I + int32(bBurst);
 		Surface.Begin(Mesh->GetProcMeshSection(Slot));
 		if (bBurst) Burst(Surface, Shot, I * 2.4);
+		else if (bRolling) Roll(Surface, Shot, I * 2.4);
 		else Flight(Surface, Shot, I * 2.4);
 		Surface.Submit(Mesh, Slot);
 		Visible.Add(Slot);

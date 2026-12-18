@@ -15,6 +15,7 @@ struct FMireWake
 	void Tick(float DeltaSeconds, const FVector& Player);
 	void Splash(const FVector& WorldLocation, float Radius);
 	void Erupt(const FVector& WorldLocation, float Radius);
+	void Strike(const FVector& WorldLocation, float Radius, float Water);
 	void Ripple(const FVector& WorldLocation, float Radius);
 	void Reset();
 	void Boil(FVector Point, float Charge) { BoilCenter = Point; BoilCharge = Charge; }
@@ -31,17 +32,22 @@ private:
 		float Radius, Age;
 		bool bRippleOnly;
 		bool bHighSpray = false;
+		float Impact = 0.f;
 	};
 
 	void Quad(const FVector& Center, float Width, float Height, int32 Kind, float Opacity, float Rotation = 0);
 	void DrawSplash(const FEvent& Event);
+	void DrawCrown(const FEvent& Event);
+	TArray<FVector> Jets;
+	TArray<FColor> Foam;
+	int32 Crowns = 0;
 	TWeakObjectPtr<UProceduralMeshComponent> Batch;
 	TArray<FVector> Positions;
 	TArray<FVector2D> Data;
 	TArray<FColor> Tints;
 	TArray<FEvent> Events;
 	TArray<FSource> Sources;
-	TArray<FVector> Piers;
+	TArray<TWeakObjectPtr<AActor>> Piers;
 	FVector LastStep = FVector::ZeroVector;
 	FVector BoilCenter = FVector::ZeroVector;
 	float BoilCharge = 0.f;

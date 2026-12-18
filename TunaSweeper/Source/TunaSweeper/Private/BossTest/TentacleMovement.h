@@ -2,6 +2,7 @@
 
 #include "TentacleArm.h"
 #include "TentacleBreach.h"
+#include "TentacleModel.h"
 #include "TentacleTongue.h"
 
 // The arena pivot is stationary. Each tip has its own bearing around it,
@@ -46,16 +47,28 @@ struct FTentacleDive
 	void Pose(FVector (&Knots)[7]) const;
 };
 
+// A short fixation and swallow carried through tracking, not an attack state.
+struct FTentacleWatch
+{
+	float Clock = 0, Cycle = 0, Blend = 0;
+	float Draw = 0, Twitch = 0, Lock = 0, Hold = 0, Swallow = 0;
+	float Gaze = 0, Follow = 0;
+	void Advance(float Dt, bool bWatching, float Target);
+	float Tension(int32 Arm, float Along) const;
+};
+
 struct FTentacleRig
 {
 	FTentacleDive Dive;
 	FTentacleBreach Breach;
+	uint8 EntryContacts = 0;
 	TentacleArm::FRig Arms[6];
 	TentacleTongue::FRig Tongue;
 	FTentacleStance Stance;
+	FTentacleWatch Watch;
 	float LastBlink = -1;
-	float LookY = 0;
-	float LookZ = 0;
+	TentacleModel::FEyeState Eyes;
+	TentacleModel::FMaw Jaw;
 	float EyeTime = 0;
 
 	FVector PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const FTransform& Head,

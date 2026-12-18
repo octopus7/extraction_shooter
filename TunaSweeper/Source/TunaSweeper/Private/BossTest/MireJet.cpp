@@ -1,4 +1,7 @@
 #include "MireJet.h"
+#include "MireCover.h"
+#include "ArenaWindup.h"
+#include "BossTest/TentacleArena.h"
 
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -36,14 +39,16 @@ namespace MireJet
 		return FMath::SmoothStep(FMireJet::Charge+.11f, FMireJet::Stop-.13f, Time);
 	}
 
-	float Limit(AActor* Owner, APawn* Player, const FVector& Dir, float MaxRange)
+	float Limit(AActor* Owner, APawn* Player, const FVector& Dir, float MaxRange, TWeakObjectPtr<AActor>* Rock=nullptr)
 	{
 		const FVector Start = Owner->GetActorLocation()+FVector(0,0,112);
 		FCollisionQueryParams Query(SCENE_QUERY_STAT(MintJet),false,Owner);
 		Query.AddIgnoredActor(Player);
 		FHitResult Hit;
-		return Owner->GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+Dir*MaxRange,ECC_Visibility,Query)
-			? Hit.Distance : MaxRange;
+		if (!Owner->GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+Dir*MaxRange,ECC_Visibility,Query))
+			return MaxRange;
+		if (Rock && Hit.GetActor() && Hit.GetActor()->ActorHasTag(TEXT("MirePillar"))) *Rock = Hit.GetActor();
+		return Hit.Distance;
 	}
 }
 
@@ -57,10 +62,7 @@ FMireJet::FContact FMireJet::Contact(const FVector& Dir) const
 	using namespace MireJet;
 	const float Angle = FMath::RadiansToDegrees(FMath::Atan2((Aim ^ Dir).Z, Aim | Dir));
 	const int32 Index = FMath::Clamp(FMath::RoundToInt((Angle+TraceArc)*Rays/(2*TraceArc)),0,Rays);
-	const float Distance = Cover[Index];
-	if (Distance <= Range)
-		return {Distance, true};
-	return {Range, false};
+	return Cover[Index];
 }
 
 void FMireJet::Initialize(AActor* Owner)
@@ -73,7 +75,7 @@ void FMireJet::Initialize(AActor* Owner)
 	}
 }
 
-void FMireJet::Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning, bool bReverse)
+void FMireJet::Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning, bool bReverse, bool bGuided)
 {
 	using namespace MireJet;
 	LastPlayer = Player->GetActorLocation()-Owner->GetActorLocation();
@@ -84,18 +86,53 @@ void FMireJet::Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* War
 	bScored = false;
 	Parcels.Reset(Intervals+1);
 	Splashes.Reset();
+	Damaged.Reset();
+	Warning->SetVisibility(bGuided);
+	SampleCover(Owner,Player,Warning);
+}
+
+void FMireJet::Drift(FArenaWindup& Cues, FVector Origin, float Time) const
+{
+	if (Time >= Charge+Flight) return;
+	const float T = Time/Charge;
+	const float Fade = FMath::SmoothStep(0.f,.14f,Time)*(1-FMath::SmoothStep(Charge,Charge+Flight,Time));
+	// Run the froth along the same arc and in the same order as the coming
+	// spray. A rock clips both. Only the actual stream can inflict damage.
+	for (int32 I=0; I<21; ++I)
+	{
+		const float U = I/20.f;
+		const FVector Dir = Aim.RotateAngleAxis(MireJet::Arc*Sign*(1-2*U),FVector::UpVector);
+		const auto Hit = Contact(Dir);
+		const float Wake = FMath::SmoothStep(U-.21f,U+.12f,T*1.58f);
+		const float Pulse = .5f+.5f*FMath::Cos(UE_TWO_PI*(U-T*1.17f));
+		const float Weight = Fade*Wake*(.41f+.59f*Pulse);
+		if (Weight < .03f) continue;
+		const float R = Hit.Distance-(Hit.bBlocked ? 39.f : 0.f);
+		Cues.Spray(Origin+Dir*R,(Dir ^ FVector::UpVector)*Sign,T,Weight,I);
+	}
+}
+
+void FMireJet::SampleCover(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning)
+{
+	using namespace MireJet;
+	if (auto* Mode = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>())
+		CoverRevision = Mode->Cover->Revision;
 	Cover.Reset(Rays+1);
 	Points.Reset((Rays+1)*Columns);
 	UV.Reset((Rays+1)*Columns);
 	Colors.Init(FColor(0,0,0,0),(Rays+1)*Columns);
 	TArray<int32> Indices;
 	const float Half = Arc + FMath::RadiansToDegrees(FMath::Asin(Width/Range));
-	// Keep the same static cover distances for the fan, liquid and hit test.
+	// Refresh the fan and future launches together. Already emitted water
+	// keeps its recorded reach, even when the supporting rock breaks.
 	for (int32 I=0; I<=Rays; ++I)
 	{
 		const FVector Dir = Aim.RotateAngleAxis(TraceArc*(2.f*I/Rays-1),FVector::UpVector);
-		Cover.Add(Limit(Owner,Player,Dir,Range+Width+80.f));
+		TWeakObjectPtr<AActor> Rock;
+		const float D = Limit(Owner,Player,Dir,Range+Width+80.f,&Rock);
+		Cover.Add({FMath::Min(D,Range),D <= Range,D <= Range ? Rock : TWeakObjectPtr<AActor>()});
 	}
+	if (!Warning->IsVisible()) return;
 	for (int32 I=0; I<=Rays; ++I)
 	{
 		const float U = float(I)/Rays;
@@ -107,14 +144,13 @@ void FMireJet::Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* War
 		{
 			const float V = float(J)/(Columns-1);
 			Points.Add(Dir*FMath::Lerp(Near,Far,V)+FVector(0,0,7));
-			UV.Emplace(bReverse ? U : 1-U,V);
+			UV.Emplace(Sign < 0 ? U : 1-U,V);
 			if (I==Rays || J==Columns-1) continue;
 			const int32 K = I*Columns+J;
 			Indices.Append({K,K+Columns,K+1, K+1,K+Columns,K+Columns+1});
 		}
 	}
 	Warning->CreateMeshSection(0,Points,Indices,{},UV,Colors,{},false);
-	Warning->SetVisibility(true);
 }
 
 void FMireJet::DrawWarning(UProceduralMeshComponent* Warning, float Time)
@@ -150,12 +186,13 @@ void FMireJet::Emit(const FVector& Source, float Time)
 		const float Reach = End.bBlocked ? FMath::Clamp((End.Distance-Start)/(Range-Start),0.f,1.f) : 1.f;
 
 		// Split on a depth discontinuity, never draw a splash across the gap.
-		if (Parcels.IsEmpty() || Splashes.Last().bBlocked != End.bBlocked ||
+		if (Parcels.IsEmpty() || Splashes.Last().bBlocked != End.bBlocked || Splashes.Last().Rock != End.Rock ||
 			FMath::Abs(Parcels.Last().Reach-Reach)*Range > Width)
 		{
 			FSplash& Splash = Splashes.AddDefaulted_GetRef();
 			Splash.FirstParcel = Parcels.Num();
 			Splash.bBlocked = End.bBlocked;
+			Splash.Rock = End.Rock;
 		}
 		Parcels.Add({Origin,Dir,Reach,Birth+Reach*Flight,Splashes.Num()-1});
 	}
@@ -177,6 +214,11 @@ void FMireJet::Land(AActor* Owner, APawn* Player, float Time)
 		if (P.Arrival <= LastTime || P.Arrival > Time) continue;
 		const FVector Hit = Position(P.Origin,P.Dir,Range,P.Reach,P.Arrival);
 		FSplash& Splash = Splashes[P.Splash];
+		if (Splash.Rock.IsValid() && !Damaged.Contains(Splash.Rock))
+		{
+			Damaged.Add(Splash.Rock);
+			UGameplayStatics::ApplyDamage(Splash.Rock.Get(),32.f,nullptr,Owner,nullptr);
+		}
 		if (Splash.First < 0.f && Splash.bBlocked)
 		{
 			Splash.Runoff.Pillar = Pillars.IndexOfByPredicate([&](const FMirePillar& Pillar)
@@ -191,7 +233,7 @@ void FMireJet::Land(AActor* Owner, APawn* Player, float Time)
 			Splash.Last = P.Arrival;
 			Splash.Point = Hit;
 		}
-		if (bScored || bDodge) continue;
+		if (bScored || bDodge || (Splash.Rock.IsValid() && !Splash.Rock->GetActorEnableCollision())) continue;
 		const float Alpha = (P.Arrival-LastTime)/FMath::Max(Time-LastTime,UE_SMALL_NUMBER);
 		const FVector At = FMath::Lerp(LastPlayer,Now,Alpha);
 		if (FVector::DistSquared2D(At,Hit)>Width*Width) continue;
@@ -208,6 +250,8 @@ void FMireJet::Land(AActor* Owner, APawn* Player, float Time)
 void FMireJet::Advance(AActor* Owner, APawn* Player, UProceduralMeshComponent* Jet,
 	UProceduralMeshComponent* Warning, const FTransform& Head, float Time)
 {
+	if (auto* Mode = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>(); Mode && Mode->Cover->Revision != CoverRevision)
+		SampleCover(Owner,Player,Warning);
 	DrawWarning(Warning,Time);
 	Emit(Head.TransformPosition(FVector(80,0,60)),Time);
 	Land(Owner,Player,Time);
@@ -346,7 +390,7 @@ void FMireJet::DrawJet(const FTransform& Head, float Time, UProceduralMeshCompon
 	{
 		if (Splash.Last < 0) continue;
 		if (Time-Splash.Last < Duration-Stop-Flight) DrawSplash(Splash,Time);
-		if (Splash.Runoff.Pillar != INDEX_NONE)
+		if (Splash.Runoff.Pillar != INDEX_NONE && Splash.Rock.IsValid() && Splash.Rock->GetActorEnableCollision())
 			Splash.Runoff.Draw(Fluid,Pillars[Splash.Runoff.Pillar],Splash.First,Splash.Last,Time);
 	}
 	Fluid.Finish(Jet);
@@ -359,7 +403,7 @@ void FMireJet::Drain(UProceduralMeshComponent* Jet, float DeltaSeconds)
 	LastTime += DeltaSeconds;
 	Fluid.Begin();
 	for (const FSplash& Splash : Splashes)
-		if (Splash.Runoff.Pillar != INDEX_NONE)
+		if (Splash.Runoff.Pillar != INDEX_NONE && Splash.Rock.IsValid() && Splash.Rock->GetActorEnableCollision())
 			Splash.Runoff.Draw(Fluid,Pillars[Splash.Runoff.Pillar],Splash.First,Splash.Last,LastTime);
 	Fluid.Finish(Jet);
 }

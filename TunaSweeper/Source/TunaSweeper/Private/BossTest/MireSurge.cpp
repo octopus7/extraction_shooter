@@ -1,4 +1,6 @@
 #include "MireSurge.h"
+#include "BossTest/TentacleArena.h"
+#include "MireCover.h"
 
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -29,9 +31,12 @@ namespace MireSurge
 	}
 }
 
-void FMireSurge::Begin(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player)
+void FMireSurge::Begin(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player, bool bGuided)
 {
 	bPassed = false;
+	LastRadius = 0.f;
+	if (auto* Mode = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>())
+		CoverRevision = Mode->Cover->Revision;
 	Stops.Reset(Rays+1);
 	for (int32 i=0; i<=Rays; ++i)
 		Stops.Add(MireSurge::Trace(Owner,Player,MireSurge::Direction(i)));
@@ -52,7 +57,9 @@ void FMireSurge::Begin(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Pla
 		}
 		Points.SetNumZeroed(UV.Num());
 		Colors.Init(FColor::White, UV.Num());
-		Mesh->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Environment/Tentacle/M_Surge.M_Surge")));
+		Mesh->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,bGuided
+			? TEXT("/Game/Environment/Tentacle/M_Surge.M_Surge")
+			: TEXT("/Game/Environment/Tentacle/M_MireBreaker.M_MireBreaker")));
 		Mesh->CreateMeshSection(0,Points,Indices,{},UV,Colors,{},false);
 	}
 	Mesh->SetVisibility(true);
@@ -64,6 +71,28 @@ void FMireSurge::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* P
 	const float Travel = FMath::Clamp((Elapsed-ChargeSeconds)/TravelSeconds,0.f,1.f);
 	const float Pressure = FMath::SmoothStep(0.f,ChargeSeconds,Elapsed);
 	const float Radius = FMath::Lerp(410.f,232.f,Pressure) + Travel*(MireSurge::Limit-232.f);
+	if (auto* Mode = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>())
+	{
+		auto& Cover = *Mode->Cover;
+		// A crest already absorbed by a rock cannot hit the pawn behind it,
+		// even if this pulse used up the last of the rock's durability.
+		if (CoverRevision != Cover.Revision)
+		{
+			for (int32 I=0; I<=Rays; ++I)
+			{
+				const float Hit = MireSurge::Trace(Owner,Player,MireSurge::Direction(I));
+				if (FMath::Min(Stops[I],Hit)>LastRadius) Stops[I] = Hit;
+			}
+		}
+		for (const auto& Rock : Cover.Rocks)
+		{
+			const float Edge = FVector::Dist2D(Owner->GetActorLocation(),Rock.Rest.GetLocation())-FMireCover::Radius;
+			if (LastRadius < Edge && Radius >= Edge)
+				Cover.Damage(Rock.Blocker.Get(),28.f,*Mode->Wake,Owner->GetActorLocation());
+		}
+		CoverRevision = Cover.Revision;
+	}
+	LastRadius = Radius;
 	const float Opacity = FMath::SmoothStep(0.f,.28f,Elapsed)*(1-FMath::SmoothStep(.92f,1.f,Travel));
 	for (int32 i=0; i<=Rays; ++i)
 	{
@@ -86,6 +115,8 @@ void FMireSurge::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* P
 	const float Distance = Offset.Size2D();
 	if (Distance > Radius) return;
 	bPassed = true;
-	if (Distance <= MireSurge::Trace(Owner,Player,Offset.GetSafeNormal2D()))
+	const double Angle = FMath::Atan2(Offset.Y,Offset.X);
+	const int32 Ray = (FMath::RoundToInt(Angle*Rays/UE_DOUBLE_TWO_PI)+Rays)%Rays;
+	if (Distance <= Stops[Ray])
 		UGameplayStatics::ApplyDamage(Player,26.f,nullptr,Owner,nullptr);
 }

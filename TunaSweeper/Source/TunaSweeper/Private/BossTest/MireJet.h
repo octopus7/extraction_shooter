@@ -15,7 +15,8 @@ struct FMireJet
 	static constexpr float Stop = 3.36f;
 	void Initialize(AActor* Owner);
 	void Drain(UProceduralMeshComponent* Jet, float DeltaSeconds);
-	void Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning, bool bReverse);
+	void Begin(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning, bool bReverse, bool bGuided);
+	void Drift(struct FArenaWindup& Cues, FVector Origin, float Time) const;
 	FVector Direction(float Time) const;
 	void Advance(AActor* Owner, APawn* Player, UProceduralMeshComponent* Jet, UProceduralMeshComponent* Warning,
 		const FTransform& Head, float Time);
@@ -25,6 +26,7 @@ private:
 	{
 		float Distance;
 		bool bBlocked;
+		TWeakObjectPtr<AActor> Rock;
 	};
 	// A fixed launch history lets the front of the spray keep falling when
 	// the jaw sweeps past a pillar. All samples are local to the stationary boss.
@@ -43,8 +45,10 @@ private:
 		float First = -1.f;
 		float Last = -1.f;
 		bool bBlocked = false;
+		TWeakObjectPtr<AActor> Rock;
 		FMireRunoff Runoff;
 	};
+	void SampleCover(AActor* Owner, APawn* Player, UProceduralMeshComponent* Warning);
 	FContact Contact(const FVector& Dir) const;
 	void Emit(const FVector& Source, float Time);
 	void Land(AActor* Owner, APawn* Player, float Time);
@@ -62,7 +66,9 @@ private:
 	float Sign = 1;
 	float LastTime = 0;
 	bool bScored = false;
-	TArray<float> Cover;
+	uint32 CoverRevision = 0;
+	TArray<FContact> Cover;
+	TArray<TWeakObjectPtr<AActor>,TInlineAllocator<4>> Damaged;
 	TArray<FVector> Points;
 	TArray<FVector2D> UV;
 	TArray<FColor> Colors;

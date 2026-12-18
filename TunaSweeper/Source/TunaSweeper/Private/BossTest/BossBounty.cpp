@@ -106,6 +106,7 @@ void ABossBounty::TryOpen()
 	const auto* PC = Cast<ATunaSweeperPlayerController>(GetWorld()->GetFirstPlayerController());
 	if (!IsReady() || !PC || PC->IsInventoryUiOpen() || !InReach(PC->GetPawn())) return;
 	OpeningTime = 0.f;
+	if (auto* Arena = GetWorld()->GetAuthGameMode<ATentacleArenaMode>()) Arena->PlayReward();
 	UGameplayStatics::PlaySoundAtLocation(this,OpenSound,Landing,.72f);
 }
 

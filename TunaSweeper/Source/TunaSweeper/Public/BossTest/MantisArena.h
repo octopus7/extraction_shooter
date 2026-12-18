@@ -66,6 +66,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USoundBase> PearlChime;
 
 	TSharedPtr<FMantisRig> Rig;
+	TSharedPtr<struct FArenaWindup> GroundCues;
 	TArray<FVector> Pillars;
 	TArray<FVector> BubbleCenters;
 	EPhase Phase = EPhase::Dormant;

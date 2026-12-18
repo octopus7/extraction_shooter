@@ -66,14 +66,9 @@ FTentacleBreach::FHead FTentacleBreach::HeadAt(float Elapsed)
 float FTentacleBreach::Recoil(float Elapsed)
 {
 	using namespace Breach;
-	float Pulse = 1.55f*Beat(Elapsed,BreakSurface,1.35f,1.71f)
+	// Arm contacts drive the same weight transfer as turning in combat.
+	return 1.55f*Beat(Elapsed,BreakSurface,1.35f,1.71f)
 		+ .97f*Beat(Elapsed,1.81f,Land,2.17f);
-	for (int32 i = 0; i < 4; ++i)
-	{
-		const float Contact = Starts[i]+Swing;
-		Pulse += .29f*Beat(Elapsed,Contact-.05f,Contact,Contact+.125f);
-	}
-	return Pulse;
 }
 
 void FTentacleBreach::Brace(int32 Arm, FVector (&Knots)[7]) const
@@ -109,9 +104,10 @@ void FTentacleBreach::Brace(int32 Arm, FVector (&Knots)[7]) const
 	}
 }
 
-void FTentacleBreach::Advance(float Elapsed, UProceduralMeshComponent* Spray, FMireWake* Water)
+uint8 FTentacleBreach::Advance(float Elapsed, UProceduralMeshComponent* Spray, FMireWake* Water)
 {
 	using namespace Breach;
+	uint8 Landed = 0;
 	const float Previous = Time;
 	Time = Elapsed;
 	auto Crossed = [&](float At) { return Previous < At && At <= Time; };
@@ -124,7 +120,11 @@ void FTentacleBreach::Advance(float Elapsed, UProceduralMeshComponent* Spray, FM
 			const FVector Vent = Center + ToNest(Hooks[i/2][2],i);
 			if (Crossed(At)) Water->Ripple(Vent,121.f);
 			if (Crossed(At+.17f)) Water->Splash(Vent,143.f);
-			if (Crossed(At+Swing)) Water->Splash(Center + ToNest(Feet[i/2][4],i),i<2 ? 198.f : 153.f);
+			if (Crossed(At+Swing))
+			{
+				Landed |= 1 << i;
+				Water->Splash(Center + ToNest(Feet[i/2][4],i),i<2 ? 198.f : 153.f);
+			}
 		}
 		if (Crossed(.93f)) Water->Ripple(Center,317.f);
 		if (Crossed(BreakSurface)) Water->Erupt(Center,689.f);
@@ -134,6 +134,7 @@ void FTentacleBreach::Advance(float Elapsed, UProceduralMeshComponent* Spray, FM
 	DrawSpray(Spray,Jets,0);
 	DrawSpray(Spray,Curtain,1);
 	Spray->SetVisibility(Spray->IsMeshSectionVisible(0) || Spray->IsMeshSectionVisible(1));
+	return Landed;
 }
 
 // A fan of curved, two-sided sheets. The upper rim travels farther than

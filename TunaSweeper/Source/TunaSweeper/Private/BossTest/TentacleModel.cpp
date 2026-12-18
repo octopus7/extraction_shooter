@@ -21,6 +21,9 @@ namespace
 	// A small patch of the mantle grid can move without streaming the mouth or fangs.
 	// Its perimeter shares the exact resting positions and normals of the adjacent skin.
 	constexpr int32 MantleSides = 160;
+	constexpr int32 JawStart = 93;
+	constexpr int32 JawRows = 181-JawStart;
+	constexpr int32 JawSlot = 3;
 	constexpr int32 CrestSlot = 2;
 	constexpr int32 FirstRow = 49, LastRow = 89;
 	constexpr int32 FirstSide = 20, LastSide = 59;
@@ -45,12 +48,17 @@ namespace
 		return X * X * (3 - 2 * X);
 	}
 
+	FColor PigmentColor(const FVector& RGB)
+	{
+		return FColor(uint8(FMath::Clamp(RGB.X, 0., 255.)), uint8(FMath::Clamp(RGB.Y, 0., 255.)),
+			uint8(FMath::Clamp(RGB.Z, 0., 255.)), 255);
+	}
+
 	FProcMeshVertex Vertex(FVector P, FVector RGB, double Glow = 0., double Roughness = .32)
 	{
 		FProcMeshVertex V;
 		V.Position = P;
-		V.Color = FColor(uint8(FMath::Clamp(RGB.X, 0., 255.)), uint8(FMath::Clamp(RGB.Y, 0., 255.)),
-			uint8(FMath::Clamp(RGB.Z, 0., 255.)), 255);
+		V.Color = PigmentColor(RGB);
 		V.UV1 = FVector2D(Glow, Roughness);
 		return V;
 	}
@@ -230,17 +238,17 @@ namespace
 		return Eyes[Index];
 	}
 
-	// Store the rest pose and deformation weights with the iris. Only positions and
-	// normals change on a blink, so the fibre pattern and highlights are built once.
+	// Keep the rest coordinates and deformation weights with the iris so the
+	// fibre pattern and capillaries move with the pupil.
 	double Cornea(double X, double Y)
 	{
 		return .47 - .35 * X * X - .22 * Y * Y;
 	}
 
-	void AddEye(FProcMeshSection& Section, int32 Index)
+	void AddEye(FProcMeshSection& Section, FEyeState& State, int32 Index)
 	{
 		const FEye& E = Eye(Index);
-		const int32 Sides = Index < 2 ? 64 : 36;
+		const int32 Sides = Index < 2 ? 88 : 56;
 		auto Sample = [&](double X, double Y, double Height, FVector Color, double Emission,
 			double Roughness, double Gaze, double Blink)
 		{
@@ -249,13 +257,14 @@ namespace
 			V.UV0 = FVector2D(X, Y);
 			V.UV2 = FVector2D(Gaze, Blink);
 			V.UV3 = FVector2D(Index, Height - Cornea(X, Y));
+			State.Pigments.Add({V.Color,V.Color,0.f});
 			return V;
 		};
 		// The oval iris narrows to a black blade. Offset the rings with a fixed angular
 		// pattern so the gold fibres travel with the pupil rather than flickering.
-		Sweep(Section, 19, Sides, [&](int32 I, double Angle)
+		Sweep(Section, 23, Sides, [&](int32 I, double Angle)
 		{
-			const double T = I / 18.;
+			const double T = I / 22.;
 			const double Fiber = .56 * FMath::Sin(27 * Angle + .5 * T) + .3 * FMath::Cos(19 * Angle - T)
 				+ .14 * FMath::Cos(9 * Angle + T);
 			const double R = 1.08 - 1.077 * T;
@@ -266,8 +275,20 @@ namespace
 			const double Ring = Bell((T - .28) / .051) + .9 * Bell((T - .72) / .047);
 			const double Value = Saturate(.44 + .34 * Fiber + .4 * Ring - .17 * Y);
 			const FVector Gold = FMath::Lerp(FVector(77, 18, 2), FVector(244, 148, 33), Value);
-			return Sample(X, Y, Cornea(X, Y), FMath::Lerp(FVector(1, 2, 5), Gold, Iris),
+			FProcMeshVertex V = Sample(X, Y, Cornea(X, Y), FMath::Lerp(FVector(1, 2, 5), Gold, Iris),
 				Iris * (.21 + .2 * Ring), .14, Smooth(T / .48), 0.);
+			// Irregular forks lead the red wash from the outer rim inward.
+			// The slit, eyelids and white reflections keep their original colours.
+			const double A = Angle + 1.41 * Index;
+			const double Path = 6. * A + 1.23 * FMath::Sin(3. * A + 3. * T) + .46 * FMath::Sin(11. * T + A);
+			const double Fork = FMath::Max(0., T - .33) * 6.4;
+			const double Vein = FMath::Max(Bell((1. - FMath::Cos(Path)) * 7.),
+				.74 * Bell((1. - FMath::Cos(Path + Fork)) * 14.)) * Smooth((.75 - T) / .30);
+			const FVector Ruby = FMath::Lerp(FVector(132,1,9),FVector(255,18,24),Value) * (1. - .61 * Vein);
+			auto& Pigment = State.Pigments.Last();
+			Pigment.Red = PigmentColor(FMath::Lerp(FVector(1,2,5),Ruby,Iris));
+			Pigment.Threshold = float(FMath::Clamp(1.08*(T-.16) - .23*Vein + .047*FMath::Sin(3.*A),0.,.7));
+			return V;
 		}, false);
 		// Eyelids close over the convex lens. The outer loops tuck into the sculpted brow.
 		Sweep(Section, 9, Sides, [&](int32 I, double Angle)
@@ -292,7 +313,17 @@ namespace
 		}
 	}
 
-	void AddFangs(FProcMeshSection& Section, int32 Count, bool bInner)
+	FMaw::FPoint BiteWeights(const FVector& Rest, double Row, double Angle)
+	{
+		const double Y = FMath::Cos(Angle), Z = FMath::Sin(Angle);
+		const double Mask = Smooth((Row-JawStart)*.035)*Smooth((180.-Row)/28.);
+		const double Lower = .5-.5*Z;
+		return {Rest,
+			(Up*(-Z*(10.+41.*Lower)) - Right*(24.*Y) - Out*(9.+7.*Lower))*Mask,
+			(Out*(22.*Y)-Up*(23.*Y)-Right*(12.*Y*Y))*Mask};
+	}
+
+	void AddFangs(FProcMeshSection& Section, FMaw& Jaw, int32 Count, bool bInner)
 	{
 		for (int32 Tooth = 0; Tooth < Count; ++Tooth)
 		{
@@ -301,6 +332,8 @@ namespace
 			const FVector Radial = (Right * Y + Up * (.82 * Z)).GetSafeNormal();
 			const FVector Tangent = Out ^ Radial;
 			const FVector Lip = Mantle(bInner ? 13.95 : 12.15, Angle).P;
+			// Every vertex of a tooth follows the same root. Enamel stays rigid.
+			const auto Root = BiteWeights(Lip,bInner ? 139.5 : 121.5,Angle);
 			const double Long = Tooth % 4 == 1 ? 1.22 : .84 + .13 * FMath::Sin(4.71 * Tooth);
 			const double Length = (bInner ? 25 : 44) * Long * (1 + .4 * FMath::Abs(Z));
 			const double Width = (bInner ? 5.8 : 10.1) * FMath::Sqrt(Long);
@@ -316,8 +349,9 @@ namespace
 				const double Radius = Width * FMath::Pow(1.001 - T, .72) * (1 + .23 * Bell((T - .18) / .12));
 				const FVector Enamel = FMath::Lerp(FVector(102, 52, 35), FVector(245, 219, 158), Smooth((T - .14) / .76));
 				const FVector RGB = FMath::Lerp(Flesh, Enamel, Smooth((T - .12) / .22));
-				return Vertex(P + Radius * (Tangent * FMath::Cos(Around) + Across * (.81 * FMath::Sin(Around))),
-					bInner ? RGB * .5 : RGB, 0., .24);
+				const FVector Point = P + Radius * (Tangent * FMath::Cos(Around) + Across * (.81 * FMath::Sin(Around)));
+				Jaw.Bind.Add({Point,Root.Draw,Root.Crook});
+				return Vertex(Point,bInner ? RGB * .5 : RGB, 0., .24);
 			}, true);
 		}
 	}
@@ -366,8 +400,16 @@ namespace
 	}
 }
 
-void BuildBody(UProceduralMeshComponent* Mesh)
+void FEyeState::BeginAttempt()
 {
+	Charge = 0.f;
+	for (int32 I = UE_ARRAY_COUNT(Rank)-1; I > 0; --I)
+		Swap(Rank[I],Rank[FMath::RandRange(0,I)]);
+}
+
+void BuildBody(UProceduralMeshComponent* Mesh, FEyeState& State, FMaw& Jaw)
+{
+	State.Pigments.Reset();
 	FProcMeshSection Body, Eyes, Crest;
 	Sweep(Body, 181, MantleSides, [](int32 I, double Angle)
 	{
@@ -379,12 +421,55 @@ void BuildBody(UProceduralMeshComponent* Mesh)
 		}
 		return Vertex(Skin.P, Skin.Color, Skin.Glow, .32 - .11 * Smooth((T - 9) / 3));
 	}, true, &Crest);
-	AddFangs(Body, 32, false);
-	AddFangs(Body, 38, true);
-	for (int32 Index = 0; Index < 4; ++Index) AddEye(Eyes, Index);
+	// Split at an unmoving loop beyond the sockets and dorsal patch. Keep
+	// the original seam normals so no highlight breaks when the jaw moves.
+	FProcMeshSection MouthSection;
+	constexpr int32 Base = JawStart*MantleSides;
+	auto& Vertices = MouthSection.ProcVertexBuffer;
+	Vertices.Append(Body.ProcVertexBuffer.GetData()+Base,JawRows*MantleSides);
+	Body.ProcVertexBuffer.SetNum(Base+MantleSides);
+	auto& Triangles = Body.ProcIndexBuffer;
+	int32 Cut = 0;
+	while (Cut<Triangles.Num() && Triangles[Cut]<Base) Cut+=3;
+	for (int32 I=Cut; I<Triangles.Num(); ++I) MouthSection.ProcIndexBuffer.Add(Triangles[I]-Base);
+	Triangles.SetNum(Cut);
+	Jaw.Bind.Reset();
+	for (int32 I=0; I<Vertices.Num(); ++I)
+	{
+		const FVector P = Vertices[I].Position;
+		MouthSection.SectionLocalBox += P;
+		Jaw.Bind.Add(BiteWeights(P,JawStart+I/MantleSides,UE_DOUBLE_TWO_PI*(I%MantleSides)/MantleSides));
+	}
+	AddFangs(MouthSection,Jaw,32,false);
+	AddFangs(MouthSection,Jaw,38,true);
+	Jaw.Positions.SetNumUninitialized(Vertices.Num());
+	Jaw.Normals.SetNumUninitialized(Vertices.Num());
+	for (int32 I=0; I<Vertices.Num(); ++I) Jaw.Normals[I] = Vertices[I].Normal;
+	for (int32 Index = 0; Index < 4; ++Index) AddEye(Eyes, State, Index);
 	Submit(Mesh, 0, Body);
 	Submit(Mesh, 1, Eyes);
 	Submit(Mesh, CrestSlot, Crest);
+	Submit(Mesh, JawSlot, MouthSection);
+}
+
+void FMaw::Pose(UProceduralMeshComponent* Mesh, float Draw, float Crook)
+{
+	if (Draw==LastDraw && Crook==LastCrook) return;
+	LastDraw = Draw;
+	LastCrook = Crook;
+	for (int32 I=0; I<Bind.Num(); ++I)
+	{
+		const auto& V = Bind[I];
+		Positions[I] = V.Rest + V.Draw*Draw + V.Crook*Crook;
+	}
+	for (int32 I=MantleSides; I<(JawRows-1)*MantleSides; ++I)
+	{
+		const int32 Side = I%MantleSides;
+		const FVector Across = Positions[Side==MantleSides-1 ? I+1-MantleSides : I+1]
+			- Positions[Side==0 ? I+MantleSides-1 : I-1];
+		Normals[I] = (Across ^ (Positions[I+MantleSides]-Positions[I-MantleSides])).GetSafeNormal();
+	}
+	Mesh->UpdateMeshSection(JawSlot,Positions,Normals,{}, {}, {});
 }
 
 FVector LipPoint(double T, double Angle)
@@ -443,25 +528,33 @@ void UpdatePods(UProceduralMeshComponent* Body, float Time)
 	Body->UpdateMeshSection(CrestSlot, Positions, Normals, {}, Surface, {}, {}, Colors, Tangents);
 }
 
-void UpdateEyes(UProceduralMeshComponent* Mesh, float Blink, float LookY, float LookZ)
+void UpdateEyes(UProceduralMeshComponent* Mesh, const FEyeState& Eyes, float Blink, float LookY, float LookZ)
 {
 	const FProcMeshSection* Section = Mesh->GetProcMeshSection(1);
-	if (!Section) return;
-	const double Closure = Saturate(Blink);
-	const double Side = FMath::Clamp(LookY, -1.f, 1.f) * .26;
+	if (!Section || Section->ProcVertexBuffer.Num() != Eyes.Pigments.Num()) return;
+	const double Closure[] = {Saturate(Blink+Eyes.Squint*.29), Saturate(Blink+Eyes.Squint*.13)};
+	const double Side[] = {FMath::Clamp(LookY,-1.f,1.f)*.26, FMath::Clamp(Eyes.SecondaryLook,-1.f,1.f)*.26};
 	const double Lift = FMath::Clamp(LookZ, -1.f, 1.f) * .21;
 	TArray<FVector> Positions, Normals;
+	TArray<FColor> Colors;
+	Colors.Reserve(Eyes.Pigments.Num());
 	Positions.Reserve(Section->ProcVertexBuffer.Num());
 	Normals.Reserve(Section->ProcVertexBuffer.Num());
 	for (const FProcMeshVertex& V : Section->ProcVertexBuffer)
 	{
-		const FEye& E = Eye(int32(V.UV3.X));
-		const double X = V.UV0.X + Side * V.UV2.X;
-		const double Y = V.UV0.Y * (1 - V.UV2.Y * Closure) + Lift * V.UV2.X;
+		const int32 Index = int32(V.UV3.X);
+		const FEye& E = Eye(Index);
+		const auto& P = Eyes.Pigments[Colors.Num()];
+		const double Amount = Smooth((4. * Eyes.Charge - Eyes.Rank[Index] - P.Threshold) / .3);
+		Colors.Emplace(uint8(FMath::Lerp(double(P.Gold.R),double(P.Red.R),Amount)),
+			uint8(FMath::Lerp(double(P.Gold.G),double(P.Red.G),Amount)),
+			uint8(FMath::Lerp(double(P.Gold.B),double(P.Red.B),Amount)),255);
+		const double X = V.UV0.X + Side[Index/2] * V.UV2.X;
+		const double Y = V.UV0.Y * (1 - V.UV2.Y * Closure[Index/2]) + Lift * V.UV2.X;
 		const double Depth = Cornea(X, Y) + V.UV3.Y;
 		Positions.Add(E.Center + E.Radius * (E.U * X + E.V * (.68 * Y) + E.N * Depth));
 		Normals.Add((E.N + E.U * (.7 * X) + E.V * (.647 * Y)).GetSafeNormal());
 	}
-	Mesh->UpdateMeshSection(1, Positions, Normals, {}, {}, {});
+	Mesh->UpdateMeshSection(1, Positions, Normals, {}, Colors, {});
 }
 }
