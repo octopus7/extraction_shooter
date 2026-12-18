@@ -14,6 +14,8 @@
 #include "Settings/TunaSweeperBuildFlavor.h"
 #include "Settings/TunaSweeperRaidLevels.h"
 #include "Environment/WeatherSession.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 
 ADaylightCycle::ADaylightCycle()
 {
@@ -23,6 +25,8 @@ ADaylightCycle::ADaylightCycle()
 	Grade->bUnbound = true;
 	Grade->Priority = 5.f;
 	Grade->bEnabled = false;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Glass(TEXT("/Game/Core/M_StreetLampGlass.M_StreetLampGlass"));
+	StreetLampGlass = Glass.Object;
 
 	// Night keeps a cool readable floor. Avoid grazing the horizon or flipping the sun at midnight.
 	Keyframes = {
@@ -88,10 +92,18 @@ FDaylightKey ADaylightCycle::Sample(const TArray<FDaylightKey>& Keys, float Hour
 void ADaylightCycle::BeginPlay()
 {
 	Super::BeginPlay();
-	bOutdoors = IsOutdoorLevel(FName(*UGameplayStatics::GetCurrentLevelName(this, true)));
+	const FName Level(*UGameplayStatics::GetCurrentLevelName(this, true));
+	bOutdoors = IsOutdoorLevel(Level);
 	if (auto* Session = GetGameInstance()->GetSubsystem<UWeatherSession>())
 		Session->SecondsPerGameHour = SecondsPerGameHour;
-	if (!bOutdoors) return;
+	if (bOutdoors || Level == TunaSweeperBuildFlavor::GetBunkerLevelName())
+		CollectFixtures(Level);
+	if (!bOutdoors)
+	{
+		if (const auto* Game = GetGameInstance<UTunaSweeperGameInstance>())
+			ApplyLight(Game->GetDayMinutes() / 60.);
+		return;
+	}
 
 	for (TActorIterator<AWeatherRig> It(GetWorld()); It; ++It) { WeatherRig=*It; break; }
 	if (!WeatherRig.IsValid())
@@ -134,7 +146,6 @@ void ADaylightCycle::BeginPlay()
 	}
 	// Retain every map's LUT and coastal volume. Compensate for eye adaptation only
 	// on levels with automatic exposure, which otherwise brighten night back to daytime.
-	const FName Level(*UGameplayStatics::GetCurrentLevelName(this, true));
 	if (Level == TEXT("RaidPlains") || Level == TEXT("DemoRaidMap") || Level == TEXT("DemoBoxRaidMap"))
 	{
 		BaseExposureBias = Grade->Settings.AutoExposureBias;
@@ -160,7 +171,7 @@ void ADaylightCycle::Tick(float DeltaSeconds)
 #if WITH_EDITORONLY_DATA
 	if (bPreviewTime && GetWorld()->WorldType == EWorldType::PIE)
 	{
-		if (bOutdoors) ApplyLight(PreviewHour);
+		ApplyLight(PreviewHour);
 		return;
 	}
 #endif
@@ -176,17 +187,24 @@ void ADaylightCycle::Tick(float DeltaSeconds)
 	Game->DayMinutes = Advance(Game->DayMinutes, DeltaSeconds, SecondsPerGameHour);
 	UntilUpdate -= DeltaSeconds;
 	const float Flash=WeatherRig.IsValid()?WeatherRig->GetFlash():0.f;
-	if (!bOutdoors || (UntilUpdate > 0 && LastFlash==Flash)) return;
+	if ((!bOutdoors && Fixtures.IsEmpty()) || (UntilUpdate > 0 && LastFlash==Flash)) return;
 	UntilUpdate = .1f;
 	ApplyLight(Game->DayMinutes / 60.);
 }
 
 void ADaylightCycle::ApplyLight(float Hour)
 {
+	if (!bOutdoors)
+	{
+		const auto* Session = GetGameInstance()->GetSubsystem<UWeatherSession>();
+		ApplyFixtures(Hour, Session && Session->State ? Session->State->Current : FWeatherSample{});
+		return;
+	}
+	const FWeatherSample Weather = WeatherRig.IsValid() ? WeatherRig->GetSample() : FWeatherSample{};
+	ApplyFixtures(Hour, Weather);
 	FDaylightKey Key = Sample(Keyframes, Hour);
 	if (const auto* Rig=WeatherRig.Get())
 	{
-		const FWeatherSample Weather=Rig->GetSample();
 		LastFlash=Rig->GetFlash();
 		const float Cloud=Weather.Cloud;
 		const float Rain=Weather.Rain;

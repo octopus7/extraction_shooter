@@ -18,6 +18,7 @@
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Widgets/SOverlay.h"
+#include "WeatherRig.h"
 
 namespace TunaClockTests
 {
@@ -141,6 +142,32 @@ bool FDaylightSampleTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Cave lighting preserved"), ADaylightCycle::IsOutdoorLevel(TEXT("RaidAntCave")));
 	for (FName Level : TArray<FName>{TEXT("RaidForest"), TEXT("RaidForest_Wildwood"), TEXT("RaidVillage"), TEXT("RaidVillage_Prairie"), TEXT("RaidPlains"), TEXT("DemoRaidMap"), TEXT("DemoBoxRaidMap")})
 		TestTrue(Level.ToString(), ADaylightCycle::IsOutdoorLevel(Level));
+	return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDaylightFixtureTest, "TunaSweeper.Daylight.AutomaticFixtures",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FDaylightFixtureTest::RunTest(const FString& Parameters)
+{
+	FWeatherSample Sky;
+	auto Street = [&Sky](float Hour) { return ADaylightCycle::LampPower(Hour, Sky, false); };
+	TestEqual(TEXT("Clear noon lights off"), Street(12), 0.f);
+	TestEqual(TEXT("Midnight lights on"), Street(0), 1.f);
+	TestEqual(TEXT("Dusk midpoint"), Street(18.25f), .5f);
+	TestTrue(TEXT("Dawn fades down"), Street(5.75f) > Street(6.25f) && Street(7) == 0);
+	TestTrue(TEXT("Rooms light before streets"), ADaylightCycle::LampPower(17.5f, Sky, true) > Street(17.5f));
+	Sky.Cloud = 1;
+	TestTrue(TEXT("Cloud brings dusk forward"), Street(17.5f) > 0);
+	TestTrue(TEXT("Cloud delays switch-off"), Street(7) > 0);
+	Sky.Rain = .3f;
+	TestTrue(TEXT("Rain blends gradually"), Street(12) > 0 && Street(12) < 1);
+	Sky.Rain = 1;
+	TestEqual(TEXT("Downpour at noon"), Street(12), 1.f);
+	Sky.Rain = 0;
+	Sky.Snow = 1;
+	TestEqual(TEXT("Heavy snow at noon"), Street(12), 1.f);
+	Sky = {};
+	TestEqual(TEXT("Clearing restores daylight"), Street(12), 0.f);
 	return true;
 }
 #endif

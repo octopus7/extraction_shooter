@@ -9,6 +9,9 @@ class UDirectionalLightComponent;
 class USkyLightComponent;
 class UExponentialHeightFogComponent;
 class AWeatherRig;
+class ULocalLightComponent;
+class UMaterialInstanceDynamic;
+struct FWeatherSample;
 
 /** Multipliers relative to each map's authored midday lighting. Colors are linear. */
 USTRUCT(BlueprintType)
@@ -52,6 +55,7 @@ public:
 	static bool IsOutdoorLevel(FName Level);
 	static FDaylightKey Sample(const TArray<FDaylightKey>& Keys, float Hour);
 	static double Advance(double Minutes, double DeltaSeconds, double SecondsPerHour);
+	static float LampPower(float Hour, const FWeatherSample& Weather, bool bInterior);
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Clock", meta=(ClampMin="1", Units="s"))
 	float SecondsPerGameHour = 300.f;
@@ -74,6 +78,23 @@ protected:
 private:
 	UPROPERTY(VisibleAnywhere, Category="Clock")
 	TObjectPtr<UPostProcessComponent> Grade;
+
+	UPROPERTY(EditDefaultsOnly, Category="Clock|Lighting")
+	TObjectPtr<UMaterialInterface> StreetLampGlass;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> GlassInstance;
+
+	struct FFixture
+	{
+		TWeakObjectPtr<ULocalLightComponent> Component;
+		float Intensity;
+		bool bInterior;
+	};
+	TArray<FFixture> Fixtures;
+	float LastStreetPower = -1.f;
+	float LastRoomPower = -1.f;
+	void CollectFixtures(FName Level);
+	void ApplyFixtures(float Hour, const FWeatherSample& Weather);
 
 	struct FSun
 	{
