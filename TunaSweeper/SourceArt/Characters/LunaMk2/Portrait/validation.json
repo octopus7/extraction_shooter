@@ -37,7 +37,7 @@
           1.5048248767852783
         ]
       ],
-      "sha256": "33136faadedf29c49d7e29e20e772be61fe1585658bbee69ae230d09683df6a2",
+      "sha256": "7b4dea92ea15faa82b910b728eb02001c0277b3a48f196e8d027f72dbde97108",
       "max_abs_reference_world_matrix_component_error": 0.0,
       "exact_reference_bind_pose": true,
       "maximum_bounds_error_m": 0.0,
@@ -194,8 +194,21 @@
       "source_armature_rotation_component_delta": 0.0001289844512939453
     }
   },
+  "face_normal_transfer": {
+    "sphere_center_m": [
+      0,
+      0.034,
+      1.265
+    ],
+    "sphere_radius_m": 0.114,
+    "skin_vertices": 802,
+    "skin_corners": 4263,
+    "closed_eye_normal_updates": 293,
+    "unchanged_closed_eye_positions": 446,
+    "unchanged_other_normals": true
+  },
   "iris_source_sha256": "93685ea4a5f06dc953a9f1928632db83f6ecf8d7b53d845f4eb03a71e1026911",
-  "source_sha256": "5c26933c42f789ab491a87b8479d8d3033f016b65d0da0d9872d442059c2f898",
+  "source_sha256": "043388d48ea305df12c398bdce94f2fe8856b9b5f4ea8ccd1f8c5c9ebe4742db",
   "passed": true,
   "head_atlas": {
     "source": "ArtSource/Characters/LunaMk3/SKM_LunaMk3.blend",
