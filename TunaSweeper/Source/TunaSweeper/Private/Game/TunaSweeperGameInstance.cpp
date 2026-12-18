@@ -12,6 +12,19 @@
 
 DEFINE_LOG_CATEGORY(LogTunaSweeperGameInstance);
 
+float UTunaSweeperGameInstance::GetVehicleFuel(const FString& Key) const
+{
+	if (const float* Remaining = VehicleFuelByPlacement.Find(Key)) return *Remaining;
+
+	// Only the repaired village ATV shares its placement ID across both layouts.
+	// A recorded empty tank in Prairie must win over any older fuel balance.
+	if (Key == TEXT("/Game/MainRaid/RaidVillage_Prairie:facility.village.atv_repair"))
+	{
+		return VehicleFuelByPlacement.FindRef(TEXT("/Game/MainRaid/RaidVillage:facility.village.atv_repair"));
+	}
+	return 0.f;
+}
+
 UTunaSweeperGameInstance::UTunaSweeperGameInstance()
 {
 	WarpTransitionProfile = TSoftObjectPtr<UTunaWarpTransitionProfile>(

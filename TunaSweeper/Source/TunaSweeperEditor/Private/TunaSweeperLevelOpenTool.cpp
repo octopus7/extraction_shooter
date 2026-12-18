@@ -1,4 +1,5 @@
 #include "TunaSweeperLevelOpenTool.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "TunaSweeperEditorText.h"
 
 #include "FileHelpers.h"
@@ -113,9 +114,11 @@ void FTunaSweeperLevelOpenTool::PopulateOpenLevelMenu(UToolMenu* Menu)
 	AddLevelEntry(TEXT("OpenForestIntroLevel"), TEXT("ui.editor.open_level.forest_intro"), TEXT("/Game/EditorOnly/TitleForest/ForestIntroMap"));
 	AddLevelEntry(TEXT("OpenGladeIntroLevel"), TEXT("ui.editor.open_level.glade_intro"), TEXT("/Game/EditorOnly/TitleForest/Woodland/GladeIntroMap"));
 	AddLevelEntry(TEXT("OpenRaidLevel"), TEXT("ui.editor.open_level.raid_test"), TunaSweeperLevelOpenTool::GetRaidMapPackagePath());
-	AddLevelEntry(TEXT("OpenRaidForestLevel"), TEXT("ui.editor.open_level.raid_forest"), TEXT("/Game/MainRaid/RaidForest"));
-	AddLevelEntry(TEXT("OpenRaidVillageLevel"), TEXT("ui.editor.open_level.raid_village"), TEXT("/Game/MainRaid/RaidVillage"));
-	AddLevelEntry(TEXT("OpenRaidVillagePrairieLevel"), TEXT("ui.editor.open_level.raid_village_prairie"), TEXT("/Game/MainRaid/RaidVillage_Prairie"));
+	using namespace TunaSweeperRaidLevels;
+	AddLevelEntry(TEXT("OpenRaidForestLevel"), TEXT("ui.editor.open_level.raid_forest"), TravelPackage(Forest).ToString());
+	AddLevelEntry(TEXT("OpenRaidVillageLevel"), TEXT("ui.editor.open_level.raid_village"), TravelPackage(Village).ToString());
+	AddLevelEntry(TEXT("OpenRaidForestOldLevel"), TEXT("ui.editor.open_level.raid_forest_old"), TEXT("/Game/MainRaid/RaidForest"));
+	AddLevelEntry(TEXT("OpenRaidVillageOldLevel"), TEXT("ui.editor.open_level.raid_village_old"), TEXT("/Game/MainRaid/RaidVillage"));
 	AddLevelEntry(TEXT("OpenRaidPlainsLevel"), TEXT("ui.editor.open_level.raid_plains"), TEXT("/Game/MainRaid/RaidPlains"));
 	Section.AddMenuEntry(
 		TEXT("OpenBunkerLevel"),

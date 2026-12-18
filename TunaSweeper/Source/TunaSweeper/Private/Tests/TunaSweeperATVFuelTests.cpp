@@ -278,6 +278,14 @@ bool FTunaSweeperATVFuelTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Overfull saved fuel clamps to capacity"), Game->GetVehicleFuel(TEXT("overfull")), 60.f);
     TestFalse(TEXT("NaN saved fuel is rejected"), Game->VehicleFuelByPlacement.Contains(TEXT("nan")));
     TestFalse(TEXT("Empty saved placement is rejected"), Game->VehicleFuelByPlacement.Contains(TEXT("")));
+    const FString OldATV = TEXT("/Game/MainRaid/RaidVillage:facility.village.atv_repair");
+    const FString PrairieATV = TEXT("/Game/MainRaid/RaidVillage_Prairie:facility.village.atv_repair");
+    Game->RestoreVehicleFuel({{OldATV, 47.f}, {TEXT("/Game/MainRaid/RaidVillage:other"), 16.f}});
+    TestEqual(TEXT("Prairie reads the original repair vehicle balance"), Game->GetVehicleFuel(PrairieATV), 47.f);
+    TestEqual(TEXT("Unrelated placements stay separate"), Game->GetVehicleFuel(TEXT("/Game/MainRaid/RaidVillage_Prairie:other")), 0.f);
+    Game->StoreVehicleFuel(PrairieATV, 0.f, Game->GetVehicleFuelSession());
+    TestEqual(TEXT("Depleted Prairie tank does not refill from the original"), Game->GetVehicleFuel(PrairieATV), 0.f);
+    TestEqual(TEXT("Original balance is not overwritten"), Game->GetVehicleFuel(OldATV), 47.f);
     Game->ResetRuntimeStateForSaveSlotSelection();
     TestTrue(TEXT("Changing slots clears vehicle fuel"), Game->VehicleFuelByPlacement.IsEmpty());
     return true;

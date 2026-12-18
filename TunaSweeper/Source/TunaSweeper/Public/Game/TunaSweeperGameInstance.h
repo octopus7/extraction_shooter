@@ -612,7 +612,7 @@ public:
 	void BeginRaidExperienceSession();
 	// Slot-owned fuel; generation rejects writes from actors of a previous level/slot.
 	uint64 GetVehicleFuelSession() const { return VehicleFuelSession; }
-	float GetVehicleFuel(const FString& Key) const { return VehicleFuelByPlacement.FindRef(Key); }
+	float GetVehicleFuel(const FString& Key) const;
 	void StoreVehicleFuel(const FString& Key, float Seconds, uint64 Session)
 	{
 		if (Session == VehicleFuelSession && !Key.IsEmpty() && FMath::IsFinite(Seconds))

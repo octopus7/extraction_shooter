@@ -5,6 +5,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Blueprint.h"
+#include "Engine/AssetManager.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Misc/ScopeExit.h"
 #include "Engine/StaticMesh.h"
@@ -141,6 +142,20 @@ bool FTunaSweeperRegionSwitchTest::RunTest(const FString& Parameters)
 	const FName OriginalVillage(TEXT("/Game/MainRaid/RaidVillage"));
 	TestTrue(TEXT("Both forests registered"), OldForests.Contains(Wildwood) && OldForests.Contains(OriginalForest));
 	TestTrue(TEXT("Both villages registered"), OldVillages.Contains(Prairie) && OldVillages.Contains(OriginalVillage));
+	TestEqual(TEXT("Default forest departure"), TravelPackage(Forest), Wildwood);
+	TestEqual(TEXT("Default village departure"), TravelPackage(Village), Prairie);
+#if WITH_EDITOR
+	UAssetManager& Manager = UAssetManager::Get();
+	Manager.UpdateManagementDatabase();
+	for (const FName Legacy : {OriginalForest, OriginalVillage})
+	{
+		TestTrue(*Legacy.ToString(), Manager.GetPackageCookRule(Legacy) == EPrimaryAssetCookRule::NeverCook);
+	}
+	for (const FName Active : {Wildwood, Prairie})
+	{
+		TestTrue(*Active.ToString(), Manager.GetPackageCookRule(Active) != EPrimaryAssetCookRule::NeverCook);
+	}
+#endif
 	Settings->ForestMaps = {Wildwood, OriginalForest};
 	Settings->VillageMaps = {Prairie, OriginalVillage};
 	const auto* Game = GetDefault<UTunaSweeperGameInstance>();
@@ -155,10 +170,10 @@ bool FTunaSweeperRegionSwitchTest::RunTest(const FString& Parameters)
 	CheckTravel(EDestination::Forest, Wildwood);
 	CheckTravel(EDestination::Village, Prairie);
 	Settings->ForestMaps.Swap(0, 1);
-	CheckTravel(EDestination::Raid, OriginalForest);
+	CheckTravel(EDestination::Raid, GIsEditor ? OriginalForest : Wildwood);
 	CheckTravel(EDestination::Village, Prairie);
 	Settings->VillageMaps.Swap(0, 1);
-	CheckTravel(EDestination::Village, OriginalVillage);
+	CheckTravel(EDestination::Village, GIsEditor ? OriginalVillage : Prairie);
 	TestTrue(TEXT("Direct PIE still uses the same logical data"),
 		SameLevel(TEXT("/Game/MainRaid/UEDPIE_2_RaidForest_Wildwood"), Forest) &&
 		SameLevel(TEXT("RaidVillage_Prairie"), OriginalVillage));
@@ -181,8 +196,10 @@ bool FTunaSweeperRegionSwitchTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Unregistered maps are not inferred from their name"), SameLevel(Wildwood, Forest));
 	Settings->ForestMaps.Reset();
 	Settings->VillageMaps.Reset();
-	CheckTravel(EDestination::Forest, OriginalForest);
-	CheckTravel(EDestination::Village, OriginalVillage);
+	CheckTravel(EDestination::Forest, Wildwood);
+	CheckTravel(EDestination::Village, Prairie);
+	TestTrue(TEXT("Default worlds retain region identity without configuration"),
+		SameLevel(Wildwood, Forest) && SameLevel(Prairie, Village));
 	Settings->VillageMaps = {Prairie, OriginalVillage};
 	Settings->BuildTarget = ETunaSweeperBuildTarget::NoStoreDemo;
 	TestFalse(TEXT("Main variants never become demo raids"), TunaSweeperBuildFlavor::IsRaidGameplayLevelName(Prairie));

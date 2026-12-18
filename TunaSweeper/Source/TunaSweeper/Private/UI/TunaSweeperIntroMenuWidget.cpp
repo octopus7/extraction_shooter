@@ -1,4 +1,5 @@
 #include "UI/TunaSweeperIntroMenuWidget.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "UI/LeafPointer.h"
 #include "Engine/World.h"
 #include "TunaSweeperIntroMenuWidgetShared.h"
@@ -10,7 +11,7 @@
 
 void UTunaSweeperIntroMenuWidget::HandleTrailerClicked()
 {
-	BeginTravelToLevel(TEXT("/Game/MainRaid/RaidForest"), ATrailerGameMode::TravelOptions);
+	BeginTravelToLevel(TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest), ATrailerGameMode::TravelOptions);
 }
 
 // 연구실과 온라인 협동 버튼은 쓰지 않는다.

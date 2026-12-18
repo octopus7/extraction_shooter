@@ -10,6 +10,17 @@ namespace TunaSweeperRaidLevels
 	{
 		const FName OriginalForest(TEXT("/Game/MainRaid/RaidForest"));
 		const FName OriginalVillage(TEXT("/Game/MainRaid/RaidVillage"));
+		const FName DefaultForest(TEXT("/Game/MainRaid/RaidForest_Wildwood"));
+		const FName DefaultVillage(TEXT("/Game/MainRaid/RaidVillage_Prairie"));
+
+		FName SelectedWorld(const TArray<FName>& Maps, FName Original, FName Default)
+		{
+			if (Maps.IsEmpty() || Maps[0].IsNone()) return Default;
+			// The old layout is available only in the editor.
+			if (!GIsEditor && Maps[0] == Original) return Default;
+			return Maps[0];
+		}
+
 		const FName PlainsPackage(TEXT("/Game/MainRaid/RaidPlains"));
 		const FName AntCavePackage(TEXT("/Game/MainRaid/RaidAntCave"));
 
@@ -26,8 +37,8 @@ namespace TunaSweeperRaidLevels
 			if (Matches(PlainsPackage)) return Plains;
 			if (Matches(AntCavePackage)) return AntCave;
 			const auto* Settings = GetDefault<UTunaSweeperBuildTargetSettings>();
-			if (Settings->ForestMaps.ContainsByPredicate(Matches)) return Forest;
-			if (Settings->VillageMaps.ContainsByPredicate(Matches)) return Village;
+			if (Settings->ForestMaps.ContainsByPredicate(Matches) || Matches(SelectedWorld(Settings->ForestMaps, OriginalForest, DefaultForest))) return Forest;
+			if (Settings->VillageMaps.ContainsByPredicate(Matches) || Matches(SelectedWorld(Settings->VillageMaps, OriginalVillage, DefaultVillage))) return Village;
 			return NAME_None;
 		}
 	}
@@ -53,8 +64,8 @@ namespace TunaSweeperRaidLevels
 	FName TravelPackage(FName Region)
 	{
 		const auto* Settings = GetDefault<UTunaSweeperBuildTargetSettings>();
-		if (Region == Forest) return Settings->ForestMaps.IsEmpty() ? OriginalForest : Settings->ForestMaps[0];
-		if (Region == Village) return Settings->VillageMaps.IsEmpty() ? OriginalVillage : Settings->VillageMaps[0];
+		if (Region == Forest) return SelectedWorld(Settings->ForestMaps, OriginalForest, DefaultForest);
+		if (Region == Village) return SelectedWorld(Settings->VillageMaps, OriginalVillage, DefaultVillage);
 		if (Region == Plains) return PlainsPackage;
 		if (Region == AntCave) return AntCavePackage;
 		return NAME_None;

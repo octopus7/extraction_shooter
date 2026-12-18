@@ -2,7 +2,9 @@
 
 ## 맵 전환
 
-`TunaSweeper/Config/DefaultGame.ini`의 `[/Script/TunaSweeper.TunaSweeperBuildTargetSettings]`에서 숲과 마을을 각각 선택한다. 각 목록의 첫 번째 패키지가 다음 게임 실행 시 기본 목적지다. 기존 맵으로 돌아가려면 같은 목록의 두 줄 순서를 바꾸고 에디터를 다시 실행한다.
+`TunaSweeper/Config/DefaultGame.ini`의 `[/Script/TunaSweeper.TunaSweeperBuildTargetSettings]`에서 숲과 마을을 각각 선택한다. 각 목록의 첫 번째 패키지가 다음 게임 실행 시 기본 목적지다. 에디터의 `TunaSweeper → Open Level`에서 `Raid Forest`와 `Raid Village`도 이 설정을 따른다. 기지의 수직 사출 리프트는 숲을 선택하면 `RaidForest_Wildwood`로, 마을 동쪽과 서쪽을 선택하면 모두 `RaidVillage_Prairie`로 이동한다. 마을 안에서는 선택한 방향의 도착 지점만 사용한다.
+
+이전 맵은 에디터에서 `Raid Forest (Old)`와 `Raid Village (Old)`로 직접 연다. 본편 쿠킹 목록에서는 두 맵을 제외했다. 지도 데이터에서 참조하더라도 월드가 포함되지 않도록 각 패키지에 `NeverCook`을 지정했다. 다른 맵과 공유하는 에셋에는 이 규칙을 전파하지 않는다. 지역 목록이 비어 있거나 첫 패키지가 비어 있으면 신맵으로 복구한다. 에디터 밖에서는 목록 첫 항목이 이전 맵이어도 신맵을 사용한다. 이전 맵을 다시 배포할 때는 `TunaSweeperRaidLevels::SelectedWorld`의 제한, 지역 목록 순서, `MapsToCook`, `PrimaryAssetRules`와 기본값 검사를 함께 갱신한다.
 
 ```ini
 +ForestMaps=/Game/MainRaid/RaidForest_Wildwood
@@ -20,7 +22,7 @@
 
 | 검사 | 확인 대상 |
 | --- | --- |
-| `TunaSweeper.BuildFlavor.RegionSwitch` | 숲과 마을 독립 선택, 임의 이름 등록, 빈 목록 복구, 기존 저장 키 |
+| `TunaSweeper.BuildFlavor.RegionSwitch` | 숲과 마을 독립 선택, 임의 이름 등록, 신맵 기본값, 구맵 쿠킹 제외, 빈 목록 복구, 기존 저장 키 |
 | `TunaSweeper.Map.RaidLayouts` | 등록된 맵의 존재, 고유한 지도 ID, 월드 참조와 텍스처 해상도 |
 | `TunaSweeper.Quest.Guidance.BakedLocations` | 숲의 진행 요소와 개수, 두 마을의 공구·평원 통로·수리 재료, 활성 지도 선택과 재료 중복 방지 |
 | `TunaSweeper.Region.LiftArrival` | 맵 전환 시 도착 그룹 전달과 잘못된 요청 폐기 |

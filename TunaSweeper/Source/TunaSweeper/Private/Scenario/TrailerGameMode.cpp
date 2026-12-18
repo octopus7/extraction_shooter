@@ -1,4 +1,5 @@
 #include "Scenario/TrailerGameMode.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 
 #include "AI/Hopper/HopperEnemyCharacter.h"
 #include "AI/TunaSweeperRollingBomber.h"
@@ -81,6 +82,15 @@ namespace
 				Best = *It;
 		return Best;
 	}
+
+	AActor* FindVillageShop(UWorld* World)
+	{
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("VillageGukbap"))) return *It;
+		}
+		return FindPlaced(World, TEXT("/Game/Environment/Buildings/VillageGukbap/BP_GrandfatherGukbap.BP_GrandfatherGukbap_C"), FVector(3761,2062,152));
+	}
 }
 
 ATrailerGameMode::ATrailerGameMode()
@@ -100,7 +110,7 @@ void ATrailerGameMode::InitGame(const FString& Map, const FString& Options, FStr
 		GI->BeginCombatTestSession();
 	}
 	if (Map.EndsWith(TEXT("BunkerMap"))) Shot = EShot::TeaRoom;
-	else if (Map.EndsWith(TEXT("RaidVillage"))) Shot = EShot::Shop;
+	else if (TunaSweeperRaidLevels::RegionForLevel(FName(*Map)) == TunaSweeperRaidLevels::Village) Shot = EShot::Shop;
 	else if (Map.EndsWith(TEXT("RaidAntCave"))) Shot = EShot::Hatch;
 	else if (Map.EndsWith(TEXT("RaidPlains"))) Shot = EShot::Canyon;
 	else if (UGameplayStatics::HasOption(Options, TEXT("Departure"))) Shot = EShot::ExitGarage;
@@ -193,21 +203,23 @@ void ATrailerGameMode::Shoot(AActor* Actor)
 
 bool ATrailerGameMode::SetUpTrikes()
 {
-	AActor* Shop = FindPlaced(GetWorld(), TEXT("/Game/Environment/Buildings/VillageGukbap/BP_GrandfatherGukbap.BP_GrandfatherGukbap_C"), FVector(3761,2062,152));
+	AActor* Shop = FindVillageShop(GetWorld());
 	UClass* Class = LoadClass<ATunaSweeperWheeledEnemyCharacter>(nullptr, TEXT("/Game/Characters/Region2Robots/BP_RabbitTrike.BP_RabbitTrike_C"));
 	if (!Shop || !Class) return false;
-	const FTransform Street(Shop->GetActorRotation(), Shop->GetActorLocation());
-	PlacePlayer(Street.TransformPosition(FVector(0,730,0)));
+	// The road follows the canal, while the shop facade sits at an angle to it.
+	const FVector StreetCenter = Shop->GetActorLocation() + FVector(-720, 121, 0);
+	PlacePlayer(StreetCenter);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		const float Sign = Index == 0 ? 1.f : -1.f;
 		// Mirror the complete pass and the outward U-turn across the centre of the street.
 		const auto Lane = [&](float Along, float Across)
 		{
-			return Street.TransformPosition(FVector(Sign * Along, 730.f - Sign * Across, 0));
+			return StreetCenter + FVector(Sign * Across, Sign * Along, 0);
 		};
 		FTrikeRoute& Route = Trikes[Index];
-		Route.Waypoints = {Lane(530,155), Lane(625,195), Lane(635,255), Lane(525,285), Lane(225,245)};
+		// Turn before the riverside lamp and keep the outer lane inside the railing.
+		Route.Waypoints = {Lane(370,155), Lane(465,195), Lane(475,255), Lane(365,265), Lane(190,235)};
 		const FVector Start = GroundAt(Lane(-900,155)) + FVector(0,0,82);
 		const FRotator Facing = (Route.Waypoints[0] - Start).GetSafeNormal2D().Rotation();
 		auto* Bike = GetWorld()->SpawnActor<ATunaSweeperWheeledEnemyCharacter>(Class, Start, Facing);
@@ -659,7 +671,7 @@ bool ATrailerGameMode::SetUpShot()
 		break;
 	}
 	case EShot::Shop:
-		return PlaceNear(FindPlaced(World, TEXT("/Game/Environment/Buildings/VillageGukbap/BP_GrandfatherGukbap.BP_GrandfatherGukbap_C"), FVector(3761,2062,152)),
+		return PlaceNear(FindVillageShop(World),
 			FVector(-440,470,0), FVector(440,470,0));
 	case EShot::Trikes:
 		if (!SetUpTrikes()) return false;
@@ -1075,8 +1087,8 @@ void ATrailerGameMode::TravelAfterShot()
 	switch (Shot)
 	{
 	case EShot::EnterGarage: Map = TEXT("/Game/Maps/BunkerMap"); break;
-	case EShot::Wardrobe:    Map = TEXT("/Game/MainRaid/RaidForest"); Options += TEXT("?Departure"); break;
-	case EShot::ExitGarage:  Map = TEXT("/Game/MainRaid/RaidVillage"); break;
+	case EShot::Wardrobe:    Map = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Forest); Options += TEXT("?Departure"); break;
+	case EShot::ExitGarage:  Map = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::Village); break;
 	case EShot::CaveEntrance: Map = TEXT("/Game/MainRaid/RaidAntCave"); break;
 	case EShot::Hatch:       Map = TEXT("/Game/MainRaid/RaidPlains"); break;
 	case EShot::TitleCard:   ReturnToTitle(); return;
