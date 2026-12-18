@@ -20,6 +20,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     void ConfigureVisual(UHopperVisualData* Data, bool bLeft);
     bool FireBurstRound(const FVector& AimPoint);
+    void AimForBurst(const FVector& AimPoint, float Alpha);
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Hopper|Weapon")
     TSubclassOf<ATunaSweeperProjectile> ProjectileClass;

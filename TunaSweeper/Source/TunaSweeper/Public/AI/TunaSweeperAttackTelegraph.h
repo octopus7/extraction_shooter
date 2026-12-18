@@ -21,6 +21,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Combat Pattern|Warning")
 	void InitCircle(const FVector& Center, float Radius, float Duration);
 
+	void InitSector(const FVector& Center, const FVector& Forward, float Radius, float HalfAngleDegrees, float Duration);
+	void SetWaveFront(float Fraction);
+
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Combat Pattern|Warning")
 	void InitLane(const FVector& Start, const FVector& End, float HalfWidth, float Duration);
 
@@ -70,6 +73,9 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> DynamicAccentMaterial;
 
 	bool bCircle = true;
+	float HalfAngle = UE_PI;
+	bool bWave = false;
+	float SectorAngle(int32 Index) const;
 	float Extent = 1.0f;
 	FVector LaneEndLocal = FVector::ZeroVector;
 	float WarningDuration = 1.0f;

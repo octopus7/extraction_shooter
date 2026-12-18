@@ -79,14 +79,20 @@ void AHopperArmModule::Tick(float DeltaSeconds)
         RootComponent->SetRelativeRotation(FMath::QInterpTo(RootComponent->GetRelativeRotation().Quaternion(), FQuat::Identity, DeltaSeconds, 5.f));
 }
 
+void AHopperArmModule::AimForBurst(const FVector& AimPoint, float Alpha)
+{
+    const USceneComponent* Parent = RootComponent->GetAttachParent();
+    const FVector Direction = (AimPoint - GetActorLocation()).GetSafeNormal();
+    const FVector LocalDirection = Parent ? Parent->GetComponentTransform().InverseTransformVectorNoScale(Direction) : Direction;
+    const FQuat Aim = FQuat::FindBetweenNormals(-FVector::UpVector, LocalDirection);
+    RootComponent->SetRelativeRotation(FQuat::Slerp(FQuat::Identity, Aim, Alpha));
+}
+
 bool AHopperArmModule::FireBurstRound(const FVector& AimPoint)
 {
     const auto* Hopper = Cast<ATunaSweeperHopperEnemyCharacter>(GetOwner());
     if (!Hopper || Hopper->GetCombatPhase() != EHopperCombatPhase::Mech || Hopper->IsStandardCombatSuppressed()) return false;
-    const USceneComponent* Parent = RootComponent->GetAttachParent();
-    const FVector Direction = (AimPoint - GetActorLocation()).GetSafeNormal();
-    const FVector LocalDirection = Parent ? Parent->GetComponentTransform().InverseTransformVectorNoScale(Direction) : Direction;
-    RootComponent->SetRelativeRotation(FQuat::FindBetweenNormals(-FVector::UpVector, LocalDirection));
+    AimForBurst(AimPoint, 1.f);
     if (!FireWeapon(nullptr, AimPoint)) return false;
     RestorePoseTime = GetWorld()->GetTimeSeconds() + .4;
     return true;

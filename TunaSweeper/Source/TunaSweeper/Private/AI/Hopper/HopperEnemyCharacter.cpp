@@ -1,4 +1,5 @@
 #include "AI/Hopper/HopperEnemyCharacter.h"
+#include "AI/Hopper/HopperMk3Combat.h"
 #include "Settings/TunaSweeperRaidLevels.h"
 #include "AI/TunaSweeperAttackTelegraph.h"
 #include "Engine/DamageEvents.h"
@@ -99,6 +100,16 @@ void ATunaSweeperHopperEnemyCharacter::BeginPlay()
     bInitializingBase = false;
     InitializePresentation();
     PreviousGaitYaw = GetActorRotation().Yaw;
+    if (UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()) == TEXT("/Game/Maps/HopperMk3TestMap")
+        && VisualData.ToSoftObjectPath() == FSoftObjectPath(TEXT("/Game/Characters/Hopper/Mk3/DA_HopperVisualMk3.DA_HopperVisualMk3")))
+    {
+        auto* Encounter = NewObject<UHopperMk3Combat>(this);
+        if (Encounter->Initialize(*this))
+        {
+            Mk3Combat = Encounter;
+            MechMaxHealth = 720.f;
+        }
+    }
     MechMaxHealth = FMath::Max(1.f, TunaSweeperCombatValue::Round(MechMaxHealth));
     MechHealth = MechMaxHealth;
     PilotAmmo = FMath::Max(0, PilotAmmoCapacity);
@@ -190,6 +201,7 @@ void ATunaSweeperHopperEnemyCharacter::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (BurstRoundsRemaining > 0) UpdateMechBurst();
     if (IsDead()) return;
+    if (Mk3Combat && Phase == EHopperCombatPhase::Mech) Mk3Combat->Advance(DeltaSeconds);
     const float AngularRate = DeltaSeconds > UE_SMALL_NUMBER ? FMath::Abs(FMath::FindDeltaAngleDegrees(PreviousGaitYaw,GetActorRotation().Yaw))/DeltaSeconds : 0.f;
     TurningFootSpeed = FMath::DegreesToRadians(AngularRate)*45.f;
     PreviousGaitYaw = GetActorRotation().Yaw;
@@ -222,7 +234,8 @@ void ATunaSweeperHopperEnemyCharacter::Tick(float DeltaSeconds)
 void ATunaSweeperHopperEnemyCharacter::ApplyPhaseMovementSpeed()
 {
     float Speed = 0.f;
-    if (!IsDead() && Phase == EHopperCombatPhase::Mech && !(BoardingViewer.IsValid() && BoardingViewer->IsViewingHopper(this)))
+    if (!IsDead() && Phase == EHopperCombatPhase::Mech && !(BoardingViewer.IsValid() && BoardingViewer->IsViewingHopper(this))
+        && !(Mk3Combat && Mk3Combat->IsBusy()))
         Speed = FMath::Min(MechMoveSpeed, FMath::Max(0.f,Presentation->GetMaxStableWalkSpeed()-TurningFootSpeed));
     else if (!IsDead() && (Phase == EHopperCombatPhase::PilotRanged || Phase == EHopperCombatPhase::PilotMelee))
         Speed = PilotMoveSpeed;
@@ -231,12 +244,14 @@ void ATunaSweeperHopperEnemyCharacter::ApplyPhaseMovementSpeed()
 
 bool ATunaSweeperHopperEnemyCharacter::UsesMeleeAttack() const
 {
-    return bInitializingBase || Phase == EHopperCombatPhase::PilotMelee;
+    return bInitializingBase || Phase == EHopperCombatPhase::PilotMelee ||
+        (Phase == EHopperCombatPhase::Mech && Mk3Combat && Mk3Combat->BothPodsLost());
 }
 
 bool ATunaSweeperHopperEnemyCharacter::IsStandardCombatSuppressed() const
 {
     return IsDead() || Phase == EHopperCombatPhase::WaitingForSight || Phase == EHopperCombatPhase::Boarding
+        || (Mk3Combat && Mk3Combat->IsBusy())
         || Phase == EHopperCombatPhase::Disembarking || (BoardingViewer.IsValid() && BoardingViewer->IsViewingHopper(this))
         || Super::IsStandardCombatSuppressed();
 }
@@ -251,6 +266,8 @@ float ATunaSweeperHopperEnemyCharacter::TakeDamage(float Amount, const FDamageEv
     AActor* Source = Causer ? Causer : (InstigatorController ? InstigatorController->GetPawn() : nullptr);
     if (UTunaSweeperFactionSubsystem* Factions = GetWorld()->GetSubsystem<UTunaSweeperFactionSubsystem>();
         Factions && !Factions->CanApplyCombatEffect(Source, this)) return 0;
+    if (Mk3Combat && Phase == EHopperCombatPhase::Mech && Event.IsOfType(FPointDamageEvent::ClassID))
+        Amount = Mk3Combat->HitPart(static_cast<const FPointDamageEvent&>(Event).HitInfo.GetComponent(), Amount);
     const float Applied = FMath::Min(MechHealth, TunaSweeperCombatValue::Round(Amount));
     if (Applied <= 0.f) return 0.f;
     MechHealth = FMath::Max(0.f, MechHealth - Applied);
@@ -307,6 +324,8 @@ ETunaSweeperEnemyFireResult ATunaSweeperHopperEnemyCharacter::TryFireProjectileA
     if (Phase == EHopperCombatPhase::Mech)
     {
         if (!IsValid(LeftArm) && !IsValid(RightArm)) return ETunaSweeperEnemyFireResult::OutOfAmmo;
+        // The test encounter schedules both the regular burst and the shoulder volleys.
+        if (Mk3Combat) return ETunaSweeperEnemyFireResult::Cooldown;
         const double Now = GetWorld()->GetTimeSeconds();
         if (BurstRoundsRemaining == 0 && Now >= NextBurstActionTime)
         {
@@ -315,12 +334,7 @@ ETunaSweeperEnemyFireResult ATunaSweeperHopperEnemyCharacter::TryFireProjectileA
             const FVector Start = Target->GetActorLocation();
             if (!GetWorld()->LineTraceSingleByChannel(Ground, Start, Start - FVector(0,0,2000), ECC_Visibility, Query))
                 return ETunaSweeperEnemyFireResult::Blocked;
-            BurstMarker = GetWorld()->SpawnActor<ATunaSweeperAttackTelegraph>();
-            if (!BurstMarker.IsValid()) return ETunaSweeperEnemyFireResult::Blocked;
-            BurstMarker->InitCircle(Ground.ImpactPoint, 75.f, BurstWarningSeconds);
-            BurstRoundsRemaining = 3;
-            NextBurstActionTime = Now + BurstWarningSeconds;
-            UE_LOG(LogTemp, Verbose, TEXT("Hopper burst marked at %s"), *Ground.ImpactPoint.ToString());
+            if (!BeginBurstAt(Ground.ImpactPoint)) return ETunaSweeperEnemyFireResult::Blocked;
         }
         return ETunaSweeperEnemyFireResult::Cooldown;
     }
@@ -339,6 +353,17 @@ ETunaSweeperEnemyFireResult ATunaSweeperHopperEnemyCharacter::TryFireProjectileA
     return ETunaSweeperEnemyFireResult::Fired;
 }
 
+bool ATunaSweeperHopperEnemyCharacter::BeginBurstAt(const FVector& Point)
+{
+    BurstMarker = GetWorld()->SpawnActor<ATunaSweeperAttackTelegraph>();
+    if (!BurstMarker.IsValid()) return false;
+    BurstMarker->InitCircle(Point, 75.f, BurstWarningSeconds);
+    BurstRoundsRemaining = 3;
+    NextBurstActionTime = GetWorld()->GetTimeSeconds() + BurstWarningSeconds;
+    UE_LOG(LogTemp, Verbose, TEXT("Hopper burst marked at %s"), *Point.ToString());
+    return true;
+}
+
 void ATunaSweeperHopperEnemyCharacter::ClearMechBurst()
 {
     if (BurstMarker.IsValid()) BurstMarker->Destroy();
@@ -355,7 +380,15 @@ void ATunaSweeperHopperEnemyCharacter::UpdateMechBurst()
     }
     const double Now = GetWorld()->GetTimeSeconds();
     if (BurstRoundsRemaining == 3)
+    {
         BurstMarker->SetProgress(FMath::Clamp(1.f - float(NextBurstActionTime - Now) / BurstWarningSeconds, 0.f, 1.f));
+        if (Mk3Combat)
+        {
+            const float Aim = FMath::SmoothStep(.05f,.87f,BurstMarker->GetProgress());
+            for (auto* Module : {LeftArm.Get(), RightArm.Get()})
+                if (IsValid(Module)) Module->AimForBurst(BurstMarker->GetActorLocation(), Aim);
+        }
+    }
     if (Now < NextBurstActionTime) return;
 
     const FVector AimPoint = BurstMarker->GetActorLocation();
@@ -465,6 +498,7 @@ bool ATunaSweeperHopperEnemyCharacter::SetArmModule(bool bLeft, TSubclassOf<AHop
 
 void ATunaSweeperHopperEnemyCharacter::BeginMechDestruction(const FVector& ImpactTravel)
 {
+    if (Mk3Combat) Mk3Combat->Cancel();
     ClearMechBurst();
     Phase = EHopperCombatPhase::Disembarking;
     Presentation->DisableMechHitBoxes();
@@ -640,6 +674,7 @@ void ATunaSweeperHopperEnemyCharacter::OnDeathPresentationStarted()
 
 void ATunaSweeperHopperEnemyCharacter::EndPlay(EEndPlayReason::Type Reason)
 {
+    if (Mk3Combat) Mk3Combat->Cancel();
     ClearMechBurst();
     if (IsValid(LeftArm))
     {

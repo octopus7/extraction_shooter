@@ -24,7 +24,8 @@ class TUNASWEEPER_API ATunaSweeperHopperEnemyCharacter : public ATunaSweeperEnem
     GENERATED_BODY()
 public:
     ATunaSweeperHopperEnemyCharacter();
-    virtual bool UsesElevatedCursorAim() const override { return false; }
+    // Use the projectile spawn point for precise pod shots in the Mk3 encounter.
+    virtual bool UsesElevatedCursorAim() const override { return Mk3Combat && Phase == EHopperCombatPhase::Mech; }
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void PossessedBy(AController* NewController) override;
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -86,6 +87,9 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hopper")
     TObjectPtr<UHopperPresentationComponent> Presentation;
 private:
+    friend class UHopperMk3Combat;
+    UPROPERTY(Transient) TObjectPtr<class UHopperMk3Combat> Mk3Combat;
+    bool BeginBurstAt(const FVector& Point);
     friend class FHopperCombatOwnershipTest;
     friend class FHopperTransitionClearanceTest;
     void InitializePresentation();

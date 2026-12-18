@@ -76,6 +76,10 @@ protected:
  virtual void BeginPlay() override;
  virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
+ friend class UHopperMk3Combat;
+ FVector CombatOffset = FVector::ZeroVector;
+ FRotator CombatLean = FRotator::ZeroRotator;
+ float StompLift[2] = {};
  enum class EShieldStage : uint8 { Off, Deploying, Stable, Failing, Fragments };
  void InitializeCockpitShield();
  void InitializeBlastFlash();
@@ -89,6 +93,7 @@ private:
  void ApplyHullScorch(const FTransform& Chassis);
  void UpdateWreckBurn(float FlightTime);
  void TickMech(float Dt);
+ void ApplyBodyPose();
  void TickTransfer(float Dt);
  void BeginTransfer(float Duration, bool bIsBoarding);
  void AttachPilotToSeat();

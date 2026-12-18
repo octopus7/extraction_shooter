@@ -401,10 +401,7 @@ void UHopperPresentationComponent::TickMech(float Dt)
  Gait.Settings.StepDuration=StepDuration; Gait.Settings.StepHeight=StepHeight; Gait.Settings.StrideTrigger=StrideTrigger;
  Gait.Update(Dt,HipWorld,Character->GetVelocity(),Targets[0],Normals[0],Targets[1],Normals[1],
   Character->GetCharacterMovement()->IsMovingOnGround() && ValidGround);
- BodyRoot->SetRelativeLocation(FVector(0,0,-CapsuleHalfHeight()-BodyCrouch)+Gait.BodyOffset);
- BodyRoot->SetRelativeRotation(FRotator(Gait.PitchLeanDegrees,0,Gait.RollLeanDegrees));
- const FTransform BodyWorld=BodyRoot->GetComponentTransform();
- ApplyLeg(0,BodyWorld); ApplyLeg(1,BodyWorld);
+ ApplyBodyPose();
  for (const TunaSweeperHopper::FGaitFoot& Foot:Gait.Feet)
  {
   if (!Foot.bTouchdown) continue;
@@ -413,12 +410,20 @@ void UHopperPresentationComponent::TickMech(float Dt)
    Noise->ReportNoiseAtLocation(Foot.Position,.8f,2400.f,TEXT("noise.enemy_footstep"),GetOwner(),GetOwner());
  }
 }
+void UHopperPresentationComponent::ApplyBodyPose()
+{
+ BodyRoot->SetRelativeLocation(FVector(0,0,-CapsuleHalfHeight()-BodyCrouch)+Gait.BodyOffset+CombatOffset);
+ BodyRoot->SetRelativeRotation(FRotator(Gait.PitchLeanDegrees,0,Gait.RollLeanDegrees)+CombatLean);
+ const FTransform BodyWorld=BodyRoot->GetComponentTransform();
+ ApplyLeg(0,BodyWorld); ApplyLeg(1,BodyWorld);
+}
 void UHopperPresentationComponent::ApplyLeg(int32 Side,const FTransform& BodyWorld)
 {
  const FVector Hip=Side?VisualData->RightHip:VisualData->LeftHip;
  const FVector Knee=Side?VisualData->RightKnee:VisualData->LeftKnee;
  const FVector Ankle=Side?VisualData->RightAnkle:VisualData->LeftAnkle;
- const auto Solved=TunaSweeperHopper::SolveTwoBone(BodyWorld.TransformPosition(Hip),Gait.Feet[Side].Position,
+ const FVector FootTarget=Gait.Feet[Side].Position+FVector::UpVector*StompLift[Side];
+ const auto Solved=TunaSweeperHopper::SolveTwoBone(BodyWorld.TransformPosition(Hip),FootTarget,
   BodyWorld.TransformVectorNoScale(FVector(-1,0,0)),FVector::Distance(Hip,Knee),FVector::Distance(Knee,Ankle));
  const FVector NewKnee=BodyWorld.InverseTransformPosition(Solved.Knee);
  const FVector NewAnkle=BodyWorld.InverseTransformPosition(Solved.Foot);

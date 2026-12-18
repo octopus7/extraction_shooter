@@ -3,6 +3,7 @@
 #include "AI/Hopper/HopperPresentationComponent.h"
 #include "AI/Hopper/HopperVisualData.h"
 #include "AI/Hopper/HopperArmModule.h"
+#include "HopperNavigationPlay.h"
 #include "Component/TunaSweeperFactionComponent.h"
 #include "Component/TunaSweeperPlayerVisionComponent.h"
 #include "Component/TunaSweeperVisionSubjectComponent.h"
@@ -41,13 +42,10 @@ namespace HopperPlayTest
  constexpr float FullPull=ReactionStart+39.f/50.f;
  constexpr float EjectionSamples[]={0.f,ReactionStart-.01f,ReactionStart+28.f/50.f,FullPull-.001f,FullPull,FullPull+.04f,
                                     FullPull+.22f,FullPull+.60f,FullPull+10.f};
- bool OpenNavigationFixture()
+ bool OpenNavigationFixture(FAutomationTestBase* Test)
  {
   if (!FEditorFileUtils::LoadMap(FPaths::ProjectContentDir()/TEXT("Maps/HopperCombatTestMap.umap"),false,true)) return false;
-  // PIE copies the editor's static tiles. Finish generation before duplicating a freshly opened level.
-  auto* Navigation=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GEditor->GetEditorWorldContext().World());
-  if (!Navigation) return false;
-  Navigation->Build();
+  ADD_LATENT_AUTOMATION_COMMAND(FStartPlay(Test,FVector(650,-320,110),FRotator(0,90,0),800));
   return true;
  }
  ATunaSweeperHopperEnemyCharacter* Find(UWorld* W)
@@ -238,14 +236,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHopperPlayablePresentationTest,"TunaSweeper.Ho
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FHopperPlayablePresentationTest::RunTest(const FString& Parameters)
 {
- if(!HopperPlayTest::OpenNavigationFixture()) return false;
- FRequestPlaySessionParams Play;
- Play.StartLocation=FVector(650,-320,110);
- Play.StartRotation=FRotator(0,90,0);
- Play.EditorPlaySettings=NewObject<ULevelEditorPlaySettings>(GetTransientPackage());
- Play.EditorPlaySettings->NewWindowWidth=1280;
- Play.EditorPlaySettings->NewWindowHeight=800;
- GEditor->RequestPlaySession(Play);
+ if(!HopperPlayTest::OpenNavigationFixture(this)) return false;
  ADD_LATENT_AUTOMATION_COMMAND(FHopperWaitForReady(this));
  ADD_LATENT_AUTOMATION_COMMAND(FHopperPlayStep(this,0));
  ADD_LATENT_AUTOMATION_COMMAND(FHopperPlayStep(this,6));
@@ -373,13 +364,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHopperEjectionPresentationTest,"TunaSweeper.Ho
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FHopperEjectionPresentationTest::RunTest(const FString& Parameters)
 {
- if (!HopperPlayTest::OpenNavigationFixture()) return false;
- FRequestPlaySessionParams Play;
- Play.StartLocation=FVector(650,-320,110);
- Play.StartRotation=FRotator(0,90,0);
- Play.EditorPlaySettings=NewObject<ULevelEditorPlaySettings>(GetTransientPackage());
- Play.EditorPlaySettings->NewWindowWidth=1280; Play.EditorPlaySettings->NewWindowHeight=800;
- GEditor->RequestPlaySession(Play);
+ if (!HopperPlayTest::OpenNavigationFixture(this)) return false;
  ADD_LATENT_AUTOMATION_COMMAND(FHopperWaitForReady(this));
  for (int32 Stage=0;Stage<UE_ARRAY_COUNT(HopperPlayTest::EjectionSamples);++Stage)
  {

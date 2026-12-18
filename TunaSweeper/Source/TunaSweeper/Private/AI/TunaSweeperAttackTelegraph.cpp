@@ -105,10 +105,17 @@ ATunaSweeperAttackTelegraph::ATunaSweeperAttackTelegraph()
 
 void ATunaSweeperAttackTelegraph::InitCircle(const FVector& Center, float Radius, float Duration)
 {
+	InitSector(Center, FVector::ForwardVector, Radius, 180.f, Duration);
+}
+
+void ATunaSweeperAttackTelegraph::InitSector(const FVector& Center, const FVector& Forward, float Radius, float HalfAngleDegrees, float Duration)
+{
 	bCircle = true;
+	bWave = false;
+	HalfAngle = FMath::DegreesToRadians(FMath::Clamp(HalfAngleDegrees, 1.f, 180.f));
 	Extent = FMath::Max(1.0f, Radius);
 	WarningDuration = FMath::Max(0.01f, Duration);
-	SetActorTransform(FTransform(FRotator::ZeroRotator, Center));
+	SetActorTransform(FTransform(Forward.GetSafeNormal2D().Rotation(), Center));
 	Progress = 0.0f;
 	ApplyMaterial();
 	SampleGround();
@@ -119,6 +126,7 @@ void ATunaSweeperAttackTelegraph::InitCircle(const FVector& Center, float Radius
 void ATunaSweeperAttackTelegraph::InitLane(const FVector& Start, const FVector& End, float HalfWidth, float Duration)
 {
 	bCircle = false;
+	bWave = false;
 	Extent = FMath::Max(1.0f, HalfWidth);
 	WarningDuration = FMath::Max(0.01f, Duration);
 	const FVector LaneDirection = (End - Start).GetSafeNormal2D();
@@ -128,6 +136,19 @@ void ATunaSweeperAttackTelegraph::InitLane(const FVector& Start, const FVector& 
 	ApplyMaterial();
 	SampleGround();
 	BuildBoundary();
+	UpdateFill();
+}
+
+float ATunaSweeperAttackTelegraph::SectorAngle(int32 Index) const
+{
+	const float Angle = Index * 2.f * HalfAngle / TunaSweeperAttackTelegraph::CircleSegments;
+	return HalfAngle >= UE_PI ? Angle : Angle-HalfAngle;
+}
+
+void ATunaSweeperAttackTelegraph::SetWaveFront(float Fraction)
+{
+	bWave = true;
+	Progress = FMath::Clamp(Fraction, 0.f, 1.f);
 	UpdateFill();
 }
 
@@ -168,21 +189,26 @@ void ATunaSweeperAttackTelegraph::BuildBoundary()
 	{
 		for (int32 Index = 0; Index < CircleSegments; ++Index)
 		{
-			const float AngleA = Index * 2.0f * UE_PI / CircleSegments;
-			const float AngleB = (Index + 1) * 2.0f * UE_PI / CircleSegments;
+			const float AngleA = SectorAngle(Index);
+			const float AngleB = SectorAngle(Index+1);
 			// The continuous hairline is the exact damage radius; every decoration stays inside it.
 			Geometry.Arc(Extent, Width * 0.35f, AngleA, AngleB, QuietColor);
 			Geometry.Arc(Extent - Width * 0.50f, Width * 0.65f,
 				AngleA + (AngleB - AngleA) * 0.12f, AngleB - (AngleB - AngleA) * 0.12f, BoundaryColor);
 		}
+		if (HalfAngle < UE_PI)
+		{
+			for (float Edge : {-HalfAngle, HalfAngle})
+				Geometry.Line(FVector::ZeroVector, FVector(FMath::Cos(Edge), FMath::Sin(Edge), 0)*Extent, Width*.65f, BoundaryColor);
+		}
 		for (int32 Index = 0; Index < 12; ++Index)
 		{
-			const float Angle = Index * 2.0f * UE_PI / 12.0f;
+			const float Angle = HalfAngle < UE_PI ? HalfAngle*((Index+.5f)/6.f-1.f) : Index * 2.0f * UE_PI / 12.0f;
 			const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f);
 			Geometry.Line(Direction * Extent * 0.86f, Direction * (Extent - Width * 2.0f),
 				FMath::Min(Width * 0.45f, Extent * 0.012f), QuietColor);
 		}
-		const float Reticle = Extent * 0.035f;
+		const float Reticle = HalfAngle < UE_PI ? 0.f : Extent * 0.035f;
 		Geometry.Line(FVector(-Reticle, 0.0f, 0.0f), FVector(Reticle, 0.0f, 0.0f), Width * 0.35f, QuietColor);
 		Geometry.Line(FVector(0.0f, -Reticle, 0.0f), FVector(0.0f, Reticle, 0.0f), Width * 0.35f, QuietColor);
 	}
@@ -227,7 +253,17 @@ void ATunaSweeperAttackTelegraph::UpdateFill()
 	const float Width = FMath::Clamp(OutlineWidth, 0.1f, Extent);
 	const FLinearColor CurrentFill = WithAlpha(FillColor, FillColor.A * FMath::Lerp(0.70f, 1.20f, Progress));
 	const FLinearColor FrontierColor(1.0f, FMath::Lerp(0.49f, 0.25f, Progress), 0.055f, 0.70f);
-	if (Progress > 0.0f && bCircle)
+	if (bWave)
+	{
+		const float Front = Extent*Progress;
+		for (int32 Index=0; Index < CircleSegments; ++Index)
+		{
+			const float A=SectorAngle(Index), B=SectorAngle(Index+1);
+			Geometry.Arc(Front, FMath::Min(Front, Width*6.f), A, B, CurrentFill);
+			Accent.Arc(Front, FMath::Min(Front, Width*1.7f), A, B, FLinearColor(1.f,.62f,.14f,.97f));
+		}
+	}
+	else if (Progress > 0.0f && bCircle)
 	{
 		// Filled area is proportional to elapsed warning time; the final radius never changes.
 		constexpr int32 Rings = 8;
@@ -238,19 +274,19 @@ void ATunaSweeperAttackTelegraph::UpdateFill()
 			const float OuterRadius = FMath::Min(Extent * (Ring + 1) / Rings, FilledRadius);
 			for (int32 Index = 0; Index < CircleSegments; ++Index)
 			{
-				const float AngleA = Index * 2.0f * UE_PI / CircleSegments;
-				const float AngleB = (Index + 1) * 2.0f * UE_PI / CircleSegments;
+				const float AngleA = SectorAngle(Index);
+				const float AngleB = SectorAngle(Index+1);
 				Geometry.Arc(OuterRadius, OuterRadius - InnerRadius, AngleA, AngleB, CurrentFill);
 			}
 		}
 		for (int32 Index = 0; Index < CircleSegments; ++Index)
 		{
-			const float AngleA = Index * 2.0f * UE_PI / CircleSegments;
-			const float AngleB = (Index + 1) * 2.0f * UE_PI / CircleSegments;
+			const float AngleA = SectorAngle(Index);
+			const float AngleB = SectorAngle(Index+1);
 			Accent.Arc(FilledRadius, FMath::Min(Width * 0.45f, FilledRadius), AngleA, AngleB, FrontierColor);
 		}
 		// Four short moving ticks follow the expanding front, kept inside the advertised area.
-		for (int32 Index = 0; Index < 4; ++Index)
+		for (int32 Index = 0; Index < 4 && HalfAngle >= UE_PI; ++Index)
 		{
 			const float Angle = Index * UE_PI * 0.5f + Progress * UE_PI * 0.15f;
 			const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f);
