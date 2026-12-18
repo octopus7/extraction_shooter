@@ -466,16 +466,16 @@ RaidVillage_Prairie	event	None	quest	-9411.59	-9479.40	217.54
 RaidVillage_Prairie	event	None	quest	42.70	-9684.44	128.56
 RaidVillage_Prairie	event	None	shop_open	42.70	-9684.44	128.56
 RaidVillage_Prairie	event	None	world_progress	14149.29	1787.32	147.20
-RaidVillage_Prairie	event	quest.atv_warehouse.repair	world_progress	-3638.49	2450.06	124.21
+RaidVillage_Prairie	event	quest.atv_warehouse.repair	world_progress	-3925.00	2828.00	150.20
 RaidVillage_Prairie	event	quest.ethanol.repair	world_progress	8534.13	13599.61	150.20
-RaidVillage_Prairie	event	vehicle.atv.repair	world_progress	-1480.00	-730.00	185.20
+RaidVillage_Prairie	event	vehicle.atv.repair	world_progress	-3713.00	2600.00	163.20
 RaidVillage_Prairie	extract	BunkerMap		-973.00	-7188.00	158.37
 RaidVillage_Prairie	extract	BunkerMap		5781.00	13549.00	150.50
 RaidVillage_Prairie	parcel	30	deliver_parcel	-2780.00	-530.00	152.20
 RaidVillage_Prairie	parcel	41	deliver_parcel	-2780.00	-1630.00	152.20
 RaidVillage_Prairie	production	6009	3007:2:1	8534.13	13599.61	150.20
-RaidVillage_Prairie	progress	facility.village.atv_repair		-1480.00	-730.00	185.20
-RaidVillage_Prairie	progress	facility.village.atv_warehouse		-3638.49	2450.06	124.21
+RaidVillage_Prairie	progress	facility.village.atv_repair		-3713.00	2600.00	163.20
+RaidVillage_Prairie	progress	facility.village.atv_warehouse		-3925.00	2828.00	150.20
 RaidVillage_Prairie	progress	facility.village.ethanol		8534.13	13599.61	150.20
 RaidVillage_Prairie	progress	rail.lubrication.village_01		1727.16	-6859.58	165.00
 RaidVillage_Prairie	progress	rail.lubrication.village_02		7015.88	6045.32	165.00
@@ -484,8 +484,8 @@ RaidVillage_Prairie	progress	region.forest.plains.lift		14149.29	1787.32	147.20
 RaidVillage_Prairie	provider	provider.marine_cat		-9402.81	9531.11	153.31
 RaidVillage_Prairie	provider	provider.pirate_cat		-9411.59	-9479.40	217.54
 RaidVillage_Prairie	provider	provider.vending_machine		42.70	-9684.44	128.56
-RaidVillage_Prairie	repair_cost	facility.village.atv_repair	6016:1	-1480.00	-730.00	185.20
-RaidVillage_Prairie	repair_cost	facility.village.atv_warehouse	6029:1	-3638.49	2450.06	124.21
+RaidVillage_Prairie	repair_cost	facility.village.atv_repair	6016:1	-3713.00	2600.00	163.20
+RaidVillage_Prairie	repair_cost	facility.village.atv_warehouse	6029:1	-3925.00	2828.00	150.20
 RaidVillage_Prairie	repair_cost	facility.village.ethanol	6002:2	8534.13	13599.61	150.20
 RaidVillage_Prairie	repair_cost	facility.village.ethanol	6027:1	8534.13	13599.61	150.20
 RaidVillage_Prairie	repair_cost	rail.lubrication.village_01	6014:1	1727.16	-6859.58	165.00

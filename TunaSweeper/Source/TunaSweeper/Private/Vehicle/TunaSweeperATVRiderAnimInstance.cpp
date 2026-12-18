@@ -15,12 +15,15 @@ namespace
 		using FAnimInstanceProxy::FAnimInstanceProxy;
 		bool bValid = false;
 		bool bChair = false;
+		bool bFittedSeat = false;
 		float Brace = 0.f;
 		FVector Pelvis, Hands[2], Forward, Right, Up;
+		FVector Ankles[2], ChassisForward, ChassisRight;
 		virtual void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
 		{
 			FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
 			bValid = false;
+			bFittedSeat = false;
 			const auto* Character = Cast<ATunaSweeperTopDownCharacter>(Instance->GetOwningActor());
 			bChair = Instance->IsA<UTunaSweeperLiftChairAnimInstance>();
 			if (bChair && Character)
@@ -53,18 +56,28 @@ namespace
 			Forward = MeshToVehicle.InverseTransformVectorNoScale(Bar.GetUnitAxis(EAxis::X));
 			Right = MeshToVehicle.InverseTransformVectorNoScale(Bar.GetUnitAxis(EAxis::Y));
 			Up = MeshToVehicle.InverseTransformVectorNoScale(FVector::UpVector);
-			// Fit the riding posture to Luna's short torso and arms. The saddle and
-			// footplates are intentionally not constraints: the vehicle will be
-			// remodelled around a relaxed rider, including any seat penetration.
-			const FVector GripCenter = (ATV->VehicleMesh->GetSocketTransform(TEXT("grip_l"), RTS_Component).GetLocation() + ATV->VehicleMesh->GetSocketTransform(TEXT("grip_r"), RTS_Component).GetLocation()) * .5f;
-			const FVector Hip = GripCenter - Bar.GetUnitAxis(EAxis::X) * 26.0f - FVector::UpVector * 18.0f;
-			Pelvis = MeshToVehicle.InverseTransformPosition(Hip);
+			// The ATV saddle and footrests stay in chassis space as the grips turn.
+			// The truck shares this proxy and retains its steering-relative pose.
+			auto Point = [&](FName Name) { return ATV->VehicleMesh->GetSocketTransform(Name, RTS_Component).GetLocation(); };
+			bFittedSeat = ATV->VehicleMesh->DoesSocketExist(TEXT("rider_pelvis"));
+			if (bFittedSeat)
+			{
+				ChassisForward = MeshToVehicle.InverseTransformVectorNoScale(FVector::ForwardVector);
+				ChassisRight = MeshToVehicle.InverseTransformVectorNoScale(FVector::RightVector);
+				Pelvis = MeshToVehicle.InverseTransformPosition(Point(TEXT("rider_pelvis")));
+				Ankles[0] = MeshToVehicle.InverseTransformPosition(Point(TEXT("foot_l")) + FVector(0, 0, 7));
+				Ankles[1] = MeshToVehicle.InverseTransformPosition(Point(TEXT("foot_r")) + FVector(0, 0, 7));
+			}
+			else
+			{
+				const FVector GripCenter = (Point(TEXT("grip_l")) + Point(TEXT("grip_r"))) * .5f;
+				Pelvis = MeshToVehicle.InverseTransformPosition(GripCenter) - Forward * 26.f - Up * 18.f;
+			}
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
 				const FName Grip = Side == 0 ? TEXT("grip_l") : TEXT("grip_r");
-				// A narrower hand span leaves room for bent elbows instead of forcing
-				// the small character to stretch across the entire handlebar.
-				const FVector Wrist = ATV->VehicleMesh->GetSocketTransform(Grip, RTS_Component).GetLocation() + Bar.TransformVectorNoScale(FVector(-5, Side == 0 ? 22 : -22, 0));
+				const FVector Offset = bFittedSeat ? FVector(-5, 0, 3.5) : FVector(-5, Side == 0 ? 22 : -22, 0);
+				const FVector Wrist = Point(Grip) + Bar.TransformVectorNoScale(Offset);
 				Hands[Side] = MeshToVehicle.InverseTransformPosition(Wrist);
 			}
 			bValid = true;
@@ -112,7 +125,16 @@ namespace
 			{
 				// Luna's mesh faces +Y. Convert that reference direction to the steering frame.
 				const FQuat Heading = FQuat::FindBetweenNormals(FVector::RightVector, Forward);
-				const FQuat Lean(Right, FMath::DegreesToRadians(bChair ? 7.f + 6.f*Brace : 12.f));
+				FQuat Lean(Right, FMath::DegreesToRadians(bChair ? 7.f + 6.f*Brace : 12.f));
+				if (bFittedSeat)
+				{
+					// Shift the shoulders toward the far grip at full lock. The hips
+					// stay on the saddle and neither arm has to change length.
+					const double Turn = FVector::DotProduct(Forward, ChassisRight);
+					const FQuat Reach(ChassisForward, .4 * Turn);
+					const FQuat Tuck(ChassisRight, .8 * Turn * Turn);
+					Lean = Reach * Tuck * Lean;
+				}
 				Move(Spine, Pose[Spine].GetLocation(), Lean * Heading * Pose[Spine].GetRotation());
 				const int32 Head = Find(TEXT("head"));
 				if (Head >= 0) Move(Head, Pose[Head].GetLocation(), FQuat(Right, FMath::DegreesToRadians(bChair ? -7.f + 3.f*Brace : -8.f)) * Pose[Head].GetRotation());
@@ -163,10 +185,17 @@ namespace
 				Limb(Find(FName(*(TEXT("upperarm")+Suffix))), Find(FName(*(TEXT("lowerarm")+Suffix))), Hand, Hands[Side], ElbowPole, HandRotation);
 				const int32 Thigh = Find(FName(*(TEXT("thigh")+Suffix)));
 				const int32 Calf = Find(FName(*(TEXT("calf")+Suffix)));
-				if (Thigh >= 0 && Calf >= 0)
+				if (bFittedSeat)
+				{
+					const FVector KneePole = Pelvis + ChassisForward * 46 + ChassisRight * (Sign * 34);
+					const FQuat Heading = FQuat::FindBetweenNormals(FVector::RightVector, ChassisForward);
+					Limb(Thigh, Calf, Foot, Ankles[Side], KneePole, Heading * Rest[Foot].GetRotation());
+				}
+				else if (Thigh >= 0 && Calf >= 0)
 				{
 					const float ThighLength = FVector::Distance(Rest[Thigh].GetLocation(), Rest[Calf].GetLocation());
 					const float ShinLength = FVector::Distance(Rest[Calf].GetLocation(), Rest[Foot].GetLocation());
+					// The truck has no fitted ankle targets.
 					const FVector ThighDirection = (Forward*.84f + Right*Sign*.18f - Up*.51f).GetSafeNormal();
 					const FVector ShinDirection = (-Forward*.15f + Right*Sign*.04f - Up*.99f).GetSafeNormal();
 					const FVector Ankle = bChair ? Pelvis+Forward*2+Right*Sign*10-Up*36

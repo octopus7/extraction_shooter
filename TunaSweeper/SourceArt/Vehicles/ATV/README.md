@@ -1,4 +1,8 @@
-# ATV skeletal asset
+# ATV skeletal assets
+
+The repair display and playable ATV use [the fitted LowBake rig](LowBake/README.md#게임용-리그). Both use the original root physics body in `PA_ATV`. The original rig below is retained as the reference for its bone hierarchy and animation.
+
+## Original skeletal asset
 
 The existing `Blender/SM_ATV.blend` and `/Game/Meshes/Props/ATV/SM_ATV` remain unchanged. The authored source is `Blender/SKM_ATV.blend`; the engine asset is `/Game/Meshes/Props/ATV/SKM_ATV` with `SKM_ATV_Skeleton`.
 

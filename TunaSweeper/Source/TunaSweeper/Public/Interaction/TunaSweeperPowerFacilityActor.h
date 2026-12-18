@@ -24,6 +24,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Power Facility")
 	bool IsRepaired() const { return bRepaired; }
+	FName GetProgressObjectId() const { return ProgressObjectId; }
+	FName GetRepairObjectiveEventId() const { return RepairObjectiveEventId; }
 	UFUNCTION(BlueprintPure, Category = "Power Facility")
 	bool CanRepair() const;
 	// Normal player interactions report the configured quest event through InteractionSubsystem.

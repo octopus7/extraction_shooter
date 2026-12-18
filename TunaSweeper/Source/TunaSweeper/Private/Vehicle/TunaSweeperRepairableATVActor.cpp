@@ -11,6 +11,7 @@
 #include "Subsystem/TunaSweeperQuestSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vehicle/TunaSweeperATVActor.h"
+#include "Vehicle/ATVPlacementDataAsset.h"
 
 ATunaSweeperRepairableATVActor::ATunaSweeperRepairableATVActor()
 {
@@ -23,7 +24,7 @@ ATunaSweeperRepairableATVActor::ATunaSweeperRepairableATVActor()
     VehicleMesh->SetSimulatePhysics(false);
     VehicleMesh->SetEnableGravity(false);
     VehicleMesh->SetCanEverAffectNavigation(true);
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Mesh(TEXT("/Game/Meshes/Props/ATV/SKM_ATV.SKM_ATV"));
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Mesh(TEXT("/Game/Meshes/Props/ATV/LowBake/SKM_ATV_Low.SKM_ATV_Low"));
     if (Mesh.Succeeded()) VehicleMesh->SetSkeletalMesh(Mesh.Object);
     static ConstructorHelpers::FObjectFinder<UPhysicsAsset> Physics(TEXT("/Game/Meshes/Props/ATV/PA_ATV.PA_ATV"));
     if (Physics.Succeeded()) VehicleMesh->SetPhysicsAsset(Physics.Object);
@@ -36,8 +37,21 @@ ATunaSweeperRepairableATVActor::ATunaSweeperRepairableATVActor()
     FaultSparks->SetRelativeLocation(FVector(-25.0, 0.0, 45.0));
 }
 
+void ATunaSweeperRepairableATVActor::RefreshFacilityState()
+{
+    Super::RefreshFacilityState();
+    if (!PlacementData || !GetWorld() || !GetWorld()->IsGameWorld() ||
+        (DisplayedRepairState.IsSet() && DisplayedRepairState.GetValue() == IsRepaired()))
+        return;
+    DisplayedRepairState = IsRepaired();
+    const FATVPlacement& Pose = IsRepaired() ? PlacementData->RepairedDisplay : PlacementData->Broken;
+    SetActorTransform(Pose.Resolve(LevelTransform), false, nullptr, ETeleportType::TeleportPhysics);
+}
+
 void ATunaSweeperRepairableATVActor::BeginPlay()
 {
+    LevelTransform = GetActorTransform();
+    DisplayedRepairState.Reset();
     // The base loads persisted repair state. Its later inventory/quest callbacks only refresh scenery.
     Super::BeginPlay();
     UWorld* World = GetWorld();
@@ -49,13 +63,29 @@ void ATunaSweeperRepairableATVActor::BeginPlay()
         return;
 
     // Only BeginPlay may replace the shell: claiming the reward while this map is open cannot spawn it.
+    // Select a spawn pose exactly once. A positive legacy balance proves a prior fill;
+    // an empty tank alone does not (an unfilled ATV can also be destroyed).
+    FTunaSweeperWorldProgressSaveData Filled;
+    bool bParkByRoad = !FirstRefuelProgressId.IsNone() &&
+        Game->TryGetWorldProgressState(FirstRefuelProgressId, Filled) && Filled.State == ETunaSweeperWorldProgressState::Completed;
+    if (!FirstRefuelProgressId.IsNone() && !bParkByRoad &&
+        Game->GetVehicleFuel(ATunaSweeperATVActor::MakeFuelKey(GetLevel(), ProgressObjectId)) > 0.f)
+    {
+        bParkByRoad = Game->UpdateWorldProgressState(FirstRefuelProgressId, ProgressObjectId,
+            ETunaSweeperWorldProgressState::Completed, 1, 1, false);
+    }
+    const FTransform SpawnTransform = PlacementData
+        ? (bParkByRoad ? PlacementData->AfterFirstRefuel : PlacementData->FirstDeparture).Resolve(LevelTransform)
+        : LevelTransform;
     FActorSpawnParameters Spawn;
     Spawn.OverrideLevel = GetLevel();
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     Spawn.CustomPreSpawnInitialization = [this](AActor* Actor)
     {
-        CastChecked<ATunaSweeperATVActor>(Actor)->FuelSessionId = ProgressObjectId;
+        auto* ATV = CastChecked<ATunaSweeperATVActor>(Actor);
+        ATV->FuelSessionId = ProgressObjectId;
+        ATV->FirstRefuelProgressId = FirstRefuelProgressId;
     };
-    if (World->SpawnActor<ATunaSweeperATVActor>(RepairedVehicleClass, GetActorTransform(), Spawn))
+    if (World->SpawnActor<ATunaSweeperATVActor>(RepairedVehicleClass, SpawnTransform, Spawn))
         Destroy();
 }

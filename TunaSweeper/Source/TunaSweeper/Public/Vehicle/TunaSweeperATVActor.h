@@ -36,6 +36,9 @@ public:
 	void InitializeSessionFuel();
 	// Spawners supply a stable placement ID before BeginPlay; placed vehicles use their actor name.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ATV|Fuel") FName FuelSessionId;
+	// Assigned only by repair replacements that support roadside parking.
+	FName FirstRefuelProgressId;
+	static FString MakeFuelKey(const ULevel* Level, FName PlacementId);
 	// Runtime only: seconds of driving remaining. A full tank drives for one minute.
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category="ATV|Fuel") float FuelSeconds = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ATV|Fuel") FName RefuelObjectiveEventId;

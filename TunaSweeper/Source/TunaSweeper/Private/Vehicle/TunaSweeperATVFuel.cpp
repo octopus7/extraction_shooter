@@ -7,12 +7,16 @@
 #include "Engine/Level.h"
 #include "Engine/World.h"
 
+FString ATunaSweeperATVActor::MakeFuelKey(const ULevel* Level, FName PlacementId)
+{
+    return UWorld::RemovePIEPrefix(Level->GetOutermost()->GetName()) + TEXT(":") + PlacementId.ToString();
+}
+
 void ATunaSweeperATVActor::InitializeSessionFuel()
 {
     if (!bRequiresFuel) return;
     FuelSeconds = 0.f;
-    FuelSessionKey = UWorld::RemovePIEPrefix(GetLevel()->GetOutermost()->GetName()) + TEXT(":") +
-        (FuelSessionId.IsNone() ? GetName() : FuelSessionId.ToString());
+    FuelSessionKey = MakeFuelKey(GetLevel(), FuelSessionId.IsNone() ? GetFName() : FuelSessionId);
     if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>())
     {
         Game->GetInventorySlots(); // Save loading resets the session before any actor reads it.
@@ -38,7 +42,7 @@ bool ATunaSweeperATVActor::Refuel(APawn* InstigatorPawn)
     if (!CanReceiveFuel()) return false;
     auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
     const auto* Character = Cast<ATunaSweeperTopDownCharacter>(InstigatorPawn);
-    if (!Game || !IsValid(Character) || Character->IsDead() || Character->IsMountedInVehicle() ||
+    if (!Game || FuelSession != Game->GetVehicleFuelSession() || !IsValid(Character) || Character->IsDead() || Character->IsMountedInVehicle() ||
         !MountComponent->IsWithinInteractionDistance(InstigatorPawn) ||
         FMath::Abs(Character->GetActorLocation().Z - MountComponent->GetComponentLocation().Z) > MountComponent->GetInteractionDistance()) return false;
     TGuardValue<bool> Guard(bRefueling, true);
@@ -47,6 +51,12 @@ bool ATunaSweeperATVActor::Refuel(APawn* InstigatorPawn)
     {
         FuelSeconds = 60.f;
         StoreSessionFuel();
+        // Commit alongside the ethanol and fuel. The current vehicle must never teleport.
+        FTunaSweeperWorldProgressSaveData Filled;
+        if (!FirstRefuelProgressId.IsNone() &&
+            (!Game->TryGetWorldProgressState(FirstRefuelProgressId, Filled) || Filled.State != ETunaSweeperWorldProgressState::Completed))
+            Game->UpdateWorldProgressState(FirstRefuelProgressId, FuelSessionId,
+                ETunaSweeperWorldProgressState::Completed, 1, 1, false);
         if (auto* Quests = Game->GetSubsystem<UTunaSweeperQuestSubsystem>(); Quests && !RefuelObjectiveEventId.IsNone())
             Quests->NotifyInteractionCompleted(RefuelObjectiveEventId, TEXT("world_progress"));
     });

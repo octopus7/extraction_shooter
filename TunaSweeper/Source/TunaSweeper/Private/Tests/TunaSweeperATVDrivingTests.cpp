@@ -71,6 +71,19 @@ bool FTunaSweeperATVDrivingTest::RunTest(const FString& Parameters)
 	World->GetWorldSettings()->NotifyMatchStarted();
 	World->BeginPlay();
 	const bool bTruck = Parameters.Contains(TEXT("BP_LightTruck"));
+	if (!bTruck)
+	{
+		TestTrue(TEXT("The saved ATV has the fitted saddle"), ATV->VehicleMesh->DoesSocketExist(TEXT("rider_pelvis")));
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			const auto* Wheel = Movement->Wheels[Index].Get();
+			const int32 Bone = Mesh->GetRefSkeleton().FindBoneIndex(Movement->WheelSetups[Index].BoneName);
+			if (!TestTrue(TEXT("Each axle has a matching wheel bone"), Bone != INDEX_NONE)) continue;
+			const FVector Hub = Mesh->GetRefSkeleton().GetRefBonePose()[Bone].GetTranslation();
+			TestTrue(TEXT("Tire meets the ground in the reference pose"), FMath::IsNearlyEqual(Hub.Z, double(Wheel->WheelRadius), .05));
+			TestTrue(TEXT("Wheel width matches tread"), FMath::IsNearlyEqual(Wheel->WheelWidth, Index < 2 ? 30.f : 28.f));
+		}
+	}
 	TestEqual(TEXT("Saved fuel policy"), ATV->bRequiresFuel, !bTruck);
 	if (bTruck)
 	{
@@ -119,15 +132,33 @@ bool FTunaSweeperATVDrivingTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Handlebar bone follows steering"), ATV->VehicleMesh->GetSocketTransform(TEXT("handlebar"), RTS_Component).GetRotation().Equals(HandleRest, 0.01f));
 	}
 	Mount->SetDriveInput(FVector2D(0,-1));
-	for (const TCHAR* Side : {TEXT("l"), TEXT("r")})
+	auto CheckRiderContact = [&]()
 	{
-		const FString Suffix(Side);
 		const FTransform Bar = ATV->VehicleMesh->GetSocketTransform(TEXT("handlebar"));
-		const FVector Target = ATV->VehicleMesh->GetSocketLocation(FName(*(TEXT("grip_")+Suffix))) + Bar.TransformVectorNoScale(FVector(-5, Suffix==TEXT("l") ? 22 : -22, 0));
-		const float Error = FVector::Distance(Player->GetMesh()->GetSocketLocation(FName(*(TEXT("hand_")+Suffix))), Target);
-		AddInfo(FString::Printf(TEXT("Steering hand %s target error %.2f cm"), Side, Error));
-		TestTrue(TEXT("Rider hands follow turning handlebar"), Error < 1);
-	}
+		const double Angle = ATV->VehicleMesh->GetSocketTransform(TEXT("handlebar"), RTS_Component).Rotator().Yaw;
+		if (!bTruck)
+		{
+			TestTrue(TEXT("Steering keeps the rider seated"), Player->GetMesh()->GetSocketLocation(TEXT("pelvis")).Equals(
+				ATV->VehicleMesh->GetSocketLocation(TEXT("rider_pelvis")), 1.0));
+		}
+		for (const TCHAR* Side : {TEXT("l"), TEXT("r")})
+		{
+			const FString Suffix(Side);
+			const FVector WristOffset = bTruck ? FVector(-5, Suffix==TEXT("l") ? 22 : -22, 0) : FVector(-5, 0, 3.5);
+			const FVector Target = ATV->VehicleMesh->GetSocketLocation(FName(*(TEXT("grip_")+Suffix))) + Bar.TransformVectorNoScale(WristOffset);
+			if (!bTruck)
+			{
+				const FName Foot(*(TEXT("foot_")+Suffix));
+				const FVector Ankle = ATV->VehicleMesh->GetSocketLocation(Foot) + ATV->VehicleMesh->GetUpVector() * 7;
+				TestTrue(TEXT("Steering keeps feet on the footrests"), Player->GetMesh()->GetSocketLocation(Foot).Equals(Ankle, 1.0));
+			}
+			const float Error = FVector::Distance(Player->GetMesh()->GetSocketLocation(FName(*(TEXT("hand_")+Suffix))), Target);
+			AddInfo(FString::Printf(TEXT("Steering %.2f deg hand %s target error %.2f cm"), Angle, Side, Error));
+			TestTrue(TEXT("Rider hands follow turning handlebar"), Error < 1);
+		}
+		return Angle;
+	};
+	CheckRiderContact();
 	Step(600);
 	AddInfo(FString::Printf(TEXT("Reverse speed %.1f cm/s"), Movement->GetForwardSpeed()));
 	TestTrue(TEXT("S brakes then reverses"), Movement->GetForwardSpeed() < -50);
@@ -145,6 +176,16 @@ bool FTunaSweeperATVDrivingTest::RunTest(const FString& Parameters)
 		*ATV->GetVelocity().ToString(), *Mount->GetComponentLocation().ToString(),
 		Mount->IsDismountHintVisible(), Mount->StationarySpeedThreshold, Mount->IsComponentTickEnabled()));
 	TestTrue(TEXT("Stationary saved Blueprint shows the delayed dismount hint after driving"), Mount->IsDismountHintVisible());
+	if (!bTruck)
+	{
+		for (float Direction : {-1.f, 1.f})
+		{
+			Mount->SetDriveInput(FVector2D(Direction, 0));
+			Step(60);
+			TestTrue(TEXT("Full steering input turns the bar"), Direction * CheckRiderContact() > 25.);
+		}
+		Mount->SetDriveInput(FVector2D::ZeroVector);
+	}
 	TestTrue(TEXT("Player dismounts onto the ground"), Mount->TryDismount());
 	TestTrue(TEXT("Dismount applies parking brake"), Movement->GetHandbrakeInput());
 	TestTrue(TEXT("Dismount clears input"), ATV->GetDriveInput().IsNearlyZero());

@@ -2,6 +2,7 @@
 #include "AI/TunaSweeperEnemyCharacter.h"
 #include "EngineUtils.h"
 #include "Vehicle/TunaSweeperATVActor.h"
+#include "Vehicle/TunaSweeperRepairableATVActor.h"
 #include "Interaction/TunaSweeperEthanolFacilityActor.h"
 
 #include "Engine/World.h"
@@ -388,7 +389,20 @@ void QuestGuidanceLocations::Get(UWorld* World, TArray<FVector>& OutLocations)
 		}
 		if (Rows)
 			for (const auto& Row : *Rows)
-				if (Match.Matches(Row)) OutLocations.AddUnique(Row.Location);
+			{
+				if (!Match.Matches(Row)) continue;
+				FVector Location = Row.Location;
+				// The placement asset may move the repair target after the map was baked.
+				if (Row.Kind == TEXT("progress") || Row.Kind == TEXT("event"))
+					for (TActorIterator<ATunaSweeperRepairableATVActor> ATV(World); ATV; ++ATV)
+						if (ATV->PlacementData && Row.Key == (Row.Kind == TEXT("progress")
+							? ATV->GetProgressObjectId() : ATV->GetRepairObjectiveEventId()))
+						{
+							Location = ATV->GetActorLocation();
+							break;
+						}
+				OutLocations.AddUnique(Location);
+			}
 	}
 	if (OutLocations.IsEmpty()) AddLocalOffers();
 }

@@ -16,6 +16,7 @@
 #include "Raid/TunaSweeperSupplyDropDataAsset.h"
 #include "Serialization/JsonSerializer.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Vehicle/TunaSweeperATVGarage.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperSupplyDrop, Log, All);
 
@@ -127,6 +128,8 @@ namespace
 		const UTunaSweeperSupplyDropDataAsset& Assets, FTransform& ReleaseTransform, FVector& Landing)
 	{
 		const FBox ContainerBounds = Assets.ContainerMesh->GetBoundingBox();
+		TArray<const ATunaSweeperATVGarage*, TInlineAllocator<1>> Garages;
+		for (TActorIterator<ATunaSweeperATVGarage> It(&World); It; ++It) Garages.Add(*It);
 		const FBox ChuteBounds = Assets.ParachuteMesh->GetBoundingBox().ExpandBy(FVector(24, 24, 14));
 		const FCollisionQueryParams Query(SCENE_QUERY_STAT(SupplyDrop), false, &Player);
 		const UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(&World);
@@ -164,6 +167,9 @@ namespace
 				continue;
 			}
 
+			if (Garages.ContainsByPredicate([&](const ATunaSweeperATVGarage* Garage)
+				{ return Garage->BlocksSupplyDrop(Landing, ContainerBounds.GetExtent().Size2D()); }))
+				continue;
 			const FVector Release = Landing + Direction * DriftDistance + FVector(0, 0, ReleaseHeight);
 			if (!CanDescend(World, Release, Landing, Facing, ContainerBounds, Query) ||
 				!CanDescend(World, Release, Landing, Facing, ChuteBounds, Query))

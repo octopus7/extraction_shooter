@@ -2,8 +2,9 @@
 
 UTunaSweeperATVFrontWheel::UTunaSweeperATVFrontWheel(const FObjectInitializer& Initializer) : Super(Initializer)
 {
-	WheelRadius = 33.0f;
-	WheelWidth = 23.0f;
+	// Match the tire envelope and hub height in SKM_ATV_Low (cm).
+	WheelRadius = 29.0f;
+	WheelWidth = 30.0f;
 	WheelMass = 12.0f;
 	AxleType = EAxleType::Front;
 	bAffectedBySteering = true;
@@ -19,7 +20,7 @@ UTunaSweeperATVFrontWheel::UTunaSweeperATVFrontWheel(const FObjectInitializer& I
 	SuspensionMaxRaise = 8.0f;
 	SuspensionMaxDrop = 12.0f;
 	SuspensionDampingRatio = 0.65f;
-	// UE 5.7 converts this value by 100, then multiplies by travel in cm.
+	// Chaos converts this value by 100, then multiplies by travel in cm.
 	// 230 produces an effective 23 kN/m spring; 23000 launches the chassis.
 	SpringRate = 230.0f;
 	SpringPreload = 300.0f;
@@ -32,6 +33,8 @@ UTunaSweeperATVFrontWheel::UTunaSweeperATVFrontWheel(const FObjectInitializer& I
 
 UTunaSweeperATVRearWheel::UTunaSweeperATVRearWheel(const FObjectInitializer& Initializer) : Super(Initializer)
 {
+	WheelRadius = 31.0f;
+	WheelWidth = 28.0f;
 	AxleType = EAxleType::Rear;
 	bAffectedBySteering = false;
 	MaxSteerAngle = 0.0f;

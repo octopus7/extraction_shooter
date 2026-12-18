@@ -40,9 +40,9 @@ void ATunaSweeperATVActor::CreateDamageComponents()
 	// This system contains component renderers that require initialized engine registries.
 	DestructionExplosionSystem = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Effects/ExplosionTuna/NS_Explosion_Tuna.NS_Explosion_Tuna")));
 	DestructionExplosionSound = TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Audio/Imported/SW_barrel_explosion.SW_barrel_explosion")));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Front(TEXT("/Game/Meshes/Props/ATV/Debris/SM_ATV_Debris_wheel_FL.SM_ATV_Debris_wheel_FL"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Rear(TEXT("/Game/Meshes/Props/ATV/Debris/SM_ATV_Debris_wheel_RR.SM_ATV_Debris_wheel_RR"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Bar(TEXT("/Game/Meshes/Props/ATV/Debris/SM_ATV_Debris_handlebar.SM_ATV_Debris_handlebar"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Front(TEXT("/Game/Meshes/Props/ATV/LowBake/SM_ATV_Low_wheel_FL.SM_ATV_Low_wheel_FL"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Rear(TEXT("/Game/Meshes/Props/ATV/LowBake/SM_ATV_Low_wheel_RR.SM_ATV_Low_wheel_RR"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Bar(TEXT("/Game/Meshes/Props/ATV/LowBake/SM_ATV_Low_handlebar.SM_ATV_Low_handlebar"));
 	DetachedPartMeshes = {Front.Object, Rear.Object, Bar.Object};
 }
 

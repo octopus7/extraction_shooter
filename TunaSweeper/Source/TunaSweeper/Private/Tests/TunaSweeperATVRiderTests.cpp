@@ -48,6 +48,7 @@ bool FTunaSweeperATVRiderTest::RunTest(const FString& Parameters)
 	Mesh->TickAnimation(1.0f / 60, false);
 	Mesh->RefreshBoneTransforms();
 	const FVector Pelvis = Mesh->GetSocketLocation(TEXT("pelvis"));
+	TestTrue(TEXT("Rider sits on the fitted saddle"), Pelvis.Equals(ATV->VehicleMesh->GetSocketLocation(TEXT("rider_pelvis")), .5));
 	const FVector Torso = Mesh->GetSocketLocation(TEXT("neck_01")) - Pelvis;
 	const float TorsoLean = FMath::RadiansToDegrees(FMath::Atan2(Torso.X, Torso.Z));
 	TestTrue(TEXT("Rider has a relaxed forward lean instead of folding over the bars"), TorsoLean > 0 && TorsoLean < 25);
@@ -70,9 +71,12 @@ bool FTunaSweeperATVRiderTest::RunTest(const FString& Parameters)
 		AddInfo(FString::Printf(TEXT("%s elbow %.2f deg, knee %.2f deg, torso lean %.2f deg"), Side, ElbowAngle, KneeAngle, TorsoLean));
 		TestTrue(TEXT("Elbows stay comfortably bent without locking or folding shut"), ElbowAngle > 65 && ElbowAngle < 155);
 		TestTrue(TEXT("Hands sit below the shoulders so the rider can relax the arms"), Wrist.Z < Shoulder.Z - 3);
-		TestTrue(TEXT("Knees keep a seated bend instead of stretching to the footplates"), KneeAngle > 80 && KneeAngle < 130);
+		TestTrue(TEXT("Knees stay bent with both feet planted"), KneeAngle > 80 && KneeAngle < 130);
 		TestTrue(TEXT("Knees point forward and ankles hang below them"), Knee.X > Pelvis.X + 15 && Ankle.Z < Knee.Z - 25);
-		TestTrue(TEXT("Knees remain close enough to the body for a relaxed straddle"), FMath::Abs(Knee.Y - Pelvis.Y) < 22);
+		const FVector Plate = ATV->VehicleMesh->GetSocketLocation(FName(*(TEXT("foot_")+Suffix)));
+		TestTrue(TEXT("Both boots line up with the footrests"), Ankle.Equals(Plate + FVector(0, 0, 7), .5));
+		TestTrue(TEXT("Knees straddle the saddle inside the footrests"), (Knee.Y-Pelvis.Y)*(Plate.Y-Pelvis.Y) > 0 &&
+			FMath::Abs(Knee.Y - Pelvis.Y) < FMath::Abs(Plate.Y - Pelvis.Y));
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("ATVRiderPreview")))
 	{
@@ -99,8 +103,7 @@ bool FTunaSweeperATVRiderTest::RunTest(const FString& Parameters)
 		const FVector Views[] = {FVector(240,-280,180), FVector(-80,-350,140), FVector(-250,-240,200)};
 		for (int32 View=0; View<6; ++View)
 		{
-			// The current vehicle is wider than the intended rider posture. Also
-			// render the rider alone so the future remodel does not hide leg QA.
+			// Render a second pass without the bodywork to inspect the leg pose.
 			if (View == 3) Capture->HideComponent(ATV->VehicleMesh);
 			Capture->SetWorldLocation(Views[View % 3]);
 			Capture->SetWorldRotation((FVector(0,0,90)-Capture->GetComponentLocation()).Rotation());

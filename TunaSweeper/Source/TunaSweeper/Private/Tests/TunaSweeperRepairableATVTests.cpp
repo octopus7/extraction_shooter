@@ -11,6 +11,7 @@
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UnrealType.h"
 #include "Vehicle/TunaSweeperATVActor.h"
+#include "Vehicle/ATVPlacementDataAsset.h"
 #include "Vehicle/TunaSweeperRepairableATVActor.h"
 #include "Vehicle/TunaSweeperVehicleMountComponent.h"
 
@@ -89,11 +90,27 @@ bool FTunaSweeperRepairableATVTest::RunTest(const FString& Parameters)
     auto* Broken = World->SpawnActor<ATunaSweeperRepairableATVActor>();
     if (!TestNotNull(TEXT("Separate repair actor spawns"), Broken)) return false;
     Configure(Broken);
+    auto* Poses = NewObject<UATVPlacementDataAsset>(World);
+    Poses->Broken.bOverride = true;
+    Poses->Broken.WorldTransform = FTransform(FRotator(0,180,0), FVector(800,300,15));
+    Poses->RepairedDisplay.bOverride = true;
+    Poses->RepairedDisplay.WorldTransform = FTransform(FRotator(0,180,0), FVector(800,320,15));
+    Poses->FirstDeparture.bOverride = true;
+    Poses->FirstDeparture.WorldTransform = FTransform(FRotator(0,180,0), FVector(800,320,45));
+    Poses->AfterFirstRefuel.bOverride = true;
+    Poses->AfterFirstRefuel.WorldTransform = FTransform(FRotator(0,22,0), FVector(2400,1200,45));
+    Broken->PlacementData = Poses;
     Broken->DispatchBeginPlay();
+    TestTrue(TEXT("Broken display follows its own pose"), Broken->GetActorTransform().Equals(Poses->Broken.WorldTransform));
     auto* Interaction = Broken->FindComponentByClass<UTunaSweeperInteractableComponent>();
     if (!TestNotNull(TEXT("Repair interaction exists"), Interaction)) return false;
     TestNull(TEXT("Repair scenery has no mount interaction"), Broken->FindComponentByClass<UTunaSweeperVehicleMountComponent>());
     TestFalse(TEXT("Repair scenery never simulates vehicle physics"), Broken->VehicleMesh->IsSimulatingPhysics());
+    const auto* DriveMesh = GetDefault<ATunaSweeperATVActor>()->VehicleMesh.Get();
+    TestTrue(TEXT("Display and driving ATV share the fitted mesh and collision"),
+        Broken->VehicleMesh->DoesSocketExist(TEXT("rider_pelvis")) &&
+        Broken->VehicleMesh->GetSkeletalMeshAsset() == DriveMesh->GetSkeletalMeshAsset() &&
+        Broken->VehicleMesh->GetPhysicsAsset() == DriveMesh->GetPhysicsAsset());
     TestFalse(TEXT("Unaccepted quest blocks repair"), Broken->Repair(false));
 
     FTunaSweeperNumericQuestProgressSaveData Accepted;
@@ -114,6 +131,8 @@ bool FTunaSweeperRepairableATVTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Broken spark plug remains"), Game->CountInventoryItemById(6015), 1);
     TestEqual(TEXT("Storage plug retains its identity"), Game->StorageSlots[0].ItemUid, StoredPlug);
     TestTrue(TEXT("Repair is persistent world progress"), Broken->IsRepaired());
+    TestTrue(TEXT("Repair can adjust the displayed shell without spawning a car"),
+        Broken->GetActorTransform().Equals(Poses->RepairedDisplay.WorldTransform));
     TestEqual(TEXT("Repair readies the quest reward"), Quests->GetQuestState(RepairQuestId), ETunaSweeperQuestState::RewardAvailable);
     TestEqual(TEXT("Repaired ATV becomes noninteractive scenery"), Interaction->GetInteractionType(), ETunaSweeperInteractionType::None);
     TestFalse(TEXT("Repair cannot consume another part"), Broken->Repair(false));
@@ -168,6 +187,36 @@ bool FTunaSweeperRepairableATVTest::RunTest(const FString& Parameters)
     Quests->OnQuestProgressChanged.Broadcast();
     Game->OnWorldProgressChanged.Broadcast();
     TestEqual(TEXT("Further state notifications cannot duplicate the vehicle"), CountVehicles(), 1);
+    const FName FilledId(TEXT("test.atv.first_fill"));
+    auto CheckEntry = [&](const TCHAR* Label, const FTransform& Expected)
+    {
+        auto* Source = World->SpawnActor<ATunaSweeperRepairableATVActor>(ExpectedLocation, ExpectedRotation);
+        Configure(Source);
+        Source->PlacementData = Poses;
+        Source->FirstRefuelProgressId = FilledId;
+        const int32 Before = CountVehicles();
+        Source->DispatchBeginPlay();
+        TestEqual(TEXT("One vehicle per replacement"), CountVehicles(), Before + 1);
+        bool bFound = false;
+        for (TActorIterator<ATunaSweeperATVActor> It(World); It; ++It)
+            if (It->FirstRefuelProgressId == FilledId && It->GetActorTransform().Equals(Expected))
+            {
+                TestEqual(TEXT("Placement never changes the fuel identity"), It->FuelSessionId, ProgressId);
+                bFound = true;
+                It->Destroy();
+                break;
+            }
+        TestTrue(Label, bFound);
+    };
+    const FString FuelKey = ATunaSweeperATVActor::MakeFuelKey(Broken->GetLevel(), ProgressId);
+    Game->StoreVehicleFuel(FuelKey, 0.f, Game->GetVehicleFuelSession());
+    CheckEntry(TEXT("Empty tank alone cannot unlock roadside parking"), Poses->FirstDeparture.WorldTransform);
+    Game->StoreVehicleFuel(FuelKey, 9.f, Game->GetVehicleFuelSession());
+    CheckEntry(TEXT("Existing saves with fuel start roadside"), Poses->AfterFirstRefuel.WorldTransform);
+    Game->StoreVehicleFuel(FuelKey, 0.f, Game->GetVehicleFuelSession());
+    CheckEntry(TEXT("An empty tank after the first fill stays roadside"), Poses->AfterFirstRefuel.WorldTransform);
+    Poses->AfterFirstRefuel.bOverride = false;
+    CheckEntry(TEXT("Disabled override restores the original level placement"), FTransform(ExpectedRotation, ExpectedLocation));
     return true;
 }
 #endif

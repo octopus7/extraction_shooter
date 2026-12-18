@@ -105,8 +105,10 @@ bool UTunaSweeperVehicleMountComponent::FindDismountNear(const FVector& Origin, 
 	{
 		const FVector Candidate = Origin + SideOffset.RotateAngleAxis(AngleFromSide, FVector::UpVector);
 		FHitResult Ground;
+		// A nearby pawn's capsule can have a walkable normal at its crown.
+		// Keep it as an obstruction, but never land on it when dismounting.
 		if (!World->LineTraceSingleByChannel(Ground, Candidate + FVector(0,0,50), Candidate - FVector(0,0,250), ECC_Pawn, GroundParams) ||
-			!Character->GetCharacterMovement()->IsWalkable(Ground)) continue;
+			Cast<APawn>(Ground.GetActor()) || !Character->GetCharacterMovement()->IsWalkable(Ground)) continue;
 		const FVector Location = Ground.ImpactPoint + FVector(0,0,HalfHeight + 2.0f);
 		const FCollisionShape Shape = FCollisionShape::MakeCapsule(Radius, HalfHeight);
 		if (World->OverlapBlockingTestByChannel(Location, FQuat::Identity, ECC_Pawn, Shape, ClearanceParams)) continue;

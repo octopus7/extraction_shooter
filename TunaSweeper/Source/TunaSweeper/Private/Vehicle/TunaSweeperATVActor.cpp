@@ -35,7 +35,7 @@ ATunaSweeperATVActor::ATunaSweeperATVActor()
 	ChassisCollision->SetRelativeLocation(FVector(0,0,45));
 	ChassisCollision->SetBoxExtent(FVector(85.0f, 55.0f, 45.0f));
 	ChassisCollision->BodyInstance.bAutoWeld = false;
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> Mesh(TEXT("/Game/Meshes/Props/ATV/SKM_ATV.SKM_ATV"));
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> Mesh(TEXT("/Game/Meshes/Props/ATV/LowBake/SKM_ATV_Low.SKM_ATV_Low"));
 	if (Mesh.Succeeded()) VehicleMesh->SetSkeletalMesh(Mesh.Object);
 	static ConstructorHelpers::FObjectFinderOptional<UPhysicsAsset> Physics(TEXT("/Game/Meshes/Props/ATV/PA_ATV.PA_ATV"));
 	if (Physics.Get()) VehicleMesh->SetPhysicsAsset(Physics.Get());

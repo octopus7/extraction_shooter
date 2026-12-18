@@ -210,7 +210,11 @@ bool FTunaSweeperVehicleMountTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Movement hides the hint immediately"), Mount->IsDismountHintVisible());
 	Mount->UpdateStationaryHint(0.1f, 0);
 	TestFalse(TEXT("Movement resets the entire delay"), Mount->IsDismountHintVisible());
-	TestFalse(TEXT("No ground rejects dismount without releasing the rider"), Mount->TryDismount());
+	// Align the top of the second character's capsule with a candidate trace
+	// regardless of the particular vehicle's saddle offset.
+	const FVector LeftExit = Mount->GetComponentLocation() - ATV->GetActorRightVector() * Mount->DismountDistance;
+	Other->SetActorLocation(FVector(LeftExit.X, LeftExit.Y, 90));
+	TestFalse(TEXT("A character without a floor below the exit cannot support dismount"), Mount->TryDismount());
 	TestTrue(TEXT("Failed dismount stays mounted"), Player->IsMountedInVehicle());
 	// A real collision floor exercises ground traces and capsule clearance.
 	auto* Floor = World->SpawnActor<AActor>();
