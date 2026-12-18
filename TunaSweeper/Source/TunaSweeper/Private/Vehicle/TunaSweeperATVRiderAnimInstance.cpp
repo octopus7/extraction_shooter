@@ -5,6 +5,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimNodeBase.h"
+#include "Interaction/TunaSweeperRaidLiftActor.h"
+#include "Interaction/LiftLaunchShot.h"
 
 namespace
 {
@@ -13,6 +15,7 @@ namespace
 		using FAnimInstanceProxy::FAnimInstanceProxy;
 		bool bValid = false;
 		bool bChair = false;
+		float Brace = 0.f;
 		FVector Pelvis, Hands[2], Forward, Right, Up;
 		virtual void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
 		{
@@ -27,8 +30,14 @@ namespace
 				Right = MeshToSeat.InverseTransformVectorNoScale(FVector::RightVector);
 				Up = MeshToSeat.InverseTransformVectorNoScale(FVector::UpVector);
 				Pelvis = MeshToSeat.InverseTransformPosition(FVector::ZeroVector);
-				Hands[0] = MeshToSeat.InverseTransformPosition(FVector(15, -18, 10));
-				Hands[1] = MeshToSeat.InverseTransformPosition(FVector(15, 18, 10));
+				// The pad tops are 11.56 cm above the seated pelvis, centred at +/-27.51.
+				// Leave room from wrist to knuckles so the fingers can wrap the rounded nose.
+				Hands[0] = MeshToSeat.InverseTransformPosition(FVector(-.30, -24.34, 14.0));
+				Hands[1] = MeshToSeat.InverseTransformPosition(FVector(-.30, 24.34, 14.0));
+				const auto* Lift = Cast<ATunaSweeperRaidLiftActor>(Character->GetAttachParentActor());
+				const float Time = Lift ? Lift->GetRideElapsed() : 0.f;
+				Brace = FMath::SmoothStep(LiftLaunch::Surge-.15f, LiftLaunch::Exterior, Time)
+					- FMath::SmoothStep(LiftLaunch::Fire, LiftLaunch::Fire+.20f, Time);
 				bValid = true;
 				return;
 			}
@@ -103,10 +112,10 @@ namespace
 			{
 				// Luna's mesh faces +Y. Convert that reference direction to the steering frame.
 				const FQuat Heading = FQuat::FindBetweenNormals(FVector::RightVector, Forward);
-				const FQuat Lean(Right, FMath::DegreesToRadians(bChair ? 2.f : 12.f));
+				const FQuat Lean(Right, FMath::DegreesToRadians(bChair ? 7.f + 6.f*Brace : 12.f));
 				Move(Spine, Pose[Spine].GetLocation(), Lean * Heading * Pose[Spine].GetRotation());
 				const int32 Head = Find(TEXT("head"));
-				if (Head >= 0) Move(Head, Pose[Head].GetLocation(), FQuat(Right, FMath::DegreesToRadians(bChair ? -2.f : -8.f)) * Pose[Head].GetRotation());
+				if (Head >= 0) Move(Head, Pose[Head].GetLocation(), FQuat(Right, FMath::DegreesToRadians(bChair ? -7.f + 3.f*Brace : -8.f)) * Pose[Head].GetRotation());
 			}
 			auto Limb = [&](int32 A, int32 B, int32 C, FVector Target, const FVector& Pole, const FQuat& EndRotation)
 			{
@@ -132,30 +141,50 @@ namespace
 				const int32 Foot = Find(FName(*(TEXT("foot")+Suffix)));
 				const int32 Finger = Find(FName(*(TEXT("middle_01")+Suffix)));
 				if (Hand < 0 || Foot < 0 || Finger < 0) continue;
-				const FQuat HandRotation = FQuat::FindBetweenNormals((Rest[Finger].GetLocation()-Rest[Hand].GetLocation()).GetSafeNormal(), (Forward-Up*.15f).GetSafeNormal()) * Rest[Hand].GetRotation();
-				Limb(Find(FName(*(TEXT("upperarm")+Suffix))), Find(FName(*(TEXT("lowerarm")+Suffix))), Hand, Hands[Side], Pelvis-Forward*5+Right*Sign*35+Up*12, HandRotation);
+				const FVector Palm = (Rest[Finger].GetLocation() - Rest[Hand].GetLocation()).GetSafeNormal();
+				FQuat HandRotation = FQuat::FindBetweenNormals(Palm, (Forward-Up*.15f).GetSafeNormal()) * Rest[Hand].GetRotation();
+				FVector ElbowPole = Pelvis-Forward*5+Right*Sign*35+Up*12;
+				FVector CurlAxis = Right;
+				if (bChair)
+				{
+					ElbowPole = Pelvis-Forward*6.3+Right*Sign*17+Up*9;
+					const int32 Index = Find(FName(*(TEXT("index_01")+Suffix)));
+					const int32 Pinky = Find(FName(*(TEXT("pinky_01")+Suffix)));
+					if (Index >= 0 && Pinky >= 0)
+					{
+						// Constrain roll as well as reach. Both palms face the pad, thumbs inwards.
+						const FVector Knuckles = Rest[Pinky].GetLocation() - Rest[Index].GetLocation();
+						const FQuat From = FRotationMatrix::MakeFromXY(Palm, Knuckles).ToQuat();
+						const FQuat To = FRotationMatrix::MakeFromXY(Forward+Right*Sign*.635-Up*.20, Right*Sign+Up*.48).ToQuat();
+						HandRotation = To * From.Inverse() * Rest[Hand].GetRotation();
+						CurlAxis = (Right-Forward*Sign*.635).GetSafeNormal();
+					}
+				}
+				Limb(Find(FName(*(TEXT("upperarm")+Suffix))), Find(FName(*(TEXT("lowerarm")+Suffix))), Hand, Hands[Side], ElbowPole, HandRotation);
 				const int32 Thigh = Find(FName(*(TEXT("thigh")+Suffix)));
 				const int32 Calf = Find(FName(*(TEXT("calf")+Suffix)));
 				if (Thigh >= 0 && Calf >= 0)
 				{
 					const float ThighLength = FVector::Distance(Rest[Thigh].GetLocation(), Rest[Calf].GetLocation());
 					const float ShinLength = FVector::Distance(Rest[Calf].GetLocation(), Rest[Foot].GetLocation());
-					// Thighs reach forward with a modest straddle; shins hang almost
-					// vertically. Bone proportions determine the feet, not the ATV.
-					const FVector ThighDirection = bChair ? (Forward + Right*Sign*.08f - Up*.12f).GetSafeNormal()
-						: (Forward*.84f + Right*Sign*.18f - Up*.51f).GetSafeNormal();
+					const FVector ThighDirection = (Forward*.84f + Right*Sign*.18f - Up*.51f).GetSafeNormal();
 					const FVector ShinDirection = (-Forward*.15f + Right*Sign*.04f - Up*.99f).GetSafeNormal();
-					const FVector Ankle = Pose[Thigh].GetLocation() + ThighDirection*ThighLength + ShinDirection*ShinLength;
+					const FVector Ankle = bChair ? Pelvis+Forward*2+Right*Sign*10-Up*36
+						: Pose[Thigh].GetLocation() + ThighDirection*ThighLength + ShinDirection*ShinLength;
 					const FQuat FootHeading = FQuat::FindBetweenNormals(FVector::RightVector, Forward);
 					Limb(Thigh, Calf, Foot, Ankle, Pelvis+Forward*60+Right*Sign*15-Up*12, FootHeading*Rest[Foot].GetRotation());
 				}
-				for (const TCHAR* FingerName : {TEXT("index"),TEXT("middle"),TEXT("ring"),TEXT("pinky")})
+				// The index and middle fingers reach further beyond the front than the little finger.
+				constexpr const TCHAR* Fingers[] = {TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky")};
+				constexpr float ExtraCurl[] = { 7.f, 4.5f, 1.5f, 0.f };
+				constexpr float SeatCurl[] = { 20.f, 16.f, 9.f };
+				for (int32 Digit=0; Digit<UE_ARRAY_COUNT(Fingers); ++Digit)
 				{
 					for (int32 Joint=1; Joint<=3; ++Joint)
 					{
-						const int32 Bone = Find(FName(*FString::Printf(TEXT("%s_0%d%s"), FingerName, Joint, *Suffix)));
-						const float Curl = bChair ? 8.f : (Joint==1 ? 10.f : 45.f);
-						if (Bone >= 0) Move(Bone, Pose[Bone].GetLocation(), FQuat(Right, FMath::DegreesToRadians(Curl)) * Pose[Bone].GetRotation());
+						const int32 Bone = Find(FName(*FString::Printf(TEXT("%s_0%d%s"), Fingers[Digit], Joint, *Suffix)));
+						const float Curl = bChair ? SeatCurl[Joint-1] + ExtraCurl[Digit] + Brace : (Joint==1 ? 10.f : 45.f);
+						if (Bone >= 0) Move(Bone, Pose[Bone].GetLocation(), FQuat(CurlAxis, FMath::DegreesToRadians(Curl)) * Pose[Bone].GetRotation());
 					}
 				}
 			}

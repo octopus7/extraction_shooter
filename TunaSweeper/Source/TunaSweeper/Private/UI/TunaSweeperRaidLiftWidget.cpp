@@ -64,10 +64,44 @@ void UTunaSweeperRaidLiftWidget::InitializeLift(ATunaSweeperRaidLiftActor* InLif
     SetDesiredFocusWidget(FirstDestination ? FirstDestination : CancelButton.Get());
 }
 
+void UTunaSweeperRaidLiftWidget::SetDepartureProgress(ETunaSweeperRaidArrivalGroup Group, float Alpha)
+{
+    // Match the arrival array, not the visual order of the village cards.
+    UButton* Cards[] = {ForestButton, VillageEastButton, VillageWestButton, PlainsButton};
+    static_assert(UE_ARRAY_COUNT(Cards) == UE_ARRAY_COUNT(DepartureStartScales));
+    const int32 Selected = static_cast<int32>(Group) - 1;
+    if (Selected < 0 || Selected >= UE_ARRAY_COUNT(Cards)) return;
+
+    const float T = FMath::Clamp(Alpha, 0.f, 1.f);
+    const float Press = FMath::SmoothStep(0.f, .2f, T);
+    const float Shade = FMath::Lerp(1.f, .58f, FMath::SmoothStep(0.f, .75f, T));
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Cards); ++Index)
+    {
+        UButton* Card = Cards[Index];
+        if (Card->GetVisibility() == ESlateVisibility::Collapsed) continue;
+        if (!bDeparting) DepartureStartScales[Index] = Card->GetRenderTransform().Scale.X;
+        const float Start = DepartureStartScales[Index];
+        if (Index != Selected)
+        {
+            Card->SetRenderScale(FVector2D(FMath::Lerp(Start, 1.f, Press)));
+            Card->SetColorAndOpacity(FLinearColor(Shade, Shade, Shade, 1.f));
+            continue;
+        }
+
+        // Start at the actual hover/press size. The peak stays inside the gap between cards.
+        const float Scale = T < .2f ? FMath::Lerp(Start, .94f, Press)
+            : T < .5f ? FMath::Lerp(.94f, 1.06f, FMath::SmoothStep(.2f, .5f, T))
+            : T < .74f ? FMath::Lerp(1.06f, .984f, FMath::SmoothStep(.5f, .74f, T))
+            : FMath::Lerp(.984f, 1.f, FMath::SmoothStep(.74f, 1.f, T));
+        Card->SetRenderScale(FVector2D(Scale));
+    }
+    bDeparting = true;
+}
+
 void UTunaSweeperRaidLiftWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
 {
     Super::NativeTick(Geometry, DeltaTime);
-    if (!Lift.IsValid()) return;
+    if (!Lift.IsValid() || bDeparting) return;
     if (!Lift->IsPawnOnPlatform(GetOwningPlayerPawn()))
     {
         Cancel();

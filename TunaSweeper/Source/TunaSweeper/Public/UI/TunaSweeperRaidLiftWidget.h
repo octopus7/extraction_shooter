@@ -17,6 +17,7 @@ class TUNASWEEPER_API UTunaSweeperRaidLiftWidget : public UUserWidget
     GENERATED_BODY()
 public:
     void InitializeLift(ATunaSweeperRaidLiftActor* InLift);
+    void SetDepartureProgress(ETunaSweeperRaidArrivalGroup Group, float Alpha);
 
 protected:
     virtual void NativeOnInitialized() override;
@@ -26,6 +27,8 @@ protected:
 
 private:
     TWeakObjectPtr<ATunaSweeperRaidLiftActor> Lift;
+    bool bDeparting = false;
+    float DepartureStartScales[4] = {};
 
     UPROPERTY(meta=(BindWidget)) TObjectPtr<UTextBlock> TitleLabel;
     UPROPERTY(meta=(BindWidget)) TObjectPtr<UTextBlock> EmptyLabel;

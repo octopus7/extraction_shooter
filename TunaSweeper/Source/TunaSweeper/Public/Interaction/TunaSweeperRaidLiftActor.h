@@ -5,8 +5,11 @@
 #include "TunaSweeperRaidLiftActor.generated.h"
 class UTunaSweeperRaidLiftWidget;
 class UMaterialInterface;
+class UMaterialInstanceDynamic;
 class UTexture2D;
 class UImage;
+class USoundWave;
+class ALiftLaunchShot;
 class UNiagaraSystem;
 class UAnimInstance;
 class ATunaSweeperPlayerController;
@@ -25,6 +28,7 @@ public:
     bool SelectArrival(ETunaSweeperRaidArrivalGroup Group);
     bool HasVisitedDestination(ETunaSweeperRaidArrivalGroup Group) const;
     void ClosePicker();
+    float GetRideElapsed() const { return float(RideClock); }
     bool IsPawnOnPlatform(const APawn* Pawn) const;
     UTexture2D* GetDestinationImage(int32 Index) const;
     UPROPERTY(EditDefaultsOnly, Category="Lift|Cards") TSoftClassPtr<UTunaSweeperRaidLiftWidget> PickerClass;
@@ -41,19 +45,29 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Lift") TObjectPtr<UStaticMeshComponent> LeftRail;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Lift") TObjectPtr<UStaticMeshComponent> RightRail;
 private:
+    bool BeginDeparture();
+    void SetWipe(float Phase);
+    void RemoveOverlay();
     bool StartChairRide(ATunaSweeperTopDownCharacter* Character);
     void FinishChairRide(bool bRestoreBoardingState);
     void ReleasePassenger(bool bRestoreInput);
     UPROPERTY(Transient) TObjectPtr<UTunaSweeperRaidLiftWidget> Picker;
     TWeakObjectPtr<APawn> Passenger;
     TWeakObjectPtr<ATunaSweeperPlayerController> PassengerController;
+    UPROPERTY() TSoftObjectPtr<USoundWave> DepartureSound;
+    UPROPERTY() TSoftObjectPtr<UMaterialInterface> DepartureSurface{FSoftObjectPath(TEXT("/Game/UI/RaidLift/M_LiftDeparture.M_LiftDeparture"))};
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> DepartureWipe;
     UPROPERTY(Transient) TObjectPtr<UImage> RideFade;
     UPROPERTY(Transient) TSubclassOf<UAnimInstance> StandingAnimClass;
+    UPROPERTY(Transient) TObjectPtr<ALiftLaunchShot> LaunchShot;
+    ECollisionEnabled::Type ParkedCollision = ECollisionEnabled::NoCollision;
     FTransform BoardingTransform;
     FVector ParkedChairLocation = FVector::ZeroVector;
-    float RideElapsed = 0.f;
+    float SelectionElapsed = 0.f;
+    double RideClock = 0.;
     uint8 BoardingMovementMode = 0;
     uint8 BoardingCustomMode = 0;
     bool bBoardingCollision = true;
+    bool bMarkerWasHidden = false;
     ETunaSweeperRaidArrivalGroup SelectedArrival = ETunaSweeperRaidArrivalGroup::None;
 };

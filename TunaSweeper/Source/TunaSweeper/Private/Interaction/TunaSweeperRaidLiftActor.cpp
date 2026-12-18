@@ -1,5 +1,8 @@
 #include "Interaction/TunaSweeperRaidLiftActor.h"
 #include "UI/TunaSweeperRaidLiftWidget.h"
+#include "Interaction/LiftLaunchShot.h"
+#include "Interaction/TunaSweeperInteractableComponent.h"
+#include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
@@ -17,11 +20,21 @@
 #include "Engine/Texture2D.h"
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
 #include "Player/TunaSweeperPlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+    // The padded back reaches X=34.5, and the cushion top is at Z=53.5.
+    const FVector SeatedPelvis(40, 0, 61);
+}
+
 ATunaSweeperRaidLiftActor::ATunaSweeperRaidLiftActor()
 {
+    DepartureSound = FSoftObjectPath(LiftLaunch::ConfirmationPath);
     RequiredProgressId = TEXT("world.passage.raid_lift");
     TravelStringKey = TEXT("ui.lift.choose");
     PickerClass = FSoftObjectPath(TEXT("/Game/UI/RaidLift/WBP_RaidLift_GPT63Astra.WBP_RaidLift_GPT63Astra_C"));
@@ -92,6 +105,21 @@ bool ATunaSweeperRaidLiftActor::TravelToTargetLevel(APawn* Pawn)
     if (!WidgetClass) return false;
     Picker = CreateWidget<UTunaSweeperRaidLiftWidget>(PC, WidgetClass);
     if (!Picker) return false;
+    if (bUseChairBoardingArea)
+    {
+        FActorSpawnParameters Spawn;
+        Spawn.Owner = this;
+        Spawn.ObjectFlags = RF_Transient;
+        Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        const FTransform Seat = VisualMesh->GetComponentTransform();
+        LaunchShot = GetWorld()->SpawnActor<ALiftLaunchShot>(Seat.TransformPosition(FVector(SeatedPelvis.X,0,0)), Seat.Rotator(), Spawn);
+        if (!LaunchShot)
+        {
+            Picker = nullptr;
+            return false;
+        }
+        LaunchShot->PrepareSkirt(Pawn);
+    }
     if (auto* Character = Cast<ATunaSweeperTopDownCharacter>(Pawn)) Character->CancelActiveGameplayActions();
     Passenger = Pawn;
     PassengerController = PC;
@@ -123,7 +151,7 @@ bool ATunaSweeperRaidLiftActor::HasVisitedDestination(ETunaSweeperRaidArrivalGro
 
 bool ATunaSweeperRaidLiftActor::SelectArrival(ETunaSweeperRaidArrivalGroup Group)
 {
-    if (!Picker || !HasVisitedDestination(Group) || !IsPassageUnlocked() || !IsPawnOnPlatform(Passenger.Get())
+    if (!Picker || RideFade || !HasVisitedDestination(Group) || !IsPassageUnlocked() || !IsPawnOnPlatform(Passenger.Get())
         || Passenger->GetController() != Picker->GetOwningPlayer()) return false;
     switch (Group)
     {
@@ -135,51 +163,100 @@ bool ATunaSweeperRaidLiftActor::SelectArrival(ETunaSweeperRaidArrivalGroup Group
     }
     SelectedArrival = Group;
     APawn* Pawn = Passenger.Get();
-    if (bUseChairBoardingArea) return StartChairRide(Cast<ATunaSweeperTopDownCharacter>(Pawn));
+    if (bUseChairBoardingArea) return BeginDeparture();
     ClosePicker();
     return Super::TravelToTargetLevel(Pawn);
 }
 
-bool ATunaSweeperRaidLiftActor::StartChairRide(ATunaSweeperTopDownCharacter* Character)
+bool ATunaSweeperRaidLiftActor::BeginDeparture()
 {
-    auto* Viewport = UGameViewportSubsystem::Get(GetWorld());
-    if (!Character || Character->GetAttachParentActor() || !Viewport) return false;
-    auto* Mesh = Character->GetMesh();
-    auto* Movement = Character->GetCharacterMovement();
-    if (!Mesh || !Movement || Mesh->GetAnimationMode() != EAnimationMode::AnimationBlueprint) return false;
+    auto* Viewport = UGameViewportSubsystem::Get();
+    if (!Viewport || !PassengerController.IsValid() || !IsValid(LaunchShot)) return false;
 
-    // Above gameplay HUDs and below the existing map transition presentation.
+    // The same overlay covers the picker-to-seat cut and the later map travel.
     FGameViewportWidgetSlot Slot;
     Slot.ZOrder = 900;
     UImage* Fade = NewObject<UImage>(this);
-    Fade->SetBrush(FSlateColorBrush(FLinearColor::Black));
-    Fade->SetRenderOpacity(0.f);
+    if (UMaterialInterface* Surface = DepartureSurface.LoadSynchronous())
+    {
+        Fade->SetBrushFromMaterial(Surface);
+        DepartureWipe = Fade->GetDynamicMaterial();
+    }
+    if (!DepartureWipe) Fade->SetBrush(FSlateColorBrush(FLinearColor::Black));
     Fade->SetVisibility(ESlateVisibility::HitTestInvisible);
-    if (!Viewport->AddWidget(Fade, Slot)) return false;
+    if (!Viewport->AddWidget(Fade, Slot))
+    {
+        DepartureWipe = nullptr;
+        return false;
+    }
+    RideFade = Fade;
+    SelectionElapsed = 0.f;
+    SetWipe(0.f);
+    Picker->SetDepartureProgress(SelectedArrival, 0.f);
+    // The prepared shot is destroyed on cancellation, taking this cue with it.
+    if (auto* Sound = DepartureSound.LoadSynchronous())
+        UGameplayStatics::SpawnSoundAttached(Sound, LaunchShot->GetRootComponent(), NAME_None, FVector::ZeroVector,
+            EAttachLocation::KeepRelativeOffset, true);
+    PassengerController->bShowMouseCursor = false;
+    SetActorTickEnabled(true);
+    return true;
+}
+
+void ATunaSweeperRaidLiftActor::SetWipe(float Phase)
+{
+    if (DepartureWipe)
+    {
+        int32 Width = 0, Height = 0;
+        PassengerController->GetViewportSize(Width, Height);
+        if (Height > 0) DepartureWipe->SetScalarParameterValue(TEXT("Aspect"), float(Width)/Height);
+        DepartureWipe->SetScalarParameterValue(TEXT("Sweep"), Phase);
+    }
+    else
+    {
+        // Retain an upward wipe if the UI material is unavailable.
+        RideFade->SetRenderTransformPivot(FVector2D(.5, Phase <= .5f ? 1 : 0));
+        RideFade->SetRenderScale(FVector2D(1, FMath::Max(.0001f, 1.f-FMath::Abs(2.f*Phase-1.f))));
+    }
+}
+
+void ATunaSweeperRaidLiftActor::RemoveOverlay()
+{
+    if (RideFade) RideFade->RemoveFromParent();
+    RideFade = nullptr;
+    DepartureWipe = nullptr;
+}
+
+bool ATunaSweeperRaidLiftActor::StartChairRide(ATunaSweeperTopDownCharacter* Character)
+{
+    auto* Mesh = Character->GetMesh();
+    auto* Movement = Character->GetCharacterMovement();
+    if (!Mesh || !Movement || Mesh->GetAnimationMode() != EAnimationMode::AnimationBlueprint) return false;
 
     BoardingTransform = Character->GetActorTransform();
     VisualMesh->SetMobility(EComponentMobility::Movable);
     if (!Character->AttachToComponent(VisualMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale))
     {
-        Viewport->RemoveWidget(Fade);
         return false;
     }
-    RideFade = Fade;
     BoardingMovementMode = Movement->MovementMode;
     BoardingCustomMode = Movement->CustomMovementMode;
     StandingAnimClass = Mesh->GetAnimClass();
     bBoardingCollision = Character->GetActorEnableCollision();
     ParkedChairLocation = VisualMesh->GetRelativeLocation();
-    RideElapsed = 0.f;
+    RideClock = 0.;
     Movement->StopMovementImmediately();
     Movement->DisableMovement();
     Character->SetActorEnableCollision(false);
-    Character->SetActorRelativeLocation(FVector(28, 0, 60));
+    Character->SetActorRelativeLocation(SeatedPelvis);
     Mesh->SetAnimInstanceClass(UTunaSweeperLiftChairAnimInstance::StaticClass());
     Picker->RemoveFromParent();
     Picker = nullptr;
-    PassengerController->bShowMouseCursor = false;
 
+    bMarkerWasHidden = InteractableComponent->bHiddenInGame;
+    InteractableComponent->SetHiddenInGame(true, true);
+    ParkedCollision = VisualMesh->GetCollisionEnabled();
+    VisualMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    LaunchShot->Start(PassengerController.Get());
     if (auto* Spark = RailContactSpark.LoadSynchronous())
     {
         const FTransform& Rail = LeftRail->GetComponentTransform();
@@ -187,7 +264,6 @@ bool ATunaSweeperRaidLiftActor::StartChairRide(ATunaSweeperTopDownCharacter* Cha
         UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Spark,
             Rail.TransformPosition(FVector(12, 11, 106)), Direction.Rotation(), FVector(.85f), true, true, ENCPoolMethod::None, false);
     }
-    SetActorTickEnabled(true);
     return true;
 }
 
@@ -196,20 +272,52 @@ void ATunaSweeperRaidLiftActor::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!RideFade) return;
     auto* Character = Cast<ATunaSweeperTopDownCharacter>(Passenger.Get());
-    if (!Character || !PassengerController.IsValid() || PassengerController->GetPawn() != Character
-        || Character->GetAttachParentActor() != this || Character->IsDead() || !IsPassageUnlocked())
+    const bool bValidRide = Character && PassengerController.IsValid() && PassengerController->GetPawn() == Character
+        && IsValid(LaunchShot) && IsPassageUnlocked();
+    if (Picker)
+    {
+        // Input stays with the picker until the screen is covered. Only then take
+        // ownership of the character, camera, animation and collision.
+        if (!bValidRide || !Picker->IsInViewport() || !IsPawnOnPlatform(Character) || Character->GetAttachParentActor())
+        {
+            ClosePicker();
+            return;
+        }
+        SelectionElapsed = FMath::Min(LiftLaunch::Cover, SelectionElapsed + DeltaSeconds);
+        Picker->SetDepartureProgress(SelectedArrival, FMath::Min(1.f, SelectionElapsed/LiftLaunch::CardBounce));
+        SetWipe(.5f * FMath::SmoothStep(LiftLaunch::CardBounce, LiftLaunch::Cover, SelectionElapsed));
+        if (SelectionElapsed >= LiftLaunch::Cover - UE_SMALL_NUMBER && !StartChairRide(Character)) ClosePicker();
+        return;
+    }
+    if (!bValidRide || Character->GetAttachParentActor() != this || Character->IsDead()
+        || PassengerController->GetViewTarget() != LaunchShot)
     {
         FinishChairRide(true);
         return;
     }
-    constexpr float ContactLead = .22f;
-    constexpr float RiseDuration = .46f;
-    constexpr float RiseHeight = 40.f;
-    RideElapsed += DeltaSeconds;
-    const float Alpha = FMath::Clamp((RideElapsed - ContactLead) / RiseDuration, 0.f, 1.f);
-    VisualMesh->SetRelativeLocation(ParkedChairLocation + FVector::UpVector * (RiseHeight * FMath::SmoothStep(0.f, 1.f, Alpha)));
-    RideFade->SetRenderOpacity(Alpha);
-    if (RideElapsed >= ContactLead + RiseDuration + .06f)
+    // Accumulate in double precision so a fixed-rate frame exactly on the release
+    // boundary does not render the muzzle a frame before its exhaust.
+    const float PreviousElapsed = GetRideElapsed();
+    RideClock = FMath::Min(double(LiftLaunch::Finish), RideClock + DeltaSeconds);
+    const float RideElapsed = GetRideElapsed();
+    VisualMesh->SetRelativeLocation(ParkedChairLocation + FVector::UpVector * LiftLaunch::ChairHeight(RideElapsed),
+        false, nullptr, ETeleportType::TeleportPhysics);
+    LaunchShot->Frame(RideElapsed);
+    if (RideElapsed < LiftLaunch::Reveal)
+    {
+        SetWipe(.5f + .5f * FMath::SmoothStep(0.f, LiftLaunch::Reveal, RideElapsed));
+    }
+    else
+    {
+        if (PreviousElapsed < LiftLaunch::Reveal)
+        {
+            RideFade->SetBrush(FSlateColorBrush(FLinearColor::Black));
+            RideFade->SetRenderScale(FVector2D(1, 1));
+            DepartureWipe = nullptr;
+        }
+        RideFade->SetRenderOpacity(FMath::SmoothStep(LiftLaunch::Finish-.31f, LiftLaunch::Finish-.06f, RideElapsed));
+    }
+    if (RideElapsed >= LiftLaunch::Finish)
     {
         SetActorTickEnabled(false);
         if (!Super::TravelToTargetLevel(Character)) FinishChairRide(true);
@@ -218,12 +326,15 @@ void ATunaSweeperRaidLiftActor::Tick(float DeltaSeconds)
 
 void ATunaSweeperRaidLiftActor::FinishChairRide(bool bRestoreBoardingState)
 {
-    if (!RideFade) return;
-    RideFade->RemoveFromParent();
-    RideFade = nullptr;
+    if (!RideFade || Picker) return;
+    if (IsValid(LaunchShot)) LaunchShot->Stop(bRestoreBoardingState);
+    LaunchShot = nullptr;
+    RemoveOverlay();
     if (bRestoreBoardingState)
     {
         VisualMesh->SetRelativeLocation(ParkedChairLocation);
+        VisualMesh->SetCollisionEnabled(ParkedCollision);
+        InteractableComponent->SetHiddenInGame(bMarkerWasHidden, true);
         if (auto* Character = Cast<ATunaSweeperTopDownCharacter>(Passenger.Get()))
         {
             if (Character->GetAttachParentActor() == this)
@@ -247,6 +358,10 @@ void ATunaSweeperRaidLiftActor::FinishChairRide(bool bRestoreBoardingState)
 void ATunaSweeperRaidLiftActor::ClosePicker()
 {
     if (!Picker) return;
+    RemoveOverlay();
+    SetActorTickEnabled(bUseSlidingDoors);
+    if (IsValid(LaunchShot)) LaunchShot->Stop(false);
+    LaunchShot = nullptr;
     Picker->RemoveFromParent();
     Picker = nullptr;
     ReleasePassenger(true);
