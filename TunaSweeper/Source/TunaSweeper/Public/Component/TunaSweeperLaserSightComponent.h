@@ -35,6 +35,8 @@ protected:
 
 private:
 	void ApplyLaserSightParameters();
+	TOptional<FLinearColor> ArenaBeamColor;
+	float AppliedIntensity = 1.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TunaSweeper|Laser Sight", meta = (AllowPrivateAccess = "true"))
 	FVector BeamEnd = FVector(200.0f, 0.0f, 0.0f);

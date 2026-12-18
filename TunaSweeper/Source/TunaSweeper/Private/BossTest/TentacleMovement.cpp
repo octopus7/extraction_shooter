@@ -181,14 +181,94 @@ float FTentacleWatch::Tension(int32 Arm, float Along) const
 		+.62f*FMath::SmoothStep(1.73f,1.92f,T)*(1-FMath::SmoothStep(1.94f,2.28f,T)));
 }
 
+void FTentacleFlinch::Hit(const FTransform& Head, const FVector& Point, const FVector& Direction, float Damage)
+{
+	// Consecutive bullets still tear the skin individually. Don't restart
+	// the recoil before the shoulders have had a chance to come back down.
+	if (Age < .31f) return;
+	Age = 0.f;
+	Side = FMath::Clamp(float(Head.InverseTransformPosition(Point).Y / 128.),-1.f,1.f);
+	const FVector Inward = -Point.GetSafeNormal2D();
+	Push = (Direction.GetSafeNormal2D()+.42*Inward).GetSafeNormal2D(UE_SMALL_NUMBER,Inward);
+	Force = FMath::Clamp(.76f+Damage*.02f,.8f,1.28f);
+}
+
+float FTentacleFlinch::Weight(float Delay) const
+{
+	const float T = Age - Delay;
+	if (T <= 0.f || T >= .29f) return 0.f;
+	return Force * FMath::SmoothStep(0.f,.056f,T) * (1.f-FMath::SmoothStep(.079f,.29f,T));
+}
+
+FTentacleRetort FTentacleRetort::At(float Elapsed)
+{
+	// A sharp toss across the body, then a shorter counterturn. The tongue
+	// is already curled out of the way when the pressure front leaves the jaw.
+	auto Pulse = [Elapsed](float A, float B, float C, float D)
+	{
+		return FMath::SmoothStep(A,B,Elapsed)*(1.f-FMath::SmoothStep(C,D,Elapsed));
+	};
+	FTentacleRetort Pose;
+	Pose.Gather = Pulse(0,.16f,.20f,.35f);
+	Pose.Open = Pulse(.205f,.37f,.51f,.85f);
+	Pose.Turn = -.83f*Pulse(.085f,.22f,.238f,.362f) + Pulse(.268f,.404f,.413f,.57f)
+		- .56f*Pulse(.488f,.58f,.59f,.735f) + .17f*Pulse(.638f,.728f,.74f,.86f);
+	Pose.Tuck = Pulse(.012f,.28f,.51f,.835f);
+	return Pose;
+}
+
+double FTentacleWhip::Coil(double U, double SecondsFromImpact)
+{
+	// The shoulder is braking as the wrist starts to move. At the tip the
+	// easing is purely quadratic so it is fastest on the contact frame.
+	const double Lead = .48 - .34*U;
+	const double Finish = .10*FMath::Square(1.-U);
+	const double T = FMath::Clamp((SecondsFromImpact + Lead)/(Lead - Finish), 0., 1.);
+	return 1. - FMath::Lerp(FMath::SmoothStep(0.,1.,T), T*T, U*U*U);
+}
+
+FVector FTentacleWhip::Knot(int32 Joint, double SecondsFromImpact) const
+{
+	const double U = Joint/6.;
+	const double Bow = FMath::Sin(UE_DOUBLE_PI*U);
+	const double Lift = Coil(U, SecondsFromImpact);
+	FVector Low = FMath::Lerp(Shoulder,Target,U) + Across*(124.*Bow);
+	Low.Z += 46.*Bow;
+	FVector High = Low + Across*(130.*Bow) + FVector::UpVector*(327.*Bow + 206.*U);
+	if (Joint == 5)
+	{
+		Low = Target - Along*(.13*Reach) + Across*46. + FVector::UpVector*39.;
+		High = Target - Along*(.23*Reach) + Across*238. + FVector::UpVector*548.;
+	}
+	else if (Joint == 6)
+	{
+		Low = Target;
+		High = Target - Along*(.39*Reach) + Across*105. + FVector::UpVector*432.;
+	}
+	// The bent section rolls outward, leaving the hook behind it. Limit
+	// the draw-back at close range so the tip stays in front of the mouth.
+	FVector P = FMath::Lerp(Low,High,Lift);
+	const double Unfurl = 4.*Lift*(1.-Lift);
+	P += (Along*(.054*Reach*Bow) + Across*(62.*U) + FVector::UpVector*(96.*U*U))*Unfurl;
+
+	// Bury the end, then let a single low crease travel back up the arm.
+	const double After = SecondsFromImpact - .18*(1.-U);
+	if (After > 0.)
+	{
+		const double Press = FMath::Min(After/.042,1.) * (1.-FMath::SmoothStep(.09,.23,After));
+		const double Peel = FMath::SmoothStep(.11,.28,After) * (1.-FMath::SmoothStep(.28,.53,After));
+		P += Along*(39.*U*Press) + FVector::UpVector*(U*(64.*Peel - 36.*Press));
+	}
+	return P;
+}
+
 FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const FTransform& Head,
-	float Age, bool bEntering, float Droop, float Life, float Attack, float Lift, const FVector& Target)
+	float Age, bool bEntering, float Droop, float Life, float Attack, float SecondsFromImpact, const FVector& Target)
 {
 	using namespace TentacleArm;
 	const int32 Pair = Index / 2;
 	const int32 Sign = Index%2 ? 1 : -1;
 	const double Cycle = Age*(1.24 + .17*Pair) + Index*1.75;
-	const double Sway = FMath::Sin(Cycle);
 	const double Whip = FMath::Sin(Cycle * 1.37 - 2.2);
 	const double Breath = FMath::Sin(Cycle-.8);
 	const double Strain = 1 - Droop;
@@ -209,7 +289,7 @@ FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const
 	const FVector Shoulder = Origin + Base.RotateVector(FVector(Rest[Pair][0].X, Sign*Rest[Pair][0].Y, -86+Pair*20));
 	const FVector Along = Target.GetSafeNormal2D();
 	const FVector Across = (FVector::UpVector ^ Along)*Sign;
-	const FVector Hook = Target - Along*(115+Lift*175) + Across*(40+Lift*95);
+	const FTentacleWhip Strike{Shoulder,Target,Along,Across,FMath::Min(1000.,Target.Size2D())};
 	FVector Knots[7];
 	for (int32 J=0; J<=6; ++J)
 	{
@@ -243,6 +323,11 @@ FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const
 			P.Z += Pull*(Pair==0 ? 50. : 34.);
 			P.Y -= 37.*Pull;
 			P.X -= 21.*Pull;
+			const double Brace = Flinch.Weight(.018f+.065f*U) * Strain * (1.-Elbow) * (1.-Grip)
+				* (.68-.32*Sign*Flinch.Side) * FMath::Sin(UE_DOUBLE_PI*.5*U);
+			P.Z -= 48.*Brace;
+			P.Y += 30.*Brace;
+			P.X -= 21.*Brace;
 		}
 		P.Y *= Sign;
 		const double Bearing = J>=5 ? Foot.Angle() : Stance.ShoulderYaw+Grip*Separation;
@@ -251,14 +336,7 @@ FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const
 			P += (Shoulder - Base.RotateVector(FVector(Rest[Pair][0].X, Sign*Rest[Pair][0].Y, Rest[Pair][0].Z))) * FMath::Square(1-U);
 		if (J == 0) P = Shoulder;
 		if (Attack > 0 && J > 0)
-		{
-			const double Bend = FMath::Sin(U*UE_DOUBLE_PI*.5);
-			FVector Strike = FMath::Lerp(Shoulder, Target, U) + Across*(156*Bend + 44*U*Sway);
-			Strike.Z += Bend*(81+Lift*290)+U*Lift*185;
-			if (J==5) Strike = Hook + FVector(0,0,54+Lift*413);
-			if (J==6) Strike = Target - Along*(Lift*292) + Across*(Lift*45) + FVector(0,0,9+Lift*(360+45*Whip));
-			P = FMath::Lerp(P, Strike, Attack);
-		}
+			P = FMath::Lerp(P, Strike.Knot(J,SecondsFromImpact), Attack);
 		Knots[J] = P - FVector(0,0,(1-Life)*455*U);
 	}
 	if (bEntering) Breach.Brace(Index,Knots);
@@ -276,8 +354,8 @@ FVector FTentacleRig::PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const
 		const FVector Tangent = (Positions[FMath::Min(I+1,FrameCount-1)] - Positions[FMath::Max(I-1,0)]).GetSafeNormal(1.e-8,Previous);
 		Side = FQuat::FindBetweenNormals(Previous,Tangent).RotateVector(Side);
 		Previous = Tangent;
-		// Lift starts at full strength. Blend its roll with the arm's reach
-		// so the suction cups don't snap around when a new target locks.
+		// Roll the suction cups along with the bend, not all at once.
+		const double Lift = Attack > 0 ? FTentacleWhip::Coil(U,SecondsFromImpact) : 0.;
 		const double Twist = Sign * (18 + 92*FMath::Sin(3.86*U-.52+Pair*.77) + 32*U*FMath::Sin(Cycle-4*U) + 46*Lift*Attack*U);
 		Frames[I] = FTransform(FRotationMatrix::MakeFromXY(Tangent,Side.RotateAngleAxis(Twist,Tangent)).ToQuat(),Positions[I]);
 	}

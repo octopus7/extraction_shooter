@@ -1,7 +1,14 @@
 #include "Component/TunaSweeperLaserSightComponent.h"
 
+#include "Engine/World.h"
+#include "Game/TunaSweeperBossTestGameMode.h"
 #include "NiagaraSystem.h"
 #include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+	const FName LaserColorName(TEXT("User.LaserColor"));
+}
 
 UTunaSweeperLaserSightComponent::UTunaSweeperLaserSightComponent()
 {
@@ -24,6 +31,14 @@ UTunaSweeperLaserSightComponent::UTunaSweeperLaserSightComponent()
 void UTunaSweeperLaserSightComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	if (GetWorld()->GetAuthGameMode<ATunaSweeperBossTestGameMode>() && GetAsset())
+	{
+		// Preserve the weapon's authored colour, including per-blueprint overrides.
+		const FNiagaraVariableBase Color(FNiagaraTypeDefinition::GetColorDef(), LaserColorName);
+		ArenaBeamColor = GetOverrideParameters().GetParameterOptionalValue<FLinearColor>(Color);
+		if (!ArenaBeamColor)
+			ArenaBeamColor = GetAsset()->GetExposedParameters().GetParameterOptionalValue<FLinearColor>(Color);
+	}
 	ApplyLaserSightParameters();
 	SetLaserSightEnabled(bLaserSightEnabled);
 }
@@ -59,4 +74,12 @@ void UTunaSweeperLaserSightComponent::SetLaserSightEnabled(bool bEnabled)
 void UTunaSweeperLaserSightComponent::ApplyLaserSightParameters()
 {
 	SetVariableVec3(FName(TEXT("User.BeamEnd")), BeamEnd);
+	if (!ArenaBeamColor) return;
+	const auto* Arena = GetWorld()->GetAuthGameMode<ATunaSweeperBossTestGameMode>();
+	const float Intensity = Arena ? Arena->GetArenaLaserIntensity() : 1.f;
+	if (AppliedIntensity == Intensity) return;
+	AppliedIntensity = Intensity;
+	FLinearColor Tint = *ArenaBeamColor * Intensity;
+	Tint.A = ArenaBeamColor->A;
+	SetVariableLinearColor(LaserColorName, Tint);
 }

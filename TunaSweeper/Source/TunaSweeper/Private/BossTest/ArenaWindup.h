@@ -8,7 +8,7 @@ class UProceduralMeshComponent;
 // All quads share one draw call, with no collision or independent tick.
 struct FArenaWindup
 {
-	explicit FArenaWindup(AActor& Owner);
+	explicit FArenaWindup(AActor& Owner, bool bHasRebounds = false);
 	bool Guided() const { return bGuided; }
 	void Clear();
 	void Flush();
@@ -16,6 +16,7 @@ struct FArenaWindup
 	void Spray(FVector Point, FVector Along, float Phase, float Strength, int32 Index);
 	void Dash(FVector Start, FVector Forward, float Run, float Radius, float Charge);
 	void Bubble(FVector Point, float Radius, float Charge);
+	void Rebound(TConstArrayView<FVector> Path, float Lead, float Clock);
 
 private:
 	enum class EKind : uint8 { Foam, Bubble, Droplet, Haze };

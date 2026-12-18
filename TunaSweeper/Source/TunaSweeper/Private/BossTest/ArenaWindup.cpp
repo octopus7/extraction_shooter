@@ -1,13 +1,15 @@
 #include "ArenaWindup.h"
 
+#include "Camera/PlayerCameraManager.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 
 namespace ArenaWindup
 {
-	constexpr int32 Capacity = 144; // three simultaneous churning patches
+	constexpr int32 Capacity = 192; // mint windup and the last rolling shots can overlap
 	const FColor Froth(183,249,255);
 	const FColor Deep(2,9,15);
 	const FColor Silt(35,17,22);
@@ -20,13 +22,13 @@ namespace ArenaWindup
 	}
 }
 
-FArenaWindup::FArenaWindup(AActor& Owner)
+FArenaWindup::FArenaWindup(AActor& Owner, bool bHasRebounds)
 {
 	// A slot without a difficulty selection also stores stage 1. Direct
 	// arena starts should only use overlays after the player chose farming.
 	const auto* Game = Owner.GetGameInstance<UTunaSweeperGameInstance>();
 	bGuided = Game && Game->IsActiveSaveSlotDifficultySelected() && Game->GetActiveSaveSlotDifficultyStage() == 1;
-	if (bGuided || Owner.GetNetMode() == NM_DedicatedServer) return;
+	if ((bGuided && !bHasRebounds) || Owner.GetNetMode() == NM_DedicatedServer) return;
 
 	auto* Batch = NewObject<UProceduralMeshComponent>(&Owner,TEXT("GroundMotion"),RF_Transient);
 	Batch->SetupAttachment(Owner.GetRootComponent());
@@ -45,7 +47,10 @@ FArenaWindup::FArenaWindup(AActor& Owner)
 	for (int32 I=0; I<ArenaWindup::Capacity*4; I+=4)
 	{
 		Indices.Append({I,I+1,I+2,I,I+2,I+3});
-		UV.Append({{0,0},{1,0},{1,1},{0,1}});
+		// Farming only uses this batch for solid arrow strokes. Sample the
+		// centre of the soft mask so the vertex colour controls their edges.
+		if (bGuided) UV.Append({{.5,.5},{.5,.5},{.5,.5},{.5,.5}});
+		else UV.Append({{0,0},{1,0},{1,1},{0,1}});
 	}
 	Positions.SetNumZeroed(UV.Num());
 	Data.SetNumZeroed(UV.Num());
@@ -87,6 +92,73 @@ void FArenaWindup::Quad(FVector Center, FVector Along, double Width, double Dept
 		Data[Count].X = uint8(Kind);
 		Colors[Count] = Tint;
 	}
+}
+
+void FArenaWindup::Rebound(TConstArrayView<FVector> Path, float Lead, float Clock)
+{
+	using namespace ArenaWindup;
+	if (Path.Num()<3) return;
+	const int32 Last = Path.Num()-1;
+	const float Opacity = FMath::SmoothStep(0.f,.065f,Lead);
+	// The bank is fringed with reeds. Move only these quads along their
+	// camera rays, keeping the projected contact and its tangent in place.
+	const int32 FirstVertex = Count;
+	auto ClearReeds = [&]()
+	{
+		if (FirstVertex==Count || !Mesh.IsValid()) return;
+		auto* Camera = UGameplayStatics::GetPlayerCameraManager(Mesh.Get(),0);
+		if (!Camera) return;
+		const FVector Eye = Camera->GetCameraLocation();
+		for (int32 I=FirstVertex; I<Count; ++I)
+		{
+			const FVector ToEye = Eye-Positions[I];
+			if (ToEye.Z>320.) Positions[I] += ToEye*((bGuided ? 166. : 104.)/ToEye.Z);
+		}
+	};
+	if (bGuided)
+	{
+		// An outlined, broken tail follows the actual curve round the rock.
+		// The head follows its last tangent, not the incoming shot.
+		const FVector Tip = Flat(Path.Last()) + FVector(0,0,6);
+		const FVector Dir = (Tip-Path[Last-1]).GetSafeNormal2D();
+		for (int32 Layer=0; Layer<2; ++Layer)
+		{
+			const FColor Ink = Layer ? FColor(255,35,133) : FColor(54,2,28);
+			const FVector Lift(0,0,Layer*.75);
+			const float Rim = Layer ? 0.f : 3.6f;
+			for (int32 I=0; I<Last-1; ++I)
+			{
+				const FVector Segment = Path[I+1]-Path[I];
+				const FVector P = Flat(Path[I]+Segment*.5)+Lift+FVector(0,0,6);
+				Quad(P,Segment.GetSafeNormal2D(),Segment.Size2D()*.35+Rim,6.5+Rim,EKind::Haze,Ink,
+					Opacity*(.56f+.44f*(I+1)/Last));
+			}
+			for (double Sign : {-1.,1.})
+			{
+				const FVector Wing = Dir.RotateAngleAxis(Sign*37.,FVector::UpVector);
+				Quad(Tip+Lift-Wing*24.,Wing,27.+Rim,10.+Rim,EKind::Haze,Ink,Opacity);
+			}
+		}
+		ClearReeds();
+		return;
+	}
+	const FVector Contact = Flat(Path[0]);
+	const FVector First = (Path[1]-Path[0]).GetSafeNormal2D();
+	Quad(Contact,First,37.,31.,EKind::Foam,Froth,.85f*Opacity);
+	for (int32 I=0; I<10; ++I)
+	{
+		const float U = FMath::Frac(Clock*3.6f+I*.1f);
+		const int32 K = FMath::Min(Last-1,FMath::FloorToInt(U*Last));
+		const FVector Along = (Path[K+1]-Path[K]).GetSafeNormal2D();
+		const FVector P = Flat(FMath::Lerp(Path[K],Path[K+1],U*Last-K)) +
+			(FVector::UpVector ^ Along)*(FMath::Sin(I*2.4f+Clock*6.f)*10.);
+		const float Width = (1.f-U*.50f)*(I%3 ? 18.f : 26.f);
+		const float Fade = Opacity*FMath::SmoothStep(0.f,.08f,U)*(1-FMath::SmoothStep(.6f,1.f,U));
+		Quad(P,Along,Width*1.63f,Width*.83f,EKind::Foam,Froth,Fade);
+		if (I%3==0) Quad(P+FVector(0,0,8.+34.*FMath::Sin(UE_PI*U)),FVector(.85,0,.53),
+			Width*.6f,Width*.42f,EKind::Droplet,Froth,Fade);
+	}
+	ClearReeds();
 }
 
 void FArenaWindup::Boil(FVector Point, float Radius, float Charge, bool bFromBelow)

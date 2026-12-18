@@ -1,6 +1,9 @@
 #include "Game/TunaSweeperBossTestGameMode.h"
 
 #include "AI/TunaSweeperEnemyCharacter.h"
+#include "BossTest/ArenaSeal.h"
+#include "BossTest/MantisArena.h"
+#include "BossTest/TentacleArena.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Combat/TunaSweeperBossEncounter.h"
 #include "Component/TunaSweeperVitalsComponent.h"
@@ -59,9 +62,26 @@ void ATunaSweeperBossTestGameMode::PreparePlayer()
 	}
 }
 
+float ATunaSweeperBossTestGameMode::GetArenaLaserIntensity() const
+{
+	return bTentacleTest ? FMath::Lerp(.18f,1.f,FMath::SmoothStep(0.f,1.f,LaserFightBlend)) : 1.f;
+}
+
 void ATunaSweeperBossTestGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	// Both isolated rifle arenas begin at the seal, before the boss is visible.
+	// Keep this on the mode so a weapon swap inherits the current brightness.
+	if (bTentacleTest)
+	{
+		auto InFight = [](const auto* Arena)
+		{
+			return Arena && IsValid(Arena->Boss) && !Arena->Boss->IsDefeated() &&
+				(Arena->Boss->IsAwake() || (Arena->Seal && Arena->Seal->Started()));
+		};
+		const bool bLive = InFight(Cast<ATentacleArenaMode>(this)) || InFight(Cast<AMantisArenaMode>(this));
+		LaserFightBlend = FMath::FInterpConstantTo(LaserFightBlend, bLive ? 1.f : 0.f, DeltaSeconds, bLive ? 5.f : 3.f);
+	}
 	const auto* Player = Cast<ATunaSweeperTopDownCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (Player && Player->IsDead()) ReturnToHub();
 }
@@ -70,6 +90,7 @@ void ATunaSweeperBossTestGameMode::ReturnToHub()
 {
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC) return;
+	LaserFightBlend = 0.f;
 	PC->StopMovement();
 	for (TActorIterator<ATunaSweeperBossEncounter> It(GetWorld()); It; ++It) It->ResetEncounter();
 	if (APawn* Pawn = PC->GetPawn())

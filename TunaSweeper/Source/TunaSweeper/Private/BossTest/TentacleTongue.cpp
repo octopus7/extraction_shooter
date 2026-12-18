@@ -13,6 +13,7 @@ namespace
 	constexpr int32 Last = 128;
 	constexpr int32 Cleft = 114;
 	constexpr int32 Cap = (Last + 1) * Sides;
+	constexpr float FlinchSeconds = .18f;
 
 	float Bell(float X)
 	{
@@ -195,6 +196,7 @@ namespace
 
 void FRig::Build(UProceduralMeshComponent* Mesh)
 {
+	ClearFlinch();
 	constexpr int32 VertexCount = Cap + 3;
 	Skin.SetNum(Cap);
 	Positions.SetNum(VertexCount);
@@ -297,6 +299,19 @@ void FRig::Build(UProceduralMeshComponent* Mesh)
 	Mesh->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Environment/Tentacle/M_LingualTissue.M_LingualTissue")));
 }
 
+void FRig::AdvanceFlinch(float DeltaSeconds)
+{
+	if (WoundRing == INDEX_NONE) return;
+	FlinchAge += DeltaSeconds;
+	if (FlinchAge >= FlinchSeconds) ClearFlinch();
+}
+
+void FRig::ClearFlinch()
+{
+	WoundRing = INDEX_NONE;
+	FlinchAge = 0.f;
+}
+
 void FRig::Pose(UProceduralMeshComponent* Mesh, const FTransform& Head, const FVector& Landing,
 	float Age, float Droop, float Windup, float Impact, float Life, float Tuck)
 {
@@ -315,6 +330,8 @@ void FRig::Pose(UProceduralMeshComponent* Mesh, const FTransform& Head, const FV
 	const float Throb = 6.7f * Age + .27f * FMath::Sin(4.3f * Age);
 	const FVector2f Drive(FMath::Sin(Throb), -FMath::Cos(Throb));
 	const FVector2f Recoil(FMath::Cos(Throb), FMath::Sin(Throb));
+	const float Pinch = WoundRing == INDEX_NONE ? 0.f : Life * FMath::SmoothStep(0.f,.04f,FlinchAge)
+		* (1 - FMath::SmoothStep(.057f,FlinchSeconds,FlinchAge));
 	FVector Previous = Head.GetUnitAxis(EAxis::X);
 	FVector Across = Head.GetUnitAxis(EAxis::Y);
 	for (int32 I = 0; I <= Last; ++I)
@@ -359,6 +376,8 @@ void FRig::Pose(UProceduralMeshComponent* Mesh, const FTransform& Head, const FV
 		const float Flick = Fork * (1 - Droop);
 		const FVector Split = Dorsal * (Flick * (9 + 9 * FMath::Sin(5.8f * Age - T * 6)))
 			+ Wide * (Flick * 7 * FMath::Sin(3.1f * Age)) - Axis * (Flick * 5 + Fork * Droop * 7);
+		const float AlongWound = float(I - WoundRing);
+		const float AlongSq = FMath::Square(AlongWound / 13.f);
 		for (int32 J = 0; J < Sides; ++J)
 		{
 			const int32 K = I * Sides + J;
@@ -373,8 +392,21 @@ void FRig::Pose(UProceduralMeshComponent* Mesh, const FTransform& Head, const FV
 			const float Load = Settled * FMath::Max(-Profile.Y, 0.f);
 			const float AcrossSkin = Width * Profile.X * (1 + .14f * Load);
 			const float Height = Depth * Profile.Y * (1 + .15f * Load - .45f * Settled * Movement);
-			const FVector Offset = Wide * AcrossSkin + Dorsal * Height
+			FVector Offset = Wide * AcrossSkin + Dorsal * Height
 				+ (J < Sides / 2 ? Split : -Split);
+			// Gather the exposed tissue toward the hit and lift a slight rim.
+			// Both margins that define Weak stay on their normal pose.
+			if (Pinch > 0 && AlongSq < 1 && V.Inner > 0)
+			{
+				const float AcrossWound = float((J < Sides / 2 ? J : J - Sides) - WoundColumn);
+				const float R2 = AlongSq + FMath::Square(AcrossWound / 10.f);
+				if (R2 < 1)
+				{
+					const float Pull = Pinch * Aperture * V.Inner * FMath::Square(1 - R2);
+					Offset -= (Dorsal * (.28f * Depth * (1 - 2.8f * R2))
+						+ Axis * (7 + 1.2f * AlongWound) + Wide * (1.2f * AcrossWound)) * Pull;
+				}
+			}
 			// Compress the inside of a tight bend before the skin folds back on itself.
 			const double Strain = FMath::Max(0., (Curvature | Offset) - .60);
 			FVector& Point = Positions[K];
@@ -477,7 +509,7 @@ FVector FRig::Surface(float PathQ, float Side) const
 	return D + (C - D) * (1 - Lateral) + (B - D) * (1 - Along);
 }
 
-FVector FRig::NearestWound(const FVector& LocalHit) const
+FVector FRig::Hit(const FVector& LocalHit)
 {
 	if (Positions.IsEmpty()) return FVector::ZeroVector;
 	// Only the exposed upper patch can bleed. Keep the sample just inside
@@ -486,6 +518,7 @@ FVector FRig::NearestWound(const FVector& LocalHit) const
 	const int32 End = FMath::Min(Cleft - 1, FMath::FloorToInt(RingAt(8.f, Lip)));
 	double BestSq = TNumericLimits<double>::Max();
 	FVector Best = Surface(6.f, 0.f);
+	FIntVector Face(INDEX_NONE);
 	auto Test = [&](int32 A, int32 B, int32 C)
 	{
 		const FVector Candidate = FMath::ClosestPointOnTriangleToPoint(LocalHit, Positions[A], Positions[B], Positions[C]);
@@ -494,6 +527,7 @@ FVector FRig::NearestWound(const FVector& LocalHit) const
 		{
 			BestSq = DistSq;
 			Best = Candidate;
+			Face = FIntVector(A,B,C);
 		}
 	};
 	for (int32 I = First; I < End; ++I)
@@ -506,6 +540,18 @@ FVector FRig::NearestWound(const FVector& LocalHit) const
 			Test(A, B, A + Sides);
 			Test(B, B + Sides, A + Sides);
 		}
+	}
+	// Anchor the pinch to the same triangle as the liquid. Later rounds
+	// still produce splashes without restarting an unfinished contraction.
+	if (WoundRing == INDEX_NONE && Face.X != INDEX_NONE)
+	{
+		int32 Vertex = Face.X;
+		for (int32 Other : {Face.Y,Face.Z})
+			if (FVector::DistSquared(Best,Positions[Other]) < FVector::DistSquared(Best,Positions[Vertex]))
+				Vertex = Other;
+		WoundRing = Vertex / Sides;
+		WoundColumn = Vertex % Sides;
+		if (WoundColumn >= Sides/2) WoundColumn -= Sides;
 	}
 	return Best;
 }

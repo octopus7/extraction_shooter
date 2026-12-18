@@ -16,7 +16,10 @@ namespace TentacleTongue
 		// PathQ runs from throat (0) through the lips (2) and weak point (6)
 		// to the tips (10). Positive Side is screen-right when seen head-on.
 		FVector Surface(float PathQ, float Side) const;
-		FVector NearestWound(const FVector& LocalHit) const;
+		// Contract the struck fold and return the surface point for the splash.
+		FVector Hit(const FVector& LocalHit);
+		void AdvanceFlinch(float DeltaSeconds);
+		void ClearFlinch();
 
 	private:
 		struct FSkin
@@ -34,6 +37,9 @@ namespace TentacleTongue
 
 		FVector Weak = FVector::ZeroVector;
 		float Lip = .47f;
+		int32 WoundRing = INDEX_NONE;
+		int32 WoundColumn = 0;
+		float FlinchAge = 0.f;
 		TArray<FSkin> Skin;
 		TArray<FVector> Positions;
 		TArray<FVector> Normals;

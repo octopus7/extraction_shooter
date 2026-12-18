@@ -16,6 +16,8 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Environment/NearbyWaterReflection.h"
 #include "Engine/GameViewportClient.h"
+#include "GameFramework/HUD.h"
+#include "HAL/IConsoleManager.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "EngineUtils.h"
@@ -130,6 +132,7 @@ bool FTentacleStep::Update()
 	};
 	auto* Boss = Mode->Boss.Get();
 	APlayerController* PC = World->GetFirstPlayerController();
+	ArenaCapture::ApplyViewOverrides(*PC);
 	auto Part = [&Boss](FName Name) -> UProceduralMeshComponent*
 	{
 		for (auto* Mesh : TInlineComponentArray<UProceduralMeshComponent*>(Boss))
@@ -182,10 +185,10 @@ bool FTentacleStep::Update()
 		}
 		return Mask;
 	};
-	auto Shoot = [&](float Damage)
+	auto Shoot = [&](float Damage, float Lateral = 0.f)
 	{
 		FHitResult Hit;
-		const FVector Target = Boss->GetActorLocation() + FVector(0, 0, 110);
+		const FVector Target = Boss->GetActorLocation() + FVector(0, Lateral, 110);
 		const FVector Direction = (Target - Player->GetActorLocation()).GetSafeNormal2D();
 		World->LineTraceSingleByChannel(Hit, Target - Direction * 800, Target, TunaSweeperCollisionChannels::Projectile,
 			FCollisionQueryParams(NAME_None,false,Player));
@@ -292,8 +295,8 @@ bool FTentacleStep::Update()
 	auto RollingPosition = [&](int32 Index, FVector& Point)
 	{
 		auto* Seeds = Part(TEXT("Seeds"));
-		// Each of the three seeds has a flight and a burst section before the rolling sections.
-		auto* Section = Seeds && Seeds->IsVisible() ? Seeds->GetProcMeshSection(6 + Index) : nullptr;
+		// Each projectile owns three fixed sections for flight, burst and rolling.
+		auto* Section = Seeds && Seeds->IsVisible() ? Seeds->GetProcMeshSection(3 * Index + 2) : nullptr;
 		if (!Section || !Section->bSectionVisible || Section->ProcVertexBuffer.IsEmpty()) return false;
 		Point = Section->ProcVertexBuffer[0].Position;
 		return true;
@@ -312,6 +315,15 @@ bool FTentacleStep::Update()
 		return Hits;
 	};
 	auto Churning = [&]() { return VisibleVertices(TEXT("GroundMotion"),TEXT("M_ArenaDrift"))>0; };
+	auto HasPinkArrow = [&]()
+	{
+		auto* Motion = Part(TEXT("GroundMotion"));
+		if (!Motion || !Motion->IsVisible() || !Motion->GetProcMeshSection(0)) return false;
+		return Motion->GetProcMeshSection(0)->ProcVertexBuffer.ContainsByPredicate([](const FProcMeshVertex& V)
+		{
+			return V.Color.R>230 && V.Color.G<70 && V.Color.B>90 && V.Color.A>40 && !V.Position.IsNearlyZero();
+		});
+	};
 	auto CheckAmbush = [&](bool bEscape)
 	{
 		const auto* Vitals = Player->GetVitalsComponent();
@@ -359,12 +371,15 @@ bool FTentacleStep::Update()
 			VisibleVertices(TEXT("Seeds"),TEXT("M_AbyssSkin")) > 0);
 		int32 Hits = 0;
 		uint8 Falling = 0, Left = 0, Right = 0;
+		bool bPreview = false, bPink = false;
 		FVector Previous[3] = {FVector::ZeroVector,FVector::ZeroVector,FVector::ZeroVector};
 		const FVector Forward = Player->GetActorLocation().GetSafeNormal2D();
 		for (int32 Frame=0; Frame<16; ++Frame)
 		{
 			Hits += CountHits(1);
 			if (!bCovered || !Seeds) continue;
+			bPreview |= Churning();
+			bPink |= HasPinkArrow();
 			for (int32 I=0; I<3; ++I)
 			{
 				FVector P;
@@ -375,7 +390,7 @@ bool FTentacleStep::Update()
 					if (Offset < -75.) Left |= 1 << I;
 					if (Offset > 75.) Right |= 1 << I;
 				}
-				else if (const auto* Flight = Seeds->GetProcMeshSection(2*I); Flight && Flight->bSectionVisible)
+				else if (const auto* Flight = Seeds->GetProcMeshSection(3*I); Flight && Flight->bSectionVisible)
 				{
 					P = Flight->SectionLocalBox.GetCenter();
 					if (Previous[I].Z - P.Z > 12. && FVector::Dist2D(Previous[I],P) < 20.) Falling |= 1 << I;
@@ -388,6 +403,9 @@ bool FTentacleStep::Update()
 		if (bCovered)
 		{
 			Test->TestEqual(TEXT("Every blocked seed drops down the face"),int32(Falling),7);
+			Test->TestTrue(TEXT("A blocked seed shows its path beside the pillar"),bPreview);
+			Test->TestEqual(TEXT("Only farming uses a pink arrow"),bPink,
+				GI->IsActiveSaveSlotDifficultySelected() && GI->GetActiveSaveSlotDifficultyStage()==1);
 			Test->TestTrue(TEXT("The volley rounds both sides of the rock"),Left && Right && (Left|Right)==7);
 		}
 		else Test->TestTrue(TEXT("Direct hits consume all seeds"), Seeds && !Seeds->IsVisible());
@@ -415,7 +433,10 @@ bool FTentacleStep::Update()
 			}
 			Test->TestTrue(TEXT("Liquid has finite, curved surface normals"), bValid && MinFacing < -.7 && MaxFacing > .7);
 		}
-		const auto* JetAudio = Sound(TEXT("JetAudio"));
+		auto* JetAudio = Sound(TEXT("JetAudio"));
+		Test->TestTrue(TEXT("Spray has a dedicated intake and release"),JetAudio && JetAudio->GetSound() &&
+			JetAudio->GetSound()->GetFName()==TEXT("SW_MireJet") &&
+			FMath::IsNearlyEqual(JetAudio->GetSound()->GetDuration(),4.1f,.01f));
 		if (World->AllowAudioPlayback() && World->GetAudioDeviceRaw())
 			Test->TestTrue(TEXT("Spray audio follows the jet"),JetAudio && JetAudio->IsPlaying());
 		CheckTongue(false);
@@ -485,6 +506,13 @@ bool FTentacleStep::Update()
 	};
 	if (Step == ETentacleStep::Landing)
 	{
+		Test->TestTrue(TEXT("Mire entry dims the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),.18f));
+		for (const TCHAR* Id : {TEXT("SW_MireSeedLaunch"), TEXT("SW_MireSeedSplash"), TEXT("SW_MireSeedBounce"), TEXT("SW_MireJet")})
+		{
+			const auto* Clip = LoadObject<USoundWave>(nullptr,*FString::Printf(TEXT("/Game/Environment/Tentacle/Audio/%s.%s"),Id,Id));
+			Test->TestTrue(FString::Printf(TEXT("%s is a non-looping short cue"),Id),
+				Clip && !Clip->IsLooping() && Clip->GetDuration()>.15f && Clip->GetDuration()<4.2f);
+		}
 		for (FName Name : {FName(TEXT("EntryMusic")),FName(TEXT("BattleMusic")),FName(TEXT("VictoryMusic")),FName(TEXT("RewardMusic"))})
 		{
 			auto* Audio = Music(Name);
@@ -583,6 +611,7 @@ bool FTentacleStep::Update()
 	}
 	else if (Step == ETentacleStep::Rest)
 	{
+		Test->TestTrue(TEXT("Mire seal restores the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),1.f));
 		Capture(TEXT("Maw.png"));
 		CheckTongue(false);
 		if (FApp::CanEverRender())
@@ -638,6 +667,8 @@ bool FTentacleStep::Update()
 			Slam->GetSound()->GetFName()==TEXT("SW_MireSlamWeight"));
 		Boss->Tick(.7f);
 		Test->TestTrue(TEXT("Standing in impact takes damage"), Vitals->GetVitalsState().Health < Before);
+		Test->TestTrue(TEXT("The player gets a direction cue on the active boss HUD"),
+			PC->GetHUD() && PC->GetHUD()->bShowOverlays && PC->GetHUD()->PostRenderedActors.Contains(Player));
 		if (World->AllowAudioPlayback() && World->GetAudioDeviceRaw())
 			Test->TestTrue(TEXT("The low strike starts on the damage frame"),Slam && Slam->IsPlaying());
 		Boss->Tick(.05f);
@@ -673,8 +704,22 @@ bool FTentacleStep::Update()
 		Test->TestTrue(TEXT("Weak point exposed"),Boss->IsExposed());
 		const int32 Flow = VisibleVertices(TEXT("TongueNectar"),TEXT("M_MireNectar"));
 		Test->TestTrue(TEXT("Mouth secretes nectar before any tongue hit"),Flow > 0);
+		auto* Tongue = Part(TEXT("Proboscis"));
+		if (!Test->TestTrue(TEXT("Struck tissue"),Tongue && Tongue->GetProcMeshSection(0))) return true;
+		TArray<FVector> Rest;
+		const FVector Anchor = Boss->GetWeakPointLocation();
+		for (const auto& V : Tongue->GetProcMeshSection(0)->ProcVertexBuffer)
+			Rest.Add(V.Position);
 		Test->TestEqual(TEXT("Weak point multiplier"), Shoot(10),30.f);
-		Boss->Tick(.10f);
+		Boss->Tick(.05f);
+		const auto& Posed = Tongue->GetProcMeshSection(0)->ProcVertexBuffer;
+		if (!Test->TestEqual(TEXT("The pinch deforms the same mesh"),Posed.Num(),Rest.Num())) return true;
+		double Pinch = 0.;
+		for (int32 I=0; I<Posed.Num(); ++I)
+			if (Posed[I].Color.A>0) Pinch = FMath::Max(Pinch,Rest[I].Z-Posed[I].Position.Z);
+		Test->TestTrue(TEXT("The exposed muscle contracts without moving the aim point"),
+			Pinch>7. && Anchor.Equals(Boss->GetWeakPointLocation(),4.));
+		Boss->Tick(.05f);
 		Test->TestTrue(TEXT("Tongue hit adds a burst to the continuing flow"),
 			VisibleVertices(TEXT("TongueNectar"),TEXT("M_MireNectar")) > Flow);
 	}
@@ -695,7 +740,22 @@ bool FTentacleStep::Update()
 		Boss->Tick(.07f);
 		Test->TestFalse(TEXT("Retraction closes the weak point"), Boss->IsExposed());
 		Test->TestEqual(TEXT("Swallowing tongue protected"), Shoot(10), 0.f);
-		Boss->Tick(.42f);
+		auto* Voice = Sound(TEXT("RetortAudio"));
+		Test->TestTrue(TEXT("Retort has a dedicated sound"), Voice && Voice->GetSound());
+		if (World->AllowAudioPlayback() && World->GetAudioDeviceRaw())
+			Test->TestTrue(TEXT("The first recovery starts with a breath"), Voice && Voice->IsPlaying());
+		const auto* Face = Part(TEXT("Mantle"));
+		if (!Test->TestNotNull(TEXT("Recovering head"),Face)) return true;
+		const float Before = Player->GetVitalsComponent()->GetVitalsState().Health;
+		Boss->Tick(.22f);
+		const FRotator Gather = Face->GetRelativeRotation();
+		Test->TestEqual(TEXT("No camera impulse on inhale"), Mode->GetRoarShake(), 0.f);
+		Boss->Tick(.20f);
+		const FRotator Shout = Face->GetRelativeRotation();
+		Test->TestTrue(TEXT("Head whips across and up into the roar"),
+			FMath::FindDeltaAngleDegrees(Gather.Yaw,Shout.Yaw)>20. && Shout.Pitch>Gather.Pitch+20.);
+		Test->TestTrue(TEXT("The vocal peak launches the pressure front"), Mode->GetRoarShake()>.6f);
+		Test->TestEqual(TEXT("The retort does not deal damage"),Player->GetVitalsComponent()->GetVitalsState().Health,Before);
 	}
 	else if (Step == ETentacleStep::Retract)
 	{
@@ -750,7 +810,10 @@ bool FTentacleStep::Update()
 		Test->TestTrue(TEXT("Pillar blocks shots"),Pillars.Contains(Shield.GetActor()));
 		CheckSeeds(true);
 		Boss->Tick(1.3f);
-		Boss->Tick(2.83f);
+		const FVector Sheltered = Player->GetActorLocation();
+		Boss->Tick(.82f);
+		Test->TestTrue(TEXT("Cover stops suction"),Player->GetActorLocation().Equals(Sheltered));
+		Boss->Tick(2.01f);
 		const auto* SurgeAudio = Sound(TEXT("SurgeAudio"));
 		if (World->AllowAudioPlayback() && World->GetAudioDeviceRaw())
 			Test->TestTrue(TEXT("Wave sound accompanies the moving crest"), SurgeAudio && SurgeAudio->IsPlaying());
@@ -808,10 +871,26 @@ bool FTentacleStep::Update()
 		Player->SetActorLocation(OpenWater);
 		Boss->Tick(1.3f);
 		const float BeforeWave = Vitals->GetVitalsState().Health;
-		Boss->Tick(2.75f);
+		auto* Current = IConsoleManager::Get().FindConsoleVariable(TEXT("ts.Mire.Current"));
+		if (!Test->TestNotNull(TEXT("Current intensity control"), Current)) return true;
+		const float SavedCurrent = Current->GetFloat();
+		Current->SetWithCurrentPriority(1.f);
+		const double Start = Player->GetActorLocation().Size2D();
+		for (int32 Frame = 0; Frame < 8; ++Frame) Boss->Tick(.1f);
+		const FVector Pulled = Player->GetActorLocation();
+		Test->TestTrue(TEXT("The rising swell draws the player in"),Pulled.Size2D() < Start-12.);
+		Current->SetWithCurrentPriority(0.f);
+		Boss->Tick(.3f);
+		auto* Crest = Part(TEXT("Crest"));
+		Test->TestTrue(TEXT("Turning off drift removes foam and stops movement without losing the crest"),
+			Player->GetActorLocation().Equals(Pulled) && Crest && Crest->IsVisible() && !Crest->IsMeshSectionVisible(1));
+		Current->SetWithCurrentPriority(1.f);
+		for (int32 Frame = 0; Frame < 21; ++Frame) Boss->Tick(.1f);
+		Test->TestTrue(TEXT("The passing crest pushes outward"), Player->GetActorLocation().Size2D()>Start+12.);
+		Current->SetWithCurrentPriority(SavedCurrent);
 		Test->TestTrue(TEXT("Wave hits in open water"),Vitals->GetVitalsState().Health < BeforeWave);
 		const float AfterHit = Vitals->GetVitalsState().Health;
-		Boss->Tick(1.15f);
+		Boss->Tick(.7f);
 		Test->TestEqual(TEXT("Crest cannot multi-hit"),Vitals->GetVitalsState().Health,AfterHit);
 
 		// Break the guard mid-flight and mid-sweep. The next attack should
@@ -824,7 +903,10 @@ bool FTentacleStep::Update()
 		Test->TestFalse(TEXT("Volley cancelled on stagger"),Part(TEXT("Seeds")) && Part(TEXT("Seeds"))->IsVisible());
 		Boss->Tick(1.1f);
 		Boss->Tick(5.1f);
-		Boss->Tick(.9f);
+		Mode->Tick(.7f);
+		Boss->Tick(.43f);
+		Test->TestEqual(TEXT("Later recoveries omit the retort"),Mode->GetRoarShake(),0.f);
+		Boss->Tick(.47f);
 		Boss->Tick(.85f);
 		Boss->Tick(1.78f);
 		auto* Stream = Part(TEXT("MintJet"));
@@ -860,6 +942,40 @@ bool FTentacleStep::Update()
 		Test->TestTrue(TEXT("Re-entry restarts the breach"),Boss->GetEntranceTime() > 1.4f);
 		ArenaTests::CheckPassage(*Test, Player->GetCapsuleComponent(), 203.f, true);
 		Test->TestTrue(TEXT("Select farming for an isolated retry"),GI->SetActiveSaveSlotDifficultyStage(1,false));
+		// Observe actual launches, including a threshold crossing between shots.
+		for (const int32 Expected : {5,7})
+		{
+			if (!Restart()) return true;
+			Boss->Tick(3.6f);
+			Boss->Tick(1.53f);
+			auto* Health = Boss->FindComponentByClass<UTunaSweeperVitalsComponent>();
+			if (!Test->TestNotNull(TEXT("Boss health for burst tiers"),Health)) return false;
+			auto State = Health->GetVitalsState();
+			State.Health = State.MaxHealth * (Expected == 5 ? .70f : .35f);
+			Health->SetVitalsState(State);
+			Boss->Tick(1.2f);
+			Player->SetActorLocation(FVector(0, -870, 100));
+			Boss->Tick(1.5f);
+			Boss->Tick(.81f);
+			Player->SetActorLocation(OpenWater);
+			Boss->Tick(.25f);
+			auto* Shots = Part(TEXT("Seeds"));
+			if (!Test->TestNotNull(TEXT("Burst mesh"),Shots)) return false;
+			int32 Launched = 0;
+			for (int32 Frame=0; Frame<21; ++Frame)
+			{
+				Boss->Tick(.1f);
+				if (Frame == 8 && Expected == 5)
+				{
+					State.Health = State.MaxHealth * .30f;
+					Health->SetVitalsState(State);
+				}
+				if (!Shots->IsVisible()) continue;
+				for (int32 Slot=0; Slot<Shots->GetNumSections(); Slot+=3)
+					if (Shots->IsMeshSectionVisible(Slot)) Launched |= 1 << (Slot/3);
+			}
+			Test->TestEqual(TEXT("Health locks the ordered dorsal burst at commitment"),Launched,(1<<Expected)-1);
+		}
 		if (!Restart()) return true;
 		const auto* Audio = Sound(TEXT("BreachAudio"));
 		Test->TestTrue(TEXT("Interrupted breach clears the spray"),Part(TEXT("BreachSpray")) && !Part(TEXT("BreachSpray"))->IsVisible());
@@ -946,10 +1062,12 @@ bool FTentacleStep::Update()
 	{
 		Capture(TEXT("Rolling.png"));
 		uint8 Reflected = 0;
+		bool bArrowBeforeBank = false;
 		FVector Last[3], Direction[3];
 		for (int32 Frame = 0; Frame <= 23; ++Frame)
 		{
 			if (Frame) Boss->Tick(.04f);
+			if (!Reflected) bArrowBeforeBank |= HasPinkArrow();
 			for (int32 I = 0; I < 3; ++I)
 			{
 				FVector Now;
@@ -967,6 +1085,8 @@ bool FTentacleStep::Update()
 			}
 		}
 		Test->TestTrue(TEXT("Both outside seeds deflect at the bank and the inside seed at the pillar"),Reflected == 7);
+		Test->TestTrue(TEXT("The pink guide precedes the first bank"),bArrowBeforeBank);
+		Test->TestFalse(TEXT("Spent rebounds have no guide"),HasPinkArrow());
 	}
 	else if (Step == ETentacleStep::Bank)
 	{
@@ -1028,11 +1148,26 @@ bool FTentacleStep::Update()
 		Boss->Tick(3.60f);
 		Boss->Tick(1.54f);
 		Mode->Tick(1.5f); // Let the breach spray settle before inspecting flesh.
+		const auto* Face = Part(TEXT("Mantle"));
+		if (!Test->TestNotNull(TEXT("Recoil head"),Face)) return true;
+		const FVector Anchor = Boss->GetActorLocation();
+		const double Rest = Face->GetRelativeLocation().X;
+		const double RestYaw = Face->GetRelativeRotation().Yaw;
+		double Recoil = Rest;
 		for (int32 Hit=0; Hit<3; ++Hit)
 		{
-			Test->TestEqual(TEXT("Shell accepts a rifle hit"),Shoot(12.f),12.f);
+			Test->TestEqual(TEXT("Shell accepts a rifle hit"),Shoot(12.f,120.f),12.f);
 			Boss->Tick(.091f);
+			if (Hit==0)
+			{
+				Recoil = Face->GetRelativeLocation().X;
+				Test->TestTrue(TEXT("Off-centre impact turns the struck cheek away"),
+					FMath::FindDeltaAngleDegrees(RestYaw,Face->GetRelativeRotation().Yaw)>2.);
+			}
 		}
+		Test->TestTrue(TEXT("Rifle impact pushes the head away from the shooter"),Recoil > Rest+20.);
+		Test->TestTrue(TEXT("A burst lets the shoulders settle between kicks"),Face->GetRelativeLocation().X < Recoil-16.);
+		Test->TestEqual(TEXT("Hit reaction leaves the collision root planted"),Boss->GetActorLocation(),Anchor);
 		Test->TestTrue(TEXT("Only blue mantle fragments appear on a shell hit"),
 			VisibleVertices(TEXT("Flesh"),TEXT("M_AbyssSkin"))>0 && !Part(TEXT("TongueNectar"))->IsVisible());
 		Focus(FVector(-220,0,143),950.);
@@ -1061,8 +1196,20 @@ bool FTentacleStep::Update()
 		}
 		if (!Test->TestNotNull(TEXT("Visible cover mesh"),Stone)) return true;
 		const FTransform Rest = Stone->GetComponentTransform();
-		UGameplayStatics::ApplyDamage(Rock,85.f,PC,Player,nullptr);
+		auto* Cracks = Stone->GetOwner()->FindComponentByClass<UProceduralMeshComponent>();
+		if (!Test->TestTrue(TEXT("New cover has a clean surface"),
+			Cracks && !Cracks->IsVisible() && Cracks->GetAttachParent()==Stone)) return true;
+		for (int32 Stage=0; Stage<3; ++Stage)
+		{
+			const float Damage[] = {32.f,30.f,23.f};
+			UGameplayStatics::ApplyDamage(Rock,Damage[Stage],PC,Player,nullptr);
+			const auto* Section = Cracks->GetProcMeshSection(Stage);
+			Test->TestTrue(TEXT("The same fissure spreads through three stages"),
+				Cracks->IsVisible() && Cracks->IsMeshSectionVisible(Stage) && Section &&
+				!Section->ProcIndexBuffer.IsEmpty() && (!Stage || !Cracks->IsMeshSectionVisible(Stage-1)));
+		}
 		Mode->Tick(.03f);
+		Test->TestTrue(TEXT("Cracks follow the stone"),Cracks->GetComponentTransform().Equals(Stone->GetComponentTransform()));
 		const FTransform First = Stone->GetComponentTransform();
 		Mode->Tick(.04f);
 		const FTransform Second = Stone->GetComponentTransform();
@@ -1079,6 +1226,7 @@ bool FTentacleStep::Update()
 			Seated.GetRotation().Equals(Rest.GetRotation()) && Seated.GetLocation().Z<=Rest.GetLocation().Z);
 		Test->TestTrue(TEXT("Chipped pillars remain cover"),HasCover(ECC_Visibility));
 		UGameplayStatics::ApplyDamage(Rock,35.f,PC,Player,nullptr);
+		Test->TestFalse(TEXT("Cracks disappear with the broken cover"),Cracks->IsVisible());
 		Mode->Tick(.21f);
 		Test->TestTrue(TEXT("The falling crown retains its full size"),Stone->GetComponentScale().Equals(Rest.GetScale3D())
 			&& Stone->GetComponentLocation().Z<Seated.GetLocation().Z);
@@ -1156,7 +1304,9 @@ bool FTentacleStep::Update()
 				FMath::CountBits(Order[I]) == I+1);
 		}
 		Boss->Tick(1.26f);
-		Boss->Tick(.91f);
+		Boss->Tick(.43f);
+		Test->TestTrue(TEXT("Restarting the encounter rearms the retort"),Mode->GetRoarShake()>.6f);
+		Boss->Tick(.48f);
 		Test->TestEqual(TEXT("Recovery restores the original iris pigments"),Bloodshot(Samples),0);
 		for (int32 I=0; I<3; ++I)
 		{
@@ -1269,6 +1419,7 @@ bool FTentacleStep::Update()
 	}
 	else if (Step == ETentacleStep::Remains)
 	{
+		Test->TestTrue(TEXT("Mire victory dims the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),.18f));
 		Capture(TEXT("Remains.png"));
 		ArenaTests::CheckRemains(*Test, *Boss);
 		ArenaTests::CheckPassage(*Test, Player->GetCapsuleComponent(), 203.f, false);

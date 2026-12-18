@@ -26,6 +26,10 @@ struct FMireCover
 		float KnockStrength = 0.f;
 		FVector Hinge = FVector::RightVector;
 		TWeakObjectPtr<UNiagaraComponent> Dust;
+		TWeakObjectPtr<UProceduralMeshComponent> Cracks;
+
+		void BuildCracks();
+		void ShowWear() const;
 	};
 	TArray<FRock> Rocks;
 	uint32 Revision = 0;

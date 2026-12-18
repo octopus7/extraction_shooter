@@ -46,7 +46,7 @@ private:
 	void LockCharge();
 	void SweepPunch(APawn* Player, float Progress);
 	void UpdateBubbles(APawn* Player, float PreviousTime);
-	void Strike(APawn* Player, float Clearance, float Damage);
+	void Strike(APawn* Player, float Clearance, float Damage, const FVector& Travel);
 	void SurfaceImpact(const FVector& Point, float Radius, bool bPillarStrike = false) const;
 	void Animate();
 	void ShowRing(int32 Index, const FVector& Center, float Radius, float Charge, float Shock, bool bReveal);

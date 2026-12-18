@@ -34,6 +34,7 @@ namespace MireSurge
 void FMireSurge::Begin(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player, bool bGuided)
 {
 	bPassed = false;
+	Current.Begin(bGuided);
 	LastRadius = 0.f;
 	if (auto* Mode = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>())
 		CoverRevision = Mode->Cover->Revision;
@@ -110,13 +111,14 @@ void FMireSurge::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* P
 		}
 	}
 	Mesh->UpdateMeshSection(0,Points,{},{},Colors,{});
-	if (bPassed || Travel <= 0) return;
 	const FVector Offset = Player->GetActorLocation()-Owner->GetActorLocation();
 	const float Distance = Offset.Size2D();
-	if (Distance > Radius) return;
-	bPassed = true;
 	const double Angle = FMath::Atan2(Offset.Y,Offset.X);
 	const int32 Ray = (FMath::RoundToInt(Angle*Rays/UE_DOUBLE_TWO_PI)+Rays)%Rays;
-	if (Distance <= Stops[Ray])
+	const bool bCrossing = !bPassed && Travel > 0.f && Distance <= Radius;
+	bPassed |= bCrossing;
+	const bool bExposed = Distance <= Stops[Ray];
+	if (bCrossing && bExposed)
 		UGameplayStatics::ApplyDamage(Player,26.f,nullptr,Owner,nullptr);
+	Current.Advance(Mesh, Player, Offset, Stops, Elapsed, Radius, bCrossing, bExposed);
 }

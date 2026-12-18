@@ -5,6 +5,15 @@
 #include "TentacleModel.h"
 #include "TentacleTongue.h"
 
+// Negative time is the windup. Zero is shared with the damage and splash cue.
+struct FTentacleWhip
+{
+	FVector Shoulder, Target, Along, Across;
+	double Reach;
+	static double Coil(double U, double SecondsFromImpact);
+	FVector Knot(int32 Joint, double SecondsFromImpact) const;
+};
+
 // The arena pivot is stationary. Each tip has its own bearing around it,
 // so the shoulder can rotate without dragging the planted suction cups.
 struct FTentacleStance
@@ -57,6 +66,25 @@ struct FTentacleWatch
 	float Tension(int32 Arm, float Along) const;
 };
 
+// One weight transfer per burst. The mantle leads, then the far elbows
+// take the load without changing the heading or the planted tips.
+struct FTentacleFlinch
+{
+	FVector Push = FVector::ZeroVector;
+	float Age = 1.f;
+	float Side = 0.f;
+	float Force = 0.f;
+	void Hit(const FTransform& Head, const FVector& Point, const FVector& Direction, float Damage);
+	float Weight(float Delay = 0.f) const;
+};
+
+struct FTentacleRetort
+{
+	static constexpr float Peak = .36f;
+	float Gather = 0, Open = 0, Turn = 0, Tuck = 0;
+	static FTentacleRetort At(float Elapsed);
+};
+
 struct FTentacleRig
 {
 	FTentacleDive Dive;
@@ -66,11 +94,13 @@ struct FTentacleRig
 	TentacleTongue::FRig Tongue;
 	FTentacleStance Stance;
 	FTentacleWatch Watch;
+	FTentacleFlinch Flinch;
+	int32 Recoveries = 0;
 	float LastBlink = -1;
 	TentacleModel::FEyeState Eyes;
 	TentacleModel::FMaw Jaw;
 	float EyeTime = 0;
 
 	FVector PoseArm(UProceduralMeshComponent* Mesh, int32 Index, const FTransform& Head,
-		float Age, bool bEntering, float Droop, float Life, float Attack, float Lift, const FVector& Target);
+		float Age, bool bEntering, float Droop, float Life, float Attack, float SecondsFromImpact, const FVector& Target);
 };

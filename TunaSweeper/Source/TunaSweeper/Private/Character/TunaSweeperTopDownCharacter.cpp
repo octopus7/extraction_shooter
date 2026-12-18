@@ -4,10 +4,15 @@
 #include "Component/TunaSweeperFactionComponent.h"
 #include "Component/TunaSweeperScratchComponent.h"
 #include "Component/TunaSweeperOutfitComponent.h"
+#include "Sound/SoundWave.h"
 
 ATunaSweeperTopDownCharacter::ATunaSweeperTopDownCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	static ConstructorHelpers::FObjectFinder<USoundWave> LightHit(TEXT("/Game/Audio/SFX/SW_PlayerHit.SW_PlayerHit"));
+	static ConstructorHelpers::FObjectFinder<USoundWave> HeavyHit(TEXT("/Game/Audio/SFX/SW_PlayerHitHeavy.SW_PlayerHitHeavy"));
+	PlayerHitSound = LightHit.Object;
+	PlayerHeavyHitSound = HeavyHit.Object;
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -246,6 +251,7 @@ void ATunaSweeperTopDownCharacter::Tick(float DeltaSeconds)
 
 void ATunaSweeperTopDownCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	ClearPlayerHits();
 	if (IsValid(VehicleMount)) VehicleMount->ReleaseRiderForEndPlay();
 	if (GetWorld())
 	{

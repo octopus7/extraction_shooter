@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MireCurrent.h"
 
 class UProceduralMeshComponent;
 
@@ -17,6 +18,7 @@ struct FMireSurge
 	void Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player, float Elapsed);
 
 private:
+	FMireCurrent Current;
 	bool bPassed = false;
 	uint32 CoverRevision = 0;
 	float LastRadius = 0.f;

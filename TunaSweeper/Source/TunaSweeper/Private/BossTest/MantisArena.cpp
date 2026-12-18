@@ -423,14 +423,15 @@ void AMantisBoss::LockCharge()
 	}
 }
 
-void AMantisBoss::Strike(APawn* Player, float Clearance, float Damage)
+void AMantisBoss::Strike(APawn* Player, float Clearance, float Damage, const FVector& Travel)
 {
 	if (auto* Scratch = Player->FindComponentByClass<UTunaSweeperScratchComponent>())
 	{
 		if (Clearance <= Scratch->GetProjectileNearMissMarginCm())
 			Scratch->TryRegisterNearMiss(this, AttackSerial, ETunaSweeperNearMissAttackType::Melee, Clearance, Clearance <= 0.f);
 	}
-	if (Clearance <= 0.f) UGameplayStatics::ApplyDamage(Player, Damage, nullptr, this, nullptr);
+	if (Clearance <= 0.f)
+		UGameplayStatics::ApplyPointDamage(Player,Damage,Travel.GetSafeNormal2D(),FHitResult(),nullptr,this,nullptr);
 }
 
 void AMantisBoss::SweepPunch(APawn* Player, float Progress)
@@ -447,7 +448,7 @@ void AMantisBoss::SweepPunch(APawn* Player, float Progress)
 		// Sweep relative motion once, even if a long frame spans the whole dash.
 		const float Clearance = FMath::PointDistToSegment(FVector::ZeroVector,
 			PreviousFist - PreviousPlayer, Fist - Feet) - ClamRadius;
-		Strike(Player, Clearance, 28.f);
+		Strike(Player, Clearance, 28.f, Axis);
 		bPunchResolved = Clearance <= 0.f;
 	}
 	PreviousPlayer = Feet;
@@ -517,7 +518,8 @@ void AMantisBoss::UpdateBubbles(APawn* Player, float PreviousTime)
 		if (PreviousTime < Burst && PhaseTime >= Burst)
 		{
 			++AttackSerial;
-			Strike(Player, FVector::Dist2D(Center, Player->GetActorLocation()) - PopRadius, 13.f);
+			const FVector FromBubble = Player->GetActorLocation()-Center;
+			Strike(Player, FromBubble.Size2D()-PopRadius, 13.f, FromBubble);
 			SurfaceImpact(Center, PopRadius);
 			Impact = FMath::Max(Impact, .36f);
 		}

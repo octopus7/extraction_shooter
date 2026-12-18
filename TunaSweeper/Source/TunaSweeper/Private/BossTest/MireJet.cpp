@@ -217,6 +217,9 @@ void FMireJet::Land(AActor* Owner, APawn* Player, float Time)
 		if (Splash.Rock.IsValid() && !Damaged.Contains(Splash.Rock))
 		{
 			Damaged.Add(Splash.Rock);
+			// Accent the first contact, not every parcel in the stream.
+			if (auto* Boss = Cast<ATentacleBoss>(Owner))
+				Boss->PlayLiquidImpact(Owner->GetActorLocation()+Hit,false,.8f,.64f);
 			UGameplayStatics::ApplyDamage(Splash.Rock.Get(),32.f,nullptr,Owner,nullptr);
 		}
 		if (Splash.First < 0.f && Splash.bBlocked)
@@ -241,7 +244,7 @@ void FMireJet::Land(AActor* Owner, APawn* Player, float Time)
 		const float Distance = At.Size2D();
 		if (Limit(Owner,Player,At.GetSafeNormal2D(),Distance+4) < Distance) continue;
 		bScored = true;
-		UGameplayStatics::ApplyDamage(Player,22.f,nullptr,Owner,nullptr);
+		UGameplayStatics::ApplyPointDamage(Player,22.f,P.Dir,FHitResult(),nullptr,Owner,nullptr);
 	}
 	LastTime = Time;
 	LastPlayer = Now;

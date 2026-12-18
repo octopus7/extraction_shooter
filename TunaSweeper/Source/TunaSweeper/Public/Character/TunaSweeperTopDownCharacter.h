@@ -121,6 +121,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector CameraPosition, FVector CameraDir) override;
 	virtual void PawnClientRestart() override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -655,6 +656,9 @@ private:
 	FTunaSweeperPlayerCameraModeSettings ResolveCurrentCameraModeSettings() const;
 	FRotator ResolveTerrainCameraRotation(float DeltaSeconds);
 	void TriggerDamageCameraReaction(float DamageAmount, FDamageEvent const& DamageEvent, AActor* DamageCauser);
+	UFUNCTION(Client, Unreliable)
+	void ClientPlayerHit(FVector_NetQuantizeNormal TowardSource, bool bHeavy);
+	void ClearPlayerHits();
 	ETunaSweeperHitReactionType ResolveDamageCameraReactionType(FDamageEvent const& DamageEvent, AActor* DamageCauser) const;
 	FTunaSweeperCameraHitReactionSettings ResolveDamageCameraReactionSettings(FDamageEvent const& DamageEvent, AActor* DamageCauser) const;
 	FVector ResolveDamageCameraReactionDirection(AActor* DamageCauser) const;
@@ -692,6 +696,11 @@ private:
 	ETunaSweeperPlayerCameraMode CurrentCameraMode = ETunaSweeperPlayerCameraMode::Default;
 	FVector CameraHitReactionDirection = FVector::ForwardVector;
 	FVector LastDamageImpulseDirection = FVector::ZeroVector;
+	TSharedPtr<struct FPlayerHitFeedback> PlayerHits;
+	UPROPERTY()
+	TObjectPtr<class USoundBase> PlayerHitSound;
+	UPROPERTY()
+	TObjectPtr<class USoundBase> PlayerHeavyHitSound;
 	int32 SelectedWeaponSlotNumber = 0;
 	int32 PendingReloadAmmoItemId = INDEX_NONE;
 	int32 AmmoSelectionFocusIndex = INDEX_NONE;

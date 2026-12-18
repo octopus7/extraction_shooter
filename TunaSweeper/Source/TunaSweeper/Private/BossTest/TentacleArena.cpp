@@ -225,11 +225,15 @@ ATentacleBoss::ATentacleBoss()
 	SlamAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("SlamAudio"));
 	SlamAudio->SetupAttachment(RootComponent);
 	SlamAudio->SetAutoActivate(false);
+	RetortAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("RetortAudio"));
+	RetortAudio->SetupAttachment(Body);
+	RetortAudio->SetRelativeLocation(FVector(201,0,108));
+	RetortAudio->SetAutoActivate(false);
+	RetortAudio->SetVolumeMultiplier(.74f);
 	JetAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("JetAudio"));
 	JetAudio->SetupAttachment(RootComponent);
 	JetAudio->SetAutoActivate(false);
-	JetAudio->SetVolumeMultiplier(.38f);
-	JetAudio->SetPitchMultiplier(.65f);
+	JetAudio->SetVolumeMultiplier(.62f);
 	SurgeAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("SurgeAudio"));
 	SurgeAudio->SetupAttachment(RootComponent);
 	SurgeAudio->SetAutoActivate(false);
@@ -303,7 +307,7 @@ void ATentacleBoss::BeginPlay()
 {
 	Super::BeginPlay();
 	Rig = MakeShared<FTentacleRig>();
-	GroundCues = MakeShared<FArenaWindup>(*this);
+	GroundCues = MakeShared<FArenaWindup>(*this,true);
 	Surge = MakeShared<FMireSurge>();
 	Jet = MakeShared<FMireJet>();
 	Jet->Initialize(this);
@@ -322,7 +326,14 @@ void ATentacleBoss::BeginPlay()
 	TongueHit->SetPhysMaterialOverride(Tissue);
 	BreachAudio->SetSound(LoadObject<USoundBase>(nullptr,
 		TEXT("/Game/Environment/Tentacle/SW_MireBreach.SW_MireBreach")));
-	JetAudio->SetSound(BreachAudio->GetSound());
+	JetAudio->SetSound(LoadObject<USoundBase>(nullptr,
+		TEXT("/Game/Environment/Tentacle/Audio/SW_MireJet.SW_MireJet")));
+	SeedLaunch = LoadObject<USoundBase>(nullptr,
+		TEXT("/Game/Environment/Tentacle/Audio/SW_MireSeedLaunch.SW_MireSeedLaunch"));
+	SeedSplash = LoadObject<USoundBase>(nullptr,
+		TEXT("/Game/Environment/Tentacle/Audio/SW_MireSeedSplash.SW_MireSeedSplash"));
+	SeedBounce = LoadObject<USoundBase>(nullptr,
+		TEXT("/Game/Environment/Tentacle/Audio/SW_MireSeedBounce.SW_MireSeedBounce"));
 	SurgeAudio->SetSound(LoadObject<USoundBase>(nullptr,
 		TEXT("/Game/Environment/Tentacle/SW_MireSurge.SW_MireSurge")));
 	SlapSound = LoadObject<USoundBase>(nullptr,TEXT("/Game/Environment/Tentacle/SW_MireSlap.SW_MireSlap"));
@@ -330,6 +341,8 @@ void ATentacleBoss::BeginPlay()
 		TEXT("/Game/Environment/Tentacle/Audio/SW_MireFootfall.SW_MireFootfall")));
 	SlamAudio->SetSound(LoadObject<USoundBase>(nullptr,
 		TEXT("/Game/Environment/Tentacle/Audio/SW_MireSlamWeight.SW_MireSlamWeight")));
+	RetortAudio->SetSound(LoadObject<USoundBase>(nullptr,
+		TEXT("/Game/Environment/Tentacle/Audio/SW_MireRetort.SW_MireRetort")));
 	Spray->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr,
 		TEXT("/Game/Environment/Tentacle/M_BreachSpray.M_BreachSpray")));
 	Spray->SetMaterial(1, LoadObject<UMaterialInterface>(nullptr,
@@ -340,6 +353,12 @@ void ATentacleBoss::BeginPlay()
 	auto* Breach = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Environment/Tentacle/M_Breach.M_Breach"));
 	for (auto& Marker : Markers) Marker->CreateDynamicMaterialInstance(0, Breach);
 	Enter(EPhase::Dormant,1);
+}
+
+void ATentacleBoss::PlayLiquidImpact(const FVector& Point, bool bWater, float Pitch, float Gain) const
+{
+	UGameplayStatics::PlaySoundAtLocation(this,bWater ? SeedSplash.Get() : SeedBounce.Get(),
+		Point,Gain*(bWater ? .5f : .55f),Pitch);
 }
 
 float ATentacleBoss::GetHealthFraction() const
@@ -378,7 +397,7 @@ void ATentacleBoss::Plant(int32 Arm, const FVector& Tip, const APawn& Player)
 {
 	// Staggered tips take the load together. Render each wake but articulate
 	// only one bass transient for the entire supporting tripod.
-	if (Age-LastFoot < .17f || IsRoaring()) return;
+	if (Age-LastFoot < .17f || IsRoaring() || (Phase==EPhase::Recovery && Rig->Recoveries==1)) return;
 	if ((Phase==EPhase::Warning && TimeLeft<.14f) ||
 		(Phase==EPhase::Slam && PhaseLength-TimeLeft<TentacleArena::SlamShake)) return;
 	LastFoot = Age;
@@ -443,7 +462,8 @@ void ATentacleBoss::Splash(const FVector& LocalHit, float Radius)
 
 void ATentacleBoss::Enter(EPhase Next, float Duration)
 {
-	GroundCues->Clear();
+	if (!(Volley->IsCoasting() && (Next == EPhase::Idle || Next == EPhase::Jet)))
+		GroundCues->Clear();
 	bDefeatedWhileExposed = Next == EPhase::Dead && IsExposed();
 	if (Phase == EPhase::Undertow)
 	{
@@ -455,7 +475,10 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 	{
 		Shelter.Reset();
 		ShelteredMoves = 0;
+		Rig->Flinch = {};
+		RetortAudio->Stop();
 	}
+	if (IsExposed() || Next == EPhase::Dormant) Rig->Tongue.ClearFlinch();
 	if (Phase == EPhase::Jet)
 	{
 		if (Next != EPhase::Idle) MintJet->SetVisibility(false);
@@ -463,7 +486,7 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 		JetAudio->Stop();
 	}
 	if (Phase == EPhase::Surge) SurgeAudio->Stop();
-	if (Phase == EPhase::Volley) TentacleModel::UpdatePods(Body,-1.f);
+	if (Phase == EPhase::Volley) TentacleModel::UpdatePods(Body,-1.f,Volley->Num());
 	// Rolling seeds can finish during the jet's telegraph. The circular
 	// wave, stagger and attacks with their own ground markers stay exclusive.
 	if (Next != EPhase::Idle && Next != EPhase::Jet) Volley->Reset(Seeds);
@@ -471,6 +494,8 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 	Wave->SetVisibility(Next == EPhase::Surge);
 	// The intake and the breaking crest share the wave's 1.48 s windup.
 	if (Next == EPhase::Surge) SurgeAudio->Play();
+	// SW_MireJet includes the intake, opening of the throat and spray tail.
+	if (Next == EPhase::Jet) JetAudio->Play();
 	if (Next != EPhase::Emerging) Spray->SetVisibility(false);
 	if (Next == EPhase::Dead)
 	{
@@ -488,6 +513,7 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 	}
 	else if (Next == EPhase::Recovery)
 	{
+		if (++Rig->Recoveries == 1) RetortAudio->Play();
 		// The trailing tip lifts off after the thick folds. Leave a small wake
 		// on the surface when the tongue slides back between the teeth.
 		if (auto* Mode = GetWorld()->GetAuthGameMode<ATentacleArenaMode>(); Mode && Mode->Wake)
@@ -518,6 +544,7 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 		SlamAudio->Stop();
 		LastFoot = -1.f;
 		Rig->Watch = {};
+		Rig->Recoveries = 0;
 		Nectar->Reset(TongueNectar);
 		Tuck = JetLean = 0;
 		LastSplat = -1;
@@ -535,7 +562,7 @@ void ATentacleBoss::Enter(EPhase Next, float Duration)
 	SetActorHiddenInGame(!IsAwake());
 	if (Phase != EPhase::Warning && Phase != EPhase::Slam)
 	{
-		// Keep the last reach and lift for an interrupted windup. The arms
+		// Keep the last reach and bend for an interrupted windup. The arms
 		// settle with the falling body while its damage indicators disappear.
 		if (Phase != EPhase::Falling && Phase != EPhase::Dead) Strikes.Reset();
 		for (auto& Marker : Markers) Marker->SetVisibility(false);
@@ -592,8 +619,8 @@ void ATentacleBoss::Aim(APawn* TargetPawn)
 	if (Move == 1 || Move == 4)
 	{
 		Enter(EPhase::Volley, FMireVolley::Duration);
-		Volley->Begin();
-		Volley->Advance(Seeds,this,TargetPawn,Body->GetRelativeTransform(),0);
+		Volley->Begin(GetHealthFraction());
+		Volley->Advance(Seeds,this,TargetPawn,Body->GetRelativeTransform(),0,*GroundCues);
 		return;
 	}
 	if (Move == 2)
@@ -625,7 +652,7 @@ void ATentacleBoss::Impact(APawn* Player)
 	{
 		if (FVector::Dist2D(Player->GetActorLocation(), GetActorLocation() + Strike.Target) <= TentacleArena::Radius)
 		{
-			UGameplayStatics::ApplyDamage(Player, 20.f, nullptr, this, nullptr);
+			UGameplayStatics::ApplyPointDamage(Player,20.f,Strike.Target.GetSafeNormal2D(),FHitResult(),nullptr,this,nullptr);
 			break;
 		}
 	}
@@ -660,7 +687,7 @@ float ATentacleBoss::TakeDamage(float Damage, const FDamageEvent& Event, AContro
 	const FVector Aim = Root.InverseTransformVectorNoScale(Shot.ShotDirection);
 	if (bTongue)
 	{
-		const FVector Wound = Rig->Tongue.NearestWound(Point);
+		const FVector Wound = Rig->Tongue.Hit(Point);
 		Nectar->Hit(Wound,Aim);
 		if (Age-LastSplat > .15f)
 		{
@@ -670,6 +697,7 @@ float ATentacleBoss::TakeDamage(float Damage, const FDamageEvent& Event, AContro
 	}
 	else
 	{
+		Rig->Flinch.Hit(Body->GetRelativeTransform(),Point,Aim,Applied);
 		FleshHits->Tear(Point,Root.InverseTransformVectorNoScale(Shot.HitInfo.ImpactNormal),Aim);
 	}
 	FTunaSweeperVitalsDelta Delta;
@@ -727,6 +755,7 @@ void ATentacleBoss::Tick(float DeltaSeconds)
 
 	Age += DeltaSeconds;
 	const float PreviousEntry = GetEntranceTime();
+	const float PreviousElapsed = PhaseLength-TimeLeft;
 	TimeLeft = FMath::Max(0.f, TimeLeft - DeltaSeconds);
 	if (Phase == EPhase::Emerging)
 	{
@@ -749,8 +778,6 @@ void ATentacleBoss::Tick(float DeltaSeconds)
 	{
 		const float Seconds = PhaseLength-TimeLeft;
 		Facing = Jet->Direction(Seconds);
-		if (Seconds >= FMireJet::Charge && Seconds-DeltaSeconds < FMireJet::Charge && Seconds < FMireJet::Stop)
-			JetAudio->Play(.48f + (Seconds-FMireJet::Charge)*.65f);
 	}
 	if (ShelteredMoves && (!Shelter.IsValid() || Shelter.Get() != CoveringPillar(Player)))
 	{
@@ -789,7 +816,8 @@ void ATentacleBoss::Tick(float DeltaSeconds)
 			const auto* Character = Cast<ATunaSweeperTopDownCharacter>(Player);
 			if ((!Character || !Character->IsDamageInvulnerable()) &&
 				FVector::DistSquared2D(Player->GetActorLocation(),Point) <= FMath::Square(FTentacleDive::Radius))
-				UGameplayStatics::ApplyDamage(Player,20.f,nullptr,this,nullptr);
+				UGameplayStatics::ApplyPointDamage(Player,20.f,(Player->GetActorLocation()-Point).GetSafeNormal2D(),
+					FHitResult(),nullptr,this,nullptr);
 		}
 		if (Before < Lead+.83f && Dive.Time >= Lead+.83f) Splash(Dive.Target,104.f);
 	}
@@ -798,12 +826,20 @@ void ATentacleBoss::Tick(float DeltaSeconds)
 		Dive.Interrupted += DeltaSeconds;
 		if (Dive.Interrupted >= .75f) Dive = {};
 	}
+	Rig->Flinch.Age += DeltaSeconds;
+	Rig->Tongue.AdvanceFlinch(DeltaSeconds);
 	Animate(1.f - TimeLeft / PhaseLength, DeltaSeconds, Player);
 	GroundCues->Flush();
 	if (IsRoaring() && Arena)
 	{
 		const float Now = PhaseLength-TimeLeft;
 		Arena->Roar->Cue(Now-DeltaSeconds,Now,Body->GetComponentTransform().TransformPosition(FVector(201,0,108)));
+	}
+	else if (Phase == EPhase::Recovery && Rig->Recoveries==1 && Arena && TimeLeft>0)
+	{
+		const float Now = PhaseLength-TimeLeft;
+		if (PreviousElapsed < FTentacleRetort::Peak && Now >= FTentacleRetort::Peak)
+			Arena->Roar->Retort(RetortAudio->GetComponentLocation(),Body->GetForwardVector().GetSafeNormal2D());
 	}
 	if (TimeLeft > 0) return;
 	switch (Phase)
@@ -862,6 +898,8 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 	const bool bEvert = Phase == EPhase::Falling;
 	const float Droop = bEvert ? Ease : Phase == EPhase::Recovery ? 1-Ease :
 		(IsExposed() || bDefeatedWhileExposed) ? 1.f : 0.f;
+	const bool bRetort = Phase==EPhase::Recovery && Rig->Recoveries==1;
+	const FTentacleRetort Rage = bRetort ? FTentacleRetort::At(PhaseLength-TimeLeft) : FTentacleRetort{};
 	// The jaw draws back first, then throws its weight forward as the folds unroll.
 	const float Heave = bEvert ? FMath::SmoothStep(0.f,.20f,T)*(1-FMath::SmoothStep(.20f,.51f,T)) : 0.f;
 	const float Throw = bEvert ? FMath::SmoothStep(.28f,.56f,T)*(1-FMath::SmoothStep(.56f,.93f,T)) : 0.f;
@@ -886,7 +924,7 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 	}
 	const float Pressure = Phase == EPhase::Surge ? Elapsed / FMireSurge::ChargeSeconds :
 		bJet ? Elapsed / 1.13f : 0.f;
-	const float Windup = bWarning ? FMath::SmoothStep(0.f,.68f,T)*(1-FMath::SmoothStep(.76f,1.f,T)) :
+	const float Windup = bWarning ? FMath::SmoothStep(0.f,.59f,T)*FMath::SmoothStep(.07f,.48f,TimeLeft) :
 		FMath::SmoothStep(0.f,.91f,Pressure)*(1-FMath::SmoothStep(.92f,1.14f,Pressure));
 	const float Shock = bEntering ? 0.f : GetImpact();
 	// Draw in, then project the open maw above the shoulder line. The
@@ -915,18 +953,37 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 		Yaw,3*FMath::Sin(Watch.Clock*1.35f) + Breach.Roll + 2.8f*Roll - 34*Collapse + 6.5f*Watch.Twitch);
 	const FVector Position = FVector(0,0,Height) + Facing*(Shock*44-Windup*26+Droop*28-Heave*29+Throw*22+Breach.Reach+JetLean*36+Cry*38-Draw*25)
 		+ (FVector::UpVector ^ Facing)*(14*Roll+16*Watch.Twitch) + Facing*(34*Watch.Lock-16*Watch.Swallow);
-	const FTransform Head(FacingRotation, Position, FVector(1+.014*Breath-.48*Breach.Stretch,
+	const FTransform CastHead(FacingRotation, Position, FVector(1+.014*Breath-.48*Breach.Stretch,
 		1+.022*Breath-.48*Breach.Stretch+.08*Cry,1-.012*Breath+Breach.Stretch+.081*Cry-.05*Draw));
+	// Reactions belong to the visible rig. Locked strikes, collision, and
+	// projectile paths continue to use the pose from before the hit.
+	FTransform Head = CastHead;
+	const float Flinch = Rig->Flinch.Weight();
+	const float HitSide = Rig->Flinch.Side;
+	if (Flinch>0.f || bRetort)
+	{
+		const float Shift = Flinch * (bJet ? .28f : Phase==EPhase::Volley ? .56f : 1.f);
+		const FVector Right = FVector::UpVector ^ Facing;
+		Head.AddToTranslation(Rig->Flinch.Push*(37.*Shift) + Right*(45.*Rage.Turn - 10.*HitSide*Shift)
+			+ FVector::UpVector*(15.*Shift + 94.*Rage.Open - 26.*Rage.Gather)
+			+ Facing*(39.*Rage.Open - 38.*Rage.Gather));
+		Head.SetRotation((FacingRotation + FRotator(7.*Shift + 22.*Rage.Open - 11.*Rage.Gather,
+			-8.*HitSide*Shift + 18.*Rage.Turn,7.*HitSide*Shift - 11.*Rage.Turn)).Quaternion());
+	}
 	Body->SetRelativeTransform(Head);
-	Rig->Jaw.Pose(Body,Watch.Draw,Watch.Twitch);
+	const float Wince = FMath::Min(1.f,Flinch);
+	Rig->Jaw.Pose(Body,FMath::Max(Watch.Draw,Rage.Gather),Watch.Twitch,Wince,HitSide,Rage.Open);
 	const float LidTime = FMath::Fmod(Age+1.45f,4.14f);
 	const float Blink = FMath::Max(1-(bEntering ? Breach.Open : Life),FMath::Max(.23f*Droop,(1-Watch.Lock)*(1-FMath::SmoothStep(0.f,.135f,FMath::Abs(LidTime-.135f)))));
 	const float LastCharge = Rig->Eyes.Charge;
 	// Fill one eye per quarter of the break meter, then unwind the same
 	// sequence over the vulnerable interval. Never shuffle on recovery.
 	Rig->Eyes.Charge = FMath::FInterpConstantTo(LastCharge,GetStaggerFraction(),DeltaSeconds,1.28f);
-	if (Rig->LastBlink != Blink || LastCharge != Rig->Eyes.Charge || Age-Rig->EyeTime > (bWatching ? .031f : .064f) || Age < Rig->EyeTime)
+	if (Rig->LastBlink != Blink || LastCharge != Rig->Eyes.Charge || Rig->Eyes.Flinch != Wince ||
+		(Wince>0 && Rig->Eyes.HitSide != HitSide) || Age-Rig->EyeTime > (bWatching ? .031f : .064f) || Age < Rig->EyeTime)
 	{
+		Rig->Eyes.Flinch = Wince;
+		Rig->Eyes.HitSide = HitSide;
 		Rig->Eyes.SecondaryLook = Watch.Follow;
 		Rig->Eyes.Squint = Watch.Lock;
 		const float Elevation = -.34f + .26f*Windup + .1f*Breath - .23f*Watch.Lock;
@@ -934,34 +991,37 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 		Rig->LastBlink = Blink;
 		Rig->EyeTime = Age;
 	}
-	Rig->Tongue.Pose(Tongue, Head, Landing, Watch.Clock, Droop, Windup, Shock, bEntering ? Breach.Open : 1.f,
-		FMath::Max(Tuck,.54f*Watch.Swallow));
-	Nectar->Advance(TongueNectar,Head,Rig->Tongue,Droop*Life,DeltaSeconds);
+	const float Spill = bRetort ? Droop*(1.f-FMath::SmoothStep(.012f,.29f,Elapsed)) : Droop;
+	Rig->Tongue.Pose(Tongue, Head, Landing, Watch.Clock, Spill, Windup, Shock, bEntering ? Breach.Open : 1.f,
+		FMath::Max3(Tuck,.54f*Watch.Swallow,.84f*Rage.Tuck));
+	Nectar->Advance(TongueNectar,Head,Rig->Tongue,Spill*Life,DeltaSeconds);
 	if (auto* Mode = GetWorld()->GetAuthGameMode<ATentacleArenaMode>())
 		FleshHits->Advance(DeltaSeconds,*Mode->Wake);
 	if (bJet)
 	{
-		Jet->Advance(this,Player,MintJet,MintWarning,Head,Elapsed);
+		Jet->Advance(this,Player,MintJet,MintWarning,CastHead,Elapsed);
 		if (!GroundCues->Guided()) Jet->Drift(*GroundCues,GetActorLocation(),Elapsed);
 	}
 	else if (MintJet->IsVisible()) Jet->Drain(MintJet,DeltaSeconds);
 	if (Phase == EPhase::Volley)
 	{
-		if (Elapsed-DeltaSeconds < 1.3f) TentacleModel::UpdatePods(Body,Elapsed);
-		Volley->Advance(Seeds,this,Player,Head,Elapsed);
-		for (int32 I=0; I<3; ++I)
+		if (Elapsed-DeltaSeconds < TentacleModel::PodsAtRest(Volley->Num()))
+			TentacleModel::UpdatePods(Body,Elapsed,Volley->Num());
+		Volley->Advance(Seeds,this,Player,CastHead,Elapsed,*GroundCues);
+		for (int32 I=0; I<Volley->Num(); ++I)
 		{
 			const float Cue = TentacleModel::SeedLaunchTime(I);
 			if (Elapsed >= Cue && Elapsed-DeltaSeconds < Cue && Elapsed-Cue < .2f)
 			{
 				const FVector Socket = Body->GetComponentTransform().TransformPosition(TentacleModel::SeedSocket(I));
-				UGameplayStatics::PlaySoundAtLocation(this,PodSound,Socket,.76f,1.18f+.115f*I,.2f);
+				const float Pitch = .96f+.04f*TentacleModel::SeedPod(I)+.012f*(I%2);
+				UGameplayStatics::PlaySoundAtLocation(this,SeedLaunch,Socket,.70f,Pitch);
 			}
 		}
 	}
 	else if ((Phase == EPhase::Idle || bJet) && Volley->IsCoasting())
 	{
-		Volley->Advance(Seeds,this,Player,Head,Volley->CoastTime(DeltaSeconds));
+		Volley->Advance(Seeds,this,Player,CastHead,Volley->CoastTime(DeltaSeconds),*GroundCues);
 		if (!Seeds->IsVisible())
 		{
 			Volley->Reset(Seeds);
@@ -973,7 +1033,7 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 	for (int32 i=0; i<Arms.Num(); ++i)
 	{
 		float Attack = 0;
-		float Lift = 0;
+		float SecondsFromImpact = 0;
 		FVector Target = FVector::ZeroVector;
 		for (int32 j = 0; j < Strikes.Num(); ++j)
 		{
@@ -982,13 +1042,13 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 			if (Phase == EPhase::Falling || Phase == EPhase::Dead)
 			{
 				Attack = Strikes[j].Reach * (1-Ease);
-				Lift = Strikes[j].Lift * (1-Ease);
+				SecondsFromImpact = Strikes[j].SecondsFromImpact;
 				continue;
 			}
-			Attack = bWarning ? FMath::SmoothStep(0.f,.7f,T) : 1-FMath::SmoothStep(.14f,1.f,T);
-			Lift = bWarning ? 1-FMath::SmoothStep(.74f,1.f,T) : .21f*FMath::Sin(T*UE_PI);
+			Attack = bWarning ? FMath::SmoothStep(0.f,.62f,T) : 1-FMath::SmoothStep(.14f,1.f,T);
+			SecondsFromImpact = bWarning ? -TimeLeft : Elapsed;
 			Strikes[j].Reach = Attack;
-			Strikes[j].Lift = Lift;
+			Strikes[j].SecondsFromImpact = SecondsFromImpact;
 			if (!GroundCues->Guided())
 			{
 				if (bWarning) GroundCues->Boil(GetActorLocation()+Target,TentacleArena::Radius,T,false);
@@ -997,7 +1057,10 @@ void ATentacleBoss::Animate(float T, float DeltaSeconds, APawn* Player)
 				SetRing(j, Target, TentacleArena::Radius, bWarning ? T : 1.f, Shock);
 			else Markers[j]->SetVisibility(false);
 		}
-		const FVector Tip = Rig->PoseArm(Arms[i],i,Head,Watch.Clock,bEntering,FMath::Max(Droop,Collapse),1.f-.083f*Collapse,Attack,Lift,Target);
+		// The corpse stops ticking after this pose. Leave its persistent vertex buffer at rest.
+		if (IsDefeated() && TimeLeft <= 0.f) Rig->Arms[i].ResetMotionHistory();
+		const FVector Tip = Rig->PoseArm(Arms[i],i,Head,Watch.Clock,bEntering,FMath::Max(Droop,Collapse),
+			1.f-.083f*Collapse,Attack,SecondsFromImpact,Target);
 		if (bEntering && (Rig->EntryContacts & (1<<i)))
 			Plant(i,Tip,*Player);
 		else if ((Landed & (1<<i)) && bCanStep)

@@ -54,6 +54,7 @@ void FMireCover::Initialize(UWorld* World)
 		const auto& Bounds = (*Stone)->Bounds;
 		const float SinkDepth = Bounds.Origin.Z + Bounds.BoxExtent.Z + .35*Bounds.BoxExtent.Size2D() + 8.;
 		FRock& Rock = Rocks.Add_GetRef({Shape,*Stone,(*Stone)->GetComponentTransform(),SinkDepth});
+		if (FApp::CanEverRender()) Rock.BuildCracks();
 		if (Dust && FApp::CanEverRender())
 		{
 			// One short, reusable burst per stone. The normal ambient cloud
@@ -75,6 +76,7 @@ void FMireCover::Initialize(UWorld* World)
 void FMireCover::Restore(FRock& Rock)
 {
 	Rock.Health = MaxHealth;
+	Rock.ShowWear();
 	Rock.SinceBreak = Rock.KnockLeft = Rock.KnockStrength = 0.f;
 	if (auto* Art = Rock.Stone.Get())
 	{
@@ -129,6 +131,7 @@ void FMireCover::Damage(AActor* Blocker, float Amount, FMireWake& Wake, const FV
 	FRock* Rock = Rocks.FindByPredicate([Blocker](const FRock& R){ return R.Blocker.Get()==Blocker; });
 	if (!Rock || Rock->Health <= 0) return;
 	Rock->Health = FMath::Max(0.f,Rock->Health-Amount);
+	Rock->ShowWear();
 	const bool bBroken = Rock->Health <= 0.f;
 	const FVector Point = Rock->Rest.GetLocation();
 	if (bBroken || Rock->KnockLeft <= 0.f)

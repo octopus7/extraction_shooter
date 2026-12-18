@@ -12,7 +12,8 @@ namespace TentacleArm
 	struct FRig
 	{
 		void Build(UProceduralMeshComponent* Mesh, int32 Seed);
-		void Pose(UProceduralMeshComponent* Mesh, TConstArrayView<FTransform> Frames);
+		void Pose(UProceduralMeshComponent* Mesh, TConstArrayView<FTransform> Frames, uint64 FrameNumber = GFrameCounter);
+		void ResetMotionHistory() { LastPoseFrame = MAX_uint64; }
 
 	private:
 		struct FBinding
@@ -27,6 +28,11 @@ namespace TentacleArm
 
 		TArray<FBinding> Bindings;
 		TArray<FVector> Positions;
+		TArray<FVector> PreviousPositions;
+		TArray<FVector2D> PreviousOffsetXY;
+		TArray<FVector2D> PreviousOffsetZ;
+		uint64 LastPoseFrame = MAX_uint64;
+		bool bHasPreviousPose = false;
 		TArray<FVector> Normals;
 		TArray<FProcMeshTangent> Tangents;
 	};

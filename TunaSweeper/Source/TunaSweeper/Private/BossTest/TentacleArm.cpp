@@ -293,17 +293,28 @@ void FRig::Build(UProceduralMeshComponent* Mesh, int32 Seed)
 		Bindings.Add({float(Along - Joint), float(V.Position.Y), float(V.Position.Z),
 			FVector3f(V.Normal), FVector3f(V.Tangent.TangentX), Joint});
 	}
+	ResetMotionHistory();
 	Positions.SetNumUninitialized(Bindings.Num());
+	PreviousPositions.SetNumUninitialized(Bindings.Num());
+	PreviousOffsetXY.SetNumUninitialized(Bindings.Num());
+	PreviousOffsetZ.SetNumUninitialized(Bindings.Num());
 	Normals.SetNumUninitialized(Bindings.Num());
 	Tangents.SetNum(Bindings.Num());
 	Mesh->SetProcMeshSection(0, Arm.Section);
 	Mesh->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr,
-		TEXT("/Game/Environment/Tentacle/M_AbyssSkin.M_AbyssSkin")));
+		TEXT("/Game/Environment/Tentacle/M_AbyssArm.M_AbyssArm")));
 }
 
-void FRig::Pose(UProceduralMeshComponent* Mesh, TConstArrayView<FTransform> Frames)
+void FRig::Pose(UProceduralMeshComponent* Mesh, TConstArrayView<FTransform> Frames, uint64 FrameNumber)
 {
 	check(Frames.Num() == FrameCount);
+	// Multiple poses in one game frame share the same last rendered pose.
+	if (LastPoseFrame != FrameNumber)
+	{
+		bHasPreviousPose = LastPoseFrame != MAX_uint64 && LastPoseFrame + 1 == FrameNumber;
+		Swap(Positions, PreviousPositions);
+		LastPoseFrame = FrameNumber;
+	}
 	// Continuous weights keep the edges of the tiny distal cups smooth even
 	// when the strike stretches the curve far beyond its resting length.
 	struct FJoint
@@ -330,9 +341,14 @@ void FRig::Pose(UProceduralMeshComponent* Mesh, TConstArrayView<FTransform> Fram
 		const FJoint Frame = {FMath::Lerp(A.Origin, B.Origin, V.Weight),
 			FMath::Lerp(A.X, B.X, V.Weight), FMath::Lerp(A.Y, B.Y, V.Weight), FMath::Lerp(A.Z, B.Z, V.Weight)};
 		Positions[I] = FVector(Frame.Origin + Frame.Y * V.Across + Frame.Z * V.Height);
+		// M_AbyssArm applies this local offset only on the previous-frame WPO path.
+		// Component movement is already accounted for by the previous transform.
+		const FVector Offset = bHasPreviousPose ? PreviousPositions[I] - Positions[I] : FVector::ZeroVector;
+		PreviousOffsetXY[I] = FVector2D(Offset.X, Offset.Y);
+		PreviousOffsetZ[I] = FVector2D(Offset.Z, 0.);
 		Normals[I] = FVector(Frame.Rotate(V.Normal));
 		Tangents[I].TangentX = FVector(Frame.Rotate(V.Tangent));
 	}
-	Mesh->UpdateMeshSection(0, Positions, Normals, {}, {}, Tangents);
+	Mesh->UpdateMeshSection(0, Positions, Normals, {}, {}, PreviousOffsetXY, PreviousOffsetZ, {}, Tangents);
 }
 }

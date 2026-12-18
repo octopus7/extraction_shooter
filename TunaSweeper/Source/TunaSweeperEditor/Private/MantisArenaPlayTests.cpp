@@ -13,6 +13,7 @@
 #include "Engine/World.h"
 #include "FileHelpers.h"
 #include "Game/TunaSweeperGameInstance.h"
+#include "GameFramework/HUD.h"
 #include "InputKeyEventArgs.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
@@ -51,6 +52,7 @@ namespace MantisTests
 			auto* GI = World->GetGameInstance<UTunaSweeperGameInstance>();
 			if (!Test->TestTrue(TEXT("Isolated mantis encounter and player"),
 				Mode && IsValid(Mode->Boss) && Player && GI && GI->IsCombatTestSession())) return true;
+			ArenaCapture::ApplyViewOverrides(*PC);
 			auto* Boss = Mode->Boss.Get();
 			auto Visible = [&](FName Name)
 			{
@@ -132,6 +134,7 @@ namespace MantisTests
 			{
 				CheckKit();
 				Capture(TEXT("Entry.png"));
+				Test->TestTrue(TEXT("Cove entry dims the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),.18f));
 				Test->TestFalse(TEXT("Safe beside the ladder"), Boss->IsAwake());
 				Test->TestEqual(TEXT("Starts with full armor health"), Boss->GetHealthFraction(), 1.f);
 				Test->TestTrue(TEXT("Starts at sea cave landing"), Player->GetActorLocation().X < -3500);
@@ -220,6 +223,7 @@ namespace MantisTests
 			}
 			case EStep::Approach:
 				Capture(TEXT("Approach.png"));
+				Test->TestTrue(TEXT("Cove seal restores the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),1.f));
 				Player->SetActorLocation(FVector(-830,0,100));
 				Face(Boss->GetActorLocation());
 				Boss->Tick(.89f);
@@ -334,8 +338,12 @@ namespace MantisTests
 					!Visible(TEXT("Ring0")) && !Visible(TEXT("Ring1")) && !Visible(TEXT("Ring2")));
 				Boss->Tick(.25f);
 				Test->TestEqual(TEXT("Moving away avoids the first burst"), Health(), HealthBefore);
+				Test->TestTrue(TEXT("Evading a burst gives no player hit cue"),
+					PC->GetHUD() && !PC->GetHUD()->PostRenderedActors.Contains(Player));
 				Boss->Tick(.62f);
 				Test->TestTrue(TEXT("Staying at the second location hurts"), Health() < HealthBefore);
+				Test->TestTrue(TEXT("Bubble damage gives a player hit cue on the arena HUD"),
+					PC->GetHUD() && PC->GetHUD()->bShowOverlays && PC->GetHUD()->PostRenderedActors.Contains(Player));
 				Delay = .22f;
 				break;
 			case EStep::Burst:
@@ -430,6 +438,7 @@ namespace MantisTests
 				break;
 			case EStep::SeaGate:
 				Capture(TEXT("SeaGate.png"));
+				Test->TestTrue(TEXT("Cove victory dims the sight"), FMath::IsNearlyEqual(Mode->GetArenaLaserIntensity(),.18f));
 				ArenaTests::CheckRemains(*Test, *Boss);
 				ArenaTests::CheckPassage(*Test, Player->GetCapsuleComponent(), 266.f, false);
 				ArenaTests::CheckDrop(*Test,*PC,*Mode->Bounty);

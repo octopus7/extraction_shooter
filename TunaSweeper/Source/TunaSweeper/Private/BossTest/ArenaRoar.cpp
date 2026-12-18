@@ -14,6 +14,9 @@ namespace ArenaRoar
 	constexpr float HalfArc = 2.29f;
 	constexpr int32 Steps = 112;
 	constexpr int32 Jets = 22;
+	constexpr float RetortFront = .41f;
+	constexpr float RetortLife = .61f;
+	constexpr int32 Droplets = 48;
 
 	void Strip(TArray<int32>& Indices, int32 Base, int32 Rows, int32 Columns)
 	{
@@ -76,13 +79,35 @@ void FArenaRoar::Initialize(UWorld* World, bool bSwamp)
 	}
 	// Allocate the topology before the entrance and reuse it across retries.
 	Draw(Mesh);
+	if (bSwamp)
+	{
+		// Same droplet atlas and UV1 selector as the water landing effects.
+		TArray<int32> Indices;
+		TArray<FVector2D> UV, Tile;
+		for (int32 I = 0; I < ArenaRoar::Droplets*4; I += 4)
+		{
+			Indices.Append({I,I+1,I+2,I,I+2,I+3});
+			UV.Append({{0,0},{1,0},{1,1},{0,1}});
+		}
+		Tile.Init(FVector2D(2,0),UV.Num());
+		Drops.SetNumZeroed(UV.Num());
+		Mist.Init(FColor::Transparent,UV.Num());
+		Mesh->CreateMeshSection(2,Drops,Indices,{},UV,Tile,{},{},Mist,{},false);
+		Mesh->SetMaterial(2,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Environment/Tentacle/M_MireSpray.M_MireSpray")));
+		Mesh->SetMeshSectionVisible(2,false);
+	}
 }
 
 void FArenaRoar::Reset()
 {
 	Age = -1.f;
+	RetortDirection = FVector::ZeroVector;
 	if (auto* Sound = Voice.Get()) Sound->Stop();
-	if (auto* Mesh = Batch.Get()) Mesh->SetVisibility(false);
+	if (auto* Mesh = Batch.Get())
+	{
+		Mesh->SetVisibility(false);
+		if (Mesh->GetNumSections()>2) Mesh->SetMeshSectionVisible(2,false);
+	}
 }
 
 void FArenaRoar::Cue(float Before, float Now, FVector Mouth)
@@ -98,10 +123,28 @@ void FArenaRoar::Cue(float Before, float Now, FVector Mouth)
 	if (Before < .38f && Now >= .38f) Play(Mouth);
 }
 
+void FArenaRoar::Retort(FVector Mouth, FVector Forward)
+{
+	if (!bMint || Drops.IsEmpty() || Forward.ContainsNaN()) return;
+	Play(Mouth,Forward.GetSafeNormal2D(UE_SMALL_NUMBER,-FVector::ForwardVector));
+}
+
 void FArenaRoar::Kick(FRotator& View, float& Distance) const
 {
 	const float Strength = Shake();
 	if (Strength <= 0.f) return;
+	if (!RetortDirection.IsZero())
+	{
+		// The camera is already easing back from the tongue. Give it one
+		// short compression and a soft catch before the next attack cue.
+		const float Push = (.42f+.58f*FMath::SmoothStep(0.f,.052f,Age))*(1-FMath::SmoothStep(.052f,.15f,Age));
+		const float Catch = FMath::SmoothStep(.09f,.17f,Age)*(1-FMath::SmoothStep(.17f,.32f,Age));
+		const float Recoil = Strength*(Push-.33f*Catch);
+		Distance += 84.f*Recoil;
+		View.Pitch += .93f*Recoil+.17f*Strength*FMath::Sin(48.f*Age);
+		View.Roll += .44f*Strength*FMath::Sin(36.f*Age);
+		return;
+	}
 	// One backward shove, followed by a much smaller rotational tremor.
 	const float Pull = FMath::Sin(FMath::Min(Age*8.f,1.f)*UE_HALF_PI);
 	Distance += 124.f*Strength*Pull;
@@ -110,13 +153,15 @@ void FArenaRoar::Kick(FRotator& View, float& Distance) const
 	View.Yaw += .32f*Strength*FMath::Sin(38.f*Age);
 }
 
-void FArenaRoar::Play(FVector Origin)
+void FArenaRoar::Play(FVector Origin, FVector Direction)
 {
 	auto* Mesh = Batch.Get();
 	if (!Mesh || Origin.ContainsNaN()) return;
 	Age = 0.f;
+	RetortDirection = Direction;
 	Mesh->SetWorldLocation(Origin);
 	Draw(Mesh);
+	if (Mesh->GetNumSections()>2) Mesh->SetMeshSectionVisible(2,!Direction.IsZero());
 	Mesh->SetVisibility(true);
 }
 
@@ -125,22 +170,32 @@ void FArenaRoar::Tick(float DeltaSeconds)
 	if (Age < 0.f) return;
 	Age += FMath::Max(DeltaSeconds, 0.f);
 	auto* Mesh = Batch.Get();
-	if (Mesh && Age < ArenaRoar::Duration) Draw(Mesh);
+	const float Lifetime = RetortDirection.IsZero() ? ArenaRoar::Duration : ArenaRoar::RetortLife;
+	if (Mesh && Age < Lifetime) Draw(Mesh);
 	else
 	{
 		if (Mesh) Mesh->SetVisibility(false);
+		if (Mesh && !RetortDirection.IsZero()) Mesh->SetMeshSectionVisible(2,false);
+		RetortDirection = FVector::ZeroVector;
 		Age = -1.f;
 	}
 }
 
 float FArenaRoar::Shake() const
 {
-	return Age < 0.f ? 0.f : FMath::Square(FMath::Max(0.f, 1.f - Age / .54f));
+	if (Age < 0.f) return 0.f;
+	if (!RetortDirection.IsZero()) return .82f*(1-FMath::SmoothStep(.045f,.36f,Age));
+	return FMath::Square(FMath::Max(0.f, 1.f - Age / .54f));
 }
 
 void FArenaRoar::Draw(UProceduralMeshComponent* Mesh)
 {
 	using namespace ArenaRoar;
+	const bool bRetort = !RetortDirection.IsZero();
+	const FVector Out = bRetort ? RetortDirection : -FVector::ForwardVector;
+	const FVector Across = Out ^ FVector::UpVector;
+	const float Time = bRetort ? Age*(Duration/RetortFront) : Age;
+	const float Reach = bRetort ? .47f : 1.f;
 	const bool bBuild = Mesh->GetNumSections() == 0;
 	TArray<int32> Indices;
 	TArray<FVector2D> UV;
@@ -157,9 +212,9 @@ void FArenaRoar::Draw(UProceduralMeshComponent* Mesh)
 	constexpr int32 Width = UE_ARRAY_COUNT(Band);
 	for (int32 Pass = 0; Pass < 2; ++Pass)
 	{
-		const float T = FMath::Clamp((Age - Pass*Echo) / (Duration-Echo), 0.f, 1.f);
+		const float T = FMath::Clamp((Time - Pass*Echo) / (Duration-Echo), 0.f, 1.f);
 		const float Travel = T * (2.f-T);
-		const float Radius = 92.f + (Pass ? 928.f : 1150.f) * Travel;
+		const float Radius = 92.f + Reach * (Pass ? 928.f : 1150.f) * Travel;
 		const float Fade = FMath::SmoothStep(0.f,.086f,T) * (1-FMath::SmoothStep(.17f,1.f,T));
 		if (bBuild) Strip(Indices, Strokes.Num(), Steps+1, Width);
 		for (int32 I = 0; I <= Steps; ++I)
@@ -167,14 +222,15 @@ void FArenaRoar::Draw(UProceduralMeshComponent* Mesh)
 			const float A = FMath::Lerp(-HalfArc, HalfArc, float(I)/Steps);
 			float S, C;
 			FMath::SinCos(&S, &C, A);
-			const float Edge = 1 - FMath::SmoothStep(1.78f, HalfArc, FMath::Abs(A));
+			const float Edge = bRetort ? 1-FMath::SmoothStep(.67f,1.56f,FMath::Abs(A)) :
+				1-FMath::SmoothStep(1.78f,HalfArc,FMath::Abs(A));
 			const float Drift = A + .21f*T - .72f*Pass;
 			const float Flicker = .57f + .46f*FMath::Cos(5*Drift) + .24f*FMath::Sin(11*Drift + T*3);
 			const float Beam = FMath::SmoothStep(.04f,1.f,Flicker);
 			const float Light = Fade * Edge * (.063f + .94f*Beam) * (Pass ? .64f : 1.f);
 			const float Scale = (.62f + .66f*Beam) * (Pass ? .76f : 1.f);
 			const float Front = Radius * (1 + .021f*FMath::Sin(3*Drift) + .009f*FMath::Cos(7*A-T*4));
-			const FVector Ray(-.94f*C, S, -.082f*C + .028f*FMath::Sin(4*Drift));
+			const FVector Ray = Out*(.94f*C)+Across*S+FVector(0,0,-.082f*C+.028f*FMath::Sin(4*Drift));
 			for (int32 J = 0; J < Width; ++J)
 			{
 				Strokes.Add(Ray * (Front + Scale * Band[J]));
@@ -209,11 +265,11 @@ void FArenaRoar::Draw(UProceduralMeshComponent* Mesh)
 	{
 		const float Seed = FMath::Frac(I * .381966f);
 		const float A = -2.13f + (I/2)*.42f + .14f*FMath::Sin((I/2)*2.75f) + (I%2)*.059f;
-		const float T = FMath::Clamp((Age - .102f*Seed) / (.42f + .21f*Seed), 0.f, 1.f);
+		const float T = FMath::Clamp((Time - .102f*Seed) / (.42f + .21f*Seed), 0.f, 1.f);
 		const float Glow = FMath::SmoothStep(0.f,.17f,T) * (1 - FMath::SmoothStep(.19f,1.f,T));
-		const float Length = .5f + (125 + 162*Seed) * Glow;
-		const float Radius = 136 + (840 + 438*Seed)*T*(2 - T);
-		const FVector Ray(-FMath::Cos(A), FMath::Sin(A), .14f*FMath::Sin(7*A));
+		const float Length = .5f + Reach*(125 + 162*Seed)*Glow;
+		const float Radius = 136 + Reach*(840 + 438*Seed)*T*(2 - T);
+		const FVector Ray = Out*FMath::Cos(A)+Across*FMath::Sin(A)+FVector(0,0,.14f*FMath::Sin(7*A));
 		const FVector Side(-Ray.Y, Ray.X, 0);
 		if (bBuild) Strip(Indices, Strokes.Num(), 6, 3);
 		for (int32 J = 0; J < 6; ++J)
@@ -239,4 +295,45 @@ void FArenaRoar::Draw(UProceduralMeshComponent* Mesh)
 		Mesh->UpdateMeshSection(0, Strokes, {}, {}, Colors, {});
 		Mesh->UpdateMeshSection(1, Pressure, {}, {}, {}, {});
 	}
+	if (bRetort) DrawDrops(Mesh);
+}
+
+void FArenaRoar::DrawDrops(UProceduralMeshComponent* Mesh)
+{
+	// Local +Y leads the toss, then the other cheek sheds a smaller sheet.
+	// The world-space spray is free of the head as soon as it leaves the lip.
+	const FVector Side = FVector::UpVector ^ RetortDirection;
+	const FVector ScreenUp(.8660254,0,.5);
+	for (int32 I=0; I<ArenaRoar::Droplets; ++I)
+	{
+		const bool bLead = I%5 < 3;
+		const float Fan = FMath::Frac(.618034f*I);
+		const float Speed = .5f+.5f*FMath::Sin(5.72f*I);
+		const float Start = .058f*FMath::Frac(.377f*I)+(bLead ? 0.f : .106f);
+		const float Life = .288f+.148f*Speed;
+		const float T = FMath::Clamp(Age-Start,0.f,Life);
+		const float U = T/Life;
+		const FVector Out = Side*(bLead ? 1 : -1);
+		const FVector Lip = Out*(94.f+62.f*Fan)-RetortDirection*(126.f*Fan);
+		const FVector Drift = Out*(430.f+826.f*Speed)+RetortDirection*(595.f-1005.f*Fan);
+		const double Lift = 38.+468.*FMath::Frac(.271f*I);
+		const FVector Center = Lip+Drift*(T*(1-.58*T))+FVector(0,0,T*(Lift-880.*T));
+		// Align the bright, tapered end of the bead with its projected velocity.
+		const FVector Velocity = Drift*(1-1.16*T)+FVector(0,0,Lift-1760.*T);
+		const float Angle = FMath::Atan2(float(-Velocity.Y),float(Velocity|ScreenUp));
+		float S,C;
+		FMath::SinCos(&S,&C,Angle);
+		const float Size = (3.4f+8.6f*FMath::Frac(.431f*I))*(1-.52f*U)*(bLead ? 1.f : .83f);
+		const FVector H = (C*FVector::RightVector+S*ScreenUp)*Size;
+		const FVector V = (C*ScreenUp-S*FVector::RightVector)*Size*(2.95f-1.71f*U);
+		const float Opacity = FMath::SmoothStep(0.f,.11f,U)*(1-FMath::SmoothStep(.43f,1.f,U));
+		const int32 J = I*4;
+		Drops[J]   = Center-H+V;
+		Drops[J+1] = Center+H+V;
+		Drops[J+2] = Center+H-V;
+		Drops[J+3] = Center-H-V;
+		const FColor Foam = ArenaRoar::Tint(FColor(181,249,255),.86f*Opacity);
+		for (int32 K=0; K<4; ++K) Mist[J+K] = Foam;
+	}
+	Mesh->UpdateMeshSection(2,Drops,{},{},Mist,{});
 }

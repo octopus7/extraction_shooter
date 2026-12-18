@@ -20,10 +20,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Boss Test")
 	virtual void ReturnToHub();
+	float GetArenaLaserIntensity() const;
 protected:
 	bool bTentacleTest = false;
 private:
 	void PreparePlayer();
+	float LaserFightBlend = 0.f;
 };
 
 UCLASS()

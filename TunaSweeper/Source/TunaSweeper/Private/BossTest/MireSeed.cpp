@@ -150,14 +150,15 @@ namespace
 void Draw(UProceduralMeshComponent* Mesh, TConstArrayView<FShot> Shots)
 {
 	FSurface Surface;
-	TArray<int32, TInlineAllocator<3>> Visible;
+	TArray<int32, TInlineAllocator<8>> Visible;
 	for (int32 I = 0; I < Shots.Num(); ++I)
 	{
 		const FShot& Shot = Shots[I];
 		if (Shot.Life < 0.f || Shot.Burst >= BurstSeconds) continue;
 		const bool bBurst = Shot.Burst >= 0.f;
 		const bool bRolling = !bBurst && Shot.SurfaceAge >= 0.f;
-		const int32 Slot = bRolling ? 2 * Shots.Num() + I : 2 * I + int32(bBurst);
+		// A cached section has fixed topology. Keep its role across HP tiers.
+		const int32 Slot = 3 * I + (bRolling ? 2 : int32(bBurst));
 		Surface.Begin(Mesh->GetProcMeshSection(Slot));
 		if (bBurst) Burst(Surface, Shot, I * 2.4);
 		else if (bRolling) Roll(Surface, Shot, I * 2.4);

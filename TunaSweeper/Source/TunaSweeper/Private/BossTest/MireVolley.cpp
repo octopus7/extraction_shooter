@@ -1,5 +1,6 @@
 #include "MireVolley.h"
 
+#include "ArenaWindup.h"
 #include "MireSeed.h"
 #include "MireWake.h"
 #include "TentacleModel.h"
@@ -20,8 +21,8 @@ namespace MireVolley
 	constexpr float Step = 1.f / 45.f;
 	constexpr float RollSpeed = 725.f;
 
-	// The two outside shots peel apart. The last cuts back across the first
-	// lane, toward the nest. None of the three retargets after launch.
+	// The first pair peel apart, the third cuts back toward the nest.
+	// Subsequent pairs reuse the two outside lanes without retargeting.
 	FVector RollVelocity(const FVector& Incoming, int32 Index)
 	{
 		const FVector Forward = Incoming.GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
@@ -118,21 +119,99 @@ void FMireVolley::FSeed::RoundPillar(const FVector& Nest, int32 Index)
 	TurnSeconds = float(Arc / Rate);
 }
 
-void FMireVolley::Begin()
+void FMireVolley::FSeed::Land(const FVector& Point, float Age, const FVector& Nest, int32 Lane)
 {
+	Start = FVector(Point.X,Point.Y,Nest.Z+MireVolley::Radius+5.);
+	if (DropStart >= 0.f && Support.IsValid() && Support->GetActorEnableCollision())
+		RoundPillar(Nest,Lane);
+	else Velocity = MireVolley::RollVelocity(Velocity,Lane);
+	Gravity = 0.;
+	RollStart = Age;
+}
+
+bool FMireVolley::FSeed::Reflect(const FHitResult& Wall, const FVector& Point, float Age)
+{
+	if (RollStart < 0.f || bRebounded || Wall.bStartPenetrating) return false;
+	const FVector Normal = Wall.Normal.GetSafeNormal2D();
+	const FVector Incoming = VelocityAt(Age);
+	if ((Incoming | Normal) >= 0.) return false;
+	Start = Point + Normal*.5;
+	Velocity = Incoming.MirrorByVector(Normal)*.82;
+	TurnSeconds = 0.f;
+	bRebounded = true;
+	RollStart = Age;
+	return true;
+}
+
+void FMireVolley::FSeed::Preview(UWorld& World, const FCollisionQueryParams& Query, const FVector& Nest,
+	int32 Lane, float Life, float Expiry, FArenaWindup& Cues) const
+{
+	using namespace MireVolley;
+	if (bRebounded || Expiry-Life < .1f) return;
+	const float Lead = Cues.Guided() ? .51f : .34f;
+	const float Horizon = FMath::Min(Life+Lead,Expiry);
+	// Predict on a copy so the hint can never consume a rebound or damage
+	// cover. Straight rolls cost one sphere sweep, even at low frame rates.
+	FSeed Out = *this;
+	if (RollStart < 0.f)
+	{
+		if (DropStart < 0.f || !Support.IsValid() || !Support->GetActorEnableCollision()) return;
+		const double Height = FMath::Max(0.,Start.Z-Nest.Z-Radius);
+		const float At = DropStart + float((Velocity.Z + FMath::Sqrt(Velocity.Z*Velocity.Z + 2.*Gravity*Height))/Gravity);
+		if (At > Horizon || At < Life) return;
+		Out.Land(Position(At),At,Nest,Lane);
+	}
+	else
+	{
+		// During a wrapped turn, use the same short chords as the simulation.
+		float At = Life;
+		while (At < Horizon)
+		{
+			const float Next = At-RollStart < TurnSeconds ? FMath::Min(At+Step,Horizon) : Horizon;
+			FHitResult Hit;
+			if (World.SweepSingleByChannel(Hit,Position(At),Position(Next),FQuat::Identity,
+				ECC_Visibility,FCollisionShape::MakeSphere(Radius),Query))
+			{
+				if (!Out.Reflect(Hit,Hit.Location,FMath::Lerp(At,Next,Hit.Time))) return;
+				break;
+			}
+			At = Next;
+		}
+		if (!Out.bRebounded) return;
+	}
+	// Stop short of a second wall, and never draw a tail beyond expiry.
+	const float Span = FMath::Min(Expiry-Out.RollStart, Cues.Guided() ? .34f : .28f);
+	if (Span < .10f) return;
+	FVector Path[8];
+	int32 Count = 1;
+	Path[0] = Out.Start;
+	for (; Count<UE_ARRAY_COUNT(Path); ++Count)
+	{
+		Path[Count] = Out.Position(Out.RollStart+Span*Count/(UE_ARRAY_COUNT(Path)-1));
+		if (World.SweepTestByChannel(Path[Count-1],Path[Count],FQuat::Identity,
+			ECC_Visibility,FCollisionShape::MakeSphere(Radius),Query)) break;
+	}
+	Cues.Rebound(MakeArrayView(Path,Count),Lead-(Out.RollStart-Life),Life);
+}
+
+void FMireVolley::Begin(float HealthFraction)
+{
+	// Commit once so a hit during the burst cannot add an unannounced shot.
+	SeedCount = HealthFraction <= .35f ? Capacity : HealthFraction <= .70f ? 5 : 3;
 	for (FSeed& Seed : Seeds) Seed = {};
-	FirstAttackId += SeedCount;
+	FirstAttackId += Capacity;
 	LastTime = -1.f;
 }
 
 void FMireVolley::Reset(UProceduralMeshComponent* Mesh)
 {
 	Mesh->SetVisibility(false);
+	SeedCount = 0;
 	LastTime = -1.f;
 }
 
-void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player,
-	const FTransform& Head, float Time)
+void FMireVolley::Advance(UProceduralMeshComponent* Mesh, ATentacleBoss* Owner, APawn* Player,
+	const FTransform& Head, float Time, FArenaWindup& Cues)
 {
 	using namespace MireVolley;
 	if (Time >= Duration+AfterVolley)
@@ -157,10 +236,11 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(MireVolley), false, Owner);
 	Query.AddIgnoredActor(Player);
 	const FVector Travel = Current - LastPlayer;
-	MireSeed::FShot Shots[SeedCount];
+	MireSeed::FShot Shots[Capacity];
 	for (int32 I = 0; I < SeedCount; ++I)
 	{
 		FSeed& Seed = Seeds[I];
+		const int32 Lane = I < 3 ? I : (I - 3) % 2;
 		const float Launch = TentacleModel::SeedLaunchTime(I);
 		const float Lock = Launch - LockLead;
 		if (Previous < Lock && Time >= Lock)
@@ -215,10 +295,18 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 			if (bHit)
 			{
 				Seed.ImpactTime = Age;
-				UGameplayStatics::ApplyDamage(Player, 7.f, nullptr, Owner, nullptr);
+				// The player may be facing away from the ricochet. Report the
+				// final incoming tangent, including the turn around a pillar.
+				UGameplayStatics::ApplyPointDamage(Player,7.f,Seed.VelocityAt(Age).GetSafeNormal(),
+					FHitResult(),nullptr,Owner,nullptr);
 				break;
 			}
 			if (!bLand && !bWall) continue;
+			// Only the transition into a surface plays a cue. A late tick
+			// can simulate many substeps and several projectiles at once.
+			if (Life-Age < .10f && (bLand || !Wall.bStartPenetrating))
+				Owner->PlayLiquidImpact(Point,bLand,.95f+.025f*((I*3)%5),
+					bLand && Seed.DropStart>=0.f ? .76f : 1.f);
 			if (!bLand && Wall.GetActor() && Wall.GetActor()->ActorHasTag(TEXT("MirePillar")) &&
 				(bRolling || Seed.DropStart < 0.f))
 				UGameplayStatics::ApplyDamage(Wall.GetActor(),bRolling ? 6.f : 9.f,nullptr,Owner,nullptr);
@@ -237,33 +325,18 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 				Seed.Gravity = 1640.;
 				continue;
 			}
-			if (bLand)
+			if (bLand) Seed.Land(Point,Age,Root.GetLocation(),Lane);
+			else if (!Seed.Reflect(Wall,Point,Age))
 			{
-				Seed.Start = FVector(Point.X, Point.Y, Water + Radius + 5.);
-				if (Seed.DropStart >= 0.f && Seed.Support.IsValid() && Seed.Support->GetActorEnableCollision())
-					Seed.RoundPillar(Root.GetLocation(),I);
-				else Seed.Velocity = RollVelocity(Seed.Velocity, I);
-				Seed.Gravity = 0.;
+				Seed.ImpactTime = Age;
+				break;
 			}
-			else
-			{
-				const FVector Normal = Wall.Normal.GetSafeNormal2D();
-				const FVector Incoming = Seed.VelocityAt(Age);
-				if (!bRolling || Seed.bRebounded || Wall.bStartPenetrating || (Incoming | Normal) >= 0.)
-				{
-					Seed.ImpactTime = Age;
-					break;
-				}
-				Seed.Start = Point + Normal * .5;
-				Seed.Velocity = Incoming.MirrorByVector(Normal) * .82;
-				Seed.TurnSeconds = 0.f;
-				Seed.bRebounded = true;
-			}
-			Seed.RollStart = Age;
 			if (auto* Arena = Owner->GetWorld()->GetAuthGameMode<ATentacleArenaMode>(); Arena && Arena->Wake)
 				Arena->Wake->Splash(Point, bLand ? 66.f : 90.f);
 		}
 		if (Seed.ImpactTime < 0.f && Life >= Expiry) Seed.ImpactTime = Expiry;
+		if (Seed.ImpactTime < 0.f && (Seed.RollStart >= 0.f || Seed.DropStart >= 0.f))
+			Seed.Preview(*Owner->GetWorld(),Query,Root.GetLocation(),Lane,Life,Expiry,Cues);
 
 		const float Burst = Seed.ImpactTime >= 0.f ? Life - Seed.ImpactTime : -1.f;
 		if (Burst >= MireSeed::BurstSeconds) continue;
@@ -280,7 +353,7 @@ void FMireVolley::Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* 
 			Shot.RollDistance = Seed.RollDistance;
 		}
 	}
-	MireSeed::Draw(Mesh, Shots);
+	MireSeed::Draw(Mesh, MakeArrayView(Shots, SeedCount));
 	LastHead = Head;
 	LastPlayer = Current;
 	LastTime = Time;

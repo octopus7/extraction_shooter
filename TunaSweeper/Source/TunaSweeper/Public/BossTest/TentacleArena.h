@@ -46,6 +46,7 @@ public:
 	float GetImpact() const;
 	float GetFootfall() const;
 	void ApplyCameraImpacts(FVector& Focus, FRotator& View, float& Distance) const;
+	void PlayLiquidImpact(const FVector& Point, bool bWater, float Pitch, float Gain = 1.f) const;
 	float GetEntranceTime() const { return Phase == EPhase::Emerging ? PhaseLength-TimeLeft : -1.f; }
 	FVector GetWeakPointLocation() const;
 	TOptional<FVector> GetTongueFocus() const;
@@ -69,10 +70,14 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> BreachAudio;
 	UPROPERTY() TObjectPtr<UAudioComponent> FootAudio;
 	UPROPERTY() TObjectPtr<UAudioComponent> SlamAudio;
+	UPROPERTY() TObjectPtr<UAudioComponent> RetortAudio;
 	UPROPERTY() TObjectPtr<UAudioComponent> JetAudio;
 	UPROPERTY() TObjectPtr<UAudioComponent> SurgeAudio;
 	UPROPERTY() TObjectPtr<USoundBase> SlapSound;
 	UPROPERTY() TObjectPtr<USoundBase> PodSound;
+	UPROPERTY() TObjectPtr<USoundBase> SeedLaunch;
+	UPROPERTY() TObjectPtr<USoundBase> SeedSplash;
+	UPROPERTY() TObjectPtr<USoundBase> SeedBounce;
 	UPROPERTY() TObjectPtr<USoundBase> NectarSound;
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> MintJet;
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> MintWarning;
@@ -89,7 +94,7 @@ private:
 		int32 Arm;
 		FVector Target;
 		float Reach = 0;
-		float Lift = 0;
+		float SecondsFromImpact = 0;
 	};
 	TSharedPtr<FTentacleRig> Rig;
 	TSharedPtr<struct FArenaWindup> GroundCues;

@@ -1,6 +1,7 @@
 #include "TunaSweeperTopDownCharacterShared.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 #include "Combat/TunaSweeperArmor.h"
+#include "PlayerHitFeedback.h"
 
 #include "Subsystem/TunaSweeperFactionSubsystem.h"
 #include "Subsystem/TunaSweeperDifficultySubsystem.h"
@@ -71,6 +72,11 @@ float ATunaSweeperTopDownCharacter::TakeDamage(
 	DamageDelta.Health = -AppliedDamage;
 	VitalsComponent->ApplyVitalsDelta(DamageDelta);
 	TriggerDamageCameraReaction(AppliedDamage, DamageEvent, DamageCauser);
+	if (!bIsDead && HasAuthority() && IsPlayerControlled())
+	{
+		const FVector Toward = FPlayerHitFeedback::Toward(DamageEvent,GetActorLocation(),FactionSource);
+		ClientPlayerHit(Toward, AppliedDamage >= 18.f);
+	}
 	return AppliedDamage;
 }
 
@@ -91,6 +97,7 @@ void ATunaSweeperTopDownCharacter::HandleDeath()
 
 	if (IsValid(VehicleMount)) VehicleMount->ReleaseRiderForEndPlay();
 	bIsDead = true;
+	ClearPlayerHits();
 	if (IsLocallyControlled() && GetGameInstance())
 	{
 		if (auto* Achievements = GetGameInstance()->GetSubsystem<UTunaSweeperAchievementSubsystem>())

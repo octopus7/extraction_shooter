@@ -7,6 +7,11 @@
 #include "UnrealClient.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerController.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
+#include "Component/TunaSweeperLaserSightComponent.h"
+#include "Weapon/TunaSweeperWeapon.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
 #include "Widgets/SViewport.h"
@@ -14,6 +19,18 @@
 
 namespace ArenaCapture
 {
+	// Opt in only on an isolated arena recording process. The per-view list
+	// belongs to this PIE controller and is discarded with the take.
+	inline void ApplyViewOverrides(APlayerController& PC)
+	{
+		static const bool bHideLaser = FParse::Param(FCommandLine::Get(), TEXT("BossCaptureNoLaser"));
+		if (!bHideLaser || PC.GetWorld()->WorldType != EWorldType::PIE) return;
+		const auto* Player = Cast<ATunaSweeperTopDownCharacter>(PC.GetPawn());
+		const auto* Gun = Player ? Player->GetEquippedWeapon() : nullptr;
+		if (auto* Beam = Gun ? Gun->FindComponentByClass<UTunaSweeperLaserSightComponent>() : nullptr)
+			PC.HiddenPrimitiveComponents.AddUnique(Beam);
+	}
+
 	// Use the player's real projection, including aspect ratio and the
 	// current game camera. The boss bar and quick slots need clear margins.
 	inline bool InFiringView(APlayerController& PC, const FVector& Player, const FVector& Target)

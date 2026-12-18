@@ -3,16 +3,24 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class ATentacleBoss;
 class APawn;
 class UProceduralMeshComponent;
+class UWorld;
+struct FHitResult;
+struct FCollisionQueryParams;
+struct FArenaWindup;
 
 struct FMireVolley
 {
 	static constexpr float Duration = 2.65f;
 	static constexpr float AfterVolley = 1.25f;
 
-	void Begin();
-	void Advance(UProceduralMeshComponent* Mesh, AActor* Owner, APawn* Player, const FTransform& Head, float Time);
+	static constexpr int32 Capacity = 7;
+	void Begin(float HealthFraction);
+	int32 Num() const { return SeedCount; }
+	void Advance(UProceduralMeshComponent* Mesh, ATentacleBoss* Owner, APawn* Player, const FTransform& Head,
+		float Time, FArenaWindup& Cues);
 	void Reset(UProceduralMeshComponent* Mesh);
 	bool IsCoasting() const { return LastTime >= Duration; }
 	float CoastTime(float Step) const { return FMath::Min(LastTime+Step,Duration+AfterVolley); }
@@ -38,10 +46,14 @@ private:
 		FVector Position(float Age) const;
 		FVector VelocityAt(float Age) const;
 		void RoundPillar(const FVector& Nest, int32 Index);
+		void Land(const FVector& Point, float Age, const FVector& Nest, int32 Lane);
+		bool Reflect(const FHitResult& Wall, const FVector& Point, float Age);
+		void Preview(UWorld& World, const FCollisionQueryParams& Query, const FVector& Nest,
+			int32 Lane, float Life, float Expiry, FArenaWindup& Cues) const;
 	};
 
-	static constexpr int32 SeedCount = 3;
-	FSeed Seeds[SeedCount];
+	int32 SeedCount = 0;
+	FSeed Seeds[Capacity];
 	FTransform LastHead = FTransform::Identity;
 	FVector LastPlayer = FVector::ZeroVector;
 	float LastTime = -1.f;
