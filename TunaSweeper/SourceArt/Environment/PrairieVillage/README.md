@@ -1,6 +1,6 @@
 # Prairie Village
 
-UE 5.8에서 `TunaSweeper → Open Level → Raid Village (Prairie)`로 열고 Play를 누르면 낮의 마을을 둘러볼 수 있다. 맵 경로는 `/Game/MainRaid/RaidVillage_Prairie`다. 에디터에서 상점가를 바로 보려면 아웃라이너에서 `TS_Village_ClayWorkshop_03`을 선택하고 뷰포트에서 F를 누른다.
+UE 5.8에서 `TunaSweeper → Open Level → Raid Village`로 열고 Play를 누르면 낮의 마을을 둘러볼 수 있다. 맵 경로는 `/Game/MainRaid/RaidVillage_Prairie`다. 에디터에서 상점가를 바로 보려면 아웃라이너에서 `TS_Village_ClayWorkshop_03`을 선택하고 뷰포트에서 F를 누른다.
 
 기존 마을의 건물과 소품 위치, 길 모양, 선로와 역, 지형과 해안선, 시작점과 배치 앵커를 기준으로 만든 독립 레벨이다. 기존 게임의 마을 이동 목적지와 퀘스트, 스폰 데이터, 시간대 전환 대상은 그대로 두었다. 물과 해안, 동작 및 상호작용 효과는 기존 프로젝트 자산을 공유한다.
 
