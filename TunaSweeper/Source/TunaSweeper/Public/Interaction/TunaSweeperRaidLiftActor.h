@@ -27,6 +27,7 @@ public:
     void ClosePicker();
     bool IsPawnOnPlatform(const APawn* Pawn) const;
     UTexture2D* GetDestinationImage(int32 Index) const;
+    UPROPERTY(EditDefaultsOnly, Category="Lift|Cards") TSoftClassPtr<UTunaSweeperRaidLiftWidget> PickerClass;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Lift|Cards") TArray<TSoftObjectPtr<UTexture2D>> DestinationImages;
     /** Use TravelInterior as a boarding area on the floor in front of a wall-mounted chair. */
     UPROPERTY(EditAnywhere, Category="Lift|Chair") bool bUseChairBoardingArea = false;

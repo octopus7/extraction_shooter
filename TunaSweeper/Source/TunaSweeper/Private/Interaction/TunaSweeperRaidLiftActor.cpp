@@ -24,6 +24,7 @@ ATunaSweeperRaidLiftActor::ATunaSweeperRaidLiftActor()
 {
     RequiredProgressId = TEXT("world.passage.raid_lift");
     TravelStringKey = TEXT("ui.lift.choose");
+    PickerClass = FSoftObjectPath(TEXT("/Game/UI/RaidLift/WBP_RaidLift_GPT63Astra.WBP_RaidLift_GPT63Astra_C"));
     FTunaSweeperItemStack Part;
     Part.ItemId = 6025;
     Part.Quantity = 1;
@@ -87,7 +88,9 @@ bool ATunaSweeperRaidLiftActor::TravelToTargetLevel(APawn* Pawn)
     if (!PC || !PC->IsLocalController() || !IsPassageUnlocked() || !IsPawnOnPlatform(Pawn)
         || Picker || RideFade || PC->IsPauseMenuOpen() || PC->IsInventoryUiOpen() || PC->IsHousingModeOpen()
         || PC->IsDialogueSequenceActive() || PC->IsMoveInputIgnored() || PC->IsLookInputIgnored()) return false;
-    Picker = CreateWidget<UTunaSweeperRaidLiftWidget>(PC, UTunaSweeperRaidLiftWidget::StaticClass());
+    const auto WidgetClass = PickerClass.LoadSynchronous();
+    if (!WidgetClass) return false;
+    Picker = CreateWidget<UTunaSweeperRaidLiftWidget>(PC, WidgetClass);
     if (!Picker) return false;
     if (auto* Character = Cast<ATunaSweeperTopDownCharacter>(Pawn)) Character->CancelActiveGameplayActions();
     Passenger = Pawn;
@@ -97,11 +100,11 @@ bool ATunaSweeperRaidLiftActor::TravelToTargetLevel(APawn* Pawn)
     PC->SetIgnoreMoveInput(true);
     PC->SetIgnoreLookInput(true);
     FInputModeUIOnly Input;
-    Input.SetWidgetToFocus(Picker->TakeWidget());
+    UWidget* FirstButton = Picker->GetDesiredFocusWidget();
+    Input.SetWidgetToFocus(FirstButton ? FirstButton->TakeWidget() : Picker->TakeWidget());
     Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
     PC->SetInputMode(Input);
     PC->bShowMouseCursor = true;
-    Picker->SetKeyboardFocus();
     return true;
 }
 bool ATunaSweeperRaidLiftActor::HasVisitedDestination(ETunaSweeperRaidArrivalGroup Group) const

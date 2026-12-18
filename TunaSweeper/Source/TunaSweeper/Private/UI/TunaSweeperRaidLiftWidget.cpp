@@ -1,119 +1,112 @@
 #include "UI/TunaSweeperRaidLiftWidget.h"
-#include "Interaction/TunaSweeperRaidLiftActor.h"
-#include "Blueprint/WidgetTree.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
-#include "Components/Border.h"
 #include "Components/Button.h"
-#include "Components/HorizontalBox.h"
-#include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
-#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
-#include "Components/VerticalBox.h"
-#include "Components/VerticalBoxSlot.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "InputCoreTypes.h"
-#include "UI/TunaSweeperUIFont.h"
-#include "UI/TunaSweeperUIStyle.h"
+#include "Interaction/TunaSweeperRaidLiftActor.h"
+#include "Subsystem/TunaSweeperTextSubsystem.h"
 
-TSharedRef<SWidget> UTunaSweeperRaidLiftWidget::RebuildWidget()
+void UTunaSweeperRaidLiftWidget::NativeOnInitialized()
 {
-    if (!WidgetTree) WidgetTree = NewObject<UWidgetTree>(this, TEXT("WidgetTree"), RF_Transient);
-    if (!WidgetTree->RootWidget)
-    {
-        auto* Backdrop = WidgetTree->ConstructWidget<UBorder>();
-        Backdrop->SetBrushColor(FLinearColor(0.015f, 0.025f, 0.03f, 0.97f));
-        Backdrop->SetHorizontalAlignment(HAlign_Center);
-        Backdrop->SetVerticalAlignment(VAlign_Center);
-        WidgetTree->RootWidget = Backdrop;
-        auto* Column = WidgetTree->ConstructWidget<UVerticalBox>();
-        Backdrop->SetContent(Column);
-        const auto Text = [this](const TCHAR* Key, int32 Size)
-        {
-            auto* Label = WidgetTree->ConstructWidget<UTextBlock>();
-            auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
-            Label->SetText(Game ? Game->ResolveLocalizedText(FName(Key), FText::GetEmpty()) : FText::GetEmpty());
-            Label->SetJustification(ETextJustify::Center);
-            TunaSweeperUIFont::ApplyFont(Label, Size);
-            return Label;
-        };
-        Column->AddChildToVerticalBox(Text(TEXT("ui.lift.title"), 30))->SetPadding(FMargin(12, 12, 12, 28));
-        auto* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
-        Column->AddChildToVerticalBox(Row);
-        const TCHAR* Keys[] = {TEXT("ui.lift.forest"), TEXT("ui.lift.village_east"), TEXT("ui.lift.village_west"), TEXT("ui.lift.plains")};
-        using EArrival = ETunaSweeperRaidArrivalGroup;
-        for (const EArrival Group : {EArrival::Forest, EArrival::VillageWest, EArrival::VillageEast, EArrival::Plains})
-        {
-            if (!Lift.IsValid() || !Lift->HasVisitedDestination(Group)) continue;
-            // Saved lift images and label keys use the original destination indices.
-            const int32 Index = static_cast<int32>(Group) - 1;
-            auto* Button = WidgetTree->ConstructWidget<UButton>();
-            TunaSweeperUIStyle::ApplyButton(Button, TunaSweeperUIStyle::EButtonRole::Secondary);
-            Row->AddChildToHorizontalBox(Button)->SetPadding(FMargin(8));
-            auto* Card = WidgetTree->ConstructWidget<UVerticalBox>();
-            Button->SetContent(Card);
-            auto* Frame = WidgetTree->ConstructWidget<USizeBox>();
-            Frame->SetWidthOverride(230);
-            Frame->SetHeightOverride(150);
-            auto* Picture = WidgetTree->ConstructWidget<UImage>();
-            Picture->SetBrushFromTexture(Lift.IsValid() ? Lift->GetDestinationImage(Index) : nullptr);
-            Frame->SetContent(Picture);
-            Card->AddChildToVerticalBox(Frame);
-            Card->AddChildToVerticalBox(Text(Keys[Index], 22))->SetPadding(FMargin(8, 18));
-            switch (Index)
-            {
-            case 0: Button->OnClicked.AddDynamic(this, &ThisClass::Forest); break;
-            case 1: Button->OnClicked.AddDynamic(this, &ThisClass::VillageEast); break;
-            case 2: Button->OnClicked.AddDynamic(this, &ThisClass::VillageWest); break;
-            case 3: Button->OnClicked.AddDynamic(this, &ThisClass::Plains); break;
-            }
-        }
-        auto* Close = WidgetTree->ConstructWidget<UButton>();
-        Close->SetContent(Text(TEXT("ui.lift.cancel"), 24));
-        TunaSweeperUIStyle::ApplyButton(Close, TunaSweeperUIStyle::EButtonRole::Secondary);
-        FButtonStyle CloseStyle = Close->GetStyle();
-        CloseStyle.SetNormal(FSlateRoundedBoxBrush(FLinearColor(0.65f, 0.12f, 0.28f), 12.0f));
-        CloseStyle.SetHovered(FSlateRoundedBoxBrush(FLinearColor(0.80f, 0.20f, 0.40f), 12.0f));
-        CloseStyle.SetPressed(FSlateRoundedBoxBrush(FLinearColor(0.45f, 0.07f, 0.18f), 12.0f));
-        Close->SetStyle(CloseStyle);
-        auto* CloseFrame = WidgetTree->ConstructWidget<USizeBox>();
-        CloseFrame->SetWidthOverride(180);
-        CloseFrame->SetHeightOverride(64);
-        CloseFrame->SetContent(Close);
-        auto* CloseSlot = Column->AddChildToVerticalBox(CloseFrame);
-        CloseSlot->SetPadding(FMargin(8, 24));
-        CloseSlot->SetHorizontalAlignment(HAlign_Center);
-        Close->OnClicked.AddDynamic(this, &ThisClass::Cancel);
-    }
-    return Super::RebuildWidget();
-}
-void UTunaSweeperRaidLiftWidget::NativeConstruct()
-{
-    Super::NativeConstruct();
+    Super::NativeOnInitialized();
     SetIsFocusable(true);
-    TunaSweeperUIFont::ApplyFontToWidgetTree(this);
+    ForestButton->OnClicked.AddDynamic(this, &ThisClass::Forest);
+    VillageWestButton->OnClicked.AddDynamic(this, &ThisClass::VillageWest);
+    VillageEastButton->OnClicked.AddDynamic(this, &ThisClass::VillageEast);
+    PlainsButton->OnClicked.AddDynamic(this, &ThisClass::Plains);
+    CancelButton->OnClicked.AddDynamic(this, &ThisClass::Cancel);
 }
+
+void UTunaSweeperRaidLiftWidget::NativePreConstruct()
+{
+    Super::NativePreConstruct();
+    if (!TitleLabel) return;
+
+    const auto Label = [Game = GetGameInstance<UTunaSweeperGameInstance>()](FName Key)
+    {
+        if (Game) return Game->ResolveLocalizedText(Key, FText::GetEmpty());
+        FText Value;
+#if WITH_EDITOR
+        GetDefault<UTunaSweeperTextSubsystem>()->TryGetTextByKey(Key, ETunaSweeperItemTextLanguage::Korean, Value);
+#endif
+        return Value;
+    };
+    TitleLabel->SetText(Label(TEXT("ui.lift.title")));
+    ForestLabel->SetText(Label(TEXT("ui.lift.forest")));
+    VillageWestLabel->SetText(Label(TEXT("ui.lift.village_west")));
+    VillageEastLabel->SetText(Label(TEXT("ui.lift.village_east")));
+    PlainsLabel->SetText(Label(TEXT("ui.lift.plains")));
+    EmptyLabel->SetText(Label(TEXT("codex.empty")));
+    CancelLabel->SetText(Label(TEXT("ui.lift.cancel")));
+}
+
+void UTunaSweeperRaidLiftWidget::InitializeLift(ATunaSweeperRaidLiftActor* InLift)
+{
+    Lift = InLift;
+    using EArrival = ETunaSweeperRaidArrivalGroup;
+    UButton* FirstDestination = nullptr;
+    const auto Configure = [InLift, &FirstDestination](EArrival Group, UButton* Button, UImage* Image)
+    {
+        const bool bVisited = InLift && InLift->HasVisitedDestination(Group);
+        Button->SetVisibility(bVisited ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+        if (!bVisited) return;
+        if (!FirstDestination) FirstDestination = Button;
+        // The asset array uses arrival-group order, independent of the visual west/east order.
+        if (auto* Texture = InLift->GetDestinationImage(static_cast<int32>(Group) - 1))
+            Image->SetBrushFromTexture(Texture);
+    };
+    Configure(EArrival::Forest, ForestButton, ForestImage);
+    Configure(EArrival::VillageWest, VillageWestButton, VillageWestImage);
+    Configure(EArrival::VillageEast, VillageEastButton, VillageEastImage);
+    Configure(EArrival::Plains, PlainsButton, PlainsImage);
+    EmptyLabel->SetVisibility(FirstDestination ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    SetDesiredFocusWidget(FirstDestination ? FirstDestination : CancelButton.Get());
+}
+
 void UTunaSweeperRaidLiftWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
 {
     Super::NativeTick(Geometry, DeltaTime);
-    if (Lift.IsValid() && !Lift->IsPawnOnPlatform(GetOwningPlayerPawn())) Cancel();
+    if (!Lift.IsValid()) return;
+    if (!Lift->IsPawnOnPlatform(GetOwningPlayerPawn()))
+    {
+        Cancel();
+        return;
+    }
+
+    UButton* Buttons[] = {ForestButton, VillageWestButton, VillageEastButton, PlainsButton, CancelButton};
+    UButton* Highlight = nullptr;
+    for (UButton* Button : Buttons)
+    {
+        if (Button->IsHovered())
+        {
+            Highlight = Button;
+            break;
+        }
+        if (Button->HasKeyboardFocus()) Highlight = Button;
+    }
+    for (UButton* Button : Buttons)
+    {
+        if (Button->GetVisibility() == ESlateVisibility::Collapsed) continue;
+        const float Target = Button->IsPressed() ? .98f : (Button == Highlight ? 1.035f : 1.f);
+        const float Scale = Button->GetRenderTransform().Scale.X;
+        if (Scale != Target)
+            Button->SetRenderScale(FVector2D(FMath::FInterpTo(Scale, Target, DeltaTime, 18.f)));
+    }
 }
-FReply UTunaSweeperRaidLiftWidget::NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+
+FReply UTunaSweeperRaidLiftWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
 {
     if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::Gamepad_FaceButton_Right)
     {
         Cancel();
         return FReply::Handled();
     }
-    return Super::NativeOnKeyDown(Geometry, Event);
+    return Super::NativeOnPreviewKeyDown(Geometry, Event);
 }
+
 void UTunaSweeperRaidLiftWidget::Forest() { if (Lift.IsValid()) Lift->SelectArrival(ETunaSweeperRaidArrivalGroup::Forest); }
 void UTunaSweeperRaidLiftWidget::VillageEast() { if (Lift.IsValid()) Lift->SelectArrival(ETunaSweeperRaidArrivalGroup::VillageEast); }
 void UTunaSweeperRaidLiftWidget::VillageWest() { if (Lift.IsValid()) Lift->SelectArrival(ETunaSweeperRaidArrivalGroup::VillageWest); }
 void UTunaSweeperRaidLiftWidget::Plains() { if (Lift.IsValid()) Lift->SelectArrival(ETunaSweeperRaidArrivalGroup::Plains); }
 void UTunaSweeperRaidLiftWidget::Cancel() { if (Lift.IsValid()) Lift->ClosePicker(); }
-
-void UTunaSweeperRaidLiftWidget::InitializeLift(ATunaSweeperRaidLiftActor* InLift)
-{
-    Lift = InLift;
-}
