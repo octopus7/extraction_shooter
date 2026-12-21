@@ -27,10 +27,6 @@ void ATunaSweeperATVActor::CreateDamageComponents()
 		Smoke->SetAutoActivate(false);
 		Smoke->SetCanEverAffectNavigation(false);
 	}
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Light(TEXT("/Game/Effects/ATV/NS_ATV_DamageSmokeLight.NS_ATV_DamageSmokeLight"));
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Heavy(TEXT("/Game/Effects/ATV/NS_ATV_DamageSmokeHeavy.NS_ATV_DamageSmokeHeavy"));
-	LightDamageSmoke->SetAsset(Light.Object);
-	HeavyDamageSmoke->SetAsset(Heavy.Object);
 	DestructionExplosion = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DestructionExplosion"));
 	DestructionExplosion->SetupAttachment(VehicleMesh);
 	DestructionExplosion->SetRelativeLocation(FVector(-15, 0, 65));

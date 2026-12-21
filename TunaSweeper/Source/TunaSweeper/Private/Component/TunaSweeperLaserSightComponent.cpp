@@ -3,7 +3,7 @@
 #include "Engine/World.h"
 #include "Game/TunaSweeperBossTestGameMode.h"
 #include "NiagaraSystem.h"
-#include "UObject/ConstructorHelpers.h"
+#include "Effect/TunaSweeperEffectDefaults.h"
 
 namespace
 {
@@ -17,20 +17,12 @@ UTunaSweeperLaserSightComponent::UTunaSweeperLaserSightComponent()
 	SetAutoActivate(false);
 	SetHiddenInGame(true);
 	SetVisibility(false, true);
-
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> LaserSightSystem(
-		TEXT("/Game/FX/NS_LaserSight.NS_LaserSight"));
-	if (LaserSightSystem.Succeeded())
-	{
-		SetAsset(LaserSightSystem.Object);
-	}
-
-	ApplyLaserSightParameters();
 }
 
 void UTunaSweeperLaserSightComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	TunaSweeperEffects::SetDefaultSystem(*this, TEXT("/Game/FX/NS_LaserSight.NS_LaserSight"));
 	if (GetWorld()->GetAuthGameMode<ATunaSweeperBossTestGameMode>() && GetAsset())
 	{
 		// Preserve the weapon's authored colour, including per-blueprint overrides.
@@ -73,6 +65,7 @@ void UTunaSweeperLaserSightComponent::SetLaserSightEnabled(bool bEnabled)
 
 void UTunaSweeperLaserSightComponent::ApplyLaserSightParameters()
 {
+	if (!GetAsset()) return;
 	SetVariableVec3(FName(TEXT("User.BeamEnd")), BeamEnd);
 	if (!ArenaBeamColor) return;
 	const auto* Arena = GetWorld()->GetAuthGameMode<ATunaSweeperBossTestGameMode>();

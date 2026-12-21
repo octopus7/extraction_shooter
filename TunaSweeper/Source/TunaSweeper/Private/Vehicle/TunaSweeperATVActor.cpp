@@ -14,6 +14,7 @@
 #include "Sound/SoundBase.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "Effect/TunaSweeperEffectDefaults.h"
 #include "TunaSweeperCollisionChannels.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -92,6 +93,8 @@ ATunaSweeperATVActor::ATunaSweeperATVActor()
 void ATunaSweeperATVActor::BeginPlay()
 {
 	Super::BeginPlay();
+	TunaSweeperEffects::SetDefaultSystem(*LightDamageSmoke, TEXT("/Game/Effects/ATV/NS_ATV_DamageSmokeLight.NS_ATV_DamageSmokeLight"));
+	TunaSweeperEffects::SetDefaultSystem(*HeavyDamageSmoke, TEXT("/Game/Effects/ATV/NS_ATV_DamageSmokeHeavy.NS_ATV_DamageSmokeHeavy"));
 	if (DestructionExplosion && !DestructionExplosion->GetAsset())
 	{
 		DestructionExplosion->SetAsset(DestructionExplosionSystem.LoadSynchronous());

@@ -4,7 +4,7 @@
 #include "Components/SceneComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
-#include "UObject/ConstructorHelpers.h"
+#include "Effect/TunaSweeperEffectDefaults.h"
 
 ATunaSweeperMeleeSwingTrailActor::ATunaSweeperMeleeSwingTrailActor()
 {
@@ -19,14 +19,14 @@ ATunaSweeperMeleeSwingTrailActor::ATunaSweeperMeleeSwingTrailActor()
 	SwingTrail->SetupAttachment(SceneRoot);
 	SwingTrail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SwingTrail->SetCastShadow(false);
-	SwingTrail->SetAutoActivate(true);
-
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Sweep(
-		TEXT("/Game/Effects/Melee/NS_MeleeSweep.NS_MeleeSweep"));
-	if (Sweep.Succeeded())
-	{
-		SwingTrail->SetAsset(Sweep.Object);
-	}
+	SwingTrail->SetAutoActivate(false);
 
 	VisionSubjectComponent = CreateDefaultSubobject<UTunaSweeperVisionSubjectComponent>(TEXT("VisionSubject"));
+}
+
+void ATunaSweeperMeleeSwingTrailActor::BeginPlay()
+{
+	Super::BeginPlay();
+	TunaSweeperEffects::SetDefaultSystem(*SwingTrail, TEXT("/Game/Effects/Melee/NS_MeleeSweep.NS_MeleeSweep"));
+	SwingTrail->Activate(true);
 }

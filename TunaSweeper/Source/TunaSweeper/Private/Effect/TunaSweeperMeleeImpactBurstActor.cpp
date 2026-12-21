@@ -4,7 +4,7 @@
 #include "Components/SceneComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
-#include "UObject/ConstructorHelpers.h"
+#include "Effect/TunaSweeperEffectDefaults.h"
 
 ATunaSweeperMeleeImpactBurstActor::ATunaSweeperMeleeImpactBurstActor()
 {
@@ -20,13 +20,6 @@ ATunaSweeperMeleeImpactBurstActor::ATunaSweeperMeleeImpactBurstActor()
 	ImpactBurst->SetCastShadow(false);
 	ImpactBurst->SetAutoActivate(false);
 
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Impact(
-		TEXT("/Game/Effects/Melee/NS_MeleeImpact.NS_MeleeImpact"));
-	if (Impact.Succeeded())
-	{
-		ImpactBurst->SetAsset(Impact.Object);
-	}
-
 	VisionSubjectComponent = CreateDefaultSubobject<UTunaSweeperVisionSubjectComponent>(TEXT("VisionSubject"));
 }
 
@@ -34,6 +27,7 @@ void ATunaSweeperMeleeImpactBurstActor::BeginPlay()
 {
 	Super::BeginPlay();
 
+	TunaSweeperEffects::SetDefaultSystem(*ImpactBurst, TEXT("/Game/Effects/Melee/NS_MeleeImpact.NS_MeleeImpact"));
 	SetBurstColor(BurstColor);
 	ImpactBurst->Activate(true);
 }
