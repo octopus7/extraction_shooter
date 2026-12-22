@@ -183,7 +183,7 @@
         }
       },
       "PowerSwitchboard": {
-        "fbx_sha256": "8dd568c5ae68c0a50337e47b3d3444640fe5a9b4b29a149a97da158a7caf3e61",
+        "fbx_sha256": "722067460ffc9ebbdead78762768e352b65ed747ebbdcb686a6e6cc0ae60718b",
         "vertices": 404,
         "triangles": 684,
         "simple_convex_hulls": 1,
