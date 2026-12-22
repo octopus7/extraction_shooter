@@ -39,6 +39,9 @@ bool ATunaSweeperPlayerController::OpenFloorClock(AGrandfatherClock* Clock)
 	ActiveClock = Clock;
 	ShowClockPrompt(Clock, false);
 	CancelPawnGameplayActions();
+	// UI-only input consumes the interact key-up. Clear the press before pausing so
+	// Enhanced Input cannot start the same interaction again when the panel closes.
+	FlushPressedKeys();
 	ClockPanel->AddToViewport(940);
 	bClockPausedGame = GetNetMode() == NM_Standalone && SetPause(true);
 	SetIgnoreMoveInput(true);

@@ -10,6 +10,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "Game/TunaSweeperGameInstance.h"
+#include "InputKeyEventArgs.h"
 #include "Interaction/GrandfatherClock.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
@@ -89,6 +90,10 @@ bool FFloorClockInteractionTest::RunTest(const FString& Parameters)
 	Pawn->SetActorLocation(FVector(-110, 0, 0));
 	Game->DayMinutes = 23 * 60 + 45;
 	TestFalse(TEXT("Missing source rejected"), Controller->OpenFloorClock(nullptr));
+	// After the press opens the modal, the release goes to Slate alone.
+	Controller->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0), EKeys::F, IE_Pressed, FPlatformTime::Cycles64()));
+	Controller->ProcessPlayerInput(1.f / 60, false);
+	TestTrue(TEXT("Interaction press reaches gameplay"), Controller->IsInputKeyDown(EKeys::F));
 	if (!TestTrue(TEXT("BP interaction opens the panel"), Clock->RequestInteraction(Pawn))) return false;
 	auto* Panel = Controller->ClockPanel.Get();
 	if (!TestNotNull(TEXT("WBP instance"), Panel) || !TestNotNull(TEXT("Designer slider"), Panel->TimeSlider.Get())) return false;
@@ -108,8 +113,17 @@ bool FFloorClockInteractionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Failed save rolled the time back"), Game->GetDayMinutes(), 1425.);
 	TestTrue(TEXT("Failed save leaves retry available"), Panel->IsInViewport());
 	Panel->Cancel->OnClicked.Broadcast();
+	Controller->ProcessPlayerInput(1.f / 60, false);
+	TestFalse(TEXT("Interaction key is released without gameplay key-up"), Controller->IsInputKeyDown(EKeys::F));
+	TestFalse(TEXT("Cancelled panel removed"), Panel->IsInViewport());
 	TestFalse(TEXT("Cancel closes"), Controller->IsPauseMenuOpen());
 	TestFalse(TEXT("Input lock released"), Controller->IsMoveInputIgnored());
+	if (!TestTrue(TEXT("Can reopen for Escape"), Clock->RequestInteraction(Pawn))) return false;
+	const FKeyEvent Escape(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0);
+	TestTrue(TEXT("First Escape press handled"), Controller->ClockPanel->NativeOnPreviewKeyDown(FGeometry(), Escape).IsEventHandled());
+	Controller->ProcessPlayerInput(1.f / 60, false);
+	TestFalse(TEXT("Single Escape closes the panel"), Controller->IsFloorClockOpen());
+	TestEqual(TEXT("Cancellation preserves time"), Game->GetDayMinutes(), 1425.);
 	TestTrue(TEXT("Can reopen"), Clock->RequestInteraction(Pawn));
 	Pawn->SetActorLocation(FVector(-420, 0, 0));
 	TestFalse(TEXT("Cannot apply outside range"), Controller->ConfirmFloorClock(720));
