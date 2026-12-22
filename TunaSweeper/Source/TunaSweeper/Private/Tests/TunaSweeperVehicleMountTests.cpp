@@ -192,6 +192,7 @@ bool FTunaSweeperVehicleMountTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Repeated interaction still fails without ethanol"), Mount->RequestInteraction(Player));
 	TestFalse(TEXT("Repeated interaction still cannot mount"), Player->IsMountedInVehicle());
 	TestFalse(TEXT("Direct mount also rejects an empty tank"), Mount->TryMount(Player));
+	TestTrue(TEXT("Failed mount does not reveal vehicle"), Player->GetParkedVehicleLocations().IsEmpty());
 	TestNull(TEXT("Rejected direct mount leaves the seat empty"), Mount->GetRider());
 	ATV->FuelSeconds = 60.0f;
 	ATV->RefreshFuelInteraction();
@@ -236,12 +237,19 @@ bool FTunaSweeperVehicleMountTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Safe ground permits dismount even before hint delay"), Mount->TryDismount());
 	TestFalse(TEXT("Dismount clears both sides"), Player->IsMountedInVehicle() || Mount->GetRider());
 	TestNull(TEXT("Dismount detaches player"), Player->GetAttachParentActor());
+	TestTrue(TEXT("Parked vehicle marker belongs to rider"), Player->GetParkedVehicleLocations() == TArray<FVector>{ATV->GetActorLocation()});
+	TestTrue(TEXT("Other player cannot see parked vehicle"), Other->GetParkedVehicleLocations().IsEmpty());
 	TestEqual(TEXT("Collision restored"), Player->GetCapsuleComponent()->GetCollisionEnabled(), Collision);
 	TestEqual(TEXT("Original movement mode restored"), int32(Player->GetCharacterMovement()->MovementMode.GetValue()), int32(MovementMode));
 	Player->SetActorLocation(FVector(0,150,90));
 	TestTrue(TEXT("Direct remount works"), Mount->TryMount(Player));
+	TestTrue(TEXT("Occupied vehicle marker hidden"), Player->GetParkedVehicleLocations().IsEmpty());
 	Mount->ReleaseRiderForEndPlay();
 	TestFalse(TEXT("Vehicle cleanup releases character state"), Player->IsMountedInVehicle());
+	ATV->SetActorLocation(FVector(900,0,45), false, nullptr, ETeleportType::TeleportPhysics);
+	TestTrue(TEXT("Repeated mounts produce one live location"), Player->GetParkedVehicleLocations() == TArray<FVector>{ATV->GetActorLocation()});
+	ATV->Destroy();
+	TestTrue(TEXT("Destroyed vehicle marker removed"), Player->GetParkedVehicleLocations().IsEmpty());
 	World->DestroyWorld(false);
 	GEngine->DestroyWorldContext(World);
 	return true;

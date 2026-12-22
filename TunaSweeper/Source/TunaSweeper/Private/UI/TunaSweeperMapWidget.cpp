@@ -1,4 +1,5 @@
 #include "UI/TunaSweeperMapWidget.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
 #include "Quest/QuestGuidanceLocations.h"
 #include "Rendering/DrawElements.h"
 
@@ -62,6 +63,12 @@ namespace TunaSweeperMap
 		return Registry ? Registry->FindDefinitionForWorld(World) : nullptr;
 	}
 
+	TArray<FVector> ParkedVehicles(const APawn* Pawn)
+	{
+		const auto* Rider = Cast<ATunaSweeperTopDownCharacter>(Pawn);
+		return Rider ? Rider->GetParkedVehicleLocations() : TArray<FVector>();
+	}
+
 	FSlateBrush MakeMapBoxBrush(
 		const FVector2D& ImageSize,
 		const FLinearColor& FillColor,
@@ -89,6 +96,7 @@ void UTunaSweeperMapWidget::RefreshMapView()
 		QuestGuidanceTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/Quest/T_QuestGuidanceQ.T_QuestGuidanceQ"));
 	}
 	QuestGuidanceLocations::Get(GetWorld(), QuestMarkerLocations);
+	VehicleMarkerLocations = TunaSweeperMap::ParkedVehicles(GetOwningPlayerPawn());
 
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
@@ -238,22 +246,49 @@ int32 UTunaSweeperMapWidget::NativePaint(const FPaintArgs& Args, const FGeometry
 	FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const
 {
 	Layer = Super::NativePaint(Args, Geometry, CullingRect, Elements, Layer, Style, bEnabled);
-	if (!MapCanvas || !QuestGuidanceTexture || QuestMarkerLocations.IsEmpty() || IsTeleportConfirmationOpen()) return Layer;
+	const bool bDrawQuests = QuestGuidanceTexture && !QuestMarkerLocations.IsEmpty();
+	if (!MapCanvas || (!bDrawQuests && VehicleMarkerLocations.IsEmpty()) || IsTeleportConfirmationOpen()) return Layer;
 
 	const FGeometry& CanvasGeometry = MapCanvas->GetCachedGeometry();
 	const FVector2f Size(30.f, 30.f);
 	FSlateBrush Brush;
 	Brush.SetResourceObject(QuestGuidanceTexture);
 	Elements.PushClip(FSlateClippingZone(CanvasGeometry));
-	for (const FVector& Location : QuestMarkerLocations)
+	for (const FVector& Location : VehicleMarkerLocations)
 	{
-		const FVector2f Center(MapPositionToLocal(ProjectWorldLocationToMapPosition(Location)));
-		FSlateDrawElement::MakeBox(Elements, Layer + 1,
-			CanvasGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Center - Size * .5f)),
-			&Brush, ESlateDrawEffect::None, Style.GetColorAndOpacityTint());
+		// Anchor the stem at the actual position and leave the player visible after dismount.
+		const FVector2f Pin(MapPositionToLocal(ProjectWorldLocationToMapPosition(Location)));
+		const FLinearColor Dark(.01f, .025f, .04f);
+		const FLinearColor Cyan(.08f, .9f, 1.f);
+		auto Box = [&](float X, float Y, float W, float H, float Radius, FLinearColor Color, int32 Depth)
+		{
+			const FSlateBrush Shape = TunaSweeperMap::MakeMapBoxBrush({W,H}, Color, Dark, Depth == 1 ? 2.f : 0.f, Radius);
+			FSlateDrawElement::MakeBox(Elements, Layer + Depth,
+				CanvasGeometry.ToPaintGeometry(FVector2f(W,H), FSlateLayoutTransform(Pin + FVector2f(X,Y))),
+				&Shape, ESlateDrawEffect::None, Color * Style.GetColorAndOpacityTint());
+		};
+		Box(-3,-14,6,15,3,Cyan,1);
+		Box(-15,-40,30,30,15,Cyan,1);
+		Box(-7,-33,14,10,3,Dark,2);
+		Box(-10,-27,20,8,2,Dark,2);
+		Box(-9,-21,4,5,1,Dark,2);
+		Box(5,-21,4,5,1,Dark,2);
+		Box(-5,-31,10,4,1,Cyan,3);
+		Box(-8,-25,4,3,1,Cyan,3);
+		Box(4,-25,4,3,1,Cyan,3);
+	}
+	if (bDrawQuests)
+	{
+		for (const FVector& Location : QuestMarkerLocations)
+		{
+			const FVector2f Center(MapPositionToLocal(ProjectWorldLocationToMapPosition(Location)));
+			FSlateDrawElement::MakeBox(Elements, Layer + 4,
+				CanvasGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Center - Size * .5f)),
+				&Brush, ESlateDrawEffect::None, Style.GetColorAndOpacityTint());
+		}
 	}
 	Elements.PopClip();
-	return Layer + 1;
+	return Layer + 4;
 }
 
 void UTunaSweeperMapWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -270,8 +305,10 @@ void UTunaSweeperMapWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 	{
 		TArray<FVector> Locations;
 		QuestGuidanceLocations::Get(GetWorld(), Locations);
-		if (Locations != QuestMarkerLocations)
+		TArray<FVector> Vehicles = TunaSweeperMap::ParkedVehicles(GetOwningPlayerPawn());
+		if (Locations != QuestMarkerLocations || Vehicles != VehicleMarkerLocations)
 		{
+			VehicleMarkerLocations = MoveTemp(Vehicles);
 			QuestMarkerLocations = MoveTemp(Locations);
 			Invalidate(EInvalidateWidgetReason::Paint);
 		}

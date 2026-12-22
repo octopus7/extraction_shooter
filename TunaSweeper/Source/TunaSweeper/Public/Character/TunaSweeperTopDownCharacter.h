@@ -9,6 +9,7 @@
 
 class ATunaSweeperWeapon;
 class UTunaSweeperVehicleMountComponent;
+class ATunaSweeperATVActor;
 class ATunaSweeperMeleeImpactBurstActor;
 class ATunaSweeperMeleeSwingTrailActor;
 class UAnimMontage;
@@ -117,6 +118,7 @@ public:
 	UTunaSweeperVehicleMountComponent* GetVehicleMount() const { return VehicleMount; }
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Vehicle")
 	bool TryDismountVehicle();
+	TArray<FVector> GetParkedVehicleLocations() const;
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -561,6 +563,8 @@ private:
 	friend class UTunaSweeperVehicleMountComponent;
 	UPROPERTY(Transient)
 	TObjectPtr<UTunaSweeperVehicleMountComponent> VehicleMount;
+	// Per rider and per raid. Never keep despawned vehicles alive or create save markers.
+	TArray<TWeakObjectPtr<ATunaSweeperATVActor>> RiddenVehicles;
 
 	void AddDefaultInputMapping() const;
 	void EnsureEquippedWeaponActor();

@@ -1,4 +1,5 @@
 #include "TunaSweeperTopDownCharacterShared.h"
+#include "Vehicle/TunaSweeperATVActor.h"
 #include "Interaction/TunaSweeperRaidLiftActor.h"
 #include "Weapon/TunaSweeperTopAttackRocket.h"
 
@@ -366,6 +367,21 @@ bool ATunaSweeperTopDownCharacter::IsGameplayActionInputLocked() const
 			TunaPlayerController->IsPauseMenuOpen() ||
 			TunaPlayerController->IsDialogueSequenceActive() ||
 			TunaPlayerController->IsHousingModeOpen());
+}
+
+TArray<FVector> ATunaSweeperTopDownCharacter::GetParkedVehicleLocations() const
+{
+	TArray<FVector> Locations;
+	for (const auto& Entry : RiddenVehicles)
+	{
+		const auto* Vehicle = Entry.Get();
+		if (Vehicle && !Vehicle->IsVehicleDestroyed() && Vehicle->GetWorld() == GetWorld() &&
+			Vehicle->MountComponent && !Vehicle->MountComponent->GetRider())
+		{
+			Locations.Add(Vehicle->GetActorLocation());
+		}
+	}
+	return Locations;
 }
 
 bool ATunaSweeperTopDownCharacter::TryDismountVehicle()

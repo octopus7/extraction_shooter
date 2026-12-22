@@ -181,6 +181,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> QuestGuidanceTexture;
 	TArray<FVector> QuestMarkerLocations;
+	TArray<FVector> VehicleMarkerLocations;
 	float QuestGuidanceRefreshTime = 0.f;
 	TArray<FTunaSweeperMapOverlayDefinition> CachedMapOverlays;
 	FVector2D CachedPlayerMapPosition = FVector2D(0.5f, 0.5f);

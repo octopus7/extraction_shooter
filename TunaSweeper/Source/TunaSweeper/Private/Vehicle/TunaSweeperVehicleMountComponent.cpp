@@ -48,6 +48,11 @@ bool UTunaSweeperVehicleMountComponent::TryMount(ATunaSweeperTopDownCharacter* C
 	if (!Character->AttachToComponent(this, FAttachmentTransformRules::SnapToTargetNotIncludingScale)) return false;
 	Rider = Character;
 	Character->VehicleMount = this;
+	if (auto* Vehicle = Cast<ATunaSweeperATVActor>(GetOwner()))
+	{
+		Character->RiddenVehicles.RemoveAll([](const auto& Entry) { return !Entry.IsValid(); });
+		Character->RiddenVehicles.AddUnique(Vehicle);
+	}
 	Movement->DisableMovement();
 	// Keep query collision so projectiles can still hit the rider.
 	Character->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
