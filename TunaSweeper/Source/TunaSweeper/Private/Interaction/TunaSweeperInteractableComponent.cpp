@@ -1,6 +1,10 @@
 #include "Interaction/TunaSweeperInteractableComponent.h"
 
+#include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "Interaction/TunaSweeperLootContainerActor.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "Subsystem/TunaSweeperHousingSubsystem.h"
@@ -166,6 +170,35 @@ bool UTunaSweeperInteractableComponent::IsWithinInteractionDistance(const AActor
 	return InteractionType != ETunaSweeperInteractionType::None &&
 		OtherActor &&
 		GetSquaredDistance2DTo(OtherActor) <= FMath::Square(InteractionDistance);
+}
+
+bool UTunaSweeperInteractableComponent::CanReachFrom(const APawn* Pawn) const
+{
+	return IsWithinInteractionDistance(Pawn) && HasClearInteractionPath(Pawn);
+}
+
+bool UTunaSweeperInteractableComponent::HasClearInteractionPath(const APawn* Pawn) const
+{
+	if (InteractionType != ETunaSweeperInteractionType::LootContainerOpen)
+	{
+		return true;
+	}
+
+	const auto* Container = Cast<ATunaSweeperLootContainerActor>(GetOwner());
+	const UWorld* World = GetWorld();
+	if (!World || !IsValid(Container) || !IsValid(Pawn) || Pawn->GetWorld() != World)
+	{
+		return false;
+	}
+
+	// Trace to the body, not the floating prompt or the moving lid. Doors block Pawn.
+	const UStaticMeshComponent* Body = Container->GetBodyMeshComponent();
+	const FVector Target = Body && Body->GetStaticMesh() ? Body->Bounds.Origin : GetInteractionLocation();
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(LootContainerReach), false, Pawn);
+	Params.AddIgnoredActor(Container);
+	FCollisionResponseParams Responses;
+	Responses.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	return !World->LineTraceTestByChannel(Pawn->GetActorLocation(), Target, ECC_Pawn, Params, Responses);
 }
 
 float UTunaSweeperInteractableComponent::GetSquaredDistance2DTo(const AActor* OtherActor) const
@@ -397,7 +430,8 @@ void UTunaSweeperInteractableComponent::UpdateMarker(float DeltaSeconds)
 	const bool bInsideVisibleDistance =
 		bCanDisplayMarker &&
 		PlayerPawn &&
-		FVector::DistSquared2D(PlayerPawn->GetActorLocation(), GetInteractionLocation()) <= FMath::Square(MarkerVisibleDistance);
+		FVector::DistSquared2D(PlayerPawn->GetActorLocation(), GetInteractionLocation()) <= FMath::Square(MarkerVisibleDistance) &&
+		HasClearInteractionPath(PlayerPawn);
 
 	const float TargetScale = bInsideVisibleDistance
 		? TunaSweeperInteractionMarkerLayout::VisibleRingScale

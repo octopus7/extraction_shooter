@@ -283,7 +283,7 @@ bool UTunaSweeperInteractionSubsystem::RequestInteraction(UTunaSweeperInteractab
 	if (!IsValid(Interactable) ||
 		!IsValid(InstigatorPawn) ||
 		!CanOfferInteraction(Interactable) ||
-		!Interactable->IsWithinInteractionDistance(InstigatorPawn))
+		!Interactable->CanReachFrom(InstigatorPawn))
 	{
 		return false;
 	}
@@ -712,7 +712,7 @@ void UTunaSweeperInteractionSubsystem::GatherCandidateInteractablesForOwner(
 			continue;
 		}
 
-		if (bRequireInteractionDistance && (!PlayerPawn || !Interactable->IsWithinInteractionDistance(PlayerPawn)))
+		if (bRequireInteractionDistance && (!PlayerPawn || !Interactable->CanReachFrom(PlayerPawn)))
 		{
 			continue;
 		}
@@ -1207,7 +1207,7 @@ void UTunaSweeperInteractionSubsystem::RefreshFocusedInteractable()
 			continue;
 		}
 
-		if (!CanOfferInteraction(Interactable) || !Interactable->IsWithinInteractionDistance(PlayerPawn))
+		if (!CanOfferInteraction(Interactable) || !Interactable->CanReachFrom(PlayerPawn))
 		{
 			continue;
 		}

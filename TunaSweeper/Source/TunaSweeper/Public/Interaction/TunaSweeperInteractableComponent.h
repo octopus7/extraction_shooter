@@ -95,6 +95,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Interaction")
 	bool IsWithinInteractionDistance(const AActor* OtherActor) const;
 
+	bool CanReachFrom(const APawn* Pawn) const;
+
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Interaction")
 	float GetSquaredDistance2DTo(const AActor* OtherActor) const;
 
@@ -172,6 +174,7 @@ private:
 	void EnsureMarkerWidgetComponent();
 	void ApplyMarkerWidgetLayout();
 	void EnsureMarkerWidgetClass();
+	bool HasClearInteractionPath(const APawn* Pawn) const;
 	void UpdateMarker(float DeltaSeconds);
 	void ApplyMarkerState();
 	FText ResolveInteractionDisplayName() const;
