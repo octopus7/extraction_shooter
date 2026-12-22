@@ -10,6 +10,23 @@ namespace
 {
 	constexpr int32 EnergyBarItemId = 3003;
 	constexpr int32 RabbitJellyItemId = 3008;
+	constexpr int32 CannedFoodItemId = 3001;
+	constexpr int32 BottledWaterItemId = 3002;
+
+	bool IsBaseRecoveryFull(int32 ItemId, const UTunaSweeperVitalsComponent* Vitals)
+	{
+		if (!Vitals || (ItemId != CannedFoodItemId && ItemId != BottledWaterItemId))
+		{
+			return false;
+		}
+		const UWorld* World = Vitals->GetWorld();
+		if (!World || !World->GetMapName().EndsWith(TEXT("BunkerMap")))
+		{
+			return false;
+		}
+		const auto& State = Vitals->GetVitalsState();
+		return ItemId == CannedFoodItemId ? State.Food >= State.MaxFood : State.Hydration >= State.MaxHydration;
+	}
 }
 
 const TArray<FTunaSweeperItemStack>& UTunaSweeperGameInstance::GetOrCreatePlayerInventoryItems()
@@ -263,7 +280,8 @@ bool UTunaSweeperGameInstance::CanUseItemInSlot(
 	const UTunaSweeperDebuffComponent* DebuffComponent = bClearsDebuffs
 		? InstigatorPawn->FindComponentByClass<UTunaSweeperDebuffComponent>()
 		: nullptr;
-	return (!bHasVitalsEffect || VitalsComponent) && (!bClearsDebuffs || DebuffComponent);
+	return (!bHasVitalsEffect || VitalsComponent) && (!bClearsDebuffs || DebuffComponent) &&
+		!IsBaseRecoveryFull(ItemDefinition.Id, VitalsComponent);
 }
 
 float UTunaSweeperGameInstance::GetItemUseSecondsInSlot(const FTunaSweeperItemSlotReference& SlotReference)
@@ -349,7 +367,8 @@ bool UTunaSweeperGameInstance::TryUseItemInSlot(const FTunaSweeperItemSlotRefere
 	UTunaSweeperDebuffComponent* DebuffComponent = bClearsDebuffs
 		? InstigatorPawn->FindComponentByClass<UTunaSweeperDebuffComponent>()
 		: nullptr;
-	if ((bHasVitalsEffect && !VitalsComponent) || (bClearsDebuffs && !DebuffComponent))
+	if ((bHasVitalsEffect && !VitalsComponent) || (bClearsDebuffs && !DebuffComponent) ||
+		IsBaseRecoveryFull(ItemDefinition.Id, VitalsComponent))
 	{
 		return false;
 	}

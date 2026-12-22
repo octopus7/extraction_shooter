@@ -124,8 +124,8 @@ void FTunaSweeperPlayerHudState::NormalizeWeightLimits()
 		MovementBlockedWeight = OverweightCarryWeight;
 	}
 	Health = FMath::Clamp(Health, 0.0f, FMath::Max(0.0f, MaxHealth));
-	Food = FMath::Clamp(Food, 0.0f, 100.0f);
-	Hydration = FMath::Clamp(Hydration, 0.0f, 100.0f);
+	Food = FMath::Clamp(Food, 0.0f, FMath::Max(0.0f, MaxFood));
+	Hydration = FMath::Clamp(Hydration, 0.0f, FMath::Max(0.0f, MaxHydration));
 }
 
 bool FTunaSweeperPlayerHudState::IsCarryWeightOverLimit() const

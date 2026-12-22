@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Character/TunaSweeperTopDownCharacter.h"
+#include "Component/TunaSweeperVitalsComponent.h"
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -17,7 +18,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FTunaSweeperDemoStaminaTuningTest::RunTest(const FString& Parameters)
 {
-	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false, TEXT("StaminaBunkerMap"),
+		CreatePackage(TEXT("/Temp/StaminaBunkerMap")));
 	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
 	ON_SCOPE_EXIT
 	{
@@ -141,6 +143,52 @@ bool FTunaSweeperDemoStaminaTuningTest::RunTest(const FString& Parameters)
 	Character->UpdateMovementSpeed();
 	TestEqual(TEXT("Jelly expiry restores normal sprint speed"), Character->GetCharacterMovement()->MaxWalkSpeed,
 		WalkSpeed * Character->SprintSpeedMultiplier);
+
+	Character->ApplyBunkerPeaceZoneVitalsRules();
+	auto* Vitals = Character->GetVitalsComponent();
+	FTunaSweeperVitalsState State;
+	State.Food = State.Hydration = 40.f;
+	Vitals->SetVitalsState(State);
+	for (int32 Id : {3001, 3002})
+	{
+		Item.ItemId = Id;
+		Item.Uid = FGuid::NewGuid();
+		Item.Quantity = 1;
+		Game->ItemInstancesByUid.Add(Item.Uid, Item);
+		Game->PlayerInventorySlots[0].ItemUid = Item.Uid;
+		TestTrue(TEXT("Base item works below default maximum"), Game->TryUseItemInSlot(Slot, Character));
+	}
+	TestEqual(TEXT("Can restores 35 food"), Vitals->GetVitalsState().Food, 75.f);
+	TestEqual(TEXT("Can costs 5 hydration and water restores 40"), Vitals->GetVitalsState().Hydration, 75.f);
+
+	Item.Quantity = 2;
+	State.Food = State.Hydration = 100.f;
+	State.MaxFood = 125.f;
+	State.MaxHydration = 130.f;
+	Vitals->SetVitalsState(State);
+	for (int32 Id : {3001, 3002})
+	{
+		Item.ItemId = Id;
+		Item.Uid = FGuid::NewGuid();
+		Game->ItemInstancesByUid.Add(Item.Uid, Item);
+		Game->PlayerInventorySlots[0].ItemUid = Item.Uid;
+		TestTrue(TEXT("Can recover above 100 in base"), Game->CanUseItemInSlot(Slot, Character));
+		TestTrue(TEXT("Recovery item applied"), Game->TryUseItemInSlot(Slot, Character));
+		TestFalse(TEXT("Cannot start when full"), Game->CanUseItemInSlot(Slot, Character));
+		TestFalse(TEXT("Completion rechecks capacity"), Game->TryUseItemInSlot(Slot, Character));
+		FTunaSweeperItemInstance Remaining;
+		TestTrue(TEXT("Only one item used"), Game->TryGetItemInstance(Item.Uid, Remaining) && Remaining.Quantity == 1);
+		if (Id == 3001) TestEqual(TEXT("Canned food hydration cost"), Vitals->GetVitalsState().Hydration, 95.f);
+	}
+	const auto& Recovered = Vitals->GetVitalsState();
+	FTunaSweeperPlayerHudState Hud;
+	Hud.MaxFood = State.MaxFood;
+	Hud.MaxHydration = State.MaxHydration;
+	Hud.Food = Recovered.Food;
+	Hud.Hydration = Recovered.Hydration;
+	Hud.NormalizeWeightLimits();
+	TestEqual(TEXT("Food displays to upgraded maximum"), Hud.Food, State.MaxFood);
+	TestEqual(TEXT("Hydration displays to upgraded maximum"), Hud.Hydration, State.MaxHydration);
 
 	return true;
 }
