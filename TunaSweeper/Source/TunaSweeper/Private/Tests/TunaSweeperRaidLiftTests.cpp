@@ -21,6 +21,35 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Vehicle/TunaSweeperATVRiderAnimInstance.h"
+#include "Weapon/TunaSweeperWeapon.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLiftLaunchWeaponTest,
+    "TunaSweeper.RaidLift.LaunchWeapon",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLiftLaunchWeaponTest::RunTest(const FString& Parameters)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    if (!TestNotNull(TEXT("Test world"), World)) return false;
+    GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); GEngine->DestroyWorldContext(World); World->RemoveFromRoot(); };
+    auto* Rider = World->SpawnActor<ATunaSweeperTopDownCharacter>();
+    if (!TestNotNull(TEXT("Rider"), Rider)) return false;
+    Rider->EnsureEquippedWeaponActor();
+    auto* Weapon = Rider->EquippedWeapon.Get();
+    if (!TestNotNull(TEXT("Weapon"), Weapon)) return false;
+    Weapon->SetLaserSightEnabled(true);
+    TestTrue(TEXT("Laser on before boarding"), Weapon->IsLaserSightEnabled());
+    Rider->SetLiftWeaponHidden(true);
+    TestTrue(TEXT("Weapon hidden on boarding"), Weapon->IsHidden());
+    TestFalse(TEXT("Beam stopped immediately"), Weapon->IsLaserSightEnabled());
+    Rider->RefreshCharacterVisualVisibility();
+    TestTrue(TEXT("Visual refresh keeps weapon hidden"), Weapon->IsHidden());
+    Rider->SetLiftWeaponHidden(false);
+    TestFalse(TEXT("Aborted ride restores weapon"), Weapon->IsHidden());
+    TestTrue(TEXT("Same equipped actor"), Rider->GetEquippedWeapon() == Weapon);
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLiftLaunchTimingTest,
     "TunaSweeper.RaidLift.LaunchTiming",

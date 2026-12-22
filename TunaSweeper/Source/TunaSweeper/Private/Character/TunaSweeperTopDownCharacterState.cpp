@@ -77,7 +77,7 @@ void ATunaSweeperTopDownCharacter::RefreshCharacterVisualVisibility()
 
 	if (EquippedWeapon)
 	{
-		EquippedWeapon->SetActorHiddenInGame(bHousingModeVisualHidden);
+		EquippedWeapon->SetActorHiddenInGame(ShouldHideEquippedWeapon());
 		ApplyEquippedWeaponAttachmentVisuals();
 	}
 

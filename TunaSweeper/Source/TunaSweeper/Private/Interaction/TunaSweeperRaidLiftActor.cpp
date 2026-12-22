@@ -238,6 +238,7 @@ bool ATunaSweeperRaidLiftActor::StartChairRide(ATunaSweeperTopDownCharacter* Cha
     {
         return false;
     }
+    Character->SetLiftWeaponHidden(true);
     BoardingMovementMode = Movement->MovementMode;
     BoardingCustomMode = Movement->CustomMovementMode;
     StandingAnimClass = Mesh->GetAnimClass();
@@ -343,6 +344,7 @@ void ATunaSweeperRaidLiftActor::FinishChairRide(bool bRestoreBoardingState)
                 Character->SetActorTransform(BoardingTransform, false, nullptr, ETeleportType::TeleportPhysics);
             }
             Character->SetActorEnableCollision(bBoardingCollision);
+            Character->SetLiftWeaponHidden(false);
             if (!Character->IsDead())
             {
                 Character->GetMesh()->SetAnimInstanceClass(StandingAnimClass);

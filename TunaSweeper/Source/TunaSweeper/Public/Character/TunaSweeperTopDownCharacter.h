@@ -220,6 +220,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Housing")
 	void SetHousingModeVisualHidden(bool bShouldHide);
+	void SetLiftWeaponHidden(bool bHiddenForRide);
 	// In the retreat editor the pawn has no physical velocity. Drive its visual walk independently.
 	void SetRetreatWalkGait(TOptional<float> Gait);
 	TOptional<float> GetRetreatWalkGait() const { return RetreatWalkGait; }
@@ -556,6 +557,7 @@ private:
 	friend class FTunaSweeperDemoStaminaTuningTest;
 	friend class FTunaSweeperEquipmentDataTest;
 	friend class FTunaSweeperCameraRelativeMovementTest;
+	friend class FLiftLaunchWeaponTest;
 	friend class FVRTutorialCourseTest;
 	#endif
 	bool bExternalAimControl = false;
@@ -768,6 +770,8 @@ private:
 	bool bFootstepMovementStateInitialized = false;
 	bool bFootstepWasSprinting = false;
 	bool bHousingModeVisualHidden = false;
+	bool bLiftWeaponHidden = false;
+	bool ShouldHideEquippedWeapon() const { return bHousingModeVisualHidden || bLiftWeaponHidden; }
 	TOptional<float> RetreatWalkGait;
 	bool bBaseSurvivalStatsCached = false;
 };

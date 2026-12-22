@@ -67,7 +67,7 @@ void ATunaSweeperTopDownCharacter::EnsureEquippedWeaponActor()
 			}
 		}
 		ApplyEquippedWeaponVisual();
-		EquippedWeapon->SetActorHiddenInGame(bHousingModeVisualHidden);
+		EquippedWeapon->SetActorHiddenInGame(ShouldHideEquippedWeapon());
 		ApplyEquippedWeaponAttachmentVisuals();
 	}
 }
@@ -109,6 +109,16 @@ TSubclassOf<ATunaSweeperWeapon> ATunaSweeperTopDownCharacter::ResolveEquippedWea
 	return FallbackWeaponClass.LoadSynchronous();
 }
 
+void ATunaSweeperTopDownCharacter::SetLiftWeaponHidden(bool bHiddenForRide)
+{
+	bLiftWeaponHidden = bHiddenForRide;
+	if (IsValid(EquippedWeapon))
+	{
+		EquippedWeapon->SetActorHiddenInGame(ShouldHideEquippedWeapon());
+		ApplyEquippedWeaponAttachmentVisuals();
+	}
+}
+
 void ATunaSweeperTopDownCharacter::ApplyEquippedWeaponAttachmentVisuals()
 {
 	UpdateEquippedWeaponLaserSightBeam();
@@ -121,7 +131,7 @@ void ATunaSweeperTopDownCharacter::UpdateEquippedWeaponLaserSightBeam()
 		return;
 	}
 
-	const bool bShouldEnableLaserSight = !bHideTrailerLaser && !bHousingModeVisualHidden && IsSelectedWeaponLaserSightEquipped();
+	const bool bShouldEnableLaserSight = !bHideTrailerLaser && !ShouldHideEquippedWeapon() && IsSelectedWeaponLaserSightEquipped();
 	if (EquippedWeapon->IsLaserSightEnabled() != bShouldEnableLaserSight)
 	{
 		EquippedWeapon->SetLaserSightEnabled(bShouldEnableLaserSight);
