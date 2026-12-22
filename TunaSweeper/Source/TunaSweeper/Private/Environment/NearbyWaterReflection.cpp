@@ -15,6 +15,55 @@
 #include "SceneView.h"
 #include "UnrealClient.h"
 
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
+
+namespace
+{
+    FMatrix WaterReflectionProjection(const FMatrix& Projection, const FQuat& Rotation, double CameraDepth)
+    {
+        // SceneCapture uses right, up, forward as the view-space axes.
+        const FVector Up = Rotation.UnrotateVector(FVector::UpVector);
+        const FVector4 Plane(Up.Y, Up.Z, Up.X, -CameraDepth);
+        const FVector4 FarCorner = Projection.Inverse().TransformFVector4(
+            FVector4(Plane.X < 0 ? -1. : 1., Plane.Y < 0 ? -1. : 1., 0., 1.));
+        const double Span = Plane.X * FarCorner.X + Plane.Y * FarCorner.Y +
+            Plane.Z * FarCorner.Z + Plane.W * FarCorner.W;
+        if (Span <= UE_SMALL_NUMBER) return Projection;
+
+        // Reversed Z clips at W - Z = 0. Place that plane on the water while
+        // preserving screen XY and keeping the opposite far corner at Z = 0.
+        FMatrix Clipped = Projection;
+        for (int32 Row = 0; Row < 4; ++Row)
+            Clipped.M[Row][2] = Projection.M[Row][3] - Plane[Row] / Span;
+        return Clipped;
+    }
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWaterReflectionClipTest, "TunaSweeper.Water.ReflectionClip",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FWaterReflectionClipTest::RunTest(const FString& Parameters)
+{
+    const FReversedZPerspectiveMatrix Projection(UE_DOUBLE_PI / 4., 1920., 1080., 10.);
+    const FQuat Rotation = FRotator(60., 35., 0.).Quaternion();
+    const FMatrix Mirror = WaterReflectionProjection(Projection, Rotation, 900.);
+    for (double Height : {-90., -1., 1., 90.})
+    {
+        const FVector Local = Rotation.UnrotateVector(Rotation.GetForwardVector() * (900. / Rotation.GetForwardVector().Z)
+            + FVector(30., 10., Height));
+        const FVector View(Local.Y, Local.Z, Local.X);
+        const FVector4 Clip = Mirror.TransformPosition(View);
+        const FVector4 Original = Projection.TransformPosition(View);
+        TestEqual(TEXT("Only points above the surface survive"), Clip.Z >= 0 && Clip.Z <= Clip.W, Height > 0);
+        TestTrue(TEXT("Reflection alignment unchanged"), Clip.X == Original.X && Clip.Y == Original.Y && Clip.W == Original.W);
+    }
+    return true;
+}
+#endif
+
 ANearbyWaterReflection::ANearbyWaterReflection()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -128,7 +177,8 @@ void ANearbyWaterReflection::Tick(float DeltaSeconds)
     Location.Z = 2*Bounds.GetCenter().Z - Location.Z;
     const FRotator Camera = PC->PlayerCameraManager->GetCameraRotation();
     Capture->SetWorldLocationAndRotation(Location, FRotator(-Camera.Pitch, Camera.Yaw, -Camera.Roll));
-    Capture->CustomProjectionMatrix = View.ProjectionMatrix;
+    Capture->CustomProjectionMatrix = WaterReflectionProjection(
+        View.ProjectionMatrix, Capture->GetComponentQuat(), Bounds.GetCenter().Z - Location.Z);
     Capture->CaptureSceneDeferred();
     Material->SetScalarParameterValue(TEXT("NearbyReflectionEnabled"), 1.f);
 }
