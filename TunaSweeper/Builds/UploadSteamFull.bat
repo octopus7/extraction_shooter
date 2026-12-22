@@ -1,5 +1,12 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+rem WARNING: SteamDevelopment and its ZIP are local only. Never upload them.
+rem Keep the same exclusive lock as packaging throughout SteamCMD execution.
+if defined TUNA_STEAM_BUILD_LOCK goto locked
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\SteamPackage.ps1" -Action Upload
+exit /b %ERRORLEVEL%
+:locked
+if /I not "%TUNA_STEAM_BUILD_LOCK%"=="Upload" exit /b 2
 
 for %%I in ("%~dp0..\..") do set "REPO_ROOT=%%~fI"
 set "STEAMWORKS_ROOT=%REPO_ROOT%\store\steamworks"
@@ -41,6 +48,8 @@ if errorlevel 1 (
 set "POWERSHELL=powershell.exe"
 where pwsh.exe >nul 2>nul
 if not errorlevel 1 set "POWERSHELL=pwsh.exe"
+"%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\SteamPackage.ps1" -Action ValidateUpload
+if errorlevel 1 exit /b 1
 "%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\SetSteamFullDepotExclusions.ps1" -DepotVdf "%DEPOT_VDF%"
 if errorlevel 1 exit /b 1
 "%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\ValidateMovementCheatPackage.ps1" -PackageRoot "%PACKAGE_ROOT%"

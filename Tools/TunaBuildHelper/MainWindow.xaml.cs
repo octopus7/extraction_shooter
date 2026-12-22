@@ -130,7 +130,8 @@ public partial class MainWindow : Window
         foreach (string key in new[]
         {
             "ui.helper_packaging.tab", "ui.helper_packaging.stop_build", "ui.helper_packaging.stop_build_tooltip",
-            "ui.helper_packaging.stop_package", "ui.helper_packaging.stop_package_tooltip"
+            "ui.helper_packaging.stop_package", "ui.helper_packaging.stop_package_tooltip",
+            "ui.helper_steam.shipping", "ui.helper_steam.dev_zip", "ui.helper_steam.dev_folder", "ui.helper_steam.dev_warning"
         })
             Resources[key] = ItemGrantCatalog.Text(key);
         if (FindUnrealProjectFile() is { } projectFile)
@@ -150,7 +151,7 @@ public partial class MainWindow : Window
         OpenSteamUploadScriptsFolderButton.Content = ItemGrantCatalog.Text("ui.helper_steam.upload_scripts_folder");
         OpenSteamUploadScriptsFolderButton.ToolTip = steamFullPackage?.UploadScriptsDirectory;
         RunSteamUploadButton.Content = ItemGrantCatalog.Text("ui.helper_steam.run_upload");
-        RunSteamUploadButton.ToolTip = steamFullPackage?.UploadScriptPath;
+        OpenSteamDevelopmentFolderButton.ToolTip = steamFullPackage?.DevelopmentDirectory;
         SteamAppIdIndicator.ToolTip = steamFullPackage?.AppIdPath ?? ItemGrantCatalog.Text("ui.helper_steam.app_id_file");
         System.Windows.Automation.AutomationProperties.SetName(SteamAppIdIndicator, ItemGrantCatalog.Text("ui.helper_steam.app_id_file"));
         RefreshSteamAppIdStatus();
@@ -470,7 +471,19 @@ public partial class MainWindow : Window
 
     private void BuildSteamFullButton_Click(object sender, RoutedEventArgs e)
     {
-        RunBatchScript("PackageTunaSweeperSteamFullWin64.bat", statusResourceKey: "PackageBuildStartedStatus");
+        RunBatchScript("PackageTunaSweeperSteamFullWin64.bat", statusResourceKey: "PackageBuildStartedStatus", scriptArgument: "Shipping");
+    }
+
+    private void BuildSteamDevelopmentButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Local ZIP only. Shipping deletes this directory. Never chain to the upload action.
+        RunBatchScript("PackageTunaSweeperSteamFullWin64.bat", statusResourceKey: "PackageBuildStartedStatus", scriptArgument: "Development");
+    }
+
+    private void OpenSteamDevelopmentFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (steamFullPackage is { } package)
+            OpenPath(package.DevelopmentDirectory, package.DevelopmentDirectory);
     }
 
     private void BuildStoveFullButton_Click(object sender, RoutedEventArgs e)
@@ -567,8 +580,10 @@ public partial class MainWindow : Window
 
     private void RunSteamUploadButton_Click(object sender, RoutedEventArgs e)
     {
-        if (steamFullPackage is { } package)
+        if (steamFullPackage is { CanUpload: true } package)
             RunBatchScript(package.UploadScriptPath, statusResourceKey: "ui.helper_steam.upload_started");
+        else
+            StatusTextBlock.Text = ItemGrantCatalog.Text("ui.helper_steam.upload_blocked");
     }
 
     private void RefreshSteamAppIdStatus()
@@ -579,7 +594,10 @@ public partial class MainWindow : Window
         OpenSteamLauncherFolderButton.IsEnabled = Directory.Exists(steamFullPackage?.LauncherDirectory);
         OpenSteamAppIdFolderButton.IsEnabled = Directory.Exists(steamFullPackage?.AppIdDirectory);
         OpenSteamUploadScriptsFolderButton.IsEnabled = Directory.Exists(steamFullPackage?.UploadScriptsDirectory);
-        RunSteamUploadButton.IsEnabled = File.Exists(steamFullPackage?.UploadScriptPath);
+        OpenSteamDevelopmentFolderButton.IsEnabled = Directory.Exists(steamFullPackage?.DevelopmentDirectory);
+        RunSteamUploadButton.IsEnabled = steamFullPackage?.CanUpload == true;
+        RunSteamUploadButton.ToolTip = RunSteamUploadButton.IsEnabled
+            ? steamFullPackage?.UploadScriptPath : ItemGrantCatalog.Text("ui.helper_steam.upload_blocked");
         SteamAppIdActionButton.Content = ItemGrantCatalog.Text(steamAppIdShownAsPresent ? "ui.helper_steam.app_id_delete" : "ui.helper_steam.app_id_create");
         SteamAppIdActionButton.IsEnabled = steamAppIdShownAsPresent || steamFullPackage?.HasGameExecutable == true;
         trailerModeShownAsPresent = File.Exists(steamFullPackage?.TrailerModePath);

@@ -15,6 +15,11 @@ internal sealed class SteamFullPackage(string projectDirectory)
     internal string LauncherPath => Path.Combine(LauncherDirectory, "TunaSweeper.exe");
     internal string UploadScriptsDirectory => Path.Combine(projectDirectory, "Builds");
     internal string UploadScriptPath => Path.Combine(UploadScriptsDirectory, "UploadSteamFull.bat");
+    // Never point SteamCMD, the Shipping launcher, or the App ID controls at this local build.
+    internal string DevelopmentDirectory => Path.Combine(UploadScriptsDirectory, "SteamDevelopment");
+    internal bool UploadBlocked => Directory.Exists(DevelopmentDirectory) ||
+        Directory.Exists(Path.Combine(UploadScriptsDirectory, "SteamUploadBlocked"));
+    internal bool CanUpload => !UploadBlocked && HasGameExecutable && File.Exists(LauncherPath) && File.Exists(UploadScriptPath);
     internal string AppIdDirectory => Path.Combine(LauncherDirectory, "TunaSweeper", "Binaries", "Win64");
     internal string AppIdPath => Path.Combine(AppIdDirectory, AppIdFileName);
     internal string TrailerModePath => Path.Combine(AppIdDirectory, TrailerModeFileName);

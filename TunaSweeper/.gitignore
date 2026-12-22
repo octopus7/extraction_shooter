@@ -27,6 +27,8 @@ Plugins/*/Intermediate/
 
 # Packaged builds
 Builds/*
+# Local Steam Development packages and ZIPs must never enter Git or a depot.
+/Builds/SteamDevelopment/
 !Builds/UploadSteamDemo.bat
 !Builds/UploadSteamFull.bat
 Windows/

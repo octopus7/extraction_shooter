@@ -56,7 +56,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <sys:String x:Key="BuildSteamFullLabel">Steam 빌드</sys:String>
         <sys:String x:Key="BuildStoveFullLabel">STOVE 빌드</sys:String>
         <sys:String x:Key="PackageBuildTooltip">Shipping 패키지를 생성하고 콘솔 창을 유지합니다.</sys:String>
         <sys:String x:Key="PackageBuildStartedStatus">패키징을 시작했습니다. 콘솔 창에서 진행 상황을 확인하세요.</sys:String>
@@ -210,7 +209,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="BuildSteamFullButton" Margin="0,0,5,0"
                                         Click="BuildSteamFullButton_Click"
-                                        Content="{DynamicResource BuildSteamFullLabel}"
+                                        Content="{DynamicResource ui.helper_steam.shipping}"
                                         ToolTip="{DynamicResource PackageBuildTooltip}" />
                                 <Button x:Name="BuildStoveFullButton" Grid.Column="1"
                                         Margin="5,0,0,0"
@@ -218,6 +217,24 @@
                                         Content="{DynamicResource BuildStoveFullLabel}"
                                         ToolTip="{DynamicResource PackageBuildTooltip}" />
                             </Grid>
+                            <Border BorderBrush="#AE8036" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*" />
+                                            <ColumnDefinition Width="2*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BuildSteamDevelopmentButton" Margin="0,0,4,0"
+                                                Click="BuildSteamDevelopmentButton_Click"
+                                                Content="{DynamicResource ui.helper_steam.dev_zip}" />
+                                        <Button x:Name="OpenSteamDevelopmentFolderButton" Grid.Column="1" Margin="4,0,0,0"
+                                                Click="OpenSteamDevelopmentFolderButton_Click"
+                                                Content="{DynamicResource ui.helper_steam.dev_folder}" />
+                                    </Grid>
+                                    <TextBlock Text="{DynamicResource ui.helper_steam.dev_warning}" Foreground="#FFD081"
+                                               Margin="0,6,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
                             <Grid Margin="0,0,0,10">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -278,6 +295,7 @@
                                 <Button x:Name="OpenSteamUploadScriptsFolderButton" Margin="0,0,4,0"
                                         Click="OpenSteamUploadScriptsFolderButton_Click" />
                                 <Button x:Name="RunSteamUploadButton" Grid.Column="1" Margin="4,0,0,0"
+                                        ToolTipService.ShowOnDisabled="True"
                                         Click="RunSteamUploadButton_Click" />
                             </Grid>
                             <Button x:Name="KillPackagingButton" Margin="0,0,0,10"

@@ -1,10 +1,9 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
 
 set "PROJECT_FILE=%~dp0..\TunaSweeper.uproject"
 set "TARGET_NAME=TunaSweeper"
 set "CUSTOM_CONFIG=Full"
-set "ARCHIVE_DIR=%~dp0..\Builds\Steam\Full"
 set "DISPLAY_NAME=TunaSweeper Steam Full"
 set "BUILD_FLAVOR_DATA=%~dp0..\BuildScripts\BuildFlavorData.ps1"
 
@@ -14,6 +13,15 @@ if /I not "%CONFIGURATION%"=="Development" if /I not "%CONFIGURATION%"=="Shippin
     echo Usage: %~nx0 [Development^|Shipping]
     exit /b 2
 )
+rem WARNING: Development is local only. NEVER use the Shipping depot for its archive or ZIP.
+rem Both build modes clear SteamDevelopment, including the previous ZIP.
+if defined TUNA_STEAM_BUILD_LOCK goto locked
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\BuildScripts\SteamPackage.ps1" -Action "%CONFIGURATION%"
+exit /b %ERRORLEVEL%
+:locked
+if /I not "%TUNA_STEAM_BUILD_LOCK%"=="%CONFIGURATION%" exit /b 2
+set "ARCHIVE_DIR=%~dp0..\Builds\Steam\Full"
+if /I "%CONFIGURATION%"=="Development" set "ARCHIVE_DIR=%~dp0..\Builds\SteamDevelopment"
 
 set "UE_ROOT=%UE_5_8_ROOT%"
 if "%UE_ROOT%"=="" set "UE_ROOT=C:\Program Files\Epic Games\UE_5.8"

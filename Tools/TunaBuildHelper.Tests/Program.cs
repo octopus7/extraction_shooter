@@ -98,6 +98,11 @@ internal static class Program
 
             var launch = (Button)window.FindName("RunSteamFullButton");
             var build = (Button)window.FindName("BuildSteamFullButton");
+            var dev = (Button)window.FindName("BuildSteamDevelopmentButton");
+            var zipFolder = (Button)window.FindName("OpenSteamDevelopmentFolderButton");
+            if (FindTab(dev) != packagingTab || FindTab(zipFolder) != packagingTab ||
+                !Equals(dev.Content, "Steam 개발 빌드 + ZIP") || !Equals(build.Content, "Steam Shipping 빌드"))
+                throw new Exception("Expected distinct local Development and Steam Shipping controls");
             var available = new Size(400, double.PositiveInfinity);
             launch.Measure(available);
             build.Measure(available);
@@ -169,7 +174,9 @@ internal static class Program
                 if (!Equals(uploadFolder.ToolTip, Path.Combine(projectDirectory, "Builds")))
                     throw new Exception("Upload scripts folder must target Builds, not the packaged Windows folder");
                 string uploadPath = Path.Combine(projectDirectory, "Builds", "UploadSteamFull.bat");
-                if (!Equals(upload.ToolTip, uploadPath) || upload.IsEnabled != File.Exists(uploadPath))
+                var steam = new SteamFullPackage(projectDirectory);
+                if (upload.IsEnabled != steam.CanUpload ||
+                    !Equals(upload.ToolTip, steam.CanUpload ? uploadPath : ItemGrantCatalog.Text("ui.helper_steam.upload_blocked")))
                     throw new Exception("Upload action must target the Steam Full batch");
                 string guide = Path.Combine(projectDirectory, "External", "MainPayload", "Tools", "Steam",
                     "Achievements", "5137900-achievements-reset-commands.ko.txt");
@@ -200,6 +207,15 @@ internal static class Program
         File.WriteAllText(Path.Combine(fixture.ProjectDirectory, "Config", "DefaultGame.ini"), "SteamFullGameAppId=1234567\n");
 
         var package = new SteamFullPackage(fixture.ProjectDirectory);
+        File.WriteAllText(package.UploadScriptPath, "");
+        Check(package.CanUpload, "Shipping with no local build must be eligible");
+        Check(package.DevelopmentDirectory == Path.Combine(fixture.ProjectDirectory, "Builds", "SteamDevelopment"),
+            "Development must stay outside the depot");
+        Directory.CreateDirectory(package.DevelopmentDirectory);
+        Check(!package.CanUpload, "Never upload while a Development package exists");
+        Directory.Delete(package.DevelopmentDirectory);
+        Directory.CreateDirectory(Path.Combine(package.UploadScriptsDirectory, "SteamUploadBlocked"));
+        Check(!package.CanUpload, "Failed or incomplete builds must block upload");
         Check(package.LauncherPath == launcher, "Launches the outer package executable");
         Check(package.AppIdDirectory == binaries, "The folder button targets the inner executable directory");
         Check(!package.HasAppIdFile, "Root App ID does not count");

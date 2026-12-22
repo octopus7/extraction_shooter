@@ -952,6 +952,11 @@ ui.helper_steam.achievement_commands_opening,도전과제 초기화 명령 파�
 ui.helper_steam.console,Steam 콘솔 열기,Open Steam console,Steamコンソールを開く,打开 Steam 控制台,開啟 Steam 主控台,Открыть консоль Steam
 ui.helper_steam.console_opening,Steam 콘솔을 여는 중입니다.,Opening the Steam console.,Steamコンソールを開いています。,正在打开 Steam 控制台。,正在開啟 Steam 主控台。,Открывается консоль Steam.
 ui.helper_packaging.tab,Packaging,Packaging,Packaging,Packaging,Packaging,Packaging
+ui.helper_steam.dev_zip,Steam 개발 빌드 + ZIP,Steam Development + ZIP,Steam 開発ビルド + ZIP,Steam 开发构建 + ZIP,Steam 開發組建 + ZIP,Steam Development + ZIP
+ui.helper_steam.dev_folder,개발 ZIP 폴더,Open ZIP folder,ZIP フォルダー,ZIP 文件夹,ZIP 資料夾,Папка ZIP
+ui.helper_steam.dev_warning,개발용 파일은 업로드 금지. Steam 개발 또는 Shipping 빌드 시작 시 이전 개발 폴더와 ZIP이 삭제됩니다.,Do not upload development files. Both Steam builds delete the previous development folder and ZIP.,開発用ファイルはアップロード禁止。Steam の開発・Shipping ビルド開始時に前の開発フォルダーと ZIP が削除されます。,禁止上传开发文件。Steam 开发或 Shipping 构建开始时将删除上次的开发文件夹和 ZIP。,禁止上傳開發檔案。Steam 開發或 Shipping 組建開始時會刪除上次的開發資料夾和 ZIP。,Не загружайте файлы разработки. Обе сборки Steam удаляют предыдущую папку разработки и ZIP.
+ui.helper_steam.upload_blocked,업로드하려면 Steam Shipping 빌드를 완료하세요.,Complete a Steam Shipping build to enable upload.,アップロードには Steam Shipping ビルドを完了してください。,请完成 Steam Shipping 构建以启用上传。,請完成 Steam Shipping 組建以啟用上傳。,Для загрузки завершите сборку Steam Shipping.
+ui.helper_steam.shipping,Steam Shipping 빌드,Steam Shipping,Steam Shipping,Steam Shipping,Steam Shipping,Steam Shipping
 ui.helper_packaging.stop_build,빌드 강제 종료,Force stop build,ビルドを強制終了,强制停止构建,強制停止建置,Принудительно остановить сборку
 ui.helper_packaging.stop_build_tooltip,대기 중이거나 실행 중인 TunaSweeper 빌드를 강제 종료합니다.,Force stop queued or active TunaSweeper builds.,待機中または実行中のTunaSweeperのビルドを強制終了します。,强制停止排队或运行中的 TunaSweeper 构建。,強制停止等待或執行中的 TunaSweeper 建置。,Принудительно останавливает ожидающие и активные сборки TunaSweeper.
 ui.helper_packaging.stop_build_requested,빌드 종료를 요청했습니다.,Requested build termination.,ビルドの終了を要求しました。,已请求停止构建。,已要求停止建置。,Отправлен запрос на остановку сборки.
