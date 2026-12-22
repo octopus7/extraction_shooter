@@ -540,7 +540,11 @@ void UTunaSweeperAchievementSubsystem::HandlePlatformQueryComplete(
 	{
 		bProgressDirty = true;
 	}
-	for (FName Id : RemotelyUnlockedInternalIds) PendingNotifications.AddUnique(Id);
+	// Steam restores existing account unlocks. Keep any queued gameplay unlocks intact.
+	if (CurrentPlatformName != FName(TEXT("Steam")))
+	{
+		for (FName Id : RemotelyUnlockedInternalIds) PendingNotifications.AddUnique(Id);
+	}
 	FlushPendingProgress();
 	PublishNextPendingAchievement();
 }

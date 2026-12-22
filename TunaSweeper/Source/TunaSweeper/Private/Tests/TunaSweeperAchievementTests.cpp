@@ -1,7 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Achievement/TunaSweeperAchievementModel.h"
+#include "Engine/GameInstance.h"
 #include "Misc/AutomationTest.h"
+#include "Subsystem/TunaSweeperAchievementSubsystem.h"
 
 namespace TunaSweeperAchievementTests
 {
@@ -173,6 +175,31 @@ bool FTunaSweeperAchievementPublishingStateTest::RunTest(const FString& Paramete
 	TestTrue(TEXT("Remote confirmation is persisted"),
 		State.ConfirmedPlatformUnlockKeys.Contains(
 			TunaSweeperAchievementModel::MakePlatformUnlockKey(SteamPlatform, TEXT("ACH_KILL_ONE"))));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaSteamAchievementNotificationTest,
+	"TunaSweeper.Achievement.SteamRestoreNotifications", TunaSweeperAchievementTests::TestFlags)
+
+bool FTunaSteamAchievementNotificationTest::RunTest(const FString& Parameters)
+{
+	using namespace TunaSweeperAchievementTests;
+	// Leave progress storage uninitialized to inspect the queue without writing player saves.
+	TStrongObjectPtr<UGameInstance> Owner(NewObject<UGameInstance>());
+	TStrongObjectPtr<UTunaSweeperAchievementSubsystem> Subject(NewObject<UTunaSweeperAchievementSubsystem>(Owner.Get()));
+	Subject->Definitions = MakeDefinitions();
+	Subject->CurrentPlatformName = SteamPlatform;
+	Subject->HandlePlatformQueryComplete(true, { TEXT("ACH_REACH_LAB") });
+	TestTrue(TEXT("Steam restores local progress"), Subject->IsAchievementUnlocked(TEXT("reach_lab")));
+	TestTrue(TEXT("Restored progress needs saving"), Subject->bProgressDirty);
+	TestTrue(TEXT("Steam restore is silent"), Subject->PendingNotifications.IsEmpty());
+
+	Subject->ProgressState.TotalEnemyKills = 1;
+	Subject->ProcessProgressChanged(true);
+	Subject->HandlePlatformQueryComplete(true, { TEXT("ACH_REACH_LAB"), TEXT("ACH_FIRST_BOSS") });
+	TestTrue(TEXT("Another Steam unlock is restored"), Subject->IsAchievementUnlocked(TEXT("first_boss")));
+	TestTrue(TEXT("Only the gameplay unlock remains queued"),
+		Subject->PendingNotifications == TArray<FName>{ FName(TEXT("kill_one")) });
 	return true;
 }
 

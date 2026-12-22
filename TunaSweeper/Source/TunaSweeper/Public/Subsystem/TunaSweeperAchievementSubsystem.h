@@ -76,6 +76,7 @@ public:
 
 private:
 	friend class FTunaAchievementLifecycleTest;
+	friend class FTunaSteamAchievementNotificationTest;
 	friend class FTunaAchievementRegionEntryTest;
 	bool IsGameplayReportingAllowed() const;
 	void RefreshGameplaySnapshot();
