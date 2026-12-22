@@ -114,7 +114,7 @@ FGuid UTunaSweeperGameInstance::CreateItemInstanceFromTemplate(const FTunaSweepe
 	}
 
 	FTunaSweeperItemInstance ItemInstance = ItemInstanceTemplate;
-	TunaSweeperInventory::MigrateRetiredAmmoReferences(ItemInstance);
+	TunaSweeperInventory::NormalizeLoadedAmmoPersistenceFields(ItemInstance);
 	ItemInstance.Uid = FGuid::NewGuid();
 	ItemInstance.Quantity = FMath::Max(1, ItemInstance.Quantity);
 	ItemInstance.LoadedAmmoCount = FMath::Max(0, ItemInstance.LoadedAmmoCount);
@@ -122,15 +122,6 @@ FGuid UTunaSweeperGameInstance::CreateItemInstanceFromTemplate(const FTunaSweepe
 	ItemInstance.LootLoadedAmmoDeductedCount = FMath::Max(0, ItemInstance.LootLoadedAmmoDeductedCount);
 	ItemInstance.LootLoadedAmmoDeductionRatio = FMath::Clamp(ItemInstance.LootLoadedAmmoDeductionRatio, 0.0f, 1.0f);
 	ItemInstance.LootLoadedAmmoFlatDeduction = FMath::Max(0, ItemInstance.LootLoadedAmmoFlatDeduction);
-	if (ItemInstance.LoadedAmmoItemId != INDEX_NONE)
-	{
-		ItemInstance.SelectedAmmoItemId = ItemInstance.LoadedAmmoItemId;
-	}
-	else
-	{
-		ItemInstance.LoadedAmmoCount = 0;
-	}
-
 	ItemInstancesByUid.Add(ItemInstance.Uid, ItemInstance);
 	return ItemInstance.Uid;
 }

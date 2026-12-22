@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/TunaSweeperGameInstance.h"
+#include "Game/TunaSweeperGameInstanceShared.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
@@ -202,6 +203,39 @@ bool FTunaSweeperEquipmentDataTest::RunTest(const FString& Parameters)
 	if (!TestNotNull(TEXT("Last-slot item exists in serialized instances"), SavedItem)) return false;
 	TestEqual(TEXT("Last-slot quantity survives serialization"), SavedItem->Quantity, 11);
 	TestEqual(TEXT("Loaded backpack still resolves 120 slots"), Game->CalculateInventoryCapacityForEquipmentSlots(Restored->EquipmentSlots), 120);
+
+	Game->ItemInstancesByUid.Reset();
+	Game->ResetPlayerSlotArrays();
+	const FString AmmoSwap = TEXT(R"({"selected_weapon_slot":1,
+		"equipment":[{"slot_index":0,"item_id":1002,"loaded_ammo":{"item_id":2002,"quantity":7}}],
+		"inventory":[{"slot_index":0,"item_id":2024,"quantity":3}]})");
+	if (!TestTrue(TEXT("Ammo swap fixture"), Game->ApplyStartingLoadoutJson(AmmoSwap))) return false;
+	const FGuid SwapRifle = Game->EquipmentSlots[0].ItemUid;
+	if (!TestTrue(TEXT("Select advanced AP"), Game->SetSelectedAmmoItemForWeaponSlot(1, 2024))) return false;
+	TestEqual(TEXT("AP selected for next reload"), Game->GetWeaponSelectedAmmoItemId(1), 2024);
+	TestEqual(TEXT("AP reserves available"), Game->GetWeaponInventoryAmmoCount(1), 3);
+	TestEqual(TEXT("Firing still uses regular rounds"), Game->ItemInstancesByUid.FindChecked(SwapRifle).LoadedAmmoItemId, 2002);
+	TestEqual(TEXT("Selection does not spend rounds"), Game->GetWeaponLoadedAmmoCount(1), 7);
+	Snapshot->ItemInstances = {TunaSweeperInventory::MakeItemInstanceForSave(Game->ItemInstancesByUid.FindChecked(SwapRifle))};
+	SaveBytes.Reset();
+	if (!TestTrue(TEXT("Ammo selection serializes"), UGameplayStatics::SaveGameToMemory(Snapshot.Get(), SaveBytes))) return false;
+	TStrongObjectPtr<UTunaSweeperSaveGame> AmmoSave(Cast<UTunaSweeperSaveGame>(UGameplayStatics::LoadGameFromMemory(SaveBytes)));
+	if (!AmmoSave.IsValid() || AmmoSave->ItemInstances.Num() != 1) return false;
+	auto& SavedWeapon = AmmoSave->ItemInstances[0];
+	TunaSweeperInventory::NormalizeLoadedAmmoPersistenceFields(SavedWeapon);
+	TestEqual(TEXT("Loaded type survives"), SavedWeapon.LoadedAmmoItemId, 2002);
+	TestEqual(TEXT("Pending selection survives"), SavedWeapon.SelectedAmmoItemId, 2024);
+	SavedWeapon.LoadedAmmoItemId = INDEX_NONE;
+	TunaSweeperInventory::NormalizeLoadedAmmoPersistenceFields(SavedWeapon);
+	TestEqual(TEXT("Selection-only legacy weapon migrated"), SavedWeapon.LoadedAmmoItemId, 2024);
+	int32 SwappedCount = 0;
+	if (!TestTrue(TEXT("Reload switches magazines"), Game->TryReloadWeaponSlot(1, INDEX_NONE, SwappedCount))) return false;
+	TestEqual(TEXT("Only available AP loaded"), SwappedCount, 3);
+	TestEqual(TEXT("Reload applies AP"), Game->ItemInstancesByUid.FindChecked(SwapRifle).LoadedAmmoItemId, 2024);
+	TestEqual(TEXT("Regular rounds returned"), Game->CountInventoryItemById(2002), 7);
+	TestEqual(TEXT("AP removed from inventory"), Game->CountInventoryItemById(2024), 0);
+	TestFalse(TEXT("Unavailable ammo cannot replace rounds"), Game->TryReloadWeaponSlot(1, 2013, SwappedCount));
+	TestEqual(TEXT("Failed reload preserves magazine"), Game->GetWeaponLoadedAmmoCount(1), 3);
 
 	// Non-zero fixture weights exercise actual reload/fire/move operations without
 	// changing authored balancing data or touching any player save files.

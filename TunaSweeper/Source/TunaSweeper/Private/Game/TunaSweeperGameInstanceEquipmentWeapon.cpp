@@ -137,69 +137,16 @@ int32 UTunaSweeperGameInstance::GetWeaponMagazineCapacity(int32 WeaponSlotNumber
 
 int32 UTunaSweeperGameInstance::GetWeaponInventoryAmmoCount(int32 WeaponSlotNumber)
 {
-	EnsureInventoryStateInitialized();
-
-	FTunaSweeperItemInstance WeaponInstance;
-	FTunaSweeperItemDefinition WeaponDefinition;
-	if (!TryGetEquipmentWeaponSlotItem(WeaponSlotNumber, WeaponInstance, WeaponDefinition))
-	{
-		return 0;
-	}
-
-	FTunaSweeperItemInstance* MutableWeaponInstance = ItemInstancesByUid.Find(WeaponInstance.Uid);
-	if (!MutableWeaponInstance)
-	{
-		return 0;
-	}
-
-	const int32 AmmoItemId = MutableWeaponInstance->LoadedAmmoItemId;
-	if (AmmoItemId == INDEX_NONE)
-	{
-		return 0;
-	}
-
-	UTunaSweeperItemDataSubsystem* ItemDataSubsystem = GetSubsystem<UTunaSweeperItemDataSubsystem>();
-	FTunaSweeperItemDefinition AmmoDefinition;
-	if (!ItemDataSubsystem ||
-		!ItemDataSubsystem->TryGetItemDefinition(AmmoItemId, AmmoDefinition) ||
-		!IsAmmoDefinitionCompatibleWithWeapon(WeaponDefinition, AmmoDefinition))
-	{
-		return 0;
-	}
-
-	return CountInventoryAmmoByItemId(AmmoItemId);
+	return CountInventoryAmmoByItemId(GetWeaponSelectedAmmoItemId(WeaponSlotNumber));
 }
 
 int32 UTunaSweeperGameInstance::GetWeaponSelectedAmmoItemId(int32 WeaponSlotNumber)
 {
-	EnsureInventoryStateInitialized();
-
 	FTunaSweeperItemInstance WeaponInstance;
 	FTunaSweeperItemDefinition WeaponDefinition;
-	if (!TryGetEquipmentWeaponSlotItem(WeaponSlotNumber, WeaponInstance, WeaponDefinition))
-	{
-		return INDEX_NONE;
-	}
-
-	const FTunaSweeperItemInstance* WeaponInstanceState = ItemInstancesByUid.Find(WeaponInstance.Uid);
-	if (!WeaponInstanceState)
-	{
-		return INDEX_NONE;
-	}
-
-	const int32 SelectedAmmoItemId = WeaponInstanceState->LoadedAmmoItemId;
-	if (SelectedAmmoItemId == INDEX_NONE)
-	{
-		return INDEX_NONE;
-	}
-
-	UTunaSweeperItemDataSubsystem* ItemDataSubsystem = GetSubsystem<UTunaSweeperItemDataSubsystem>();
-	FTunaSweeperItemDefinition AmmoDefinition;
-	return ItemDataSubsystem &&
-		ItemDataSubsystem->TryGetItemDefinition(SelectedAmmoItemId, AmmoDefinition) &&
-		IsAmmoDefinitionCompatibleWithWeapon(WeaponDefinition, AmmoDefinition)
-			? SelectedAmmoItemId
-			: INDEX_NONE;
+	return TryGetEquipmentWeaponSlotItem(WeaponSlotNumber, WeaponInstance, WeaponDefinition)
+		? ResolveSelectedAmmoItemIdForWeapon(WeaponInstance, WeaponDefinition)
+		: INDEX_NONE;
 }
 
 float UTunaSweeperGameInstance::GetWeaponReloadSeconds(int32 WeaponSlotNumber)
@@ -273,13 +220,11 @@ bool UTunaSweeperGameInstance::SetSelectedAmmoItemForWeaponSlot(int32 WeaponSlot
 		return false;
 	}
 
-	if (MutableWeaponInstance->LoadedAmmoItemId == AmmoItemId &&
-		MutableWeaponInstance->SelectedAmmoItemId == AmmoItemId)
+	if (MutableWeaponInstance->SelectedAmmoItemId == AmmoItemId)
 	{
 		return true;
 	}
 
-	MutableWeaponInstance->LoadedAmmoItemId = AmmoItemId;
 	MutableWeaponInstance->SelectedAmmoItemId = AmmoItemId;
 	BroadcastInventoryStateChanged();
 	MarkItemStateMutationForSave();
@@ -335,45 +280,66 @@ bool UTunaSweeperGameInstance::TryReloadWeaponSlot(int32 WeaponSlotNumber, int32
 	}
 
 	const int32 MagazineCapacity = CalculateWeaponMagazineCapacity(*MutableWeaponInstance, WeaponDefinition);
-	MutableWeaponInstance->LoadedAmmoCount = FMath::Clamp(MutableWeaponInstance->LoadedAmmoCount, 0, MagazineCapacity);
-	if (MagazineCapacity <= 0 || MutableWeaponInstance->LoadedAmmoCount >= MagazineCapacity)
-	{
-		return false;
-	}
-
-	const int32 ExistingLoadedAmmoItemId = MutableWeaponInstance->LoadedAmmoCount > 0
-		? MutableWeaponInstance->LoadedAmmoItemId
-		: INDEX_NONE;
-	int32 ReloadAmmoItemId = ExistingLoadedAmmoItemId != INDEX_NONE
-		? ExistingLoadedAmmoItemId
-		: AmmoItemId;
-	if (ReloadAmmoItemId == INDEX_NONE)
-	{
-		ReloadAmmoItemId = MutableWeaponInstance->LoadedAmmoItemId;
-	}
-
+	const int32 LoadedCount = WeaponInstance.LoadedAmmoCount;
+	const int32 ReloadAmmoItemId = AmmoItemId != INDEX_NONE
+		? AmmoItemId : ResolveSelectedAmmoItemIdForWeapon(WeaponInstance, WeaponDefinition);
+	const bool bSwitching = LoadedCount > 0 && WeaponInstance.LoadedAmmoItemId != ReloadAmmoItemId;
+	const int32 RetainedCount = bSwitching ? 0 : LoadedCount;
 	UTunaSweeperItemDataSubsystem* ItemDataSubsystem = GetSubsystem<UTunaSweeperItemDataSubsystem>();
 	FTunaSweeperItemDefinition AmmoDefinition;
-	if (!ItemDataSubsystem ||
+	if (MagazineCapacity <= RetainedCount || LoadedCount < 0 || !ItemDataSubsystem ||
 		!ItemDataSubsystem->TryGetItemDefinition(ReloadAmmoItemId, AmmoDefinition) ||
 		!IsAmmoDefinitionCompatibleWithWeapon(WeaponDefinition, AmmoDefinition))
 	{
 		return false;
 	}
 
-	const int32 RequestedAmmo = MagazineCapacity - MutableWeaponInstance->LoadedAmmoCount;
-	const int32 ConsumedAmmo = ConsumeInventoryAmmoByItemId(ReloadAmmoItemId, RequestedAmmo);
-	if (ConsumedAmmo <= 0)
+	int32 ConsumedAmmo = 0;
+	if (bSwitching)
 	{
-		return false;
+		const int32 PreviousAmmoId = WeaponInstance.LoadedAmmoItemId;
+		FTunaSweeperItemDefinition PreviousAmmo;
+		if (!ItemDataSubsystem->TryGetItemDefinition(PreviousAmmoId, PreviousAmmo) ||
+			!IsAmmoDefinitionCompatibleWithWeapon(WeaponDefinition, PreviousAmmo))
+		{
+			return false;
+		}
+
+		// Consume first so an emptied stack can receive the ejected rounds.
+		// If they don't all fit, roll back both inventories before notifying or saving.
+		auto PreviousItems = ItemInstancesByUid;
+		auto PreviousInventory = PlayerInventorySlots;
+		auto PreviousBag = AuxiliaryBagSlots;
+		ConsumedAmmo = ConsumeInventoryAmmoByItemId(ReloadAmmoItemId, MagazineCapacity);
+		int32 Remaining = LoadedCount;
+		if (ConsumedAmmo > 0)
+		{
+			TryAddItemQuantityToExistingStacks(PreviousAmmoId, Remaining, PlayerInventorySlots);
+			TryAddItemQuantityToExistingStacks(PreviousAmmoId, Remaining, AuxiliaryBagSlots);
+			TryAddItemQuantityToFirstEmptySlots(PreviousAmmoId, Remaining, PlayerInventorySlots);
+			TryAddItemQuantityToFirstEmptySlots(PreviousAmmoId, Remaining, AuxiliaryBagSlots);
+		}
+		if (Remaining > 0)
+		{
+			ItemInstancesByUid = MoveTemp(PreviousItems);
+			PlayerInventorySlots = MoveTemp(PreviousInventory);
+			AuxiliaryBagSlots = MoveTemp(PreviousBag);
+			return false;
+		}
+		MutableWeaponInstance = &ItemInstancesByUid.FindChecked(WeaponInstance.Uid);
+	}
+	else
+	{
+		ConsumedAmmo = ConsumeInventoryAmmoByItemId(ReloadAmmoItemId, MagazineCapacity - RetainedCount);
+		if (ConsumedAmmo <= 0)
+		{
+			return false;
+		}
 	}
 
 	MutableWeaponInstance->LoadedAmmoItemId = ReloadAmmoItemId;
 	MutableWeaponInstance->SelectedAmmoItemId = ReloadAmmoItemId;
-	MutableWeaponInstance->LoadedAmmoCount = FMath::Clamp(
-		MutableWeaponInstance->LoadedAmmoCount + ConsumedAmmo,
-		0,
-		MagazineCapacity);
+	MutableWeaponInstance->LoadedAmmoCount = RetainedCount + ConsumedAmmo;
 	OutLoadedAmmoCount = MutableWeaponInstance->LoadedAmmoCount;
 	BroadcastInventoryStateChanged();
 	MarkItemStateMutationForSave();
@@ -1113,20 +1079,12 @@ int32 UTunaSweeperGameInstance::ResolveSelectedAmmoItemIdForWeapon(
 			IsAmmoDefinitionCompatibleWithWeapon(WeaponDefinition, AmmoDefinition);
 	};
 
-	if (WeaponInstance.LoadedAmmoItemId != INDEX_NONE && IsCompatibleAmmoItemId(WeaponInstance.LoadedAmmoItemId))
-	{
-		WeaponInstance.SelectedAmmoItemId = WeaponInstance.LoadedAmmoItemId;
-		return WeaponInstance.LoadedAmmoItemId;
-	}
-
 	if (WeaponInstance.SelectedAmmoItemId != INDEX_NONE && IsCompatibleAmmoItemId(WeaponInstance.SelectedAmmoItemId))
 	{
-		WeaponInstance.LoadedAmmoItemId = WeaponInstance.SelectedAmmoItemId;
-		return WeaponInstance.LoadedAmmoItemId;
+		return WeaponInstance.SelectedAmmoItemId;
 	}
-
-	WeaponInstance.SelectedAmmoItemId = INDEX_NONE;
-	return INDEX_NONE;
+	return WeaponInstance.LoadedAmmoItemId != INDEX_NONE && IsCompatibleAmmoItemId(WeaponInstance.LoadedAmmoItemId)
+		? WeaponInstance.LoadedAmmoItemId : INDEX_NONE;
 }
 
 int32 UTunaSweeperGameInstance::CountInventoryAmmoByItemId(int32 AmmoItemId) const

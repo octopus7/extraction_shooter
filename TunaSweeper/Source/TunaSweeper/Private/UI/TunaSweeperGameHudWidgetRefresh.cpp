@@ -201,7 +201,10 @@ void UTunaSweeperGameHudWidget::RefreshQuickSlotsFromGameState()
 		QuickSlotBarWidget->SetQuickSlotItemGrade(SlotNumber, WeaponDefinition.ItemGrade, true);
 
 		FText AmmoTypeText = ResolveUiText(TunaGameInstance, TEXT("ui.hud.ammo_unset"), TEXT("\uD0C4\uC57D \uBBF8\uC9C0\uC815"));
-		const int32 AmmoItemId = TunaGameInstance->GetWeaponSelectedAmmoItemId(SlotNumber);
+		// The selector remembers the next reload. The quick slot describes the rounds that will fire.
+		const int32 AmmoItemId = WeaponInstance.LoadedAmmoCount > 0
+			? WeaponInstance.LoadedAmmoItemId
+			: TunaGameInstance->GetWeaponSelectedAmmoItemId(SlotNumber);
 		if (AmmoItemId != INDEX_NONE)
 		{
 			AmmoTypeText = FText::Format(
@@ -216,7 +219,7 @@ void UTunaSweeperGameHudWidget::RefreshQuickSlotsFromGameState()
 		QuickSlotBarWidget->SetWeaponAmmoText(
 			SlotNumber,
 			TunaGameInstance->GetWeaponLoadedAmmoCount(SlotNumber),
-			TunaGameInstance->GetWeaponInventoryAmmoCount(SlotNumber),
+			TunaGameInstance->CountInventoryItemById(AmmoItemId),
 			true);
 	}
 

@@ -263,9 +263,7 @@ void ATunaSweeperTopDownCharacter::FireWeapon(bool bTriggerPressed)
 	if (TunaGameInstance->TryGetEquipmentWeaponSlotItem(SelectedWeaponSlotNumber, WeaponInstance, WeaponDefinition))
 	{
 		WeaponTypeTag = WeaponDefinition.WeaponTypeTag;
-		const int32 LoadedAmmoItemId = WeaponInstance.LoadedAmmoItemId != INDEX_NONE
-			? WeaponInstance.LoadedAmmoItemId
-			: WeaponInstance.SelectedAmmoItemId;
+		const int32 LoadedAmmoItemId = WeaponInstance.LoadedAmmoItemId;
 		if (LoadedAmmoItemId != INDEX_NONE)
 		{
 			if (UTunaSweeperItemDataSubsystem* ItemDataSubsystem = TunaGameInstance->GetSubsystem<UTunaSweeperItemDataSubsystem>())

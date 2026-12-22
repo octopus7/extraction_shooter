@@ -67,25 +67,13 @@ void ATunaSweeperTopDownCharacter::StartReload()
 	}
 
 	const int32 MagazineCapacity = TunaGameInstance->GetWeaponMagazineCapacity(SelectedWeaponSlotNumber);
-	const int32 LoadedAmmoCount = TunaGameInstance->GetWeaponLoadedAmmoCount(SelectedWeaponSlotNumber);
-	if (MagazineCapacity <= 0 || LoadedAmmoCount >= MagazineCapacity)
-	{
-		return;
-	}
-
-	int32 ReloadAmmoItemId = TunaGameInstance->GetWeaponSelectedAmmoItemId(SelectedWeaponSlotNumber);
-	if (LoadedAmmoCount > 0)
-	{
-		FTunaSweeperItemInstance WeaponInstance;
-		FTunaSweeperItemDefinition WeaponDefinition;
-		if (TunaGameInstance->TryGetEquipmentWeaponSlotItem(SelectedWeaponSlotNumber, WeaponInstance, WeaponDefinition) &&
-			WeaponInstance.LoadedAmmoItemId != INDEX_NONE)
-		{
-			ReloadAmmoItemId = WeaponInstance.LoadedAmmoItemId;
-		}
-	}
-
-	if (ReloadAmmoItemId == INDEX_NONE || TunaGameInstance->GetWeaponInventoryAmmoCount(SelectedWeaponSlotNumber) <= 0)
+	const int32 ReloadAmmoItemId = TunaGameInstance->GetWeaponSelectedAmmoItemId(SelectedWeaponSlotNumber);
+	FTunaSweeperItemInstance WeaponInstance;
+	FTunaSweeperItemDefinition WeaponDefinition;
+	if (MagazineCapacity <= 0 || ReloadAmmoItemId == INDEX_NONE ||
+		!TunaGameInstance->TryGetEquipmentWeaponSlotItem(SelectedWeaponSlotNumber, WeaponInstance, WeaponDefinition) ||
+		(WeaponInstance.LoadedAmmoCount >= MagazineCapacity && WeaponInstance.LoadedAmmoItemId == ReloadAmmoItemId) ||
+		TunaGameInstance->GetWeaponInventoryAmmoCount(SelectedWeaponSlotNumber) <= 0)
 	{
 		return;
 	}

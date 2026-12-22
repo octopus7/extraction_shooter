@@ -389,7 +389,10 @@ namespace TunaSweeperInventory
 			}
 		}
 
-		ItemInstance.SelectedAmmoItemId = ItemInstance.LoadedAmmoItemId;
+		if (ItemInstance.SelectedAmmoItemId == INDEX_NONE)
+		{
+			ItemInstance.SelectedAmmoItemId = ItemInstance.LoadedAmmoItemId;
+		}
 	}
 
 	inline FTunaSweeperItemInstance MakeItemInstanceForSave(const FTunaSweeperItemInstance& ItemInstance)

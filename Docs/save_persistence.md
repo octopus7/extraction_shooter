@@ -374,7 +374,7 @@ Each `FTunaSweeperItemInstance` must preserve:
 - `AttachmentSlots`
 - `LoadedAmmoItemId`
 - `LoadedAmmoCount`
-- `SelectedAmmoItemId` as compatibility mirror of `LoadedAmmoItemId`
+- `SelectedAmmoItemId` for the next reload
 
 Weapon loaded ammo state is part of the weapon item instance, not player-global state.
 When a weapon is loaded from a save or equipped later, ammo type and loaded count must be read from that weapon instance.
@@ -523,10 +523,10 @@ Ability-stat research is persisted per save slot through `AppliedResearchNodeIds
 
 ## Loaded Ammo Rules
 
-- `LoadedAmmoItemId` is the source of truth for a weapon's selected/loaded ammo type.
+- `LoadedAmmoItemId` is the source of truth for the rounds currently in the magazine, including damage and penetration.
 - `LoadedAmmoCount` is the source of truth for the number of rounds currently loaded in that weapon.
-- `SelectedAmmoItemId` is kept in sync for legacy/compatibility paths.
-- Loading an older save that only has `SelectedAmmoItemId` migrates that value into `LoadedAmmoItemId`.
+- `SelectedAmmoItemId` records the next reload choice independently. A successful change of ammunition returns remaining rounds to carried inventory and consumes the new type. If the old rounds cannot fit or the new type is unavailable, the magazine and inventory remain unchanged.
+- Loading an older save that only has `SelectedAmmoItemId` migrates that value into `LoadedAmmoItemId`. A missing selection defaults to the loaded type. Both fields already exist in saves.
 - If an item has no ammo item id, its loaded ammo count is normalized to `0`.
 - `LootLoadedAmmoSourceCount`, `LootLoadedAmmoDeductedCount`, `LootLoadedAmmoDeductionRatio`, and `LootLoadedAmmoFlatDeduction` record enemy-loot conversion metadata when a dropped weapon keeps only part of the enemy's loaded magazine. These fields are informational rule traces; `LoadedAmmoCount` remains the playable loaded-ammo value.
 - `BP_DebugRifleSupply` changes the same save-owned equipment item, loaded-ammo fields, and carried ammo item stacks used by normal inventory actions. It adds no debug-only save field: a supplied rifle, full magazine, and reserve ammunition therefore follow the existing bunker/raid save and death-persistence rules.
