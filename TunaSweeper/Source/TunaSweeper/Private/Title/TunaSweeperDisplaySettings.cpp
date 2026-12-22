@@ -1,68 +1,75 @@
 #include "Title/TunaSweeperDisplaySettings.h"
 
 #include "DynamicRHI.h"
-#include "GameFramework/GameUserSettings.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Settings/TunaSweeperGameUserSettings.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperDisplaySettings, Log, All);
-
-bool TunaSweeperDisplaySettings::ClampUnsupportedFullscreenResolution(UGameUserSettings& GameUserSettings)
+namespace TunaSweeperDisplaySettings
 {
-	if (GameUserSettings.GetFullscreenMode() != EWindowMode::Fullscreen || !GDynamicRHI)
+	TArray<FIntPoint> BuildFullscreenOptions(EWindowMode::Type Mode, FIntPoint Desktop, const TArray<FIntPoint>& Supported)
 	{
-		return false;
-	}
-
-	FScreenResolutionArray SupportedResolutions;
-	if (!RHIGetAvailableResolutions(SupportedResolutions, true) || SupportedResolutions.IsEmpty())
-	{
-		UE_LOG(
-			LogTunaSweeperDisplaySettings,
-			Warning,
-			TEXT("Could not enumerate fullscreen resolutions; keeping the requested resolution."));
-		return false;
-	}
-
-	const FIntPoint RequestedResolution = GameUserSettings.GetScreenResolution();
-	FIntPoint MaximumSupportedResolution = FIntPoint::ZeroValue;
-	uint64 MaximumPixelCount = 0;
-	bool bRequestedResolutionIsSupported = false;
-
-	for (const FScreenResolutionRHI& SupportedResolution : SupportedResolutions)
-	{
-		if (SupportedResolution.Width == 0 || SupportedResolution.Height == 0)
+		if (Mode == EWindowMode::Windowed || Desktop.X <= 0 || Desktop.Y <= 0)
 		{
-			continue;
+			return {};
 		}
 
-		const FIntPoint Resolution(
-			static_cast<int32>(SupportedResolution.Width),
-			static_cast<int32>(SupportedResolution.Height));
-		bRequestedResolutionIsSupported |= Resolution == RequestedResolution;
-
-		const uint64 PixelCount = static_cast<uint64>(SupportedResolution.Width) * SupportedResolution.Height;
-		if (PixelCount > MaximumPixelCount ||
-			(PixelCount == MaximumPixelCount && Resolution.X > MaximumSupportedResolution.X))
+		TArray<FIntPoint> Options;
+		auto Add = [&](FIntPoint Size)
 		{
-			MaximumSupportedResolution = Resolution;
-			MaximumPixelCount = PixelCount;
+			// Uniform scaling allows one pixel of rounding (e.g. 1366x768).
+			if (Size.X >= 1280 && Size.Y >= 720 && Size.X <= Desktop.X && Size.Y <= Desktop.Y &&
+				FMath::Abs(int64(Size.X) * Desktop.Y - int64(Size.Y) * Desktop.X) <= Desktop.Y)
+			{
+				Options.AddUnique(Size);
+			}
+		};
+		if (Mode == EWindowMode::Fullscreen)
+		{
+			for (FIntPoint Size : Supported)
+			{
+				Add(Size);
+			}
 		}
+		else
+		{
+			for (int32 Height : {720, 900, 1080, 1440, 2160})
+			{
+				Add(FIntPoint(FMath::RoundToInt(double(Desktop.X) * Height / Desktop.Y), Height));
+			}
+		}
+		Options.AddUnique(Desktop);
+		Options.Sort([](FIntPoint A, FIntPoint B) { return A.X == B.X ? A.Y < B.Y : A.X < B.X; });
+		return Options;
 	}
 
-	if (bRequestedResolutionIsSupported || MaximumPixelCount == 0)
+	TArray<FIntPoint> GetFullscreenOptions(EWindowMode::Type Mode)
 	{
-		return false;
+		const UTunaSweeperGameUserSettings* Settings = UTunaSweeperGameUserSettings::Get();
+		if (!Settings || Mode == EWindowMode::Windowed)
+		{
+			return {};
+		}
+
+		TArray<FIntPoint> Supported;
+		if (Mode == EWindowMode::Fullscreen && GDynamicRHI && FSlateApplication::IsInitialized())
+		{
+			const FDisplayMetrics& Metrics = FSlateApplication::Get().GetCachedDisplayMetricsByRef();
+			const int32 Index = Metrics.GetClosestMonitorFromIDAndIndex(Settings->GetDisplayID(), Settings->GetDisplayIndex());
+			if (Metrics.MonitorInfo.IsValidIndex(Index))
+			{
+				FScreenResolutionArray Modes;
+				RHIGetAvailableResolutionsForDisplay(Modes, true, Metrics.MonitorInfo[Index].NativeHandle);
+				for (const FScreenResolutionRHI& Size : Modes)
+				{
+					Supported.Emplace(Size.Width, Size.Height);
+				}
+			}
+		}
+		return BuildFullscreenOptions(Mode, Settings->GetDesktopResolution(), Supported);
 	}
 
-	UE_LOG(
-		LogTunaSweeperDisplaySettings,
-		Warning,
-		TEXT("Unsupported fullscreen resolution %dx%d; falling back to maximum supported resolution %dx%d."),
-		RequestedResolution.X,
-		RequestedResolution.Y,
-		MaximumSupportedResolution.X,
-		MaximumSupportedResolution.Y);
-
-	GameUserSettings.SetScreenResolution(MaximumSupportedResolution);
-	GameUserSettings.ConfirmVideoMode();
-	return true;
+	float SecondaryPercentage(EWindowMode::Type Mode, FIntPoint Target, FIntPoint Output)
+	{
+		return Mode == EWindowMode::Windowed || Output.Y <= 0 ? 0.f : 100.f * Target.Y / Output.Y;
+	}
 }

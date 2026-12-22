@@ -1,6 +1,7 @@
 #include "Settings/TunaSweeperGameUserSettings.h"
 
 #include "DynamicRHI.h"
+#include "Title/TunaSweeperDisplaySettings.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/FileManager.h"
@@ -60,6 +61,7 @@ UTunaSweeperGameUserSettings* UTunaSweeperGameUserSettings::Get()
 void UTunaSweeperGameUserSettings::SetToDefaults()
 {
 	Super::SetToDefaults();
+	FullscreenRenderResolution = FIntPoint::ZeroValue;
 	bDailyCombatIntroEnabled = true;
 	GraphicsSettingsSchemaVersion = TunaSweeperGraphicsSettings::CurrentSchemaVersion;
 	SelectedGraphicsPreset = ETunaSweeperGraphicsPreset::Auto;
@@ -133,6 +135,13 @@ void UTunaSweeperGameUserSettings::InitializeForCurrentHardware()
 		ApplyQualityPreset(SelectedGraphicsPreset);
 	}
 
+	const FIntPoint PreviousOutput = GetScreenResolution();
+	SetDisplayMode(GetFullscreenMode(), GetRenderResolution());
+	if (GetScreenResolution() != PreviousOutput)
+	{
+		ApplyResolutionSettings(false);
+		ConfirmVideoMode();
+	}
 	ApplyNonResolutionSettings();
 	ApplyCustomGraphicsOverrides();
 	SaveSettings();
@@ -182,7 +191,7 @@ FTunaSweeperGraphicsSettingsState UTunaSweeperGameUserSettings::CaptureGraphicsS
 {
 	FTunaSweeperGraphicsSettingsState State;
 	State.QualityLevels = ScalabilityQuality;
-	State.Resolution = GetScreenResolution();
+	State.Resolution = GetRenderResolution();
 	State.WindowMode = GetFullscreenMode();
 	State.Preset = SelectedGraphicsPreset;
 	State.DLSSMode = PreferredDLSSMode;
@@ -194,13 +203,32 @@ FTunaSweeperGraphicsSettingsState UTunaSweeperGameUserSettings::CaptureGraphicsS
 	return State;
 }
 
+FIntPoint UTunaSweeperGameUserSettings::GetRenderResolution() const
+{
+	return GetFullscreenMode() != EWindowMode::Windowed && FullscreenRenderResolution.Y > 0
+		? FullscreenRenderResolution : GetScreenResolution();
+}
+
+void UTunaSweeperGameUserSettings::SetDisplayMode(EWindowMode::Type Mode, FIntPoint Requested)
+{
+	const TArray<FIntPoint> Options = TunaSweeperDisplaySettings::GetFullscreenOptions(Mode);
+	// Keep the swap chain at desktop size so the monitor never scales a lower video mode.
+	const FIntPoint Output = Options.IsEmpty() ? Requested : Options.Last();
+	FullscreenRenderResolution = Options.Contains(Requested) ? Requested : Output;
+	SetFullscreenMode(Mode);
+	SetScreenResolution(Output);
+	if (IConsoleVariable* Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.SecondaryScreenPercentage.GameViewport")))
+	{
+		Scale->Set(TunaSweeperDisplaySettings::SecondaryPercentage(Mode, FullscreenRenderResolution, Output), ECVF_SetByGameSetting);
+	}
+}
+
 void UTunaSweeperGameUserSettings::ApplyGraphicsState(
 	const FTunaSweeperGraphicsSettingsState& State,
 	bool bSaveSettings)
 {
 	ScalabilityQuality = State.QualityLevels;
-	SetScreenResolution(State.Resolution);
-	SetFullscreenMode(State.WindowMode);
+	SetDisplayMode(State.WindowMode, State.Resolution);
 	SetVSyncEnabled(State.bVSyncEnabled);
 	SetDynamicResolutionEnabled(State.bDynamicResolutionEnabled);
 	SetFrameRateLimit(FMath::Max(0.0f, State.FrameRateLimit));

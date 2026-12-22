@@ -1,6 +1,5 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
-#include "Title/TunaSweeperDisplaySettings.h"
 
 void UTunaSweeperIntroMenuWidget::HandleDailyCombatIntroClicked()
 {
@@ -141,10 +140,10 @@ void UTunaSweeperIntroMenuWidget::ApplyDisplaySettings(EWindowMode::Type WindowM
 		return;
 	}
 
-	if (UGameUserSettings* GameUserSettings = GEngine->GetGameUserSettings())
+	if (UTunaSweeperGameUserSettings* GameUserSettings = UTunaSweeperGameUserSettings::Get())
 	{
-		GameUserSettings->SetFullscreenMode(WindowMode);
-		TunaSweeperDisplaySettings::ClampUnsupportedFullscreenResolution(*GameUserSettings);
+		GameUserSettings->SetDisplayMode(WindowMode, GameUserSettings->GetRenderResolution());
+		GameUserSettings->ConfirmVideoMode();
 		GameUserSettings->ApplySettings(false);
 		GameUserSettings->SaveSettings();
 	}
@@ -159,10 +158,10 @@ void UTunaSweeperIntroMenuWidget::ApplyResolutionSetting(const FIntPoint& Resolu
 		return;
 	}
 
-	if (UGameUserSettings* GameUserSettings = GEngine->GetGameUserSettings())
+	if (UTunaSweeperGameUserSettings* GameUserSettings = UTunaSweeperGameUserSettings::Get())
 	{
-		GameUserSettings->SetScreenResolution(Resolution);
-		TunaSweeperDisplaySettings::ClampUnsupportedFullscreenResolution(*GameUserSettings);
+		GameUserSettings->SetDisplayMode(GameUserSettings->GetFullscreenMode(), Resolution);
+		GameUserSettings->ConfirmVideoMode();
 		GameUserSettings->ApplySettings(false);
 		GameUserSettings->SaveSettings();
 	}

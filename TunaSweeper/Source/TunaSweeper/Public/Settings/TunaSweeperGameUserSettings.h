@@ -63,7 +63,13 @@ public:
 		float ResolutionQualityToPreserve);
 	static ETunaSweeperGraphicsPreset MatchNamedPreset(const Scalability::FQualityLevels& QualityLevels);
 
+	FIntPoint GetRenderResolution() const;
+	void SetDisplayMode(EWindowMode::Type Mode, FIntPoint Requested);
+
 private:
+	UPROPERTY(Config)
+	FIntPoint FullscreenRenderResolution = FIntPoint::ZeroValue;
+
 	UPROPERTY(Config)
 	bool bDailyCombatIntroEnabled = true;
 

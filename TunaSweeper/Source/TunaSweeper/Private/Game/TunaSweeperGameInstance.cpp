@@ -7,7 +7,6 @@
 #include "Settings/TunaSweeperBuildFlavor.h"
 #include "Settings/TunaSweeperRaidLevels.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
-#include "Title/TunaSweeperDisplaySettings.h"
 #include "TunaWarpTransitionProfile.h"
 
 DEFINE_LOG_CATEGORY(LogTunaSweeperGameInstance);
@@ -170,11 +169,6 @@ void UTunaSweeperGameInstance::Init()
 			if (UTunaSweeperGameUserSettings* TunaSettings = Cast<UTunaSweeperGameUserSettings>(GameUserSettings))
 			{
 				TunaSettings->InitializeForCurrentHardware();
-			}
-			if (TunaSweeperDisplaySettings::ClampUnsupportedFullscreenResolution(*GameUserSettings))
-			{
-				GameUserSettings->ApplyResolutionSettings(false);
-				GameUserSettings->SaveSettings();
 			}
 		}
 	}

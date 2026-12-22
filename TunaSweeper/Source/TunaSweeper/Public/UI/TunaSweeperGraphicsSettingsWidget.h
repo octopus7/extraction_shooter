@@ -243,6 +243,9 @@ private:
 	void RefreshOptionRows();
 	void RefreshQualityRows();
 	void SelectPreset(ETunaSweeperGraphicsPreset Preset);
+	TArray<FIntPoint> FullscreenOptions;
+	void RefreshResolutionOptions();
+	TArray<FIntPoint> GetResolutionOptions() const;
 	void SetWindowMode(EWindowMode::Type WindowMode);
 	void SetResolution(const FIntPoint& Resolution);
 	void SetDLSSMode(ETunaSweeperTitleDLSSMode Mode);

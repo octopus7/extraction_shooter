@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Title/TunaSweeperDisplaySettings.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
 #include "UI/TunaSweeperGraphicsSettingsWidget.h"
 
@@ -10,6 +11,31 @@ namespace TunaSweeperGraphicsSettingsTests
 		EAutomationTestFlags::EditorContext |
 		EAutomationTestFlags::ClientContext |
 		EAutomationTestFlags::EngineFilter;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaFullscreenResolutionTest,
+	"TunaSweeper.Graphics.FullscreenResolution", TunaSweeperGraphicsSettingsTests::TestFlags)
+
+bool FTunaFullscreenResolutionTest::RunTest(const FString& Parameters)
+{
+	using namespace TunaSweeperDisplaySettings;
+	const FIntPoint Desktop(1920, 1080);
+	const FIntPoint Target(1600, 900);
+	const TArray<FIntPoint> Modes = { Desktop, Target, Target, {1024, 576}, {1280, 1024}, {2560, 1440} };
+	const auto Exclusive = BuildFullscreenOptions(EWindowMode::Fullscreen, Desktop, Modes);
+	TestTrue(TEXT("Only reported, in-range, aspect-compatible modes survive"), Exclusive == TArray<FIntPoint>{Target, Desktop});
+	TestTrue(TEXT("Unknown modes fall back to desktop only"),
+		BuildFullscreenOptions(EWindowMode::Fullscreen, Desktop, {}) == TArray<FIntPoint>{Desktop});
+	TestTrue(TEXT("Borderless allows 900p without changing video mode"),
+		BuildFullscreenOptions(EWindowMode::WindowedFullscreen, Desktop, {}).Contains(Target));
+	for (auto Mode : {EWindowMode::Fullscreen, EWindowMode::WindowedFullscreen})
+	{
+		const float Fraction = SecondaryPercentage(Mode, Target, Desktop) / 100.f;
+		TestEqual(TEXT("Scaled width"), FMath::RoundToInt(Desktop.X * Fraction), Target.X);
+		TestEqual(TEXT("Scaled height"), FMath::RoundToInt(Desktop.Y * Fraction), Target.Y);
+	}
+	TestEqual(TEXT("Windowed restores engine scaling"), SecondaryPercentage(EWindowMode::Windowed, Target, Desktop), 0.f);
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(

@@ -1,5 +1,9 @@
 # Save/Load Persistence Contract
 
+## Display resolution
+
+`UTunaSweeperGameUserSettings` stores `FullscreenRenderResolution` in GameUserSettings.ini across save slots. Fullscreen and borderless use desktop dimensions for the output and the selected dimensions for secondary scaling. Older settings use the saved output size as the initial request. On startup and apply, unsupported requests fall back to the current desktop size. Windowed mode uses the window dimensions and restores automatic secondary scaling. Reverting a display change restores both the mode and the previous render size.
+
 ## Wildwood Retreat
 
 Build and walk modes share the live plan. Switching modes cancels unfinished strokes and preserves the undo stack for that session. The suspended character, return position, selected tool, camera, story tint and control state are transient. Slot changes end the session.

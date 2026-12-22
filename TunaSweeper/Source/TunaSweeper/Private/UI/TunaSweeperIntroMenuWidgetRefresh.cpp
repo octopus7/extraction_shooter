@@ -1,4 +1,5 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
+#include "Title/TunaSweeperDisplaySettings.h"
 #include "Player/TunaSweeperPlayerController.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
@@ -154,9 +155,9 @@ void UTunaSweeperIntroMenuWidget::RefreshSettingsPanel()
 	EWindowMode::Type CurrentWindowMode = EWindowMode::Windowed;
 	if (GEngine)
 	{
-		if (UGameUserSettings* GameUserSettings = GEngine->GetGameUserSettings())
+		if (UTunaSweeperGameUserSettings* GameUserSettings = UTunaSweeperGameUserSettings::Get())
 		{
-			CurrentResolution = GameUserSettings->GetScreenResolution();
+			CurrentResolution = GameUserSettings->GetRenderResolution();
 			CurrentWindowMode = GameUserSettings->GetFullscreenMode();
 		}
 	}
@@ -212,6 +213,19 @@ void UTunaSweeperIntroMenuWidget::RefreshSettingsPanel()
 		DLSSPerformanceButton->SetIsEnabled(IsDLSSModeAvailable(ETunaSweeperTitleDLSSMode::Performance));
 	}
 
+	const TArray<FIntPoint> Options = TunaSweeperDisplaySettings::GetFullscreenOptions(CurrentWindowMode);
+	auto EnableResolution = [&](UButton* Button, FIntPoint Size)
+	{
+		if (Button)
+		{
+			Button->SetIsEnabled(CurrentWindowMode == EWindowMode::Windowed || Options.Contains(Size));
+		}
+	};
+	EnableResolution(Resolution1280Button, FIntPoint(1280, 720));
+	EnableResolution(Resolution1600Button, FIntPoint(1600, 900));
+	EnableResolution(Resolution1920Button, FIntPoint(1920, 1080));
+	EnableResolution(Resolution2560Button, FIntPoint(2560, 1440));
+	EnableResolution(Resolution3840Button, FIntPoint(3840, 2160));
 	RefreshSettingsSelectionStyles(CurrentResolution, CurrentWindowMode);
 }
 

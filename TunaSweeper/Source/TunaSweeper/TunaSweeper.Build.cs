@@ -21,7 +21,7 @@ public class TunaSweeper : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AIModule", "UMG", "Slate", "SlateCore", "MediaAssets", "Niagara", "GameplayTags", "PhysicsCore", "ProceduralMeshComponent", "Chaos", "GeometryCollectionEngine", "FieldSystemEngine", "RaidLevelRuntime", "TunaWarpTransition", "MiyakovCharacterSystem" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "DLSSBlueprint", "DeveloperSettings", "ImageWrapper", "Json", "NavigationSystem", "OnlineSubsystem", "OnlineSubsystemUtils", "RenderCore", "RHI", "CanopyRim", "HTTP", "EngineSettings", "SocketSubsystemEOS", "CoreOnline", "LoopRail" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "DLSSBlueprint", "DeveloperSettings", "ImageWrapper", "Json", "NavigationSystem", "OnlineSubsystem", "OnlineSubsystemUtils", "RenderCore", "RHI", "CanopyRim", "HTTP", "EngineSettings", "SocketSubsystemEOS", "CoreOnline", "LoopRail" });
 
 		bool bSteamFull = Target.Platform == UnrealTargetPlatform.Win64 && Target.Type == TargetType.Game
 			&& Target.Name == "TunaSweeper";

@@ -1,11 +1,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-
-class UGameUserSettings;
+#include "GenericPlatform/GenericWindow.h"
 
 namespace TunaSweeperDisplaySettings
 {
-	/** Replaces an unsupported exclusive-fullscreen resolution with the largest supported mode. */
-	TUNASWEEPER_API bool ClampUnsupportedFullscreenResolution(UGameUserSettings& GameUserSettings);
+	TArray<FIntPoint> GetFullscreenOptions(EWindowMode::Type Mode);
+	TArray<FIntPoint> BuildFullscreenOptions(EWindowMode::Type Mode, FIntPoint Desktop, const TArray<FIntPoint>& Supported);
+	float SecondaryPercentage(EWindowMode::Type Mode, FIntPoint Target, FIntPoint Output);
 }

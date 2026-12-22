@@ -17,6 +17,7 @@
 #include "Game/TunaSweeperGameInstance.h"
 #include "HAL/IConsoleManager.h"
 #include "RHIGlobals.h"
+#include "Title/TunaSweeperDisplaySettings.h"
 #include "UI/TunaSweeperGraphicsQualityRowWidget.h"
 #include "UI/TunaSweeperOptionRowWidget.h"
 #include "UI/TunaSweeperUIStyle.h"
@@ -429,6 +430,7 @@ void UTunaSweeperGraphicsSettingsWidget::RefreshFromSettings()
 	{
 		AppliedState = Settings->CaptureGraphicsState();
 		PendingState = AppliedState;
+		RefreshResolutionOptions();
 		bHasSettingsSnapshot = true;
 	}
 	RefreshVisualState();
@@ -444,6 +446,7 @@ void UTunaSweeperGraphicsSettingsWidget::DiscardPendingChanges()
 	if (bHasSettingsSnapshot)
 	{
 		PendingState = AppliedState;
+		RefreshResolutionOptions();
 		RefreshVisualState();
 	}
 }
@@ -637,9 +640,7 @@ void UTunaSweeperGraphicsSettingsWidget::RefreshOptionRows()
 		WindowModeOptionRow->SetStepEnabled(Index > 0, Index != INDEX_NONE && Index < WindowModes.Num() - 1);
 	}
 
-	const TArray<FIntPoint> Resolutions = TunaSweeperGraphicsSettingsOptions::BuildResolutionCandidates(
-		PendingState.Resolution,
-		AppliedState.Resolution);
+	const TArray<FIntPoint> Resolutions = GetResolutionOptions();
 	if (ResolutionOptionRow)
 	{
 		const int32 Index = Resolutions.IndexOfByKey(PendingState.Resolution);
@@ -728,14 +729,35 @@ void UTunaSweeperGraphicsSettingsWidget::SelectPreset(ETunaSweeperGraphicsPreset
 	RefreshVisualState();
 }
 
+void UTunaSweeperGraphicsSettingsWidget::RefreshResolutionOptions()
+{
+	FullscreenOptions = TunaSweeperDisplaySettings::GetFullscreenOptions(PendingState.WindowMode);
+	if (!FullscreenOptions.IsEmpty() && !FullscreenOptions.Contains(PendingState.Resolution))
+	{
+		PendingState.Resolution = FullscreenOptions.Last();
+	}
+}
+
+TArray<FIntPoint> UTunaSweeperGraphicsSettingsWidget::GetResolutionOptions() const
+{
+	return PendingState.WindowMode == EWindowMode::Windowed
+		? TunaSweeperGraphicsSettingsOptions::BuildResolutionCandidates(PendingState.Resolution, AppliedState.Resolution)
+		: FullscreenOptions;
+}
+
 void UTunaSweeperGraphicsSettingsWidget::SetWindowMode(EWindowMode::Type WindowMode)
 {
 	PendingState.WindowMode = WindowMode;
+	RefreshResolutionOptions();
 	RefreshVisualState();
 }
 
 void UTunaSweeperGraphicsSettingsWidget::SetResolution(const FIntPoint& Resolution)
 {
+	if (PendingState.WindowMode != EWindowMode::Windowed && !FullscreenOptions.Contains(Resolution))
+	{
+		return;
+	}
 	PendingState.Resolution = Resolution;
 	RefreshVisualState();
 }
@@ -874,6 +896,7 @@ void UTunaSweeperGraphicsSettingsWidget::ConfirmResolution()
 		Settings->SaveSettings();
 		AppliedState = Settings->CaptureGraphicsState();
 		PendingState = AppliedState;
+		RefreshResolutionOptions();
 	}
 	bResolutionConfirmationActive = false;
 	if (ResolutionConfirmationPanel) ResolutionConfirmationPanel->SetVisibility(ESlateVisibility::Collapsed);
@@ -894,6 +917,7 @@ void UTunaSweeperGraphicsSettingsWidget::RevertResolution()
 		ApplyDLSSModeToRuntime(AppliedState.DLSSMode);
 	}
 	PendingState = AppliedState;
+	RefreshResolutionOptions();
 	bResolutionConfirmationActive = false;
 	if (ResolutionConfirmationPanel) ResolutionConfirmationPanel->SetVisibility(ESlateVisibility::Collapsed);
 	RefreshVisualState();
@@ -941,9 +965,7 @@ void UTunaSweeperGraphicsSettingsWidget::HandleWindowModeStepRequested(int32 Del
 
 void UTunaSweeperGraphicsSettingsWidget::HandleResolutionStepRequested(int32 Delta)
 {
-	const TArray<FIntPoint> Resolutions = TunaSweeperGraphicsSettingsOptions::BuildResolutionCandidates(
-		PendingState.Resolution,
-		AppliedState.Resolution);
+	const TArray<FIntPoint> Resolutions = GetResolutionOptions();
 	const int32 Index = Resolutions.IndexOfByKey(PendingState.Resolution);
 	if (Index != INDEX_NONE && Delta != 0)
 	{
@@ -1032,6 +1054,7 @@ void UTunaSweeperGraphicsSettingsWidget::HandleApplyClicked()
 		Settings->SaveSettings();
 		AppliedState = Settings->CaptureGraphicsState();
 		PendingState = AppliedState;
+		RefreshResolutionOptions();
 		RefreshVisualState();
 	}
 }
