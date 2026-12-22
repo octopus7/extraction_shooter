@@ -1,6 +1,37 @@
 #include "TunaSweeperTopDownCharacterShared.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 #include "Combat/TunaSweeperWeaponBurnResolver.h"
+#include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
+
+namespace
+{
+	bool PreservesLoadedAmmoOnFire(FName Level)
+	{
+		static const FName Basement(TEXT("L_Basement"));
+		const FName Map = TunaSweeperRaidLevels::ShortName(Level);
+		return Map == Basement || Map == TunaSweeperBuildFlavor::GetBunkerLevelName();
+	}
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaAmmoExemptionTest, "TunaSweeper.Combat.AmmoExemption",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FTunaAmmoExemptionTest::RunTest(const FString& Parameters)
+{
+	TestTrue(TEXT("Base preserves rounds"), PreservesLoadedAmmoOnFire(TEXT("BunkerMap")));
+	TestTrue(TEXT("Basement preserves rounds"), PreservesLoadedAmmoOnFire(TEXT("/Game/Environment/Basement/Maps/L_Basement")));
+	TestTrue(TEXT("PIE basement preserves rounds"), PreservesLoadedAmmoOnFire(TEXT("UEDPIE_0_L_Basement")));
+	TestFalse(TEXT("Facility basement is unrelated"), PreservesLoadedAmmoOnFire(TEXT("L_Facility_Basement")));
+	TestFalse(TEXT("Raid spends rounds"), PreservesLoadedAmmoOnFire(TEXT("RaidForest_Wildwood")));
+	return true;
+}
+#endif
 
 void ATunaSweeperTopDownCharacter::EnsureEquippedWeaponActor()
 {
@@ -242,8 +273,7 @@ void ATunaSweeperTopDownCharacter::FireWeapon(bool bTriggerPressed)
 	}
 
 	const UWorld* World = GetWorld();
-	const bool bIsBunkerMap = World &&
-		World->GetMapName().EndsWith(TEXT("BunkerMap"));
+	const bool bPreserveLoadedAmmo = World && PreservesLoadedAmmoOnFire(FName(*World->GetMapName()));
 	if (TunaGameInstance->GetWeaponLoadedAmmoCount(SelectedWeaponSlotNumber) <= 0)
 	{
 		EquippedWeapon->TryPlayEmptyFirePresentation();
@@ -286,12 +316,12 @@ void ATunaSweeperTopDownCharacter::FireWeapon(bool bTriggerPressed)
 			Achievements->ReportWeaponFired(WeaponInstance.ItemId);
 	}
 
-	if (!bIsBunkerMap && !TunaGameInstance->TryConsumeLoadedAmmoForWeaponSlot(SelectedWeaponSlotNumber))
+	if (!bPreserveLoadedAmmo && !TunaGameInstance->TryConsumeLoadedAmmoForWeaponSlot(SelectedWeaponSlotNumber))
 	{
 		return;
 	}
 
-	if (!bIsBunkerMap && PracticeShot != EVRTutorialInputKind::None) TrainingPC->CompleteVRTrainingShot(PracticeShot);
+	if (!bPreserveLoadedAmmo && PracticeShot != EVRTutorialInputKind::None) TrainingPC->CompleteVRTrainingShot(PracticeShot);
 	AddWeaponSpreadRecoilShot(WeaponTypeTag);
 }
 
