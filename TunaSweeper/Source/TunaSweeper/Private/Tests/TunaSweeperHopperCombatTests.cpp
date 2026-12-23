@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "AI/Hopper/HopperEnemyCharacter.h"
 #include "AI/Hopper/HopperArmModule.h"
+#include "AI/TunaSweeperEnemyAIController.h"
 #include "Component/TunaSweeperFactionComponent.h"
 #include "Component/TunaSweeperVisionSubjectComponent.h"
 #include "Components/BoxComponent.h"
@@ -63,7 +64,21 @@ bool FHopperCombatOwnershipTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Shot outside facing cone is blocked"), BaseView->TryFireProjectileAt(Target), ETunaSweeperEnemyFireResult::Blocked);
     TestEqual(TEXT("Blocked aim cannot consume ammunition"), Hopper->GetPilotAmmo(), 2);
     Hopper->SetActorRotation(FRotator::ZeroRotator);
-    TestEqual(TEXT("First shot consumes one round"), BaseView->TryFireProjectileAt(Target), ETunaSweeperEnemyFireResult::Fired);
+    // Simulate a corner without a navigable retreat while the player stays in danger range.
+    auto* Controller = World->SpawnActor<ATunaSweeperEnemyAIController>();
+    Controller->Possess(Hopper);
+    Target->SetActorLocation(Hopper->GetActorLocation() + FVector(250, 0, 0));
+    Controller->CurrentTargetActor = Target;
+    Controller->bHasDirectTargetSight = true;
+    Controller->CombatProfile.DangerRange = 430.f;
+    Controller->CombatProfile.AimSecondsMin = Controller->CombatProfile.AimSecondsMax = 0.f;
+    TestTrue(TEXT("Cornered captain can resume aiming"),
+        Controller->TryResumeFiringAfterRepositionFailure(TEXT("Automation: cornered captain")));
+    Controller->TickRangedCombat(0.1f, Hopper, Target);
+    TestTrue(TEXT("Close target does not restart the failed retreat"),
+        Controller->RangedCombatState == ETunaSweeperRangedCombatState::Firing);
+    Controller->TickRangedCombat(0.1f, Hopper, Target);
+    Controller->UnPossess();
     TestEqual(TEXT("One round remains"), Hopper->GetPilotAmmo(), 1);
     TestEqual(TEXT("Last round fires"), BaseView->TryFireProjectileAt(Target), ETunaSweeperEnemyFireResult::Fired);
     TestEqual(TEXT("Empty pilot changes to melee immediately"), Hopper->GetCombatPhase(), EHopperCombatPhase::PilotMelee);

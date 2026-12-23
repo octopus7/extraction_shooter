@@ -176,6 +176,7 @@ private:
 	bool bWasStandardCombatSuppressed = false;
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FTunaSweeperTrikeDrivingTest;
+	friend class FHopperCombatOwnershipTest;
 	friend class FTunaSweeperEnemyRepositionFallbackTest;
 	friend class FTunaSweeperCombatPatternRangedBoundaryTest;
 #endif
@@ -318,6 +319,7 @@ private:
 	bool bIsCombatEngaged = false;
 	bool bIsClosingDistance = false;
 	bool bOpeningFiring = true;
+	bool bHoldAimInDangerRange = false;
 	bool bHasDirectTargetSight = false;
 	bool bAlertBubbleShownThisCycle = false;
 	bool bMoveRequestActive = false;

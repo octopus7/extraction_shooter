@@ -244,6 +244,14 @@ bool FTunaSweeperTrikeDrivingTest::RunTest(const FString& Parameters)
     Controller->TickTrikePass(Rabbit, Target);
     TestEqual(TEXT("Returning to firing range restores normal speed"), Movement->MaxWalkSpeed, Profile.MovementSpeed);
     TestFalse(TEXT("The trike pauses between passes"), Controller->TickTrikePass(Rabbit, Target));
+    Target->SetActorLocation(Rabbit->GetActorLocation() + Rabbit->GetActorForwardVector() * 150);
+    Controller->CombatProfile.DangerRange = 430.f;
+    Controller->RangedCombatStateEndTimeSeconds = World->GetTimeSeconds() + 0.1;
+    const double AimDeadline = Controller->RangedCombatStateEndTimeSeconds;
+    Controller->TickRangedCombat(0.05f, Rabbit, Target);
+    TestTrue(TEXT("A close target cannot interrupt stationary aim after a pass"),
+        Controller->RangedCombatState == ETunaSweeperRangedCombatState::Aim &&
+        Controller->RangedCombatStateEndTimeSeconds == AimDeadline);
     return true;
 }
 

@@ -1100,13 +1100,10 @@ void ATunaSweeperEnemyAIController::TickRangedCombat(
 		FinishFiring(EnemyCharacter, LastShotTimeSeconds);
 	}
 
-	if (RangedCombatState != ETunaSweeperRangedCombatState::Firing &&
-		RangedCombatState != ETunaSweeperRangedCombatState::Recover &&
-		RangedCombatState != ETunaSweeperRangedCombatState::Reload &&
-		RangedCombatState != ETunaSweeperRangedCombatState::HitEvade &&
-		RangedCombatState != ETunaSweeperRangedCombatState::Reposition &&
-		RangedCombatState != ETunaSweeperRangedCombatState::SeekLineOfFire &&
-		DistanceToTarget < FMath::Max(0.0f, CombatProfile.DangerRange))
+	const bool bCanRetreat = RangedCombatState == ETunaSweeperRangedCombatState::Idle ||
+		RangedCombatState == ETunaSweeperRangedCombatState::Observe ||
+		(RangedCombatState == ETunaSweeperRangedCombatState::Aim && !bHoldAimInDangerRange);
+	if (bCanRetreat && DistanceToTarget < FMath::Max(0.0f, CombatProfile.DangerRange))
 	{
 		if (IsPairedSquadMember() && SquadState.Role == ETunaSweeperEnemySquadRole::Suppress)
 		{
@@ -1311,6 +1308,10 @@ void ATunaSweeperEnemyAIController::StartAim(bool bFromReposition)
 	{
 		return;
 	}
+	// A failed or short retreat must not restart the aim timer every tick.
+	// Trikes can only shoot while stopped, so keep their stationary aim after a pass, too.
+	const auto* Robot = Cast<ATunaSweeperWheeledEnemyCharacter>(GetPawn());
+	bHoldAimInDangerRange = bFromReposition || (Robot && Robot->bTricycle);
 	bMoveRequestActive = false;
 	StopMovement();
 	bSquadMoverSettling = false;
