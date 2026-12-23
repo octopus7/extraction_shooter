@@ -4,6 +4,8 @@
 
 ## 1. 대상과 입력 확인
 
+- Shipping 빌드 요청에는 해당 프로젝트의 UE 5.8 에디터 강제 종료 권한이 포함된다. [에디터 조율 지침의 Shipping 예외](unreal_editor_coordination.md#shipping-build-exception)에 따라 사용자에게 다시 묻지 않고 종료한 뒤 프로세스가 사라진 것을 확인하고 UAT를 시작한다.
+
 - 요청한 스토어(Steam/STOVE), 제품(Demo/Full), 구성(배포 기본 Shipping), 버전을 확인한다.
 - `TunaSweeper/BatchScripts/PackageTunaSweeper{Steam|Stove}{Demo|Full}Win64.bat` 중 해당 스크립트의 타겟, CustomConfig, 출력 경로를 확인한다. 에디터에서 마지막으로 선택한 미리보기 환경만으로 배포 대상을 판단하지 않는다.
 - `TunaSweeper/Config/DefaultGame.ini`의 `ProjectVersion`과 해당 CustomConfig의 배포 채널·빌드 종류·온라인 서비스·업적 네임스페이스가 일치하는지 확인한다.

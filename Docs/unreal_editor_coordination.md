@@ -16,6 +16,14 @@ Read and follow these rules before checking, opening, reusing, or closing an edi
 
 ## Coordinate closure and reopening
 
+### Shipping build exception
+
+- A user request for a Shipping build includes permission to close this project's UE 5.8 editor before packaging, including forced closure if needed. Do not ask the user for separate confirmation. This exception overrides the owner-identification, confirmation and forced-termination restrictions below for this build only.
+- Identify the exact executable and project as described above. Coordinate with any active editing conversation so it can save its work. Save pending edits where possible and request a normal close first. If the editor hangs or a prompt prevents closure, recheck the PID, executable and project before forcing only that instance to exit. Verify exit before starting UAT. Report any forced closure and possible loss of unsaved changes.
+- Never close an unidentified instance or another project or engine version. The normal reopening rules still apply.
+
+### General coordination
+
 - Cross-conversation Unreal Editor coordination: when compilation, asset saving, or another task requires the shared project editor to close, first inspect the relevant conversations to identify which conversation opened or is using that editor. Ask that conversation to check its current work and, unless there is a concrete reason to keep the editor open, save the necessary changes and close it. The user authorizes sending these editor-coordination requests and replies between relevant project conversations without asking again for each message.
 - The receiving conversation should check for active work and unsaved changes before closing the editor. If it must remain open, reply with the reason and when it can be released; otherwise close it safely and confirm. Do not force-terminate the editor or discard unsaved work. If the owner cannot be identified or saving/closing requires a user decision, ask the user with the specific reason.
 - Wait for closure confirmation and verify that the relevant editor process has exited before starting work that needs it closed. Keep the editor closed while another conversation has pending work that requires closure; coordinate completion before reopening it so automatic post-build launches do not interrupt another task.
