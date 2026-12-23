@@ -81,12 +81,28 @@ Assert-NoLink $builds
 if ($Action -eq 'ValidateUpload') { Assert-ShippingUpload; return }
 $lock = [IO.File]::Open((Join-Path $builds 'SteamPackage.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 $previousLock = $env:TUNA_STEAM_BUILD_LOCK
+$startedUtc = [datetime]::UtcNow
+function Update-QAPageStatus {
+    try {
+        & (Join-Path $PSScriptRoot 'UpdateQAStatus.ps1') -Action $Action -StartedUtc $startedUtc
+    } catch {
+        Write-Warning "Steam $Action succeeded but the QA status file was not updated: $_"
+        return
+    }
+    try {
+        & (Join-Path $PSScriptRoot 'PublishQAPages.ps1')
+    } catch {
+        Write-Warning "Steam $Action succeeded; QA Pages deployment failed: $_. Retry with BuildScripts\PublishQAPages.ps1"
+    }
+}
 try {
     $env:TUNA_STEAM_BUILD_LOCK = $Action
     if ($Action -eq 'Upload') {
         Assert-ShippingUpload
         & (Join-Path $builds 'UploadSteamFull.bat')
-        exit $LASTEXITCODE
+        $uploadResult = $LASTEXITCODE
+        if ($uploadResult -eq 0) { Update-QAPageStatus }
+        exit $uploadResult
     }
     [void][IO.Directory]::CreateDirectory($blocked)
     if (Test-Path -LiteralPath $local) {
@@ -105,7 +121,11 @@ try {
     & (Join-Path $project 'BatchScripts\PackageTunaSweeperSteamFullWin64.bat') $Action
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if ($Action -eq 'Development') { New-DevelopmentZip }
-    else { [IO.Directory]::Delete($blocked) }
+    else {
+        [IO.Directory]::Delete($blocked)
+        Update-QAPageStatus
+        exit 0
+    }
 } finally {
     $env:TUNA_STEAM_BUILD_LOCK = $previousLock
     $lock.Dispose()
