@@ -7,6 +7,7 @@
 #include "UI/TunaSweeperDebugDisplaySettings.h"
 #include "EngineUtils.h"
 #include "Engine/LocalPlayer.h"
+#include "Player/TunaSweeperPlayerController.h"
 #include "EnhancedInputSubsystems.h"
 #include "Subsystem/TunaSweeperAchievementSubsystem.h"
 
@@ -299,6 +300,31 @@ int32 UTunaSweeperGameHudWidget::NativePaint(
 	if (!FSlateApplication::IsInitialized() || IsPauseMenuOpen())
 	{
 		return CurrentLayerId;
+	}
+
+	const auto* Owner = GetOwningPlayer<ATunaSweeperPlayerController>();
+	if (Owner && Owner->IsCoordinateOverlayEnabled())
+	{
+		const APawn* Pawn = Owner->GetPawn();
+		const auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+		if (Pawn && Game)
+		{
+			const FVector Location = Pawn->GetActorLocation();
+			FNumberFormattingOptions Cm;
+			Cm.UseGrouping = false;
+			Cm.MaximumFractionalDigits = 0;
+			const FText Coordinates = Owner->IsCoordinateHeightExcluded()
+				? FText::Format(Game->ResolveLocalizedText(TEXT("ui.hud.coordinates_xy"), FText::GetEmpty()),
+					FText::AsNumber(Location.X, &Cm), FText::AsNumber(Location.Y, &Cm))
+				: FText::Format(
+				Game->ResolveLocalizedText(TEXT("ui.hud.coordinates"), FText::GetEmpty()),
+				FText::AsNumber(Location.X, &Cm), FText::AsNumber(Location.Y, &Cm), FText::AsNumber(Location.Z, &Cm));
+			FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 16);
+			Font.OutlineSettings.OutlineSize = 2;
+			FSlateDrawElement::MakeText(OutDrawElements, ++CurrentLayerId,
+				MakeHudLocalBoxGeometry(AllottedGeometry, FVector2D(18, 48), FVector2D(480, 32)),
+				Coordinates, Font, ESlateDrawEffect::None, FLinearColor::White);
+		}
 	}
 
 	constexpr bool bShowInventoryRaidClock = false;

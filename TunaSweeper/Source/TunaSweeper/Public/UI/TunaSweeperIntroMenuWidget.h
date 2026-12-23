@@ -13,6 +13,7 @@ class UBorder;
 class UHorizontalBox;
 class UImage;
 class USizeBox;
+class USlider;
 class UTextBlock;
 class UTexture2D;
 class UVerticalBox;
@@ -63,6 +64,9 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Intro", meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> MainMenuPanel;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UWidget> InternalTestNotice;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Intro", meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> SaveSlotPanel;
@@ -218,6 +222,12 @@ protected:
 	UPROPERTY(Transient)
 	TObjectPtr<UButton> DailyCombatIntroButton;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> MotionSicknessPreventionButton;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USlider> MasterVolumeSlider;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Intro", meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> DevelopmentSettingsPanel;
 
@@ -316,6 +326,7 @@ protected:
 
 private:
 	friend class FTitleScreenAssetTest;
+	friend class FMasterVolumeSettingsTest;
 	void BeginTitleSnapshot();
 	void CaptureTitleSnapshot();
 	void ReleaseTitleSnapshot();
@@ -435,6 +446,15 @@ private:
 
 	UFUNCTION()
 	void HandleDailyCombatIntroClicked();
+
+	UFUNCTION()
+	void HandleMotionSicknessPreventionClicked();
+
+	UFUNCTION()
+	void HandleMasterVolumeChanged(float Value);
+	void RefreshMasterVolume();
+	void FinishMasterVolumePreview(bool bCommit);
+	TOptional<int32> PreviewVolumePercent;
 
 	UFUNCTION()
 	void HandleSettingsDevelopmentTabClicked();
@@ -603,7 +623,6 @@ private:
 	void EnsureTitleWindParticleOverlay();
 	void RefreshDistributionPresentation();
 	FString GetDistributionChannel() const;
-	void EnsureAlwaysSlowPresentationToggleButton();
 	void EnsureSaveDataManagementSection();
 	void EnsureLanguageOptionRows();
 	void ApplyUnifiedControlStyles();
@@ -631,6 +650,28 @@ private:
 	bool bDeleteConfirmVisible = false;
 	bool bStartTravelPending = false;
 	bool bShowingInterfaceSettingsTab = false;
+	bool bShowingQATab = false;
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> SettingsQATabButton;
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> DisableQAMenuButton;
+	UFUNCTION()
+	void HandleDisableQAMenu();
+	UPROPERTY(Transient)
+	TObjectPtr<UWidget> QASettingsPanel;
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> CoordinateToggleButton;
+	UPROPERTY(Transient)
+	TObjectPtr<UButton> ExcludeHeightToggleButton;
+	UFUNCTION()
+	void HandleQATabClicked();
+	UFUNCTION()
+	void HandleCoordinateToggle();
+	UFUNCTION()
+	void HandleExcludeHeightToggle();
+	void SetQATabActive(bool bActive);
+	void ShowQATab();
+	void RefreshQAPanel();
 	bool bShowingDevelopmentSettingsTab = false;
 	bool bDifficultyDefinitionsLoaded = false;
 	bool bDifficultyAdjustmentMode = false;

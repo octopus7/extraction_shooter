@@ -406,8 +406,51 @@ void ATunaSweeperPlayerController::UpdateHiddenComponents(const FVector& ViewLoc
 	}
 }
 
+namespace
+{
+	bool ReadQAFlag(const TCHAR* Key)
+	{
+		bool bValue = false;
+		if (GConfig) GConfig->GetBool(TEXT("TunaSweeper.QA"), Key, bValue, GGameUserSettingsIni);
+		return bValue;
+	}
+
+	void ToggleQAFlag(const TCHAR* Key)
+	{
+		if (!GConfig) return;
+		GConfig->SetBool(TEXT("TunaSweeper.QA"), Key, !ReadQAFlag(Key), GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+}
+
+bool ATunaSweeperPlayerController::IsQAMenuEnabled()
+{
+	return ReadQAFlag(TEXT("MenuEnabled"));
+}
+
+void ATunaSweeperPlayerController::SetQAMenuEnabled(bool bEnabled)
+{
+	if (!GConfig) return;
+	GConfig->SetBool(TEXT("TunaSweeper.QA"), TEXT("MenuEnabled"), bEnabled, GGameUserSettingsIni);
+	if (!bEnabled)
+	{
+		GConfig->SetBool(TEXT("TunaSweeper.QA"), TEXT("Coordinates"), false, GGameUserSettingsIni);
+		SetEnemyCombatDebugPreference(false);
+	}
+	else
+	{
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+}
+
+bool ATunaSweeperPlayerController::IsCoordinateOverlayEnabled() { return IsQAMenuEnabled() && ReadQAFlag(TEXT("Coordinates")); }
+bool ATunaSweeperPlayerController::IsCoordinateHeightExcluded() { return ReadQAFlag(TEXT("ExcludeHeight")); }
+void ATunaSweeperPlayerController::ToggleCoordinateOverlay() { if (IsQAMenuEnabled()) ToggleQAFlag(TEXT("Coordinates")); }
+void ATunaSweeperPlayerController::ToggleCoordinateHeight() { if (IsCoordinateOverlayEnabled()) ToggleQAFlag(TEXT("ExcludeHeight")); }
+
 bool ATunaSweeperPlayerController::GetEnemyCombatDebugPreference()
 {
+	if (!IsQAMenuEnabled()) return false;
 	bool bEnabled = false;
 	if (GConfig)
 	{
@@ -745,6 +788,8 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 		WallJibSeatInput->BindAction(LoadedDropAction, ETriggerEvent::Started, this, &ATunaSweeperPlayerController::HandleDrop);
 		BindPauseMenuKeys(WallJibSeatInput);
 	}
+
+	InputComponent->BindKey(EKeys::F7, IE_Pressed, this, &ATunaSweeperPlayerController::HandleCoordinateOverlay);
 
 	if (UInputAction* LoadedToggleDebugAction = ToggleEnemyCombatDebugAction.LoadSynchronous())
 	{
@@ -1581,7 +1626,7 @@ void ATunaSweeperPlayerController::HandleToggleEnemyCombatDebug(const FInputActi
 
 void ATunaSweeperPlayerController::ToggleEnemyCombatDebug()
 {
-	if (!IsLocalController())
+	if (!IsLocalController() || !IsQAMenuEnabled())
 	{
 		return;
 	}
@@ -1591,8 +1636,8 @@ void ATunaSweeperPlayerController::ToggleEnemyCombatDebug()
 
 void ATunaSweeperPlayerController::SetEnemyCombatDebugEnabled(bool bEnabled)
 {
-	bEnemyCombatDebugEnabled = bEnabled;
-	SetEnemyCombatDebugPreference(bEnabled);
+	bEnemyCombatDebugEnabled = bEnabled && IsQAMenuEnabled();
+	SetEnemyCombatDebugPreference(bEnemyCombatDebugEnabled);
 	ApplyEnemyCombatDebugVisibility();
 }
 

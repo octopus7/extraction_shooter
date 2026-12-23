@@ -1,9 +1,11 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
+#include "Player/TunaSweeperPlayerController.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/PanelWidget.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Subsystem/TunaSweeperTextSubsystem.h"
 #include "UI/TunaSweeperGraphicsSettingsWidget.h"
 
 namespace TunaSweeperDistribution
@@ -31,6 +33,19 @@ FString UTunaSweeperIntroMenuWidget::GetDistributionChannel() const
 void UTunaSweeperIntroMenuWidget::RefreshDistributionPresentation()
 {
 	if (!WidgetTree) return;
+	// Temporary Korean-only notice for internal testers.
+	if (auto* Strings = UGameInstance::GetSubsystem<UTunaSweeperTextSubsystem>(GetGameInstance()))
+	{
+		auto SetNotice = [this, Strings](FName Name, FName Key)
+		{
+			SetNamedText(Name, Strings->ResolveText(Key, ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));
+		};
+		SetNotice(TEXT("NoticeHeading"), TEXT("ui.title.internal_notice.heading"));
+		SetNotice(TEXT("NoticeSchedule"), TEXT("ui.title.internal_notice.schedule"));
+		SetNotice(TEXT("NoticeTestPrompt"), TEXT("ui.title.internal_notice.test_prompt"));
+		SetNotice(TEXT("NoticeBetaBranch"), TEXT("ui.title.internal_notice.beta"));
+		SetNotice(TEXT("NoticeEnable"), TEXT("ui.title.internal_notice.enable"));
+	}
 	FString ProjectVersion(TEXT("0.0.0"));
 	GConfig->GetString(TunaSweeperDistribution::ProjectSettingsSectionName, TunaSweeperDistribution::ProjectVersionKey, ProjectVersion, GGameIni);
 	ProjectVersion.TrimStartAndEndInline();
@@ -55,6 +70,7 @@ void UTunaSweeperIntroMenuWidget::RefreshDistributionPresentation()
 
 void UTunaSweeperIntroMenuWidget::ShowMainMenu()
 {
+	FinishMasterVolumePreview(false);
 	if (bPauseSettingsMode)
 	{
 		ClosePauseSettings();
@@ -173,6 +189,9 @@ void UTunaSweeperIntroMenuWidget::ShowSaveSlotSelection()
 
 void UTunaSweeperIntroMenuWidget::ShowSettingsPanel()
 {
+	if (UWidget* Tab = FindIntroWidget(TEXT("QATabButtonBox")))
+		Tab->SetVisibility(ATunaSweeperPlayerController::IsQAMenuEnabled()
+			? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 	BeginTitleSnapshot();
 	HideDeleteConfirmDialog();
 	ResetDeleteHoldProgress();
@@ -207,11 +226,14 @@ void UTunaSweeperIntroMenuWidget::ShowSettingsPanel()
 	}
 	ShowGraphicsSettingsTab();
 	BeginSettingsEntry();
+	if (GetOwningPlayer()) SetUserFocus(GetOwningPlayer());
 }
 
 void UTunaSweeperIntroMenuWidget::ShowGraphicsSettingsTab()
 {
+	FinishMasterVolumePreview(false);
 	bShowingInterfaceSettingsTab = false;
+	SetQATabActive(false);
 	bShowingDevelopmentSettingsTab = false;
 	EnsureGraphicsSettingsWidget();
 	if (SettingsStatusText)
@@ -261,6 +283,38 @@ void UTunaSweeperIntroMenuWidget::EnsureGraphicsSettingsWidget()
 		TitleGraphicsSettingsWidget->UseLocalizedStringKeysOnly();
 }
 
+void UTunaSweeperIntroMenuWidget::SetQATabActive(bool bActive)
+{
+	bShowingQATab = bActive;
+	if (QASettingsPanel) QASettingsPanel->SetVisibility(bActive ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (SettingsQATabButton)
+	{
+		SettingsQATabButton->SetIsEnabled(!bActive);
+		ApplySettingsTabButtonStyle(SettingsQATabButton, FVector2D(214, 50), bActive);
+	}
+}
+
+void UTunaSweeperIntroMenuWidget::ShowQATab()
+{
+	if (!ATunaSweeperPlayerController::IsQAMenuEnabled()) return;
+	FinishMasterVolumePreview(false);
+	if (TitleGraphicsSettingsWidget) TitleGraphicsSettingsWidget->DiscardPendingChanges();
+	bShowingInterfaceSettingsTab = false;
+	bShowingDevelopmentSettingsTab = false;
+	SetQATabActive(true);
+	if (SettingsStatusText) SettingsStatusText->SetVisibility(ESlateVisibility::Collapsed);
+	if (GraphicsSettingsPanel) GraphicsSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+	if (InterfaceSettingsPanel) InterfaceSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+	if (DevelopmentSettingsPanel) DevelopmentSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+	for (UButton* Button : {SettingsGraphicsTabButton.Get(), SettingsInterfaceTabButton.Get(), SettingsDevelopmentTabButton.Get()})
+	{
+		if (!Button) continue;
+		Button->SetIsEnabled(true);
+		ApplySettingsTabButtonStyle(Button, FVector2D(214, 50), false);
+	}
+	RefreshQAPanel();
+}
+
 void UTunaSweeperIntroMenuWidget::ShowInterfaceSettingsTab()
 {
 	if (TitleGraphicsSettingsWidget)
@@ -268,6 +322,7 @@ void UTunaSweeperIntroMenuWidget::ShowInterfaceSettingsTab()
 		TitleGraphicsSettingsWidget->DiscardPendingChanges();
 	}
 	bShowingInterfaceSettingsTab = true;
+	SetQATabActive(false);
 	bShowingDevelopmentSettingsTab = false;
 	if (SettingsStatusText)
 	{
@@ -310,6 +365,7 @@ void UTunaSweeperIntroMenuWidget::ShowInterfaceSettingsTab()
 
 void UTunaSweeperIntroMenuWidget::ShowDevelopmentSettingsTab()
 {
+	FinishMasterVolumePreview(false);
 #if UE_BUILD_SHIPPING
 	ShowGraphicsSettingsTab();
 	return;
@@ -319,6 +375,7 @@ void UTunaSweeperIntroMenuWidget::ShowDevelopmentSettingsTab()
 		TitleGraphicsSettingsWidget->DiscardPendingChanges();
 	}
 	bShowingInterfaceSettingsTab = false;
+	SetQATabActive(false);
 	bShowingDevelopmentSettingsTab = true;
 	if (SettingsStatusText)
 	{

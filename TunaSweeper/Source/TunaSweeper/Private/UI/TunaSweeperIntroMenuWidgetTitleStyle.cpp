@@ -83,7 +83,7 @@ void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 	Heading(TEXT("GraphicsSectionTitleText"), 28, Gold);
 	Heading(TEXT("ApplyGraphicsSettingsButtonText"), 17, Ivory);
 	Heading(TEXT("CancelGraphicsSettingsButtonText"), 17, Ivory);
-	for (const TCHAR* Name : {TEXT("SettingsGraphicsTabButtonText"), TEXT("SettingsInterfaceTabButtonText"), TEXT("SettingsDevelopmentTabButtonText")})
+	for (const TCHAR* Name : {TEXT("SettingsGraphicsTabButtonText"), TEXT("SettingsInterfaceTabButtonText"), TEXT("SettingsQATabButtonText"), TEXT("SettingsDevelopmentTabButtonText")})
 		Heading(Name, 22, Ivory);
 	for (int32 Index = 1; Index <= 3; ++Index)
 	{
@@ -155,7 +155,28 @@ void UTunaSweeperIntroMenuWidget::ApplyReferenceTitleStyle()
 		{
 			return 1.f - FMath::SmoothStep(.08f, 1.f, X);
 		}));
+		TitleMenuStyleTextures.Add(TEXT("NoticeHeaderFade"), Gradient(256, 1, [](float X, float)
+		{
+			return FMath::Min(X / .10f, (1.f - X) / .90f) * .96f;
+		}));
+		TitleMenuStyleTextures.Add(TEXT("NoticeBodyFade"), Gradient(256, 1, [](float X, float)
+		{
+			if (X < .1f) return 9.2f * X;
+			if (X < .44f) return FMath::Lerp(.92f, .80f, (X - .1f) / .34f);
+			if (X < .76f) return FMath::Lerp(.80f, .56f, (X - .44f) / .32f);
+			return .56f * (1.f - X) / .24f;
+		}));
 	}
+	auto StyleNotice = [this](FName Name, FColor Tint)
+	{
+		if (auto* Image = Cast<UImage>(FindIntroWidget(Name)))
+		{
+			Image->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(Name));
+			Image->SetColorAndOpacity(FLinearColor::FromSRGBColor(Tint));
+		}
+	};
+	StyleNotice(TEXT("NoticeHeaderFade"), FColor(255, 218, 100));
+	StyleNotice(TEXT("NoticeBodyFade"), FColor(6, 25, 31));
 	TitleGoldLine->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(TEXT("Line")));
 	TitleGoldLine->SetRenderTransformPivot(FVector2D(0, .5f));
 	TitleGlint->SetBrushFromTexture(TitleMenuStyleTextures.FindRef(TEXT("Glint")));

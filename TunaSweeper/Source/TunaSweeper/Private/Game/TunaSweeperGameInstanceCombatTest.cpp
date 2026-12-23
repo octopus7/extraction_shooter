@@ -1,4 +1,5 @@
 #include "TunaSweeperGameInstanceShared.h"
+#include "Settings/TunaSweeperGameUserSettings.h"
 
 struct UTunaSweeperGameInstance::FCombatTestInventoryBackup
 {
@@ -191,6 +192,13 @@ void UTunaSweeperGameInstance::EndCombatTestSession(bool bReturningFromVRTutoria
 void UTunaSweeperGameInstance::OnWorldChanged(UWorld* OldWorld, UWorld* NewWorld)
 {
 	Super::OnWorldChanged(OldWorld, NewWorld);
+	if (NewWorld && NewWorld->IsGameWorld())
+	{
+		if (const auto* Settings = UTunaSweeperGameUserSettings::Get())
+		{
+			UTunaSweeperGameUserSettings::ApplyMasterVolume(NewWorld, Settings->GetMasterVolumePercent());
+		}
+	}
 	if (NewWorld && PendingVRTutorialLoadout)
 	{
 		ResolveVRTutorialArrival(FName(*UWorld::RemovePIEPrefix(NewWorld->GetMapName())));

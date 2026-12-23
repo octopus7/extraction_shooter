@@ -1,5 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Components/ScrollBox.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/ScopeExit.h"
+#include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -34,6 +37,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitleScreenAssetTest,
 
 bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 {
+	const FString TestIni = FConfigCacheIni::NormalizeConfigIniPath(
+		FPaths::CreateTempFilename(*FPaths::ProjectSavedDir(), TEXT("TitleQA"), TEXT(".ini")));
+	GConfig->Add(TestIni, FConfigFile());
+	TGuardValue<FString> Guard(GGameUserSettingsIni, TestIni);
+	ON_SCOPE_EXIT
+	{
+		GConfig->UnloadFile(TestIni);
+		IFileManager::Get().Delete(*TestIni);
+	};
 	UClass* Class = LoadClass<UTunaSweeperIntroMenuWidget>(nullptr, TEXT("/Game/UI/WBP_IntroMenu.WBP_IntroMenu_C"));
 	if (!TestNotNull(TEXT("Intro class loads"), Class)) return false;
 	UTunaSweeperIntroMenuWidget* Menu = CreateWidget<UTunaSweeperIntroMenuWidget>(GEditor->GetEditorWorldContext().World(), Class);
@@ -212,6 +224,21 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	// The editor-world fixture has no game instance; supply real string-table labels for the captures.
 	UGameInstance* PreviewInstance = NewObject<UGameInstance>();
 	UTunaSweeperTextSubsystem* PreviewStrings = NewObject<UTunaSweeperTextSubsystem>(PreviewInstance);
+	auto* Notice = Menu->FindIntroWidget(TEXT("InternalTestNotice"));
+	if (!TestNotNull(TEXT("Internal test notice"), Notice)) return false;
+	TestEqual(TEXT("Notice ignores pointer input"), Notice->GetVisibility(), ESlateVisibility::HitTestInvisible);
+	for (const auto& Pair : TMap<FName, FName>{
+		{TEXT("NoticeHeading"), TEXT("ui.title.internal_notice.heading")},
+		{TEXT("NoticeSchedule"), TEXT("ui.title.internal_notice.schedule")},
+		{TEXT("NoticeTestPrompt"), TEXT("ui.title.internal_notice.test_prompt")},
+		{TEXT("NoticeBetaBranch"), TEXT("ui.title.internal_notice.beta")},
+		{TEXT("NoticeEnable"), TEXT("ui.title.internal_notice.enable")}})
+	{
+		FText Korean;
+		TestTrue(Pair.Key.ToString(), PreviewStrings->TryGetTextByKey(Pair.Value, ETunaSweeperItemTextLanguage::Korean, Korean) && !Korean.IsEmpty());
+		TestNotNull(Pair.Key.ToString(), Menu->FindIntroWidget(Pair.Key));
+		Menu->SetNamedText(Pair.Key, Korean);
+	}
 	Menu->SetNamedText(TEXT("SettingsTitleText"), PreviewStrings->ResolveText(
 		TEXT("ui.common.back"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));
 	FAssetCompilingManager::Get().FinishAllCompilation();
@@ -241,6 +268,43 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		Renderer.DrawWidget(Target, Slate, FVector2D(1920, 1080), 0.0f);
 		FlushRenderingCommands();
 		SaveCapture(Target, TEXT("TitleSettingsEffects.png"));
+	}
+	if (!TestNotNull(TEXT("QA tab"), Menu->SettingsQATabButton.Get())) return false;
+	auto* QABox = Menu->FindIntroWidget(TEXT("QATabButtonBox"));
+	if (!TestNotNull(TEXT("QA tab container"), QABox)) return false;
+	TestFalse(TEXT("QA is hidden by default"), QABox->IsVisible());
+	Menu->SettingsQATabButton->OnClicked.Broadcast();
+	Menu->TickMenuTransitions(1.f);
+	TestFalse(TEXT("Hidden button cannot open QA"), Menu->bShowingQATab);
+	Menu->NativeOnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::Q, FModifierKeysState(), 0, false, 0, 0));
+	TestFalse(TEXT("Plain Q does not reveal QA"), QABox->IsVisible());
+	const FModifierKeysState CtrlShift(true, false, true, false, false, false, false, false, false);
+	Menu->NativeOnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::Q, CtrlShift, 0, false, 0, 0));
+	Menu->TickMenuTransitions(1.f);
+	TestTrue(TEXT("Shortcut reveals QA"), QABox->IsVisible());
+	TestTrue(TEXT("Title QA tab opens"), Menu->bShowingQATab && Menu->QASettingsPanel && Menu->QASettingsPanel->IsVisible());
+	for (const auto& Pair : TMap<FName, FName>{
+		{TEXT("SettingsQATabButtonText"), TEXT("ui.settings.qa")},
+		{TEXT("DisableQAMenuButtonText"), TEXT("ui.settings.qa.disable")},
+		{TEXT("CoordinateToggleButtonText"), TEXT("ui.settings.coordinates")},
+		{TEXT("ExcludeHeightToggleButtonText"), TEXT("ui.settings.exclude_height")},
+		{TEXT("EnemyCombatDebugLabelText"), TEXT("ui.settings.qa.enemy_combat_debug_help")},
+		{TEXT("EnemyCombatDebugToggleButtonText"), TEXT("ui.settings.development.enemy_combat_debug")}})
+	{
+		const FText Label = PreviewStrings->ResolveText(Pair.Value, ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty());
+		TestFalse(Pair.Key.ToString(), Label.IsEmpty());
+		Menu->SetNamedText(Pair.Key, Label);
+	}
+	if (!TestNotNull(TEXT("QA debug language"), Menu->DebugDisplayLanguageOptionRow.Get())) return false;
+	Menu->DebugDisplayLanguageOptionRow->Configure(PreviewStrings->ResolveText(
+		TEXT("ui.settings.development.debug_display_language"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));
+	Menu->DebugDisplayLanguageOptionRow->SetValue(PreviewStrings->ResolveText(
+		TEXT("ui.language.korean"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));
+	if (Target)
+	{
+		Renderer.DrawWidget(Target, Slate, FVector2D(1920, 1080), 0.0f);
+		FlushRenderingCommands();
+		SaveCapture(Target, TEXT("TitleSettingsQA.png"));
 	}
 	Menu->BackFromSettingsButton->OnClicked.Broadcast();
 	TestTrue(TEXT("Back starts reverse fade"), Menu->bSettingsExiting);

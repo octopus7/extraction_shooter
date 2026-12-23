@@ -134,6 +134,11 @@ ui.title.quit,종료,Quit,終了,退出,退出,Выход
 ui.steam.startup_failed,"게임 실행 권한을 확인할 수 없습니다. Steam에 로그인한 뒤 라이브러리에서 게임을 실행해 주세요.","Could not verify your access to the game. Sign in to Steam and launch the game from your Library.","ゲームを起動する権限を確認できませんでした。Steamにログインし、ライブラリからゲームを起動してください。","无法验证你是否有权运行此游戏。请登录 Steam，然后从库中启动游戏。","無法確認你是否有權執行此遊戲。請登入 Steam，並從收藏庫啟動遊戲。","Не удалось подтвердить право на запуск игры. Войдите в Steam и запустите игру из библиотеки."
 ui.title.wishlist,위시리스트에 추가,Add to Wishlist,ウィッシュリストに追加,加入愿望单,加入願望單,Добавить в список желаемого
 ui.title.version_pattern,v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1},v{0}.{1}
+ui.title.internal_notice.heading,공지사항,공지사항,공지사항,공지사항,공지사항,공지사항
+ui.title.internal_notice.schedule,정규 버전은 매일 한번씩 나옵니다.,정규 버전은 매일 한번씩 나옵니다.,정규 버전은 매일 한번씩 나옵니다.,정규 버전은 매일 한번씩 나옵니다.,정규 버전은 매일 한번씩 나옵니다.,정규 버전은 매일 한번씩 나옵니다.
+ui.title.internal_notice.test_prompt,최신 수정 상태 테스트를 원하면,최신 수정 상태 테스트를 원하면,최신 수정 상태 테스트를 원하면,최신 수정 상태 테스트를 원하면,최신 수정 상태 테스트를 원하면,최신 수정 상태 테스트를 원하면
+ui.title.internal_notice.beta,베타 브랜치,베타 브랜치,베타 브랜치,베타 브랜치,베타 브랜치,베타 브랜치
+ui.title.internal_notice.enable,활성해주세요.,활성해주세요.,활성해주세요.,활성해주세요.,활성해주세요.,활성해주세요.
 ui.title.primary_save_slot,세이브 슬롯 선택,Select Save Slot,セーブスロット選択,选择存档栏位,選擇存檔欄位,Выберите ячейку сохранения
 ui.title.delete_hold,길게 눌러 삭제하기,Hold to Delete,長押しで削除,长按删除,長按刪除,"Удерживайте, чтобы удалить"
 ui.title.delete_confirm_title,슬롯 삭제,Delete Slot,スロット削除,删除栏位,刪除欄位,Удалить ячейку
@@ -147,6 +152,8 @@ ui.title.difficulty_pattern,난이도 : {0},Difficulty: {0},難易度：{0},难�
 ui.title.difficulty.farming,파밍,Farming,ファーミング,搜集,蒐集,Сбор ресурсов
 ui.settings.graphics,그래픽,Graphics,グラフィック,画面,畫面,Графика
 ui.settings.interface,인터페이스,Interface,インターフェース,界面,界面,Интерфейс
+ui.settings.master_volume,전체 음량,Master Volume,マスター音量,总音量,總音量,Общая громкость
+ui.settings.motion_sickness_prevention,어지럼 방지 모드,Motion Sickness Reduction Mode,画面酔い軽減モード,防眩晕模式,防暈眩模式,Режим снижения укачивания
 ui.settings.current_graphics,현재: {0} / {1}x{2} / DLSS {3},Current: {0} / {1}x{2} / DLSS {3},現在: {0} / {1}x{2} / DLSS {3},当前：{0} / {1}×{2} / DLSS {3},當前：{0} / {1}×{2} / DLSS {3},Текущие: {0} / {1}×{2} / DLSS {3}
 ui.settings.current_language,현재 언어: {0},Current Language: {0},現在の言語: {0},当前语言：{0},當前語言：{0},Текущий язык: {0}
 ui.settings.window_mode,화면 모드,Window Mode,画面モード,窗口模式,窗口模式,Режим окна
@@ -187,6 +194,8 @@ ui.hud.ammo_unset,탄약 미지정,Ammo Not Set,弾薬未設定,未指定弹药,
 ui.hud.health_pattern,HP {0} / {1},HP {0} / {1},HP {0} / {1},生命值 {0} / {1},生命值 {0} / {1},Здоровье {0} / {1}
 ui.hud.food_pattern,배부름 {0},Fullness {0},満腹度 {0},饱腹度 {0},飽腹度 {0},Сытость {0}
 ui.hud.hydration_pattern,수분 {0},Hydration {0},水分 {0},水分 {0},水分 {0},Запас воды {0}
+ui.hud.coordinates,X {0}   Y {1}   Z {2} cm,X {0}   Y {1}   Z {2} cm,X {0}   Y {1}   Z {2} cm,X {0}   Y {1}   Z {2} cm,X {0}   Y {1}   Z {2} cm,X {0}   Y {1}   Z {2} cm
+ui.hud.coordinates_xy,X {0}   Y {1} cm,X {0}   Y {1} cm,X {0}   Y {1} cm,X {0}   Y {1} cm,X {0}   Y {1} cm,X {0}   Y {1} cm
 ui.inventory.weight_label,소지 중량,Carry Weight,所持重量,负重,負重,Вес переносимых предметов
 ui.inventory.weight_pattern,{0}/{1}kg,{0}/{1}kg,{0}/{1}kg,{0}/{1} 千克,{0}/{1} 千克,{0}/{1} кг
 ui.inventory.title,인벤토리,Inventory,インベントリ,背包,背包,Инвентарь
@@ -401,7 +410,12 @@ ui.language.traditional_chinese,繁體中文,繁體中文,繁體中文,繁體中
 ui.language.russian,Русский,Русский,Русский,Русский,Русский,Русский
 ui.startup.language.prompt,Please select a language.,Please select a language.,Please select a language.,Please select a language.,Please select a language.,Please select a language.
 ui.settings.development,개발,Development,開発,开发选项,開發選項,Настройки разработчика
-ui.settings.development.enemy_combat_debug,적 전투 디버그,Enemy Combat Debug,敵戦闘デバッグ,敌人战斗调试,敵人戰鬥調試,Отладка поведения врагов
+ui.settings.qa,QA,QA,QA,QA,QA,QA
+ui.settings.qa.disable,QA 메뉴 비활성,Disable QA Menu,QAメニューを無効化,禁用 QA 菜单,停用 QA 選單,Отключить меню QA
+ui.settings.coordinates,좌표 표시 (F7),Show Coordinates (F7),座標表示（F7）,显示坐标（F7）,顯示座標（F7）,Показывать координаты (F7)
+ui.settings.exclude_height,높이 제외,Exclude Height,高さを除外,不显示高度,不顯示高度,Скрывать высоту
+ui.settings.development.enemy_combat_debug,적 전투 디버그 (F8),Enemy Combat Debug (F8),敵戦闘デバッグ（F8）,敌人战斗调试（F8）,敵人戰鬥調試（F8）,Отладка поведения врагов (F8)
+ui.settings.qa.enemy_combat_debug_help,"적의 전투 상태, 거리, 방향, 감지 범위를 화면에 표시합니다.","Displays enemy combat status, distance, direction, and detection range on screen.",敵の戦闘状態、距離、方向、感知範囲を画面に表示します。,在屏幕上显示敌人的战斗状态、距离、方位和侦测范围。,在畫面上顯示敵人的戰鬥狀態、距離、方位和偵測範圍。,"Отображает на экране боевое состояние врагов, расстояние, направление и дальность обнаружения."
 ui.settings.development.debug_display_language,디버그 표시 언어,Debug Display Language,デバッグ表示言語,调试显示语言,調試顯示語言,Язык отладочного интерфейса
 ui.settings.development.always_slow_presentation,상시 슬로우 연출,Always-On Slow Motion,常時スロー演出,持续慢动作效果,持續慢動作效果,Постоянный эффект замедления
 ui.difficulty.select_title,난이도 선택,Choose Difficulty,難易度選択,选择难度,選擇難度,Выберите сложность

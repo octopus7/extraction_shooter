@@ -186,7 +186,7 @@ void UTunaSweeperIntroMenuWidget::EnsureLanguageOptionRows()
 		ResolveUiText(FName(TEXT("ui.settings.development.debug_display_language")), FText::GetEmpty()),
 		{DebugDisplayLanguageKoreanButton.Get(), DebugDisplayLanguageEnglishButton.Get(),
 			FindIntroWidget(TEXT("DebugDisplayLanguageLabelText"))},
-		DevelopmentSettingsPanel.Get());
+		QASettingsPanel.Get());
 	if (DebugDisplayLanguageOptionRow)
 	{
 		DebugDisplayLanguageOptionRow->OnStepRequested.RemoveAll(this);
@@ -270,6 +270,7 @@ void UTunaSweeperIntroMenuWidget::ApplyUnifiedControlStyles()
 
 	EnsureFittedTabLabel(SettingsGraphicsTabButton);
 	EnsureFittedTabLabel(SettingsInterfaceTabButton);
+	EnsureFittedTabLabel(SettingsQATabButton);
 	EnsureFittedTabLabel(SettingsDevelopmentTabButton);
 	auto ExtendButtonToLeftEdge = [this](UButton* Button, const TCHAR* BoxName)
 	{
@@ -304,6 +305,7 @@ void UTunaSweeperIntroMenuWidget::ApplyUnifiedControlStyles()
 		}
 	};
 	ExtendButtonToLeftEdge(SettingsGraphicsTabButton, TEXT("GraphicsTabButtonBox"));
+	ExtendButtonToLeftEdge(SettingsQATabButton, TEXT("QATabButtonBox"));
 	ExtendButtonToLeftEdge(SettingsInterfaceTabButton, TEXT("InterfaceTabButtonBox"));
 	ExtendButtonToLeftEdge(SettingsDevelopmentTabButton, TEXT("DevelopmentTabButtonBox"));
 	ExtendButtonToLeftEdge(BackFromSettingsButton, TEXT("BackFromSettingsButtonBox"));
@@ -312,7 +314,8 @@ void UTunaSweeperIntroMenuWidget::ApplyUnifiedControlStyles()
 		ApplySettingsTabButtonStyle(Button, FVector2D(214.0f, 50.0f), bSelected);
 		if (Button) ApplyNestedLabels(Button->GetContent());
 	};
-	StyleSettingsTab(SettingsGraphicsTabButton, !bShowingInterfaceSettingsTab && !bShowingDevelopmentSettingsTab);
+	StyleSettingsTab(SettingsGraphicsTabButton, !bShowingInterfaceSettingsTab && !bShowingDevelopmentSettingsTab && !bShowingQATab);
+	StyleSettingsTab(SettingsQATabButton, bShowingQATab);
 	StyleSettingsTab(SettingsInterfaceTabButton, bShowingInterfaceSettingsTab);
 	StyleSettingsTab(SettingsDevelopmentTabButton, bShowingDevelopmentSettingsTab);
 	StyleButton(ConfirmInterfaceSettingsButton, EButtonRole::Primary);
@@ -332,102 +335,6 @@ void UTunaSweeperIntroMenuWidget::ApplyUnifiedControlStyles()
 	StyleButton(DemoNoticeConfirmButton, EButtonRole::Primary);
 	StyleButton(DemoNoticeBackButton, EButtonRole::Secondary);
 	ApplyReferenceTitleStyle();
-}
-
-void UTunaSweeperIntroMenuWidget::EnsureAlwaysSlowPresentationToggleButton()
-{
-	UButton* AnchorButton = EnemyCombatDebugToggleButton.Get();
-	if (AlwaysSlowPresentationToggleButton || !WidgetTree || !AnchorButton)
-	{
-		return;
-	}
-
-	UVerticalBox* DevelopmentSettingsStack = nullptr;
-	UCanvasPanel* DevelopmentSettingsCanvas = nullptr;
-	for (UPanelWidget* Parent = AnchorButton->GetParent(); Parent; Parent = Parent->GetParent())
-	{
-		DevelopmentSettingsStack = Cast<UVerticalBox>(Parent);
-		if (DevelopmentSettingsStack)
-		{
-			break;
-		}
-
-		DevelopmentSettingsCanvas = Cast<UCanvasPanel>(Parent);
-		if (DevelopmentSettingsCanvas)
-		{
-			break;
-		}
-	}
-
-	if (!DevelopmentSettingsStack && !DevelopmentSettingsCanvas)
-	{
-		return;
-	}
-
-	UButton* NewToggleButton = WidgetTree->ConstructWidget<UButton>(
-		UButton::StaticClass(),
-		TEXT("AlwaysSlowPresentationToggleButton"));
-	UTextBlock* NewToggleButtonText = WidgetTree->ConstructWidget<UTextBlock>(
-		UTextBlock::StaticClass(),
-		TEXT("AlwaysSlowPresentationToggleButtonText"));
-	if (!NewToggleButton || !NewToggleButtonText)
-	{
-		return;
-	}
-
-	NewToggleButtonText->SetText(ResolveUiText(
-		FName(TEXT("ui.settings.development.always_slow_presentation")),
-		FText::GetEmpty()));
-	NewToggleButtonText->SetJustification(ETextJustify::Center);
-	NewToggleButtonText->SetColorAndOpacity(FSlateColor(FLinearColor(0.90f, 0.96f, 0.96f, 1.0f)));
-	TunaSweeperUIFont::ApplyFont(NewToggleButtonText, 17, ETunaSweeperUIFontWeight::Bold);
-	NewToggleButton->SetContent(NewToggleButtonText);
-
-	bool bAdded = false;
-	if (DevelopmentSettingsStack)
-	{
-		if (UVerticalBoxSlot* AddedSlot = DevelopmentSettingsStack->AddChildToVerticalBox(NewToggleButton))
-		{
-			AddedSlot->SetHorizontalAlignment(HAlign_Fill);
-			AddedSlot->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 0.0f));
-			bAdded = true;
-		}
-	}
-	else if (DevelopmentSettingsCanvas)
-	{
-		const UCanvasPanelSlot* ExistingSlot = Cast<UCanvasPanelSlot>(AnchorButton->Slot);
-		if (UCanvasPanelSlot* NewSlot = DevelopmentSettingsCanvas->AddChildToCanvas(NewToggleButton))
-		{
-			if (ExistingSlot)
-			{
-				NewSlot->SetAnchors(ExistingSlot->GetAnchors());
-				NewSlot->SetAlignment(ExistingSlot->GetAlignment());
-				NewSlot->SetSize(ExistingSlot->GetSize());
-				NewSlot->SetPosition(ExistingSlot->GetPosition() + FVector2D(0.0f, ExistingSlot->GetSize().Y + 8.0f));
-			}
-			else
-			{
-				NewSlot->SetSize(FVector2D(660.0f, 46.0f));
-			}
-			bAdded = true;
-		}
-	}
-
-	if (!bAdded)
-	{
-		return;
-	}
-
-	AlwaysSlowPresentationToggleButton = NewToggleButton;
-	for (UPanelWidget* Parent = NewToggleButton->GetParent(); Parent; Parent = Parent->GetParent())
-	{
-		if (USizeBox* SectionBox = Cast<USizeBox>(Parent);
-			SectionBox && SectionBox->GetFName() == FName(TEXT("EnemyCombatDebugSection")))
-		{
-			SectionBox->SetHeightOverride(212.0f);
-			break;
-		}
-	}
 }
 
 void UTunaSweeperIntroMenuWidget::EnsureSaveDataManagementSection()

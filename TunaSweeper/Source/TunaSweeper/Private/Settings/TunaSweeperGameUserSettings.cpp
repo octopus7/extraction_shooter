@@ -1,5 +1,7 @@
 #include "Settings/TunaSweeperGameUserSettings.h"
 
+#include "AudioDevice.h"
+#include "Engine/World.h"
 #include "DynamicRHI.h"
 #include "Title/TunaSweeperDisplaySettings.h"
 #include "Engine/Engine.h"
@@ -61,6 +63,8 @@ UTunaSweeperGameUserSettings* UTunaSweeperGameUserSettings::Get()
 void UTunaSweeperGameUserSettings::SetToDefaults()
 {
 	Super::SetToDefaults();
+	MasterVolumePercent = 100;
+	bMotionSicknessPreventionEnabled = false;
 	FullscreenRenderResolution = FIntPoint::ZeroValue;
 	bDailyCombatIntroEnabled = true;
 	GraphicsSettingsSchemaVersion = TunaSweeperGraphicsSettings::CurrentSchemaVersion;
@@ -70,6 +74,36 @@ void UTunaSweeperGameUserSettings::SetToDefaults()
 	LastDetectedDedicatedVideoMemoryMB = 0;
 	bMotionBlurEnabled = true;
 	bHardwareRayTracingEnabled = true;
+}
+
+void UTunaSweeperGameUserSettings::SetMasterVolumePercent(int32 Percent)
+{
+	MasterVolumePercent = FMath::Clamp(Percent, 0, 100);
+	if (GConfig)
+	{
+		GConfig->SetInt(*GetClass()->GetPathName(), TEXT("MasterVolumePercent"), MasterVolumePercent, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+}
+
+void UTunaSweeperGameUserSettings::ApplyMasterVolume(UWorld* World, int32 Percent)
+{
+	if (!World || !World->IsGameWorld()) return;
+	if (FAudioDeviceHandle Device = World->GetAudioDevice())
+	{
+		// The camera and level transitions own transient primary volume. Keep the player mix independent.
+		Device->SetSubmixOutputVolume(&Device->GetMainSubmixObject(), FMath::Clamp(Percent, 0, 100) / 100.f);
+	}
+}
+
+void UTunaSweeperGameUserSettings::SetMotionSicknessPreventionEnabled(bool bEnabled)
+{
+	bMotionSicknessPreventionEnabled = bEnabled;
+	if (GConfig)
+	{
+		GConfig->SetBool(*GetClass()->GetPathName(), TEXT("bMotionSicknessPreventionEnabled"), bEnabled, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
 }
 
 void UTunaSweeperGameUserSettings::SetDailyCombatIntroEnabled(bool bEnabled)
@@ -109,6 +143,7 @@ void UTunaSweeperGameUserSettings::LoadSettings(bool bForceReload)
 	const bool bHadPersistedUserSettings = IFileManager::Get().FileExists(*GGameUserSettingsIni);
 
 	Super::LoadSettings(bForceReload);
+	MasterVolumePercent = FMath::Clamp(MasterVolumePercent, 0, 100);
 
 	if (!bHadSchemaVersion || ExistingSchemaVersion < TunaSweeperGraphicsSettings::CurrentSchemaVersion)
 	{

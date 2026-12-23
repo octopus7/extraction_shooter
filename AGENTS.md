@@ -6,6 +6,7 @@
 
 - Permanent UI text rule: use the project's existing localization/string-key workflow for all user-facing UI text. Add or update the appropriate string-table entries and resolve them by key; do not hardcode labels, messages, warnings, or fallback display text in code.
 - Whenever player-facing in-game text needs translation, delegate the translation to a separate subagent using `gpt-6.2-sol` with `xhigh` reasoning effort, regardless of the model running the current conversation.
+- The temporary internal-test notice card above the version number on the title screen is Korean-only. Keep its heading and body in Korean for every language using the existing string-key workflow. Exclude this card from translation tasks. When bumping the game version to 1.0 (including 1.0.0), check whether the card is still present. If it is, explicitly remind the user to remove it before the public release.
 - Permanent player-facing terminology rule: `Bunker` / `벙커` is an internal implementation name. All player-facing Korean text (UI, dialogue, quest descriptions, objectives, and notifications) must consistently use `기지`. Internal code, map names, asset paths, and identifiers may retain `Bunker`.
 - Permanent weapon terminology rule: refer to the anti-tank weapon as `대전차 로켓 무기` in Korean and use equivalent rocket launcher terminology in other languages. Do not use `RPG` as a weapon name in player-facing text, including store achievements.
 

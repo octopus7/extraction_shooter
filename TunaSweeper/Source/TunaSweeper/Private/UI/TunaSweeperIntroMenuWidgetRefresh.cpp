@@ -139,6 +139,11 @@ void UTunaSweeperIntroMenuWidget::RefreshSaveSlotMenu()
 
 void UTunaSweeperIntroMenuWidget::RefreshSettingsPanel()
 {
+	if (bShowingQATab)
+	{
+		RefreshQAPanel();
+		return;
+	}
 	if (bShowingDevelopmentSettingsTab)
 	{
 		RefreshDevelopmentSettingsPanel();
@@ -231,6 +236,7 @@ void UTunaSweeperIntroMenuWidget::RefreshSettingsPanel()
 
 void UTunaSweeperIntroMenuWidget::RefreshInterfaceSettingsPanel()
 {
+	RefreshMasterVolume();
 	const UTunaSweeperGameInstance* TunaGameInstance = Cast<UTunaSweeperGameInstance>(GetGameInstance());
 	const ETunaSweeperItemTextLanguage CurrentLanguage = TunaGameInstance
 		? TunaGameInstance->GetCurrentTextLanguage()
@@ -258,6 +264,14 @@ void UTunaSweeperIntroMenuWidget::RefreshInterfaceSettingsPanel()
 			PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::English,
 			AvailableLocalPacks.IsEmpty() ? PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::Russian
 				: PendingInterfaceLanguage != ETunaSweeperItemTextLanguage::LocalPack || PendingLocalPack != AvailableLocalPacks.Last());
+	}
+	if (MotionSicknessPreventionButton)
+	{
+		const auto* Settings = UTunaSweeperGameUserSettings::Get();
+		MotionSicknessPreventionButton->SetIsEnabled(Settings != nullptr);
+		SetNamedText(TEXT("MotionSicknessPreventionValueText"), Settings
+			? ResolveUiText(Settings->IsMotionSicknessPreventionEnabled() ? TEXT("ui.common.on") : TEXT("ui.common.off"), FText::GetEmpty())
+			: FText::GetEmpty());
 	}
 	if (DailyCombatIntroButton)
 	{
@@ -292,29 +306,23 @@ void UTunaSweeperIntroMenuWidget::RefreshInterfaceSettingsPanel()
 	RefreshInterfaceSelectionStyles();
 }
 
-void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSettingsPanel()
+void UTunaSweeperIntroMenuWidget::RefreshQAPanel()
 {
+	SetNamedText(TEXT("DisableQAMenuButtonText"), ResolveUiText(TEXT("ui.settings.qa.disable"), FText::GetEmpty()));
+	const bool bEnabled = ATunaSweeperPlayerController::IsCoordinateOverlayEnabled();
+	SetNamedText(TEXT("CoordinateToggleButtonText"), ResolveUiText(TEXT("ui.settings.coordinates"), FText::GetEmpty()));
+	SetNamedText(TEXT("ExcludeHeightToggleButtonText"), ResolveUiText(TEXT("ui.settings.exclude_height"), FText::GetEmpty()));
+	TunaSweeperUIStyle::SetCheckButton(WidgetTree, CoordinateToggleButton,
+		Cast<UTextBlock>(FindIntroWidget(TEXT("CoordinateToggleButtonText"))), bEnabled);
+	TunaSweeperUIStyle::SetCheckButton(WidgetTree, ExcludeHeightToggleButton,
+		Cast<UTextBlock>(FindIntroWidget(TEXT("ExcludeHeightToggleButtonText"))), ATunaSweeperPlayerController::IsCoordinateHeightExcluded());
+	if (ExcludeHeightToggleButton) ExcludeHeightToggleButton->SetIsEnabled(bEnabled);
+
 	const bool bEnemyCombatDebugEnabled = ATunaSweeperPlayerController::GetEnemyCombatDebugPreference();
-	const bool bAlwaysSlowPresentationEnabled =
-		ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference();
-	const ETunaSweeperDebugDisplayLanguage DebugDisplayLanguage =
-		TunaSweeperDebugDisplaySettings::GetDebugDisplayLanguage();
-	int32 ActiveSaveSlotIndex = 1;
-	bool bHasCurrentSaveData = false;
-	if (const UTunaSweeperGameInstance* TunaGameInstance =
-		Cast<UTunaSweeperGameInstance>(GetGameInstance()))
-	{
-		ActiveSaveSlotIndex = TunaGameInstance->GetActiveSaveSlotIndex();
-		bHasCurrentSaveData =
-			TunaGameInstance->GetSaveSlotSummary(ActiveSaveSlotIndex).bHasData;
-	}
-
-	if (SettingsStatusText)
-	{
-		SettingsStatusText->SetText(FText::GetEmpty());
-		SettingsStatusText->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
+	const auto DebugDisplayLanguage = TunaSweeperDebugDisplaySettings::GetDebugDisplayLanguage();
+	const FText CombatHelp = ResolveUiText(TEXT("ui.settings.qa.enemy_combat_debug_help"), FText::GetEmpty());
+	SetNamedText(TEXT("EnemyCombatDebugLabelText"), CombatHelp);
+	if (EnemyCombatDebugToggleButton) EnemyCombatDebugToggleButton->SetToolTipText(CombatHelp);
 	SetNamedText(
 		FName(TEXT("EnemyCombatDebugToggleButtonText")),
 		ResolveUiText(
@@ -357,6 +365,28 @@ void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSettingsPanel()
 	{
 		DebugDisplayLanguageEnglishButton->SetIsEnabled(true);
 	}
+}
+
+void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSettingsPanel()
+{
+	const bool bAlwaysSlowPresentationEnabled =
+		ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference();
+	int32 ActiveSaveSlotIndex = 1;
+	bool bHasCurrentSaveData = false;
+	if (const UTunaSweeperGameInstance* TunaGameInstance =
+		Cast<UTunaSweeperGameInstance>(GetGameInstance()))
+	{
+		ActiveSaveSlotIndex = TunaGameInstance->GetActiveSaveSlotIndex();
+		bHasCurrentSaveData =
+			TunaGameInstance->GetSaveSlotSummary(ActiveSaveSlotIndex).bHasData;
+	}
+
+	if (SettingsStatusText)
+	{
+		SettingsStatusText->SetText(FText::GetEmpty());
+		SettingsStatusText->SetVisibility(ESlateVisibility::Collapsed);
+	}
+
 	SetNamedText(
 		FName(TEXT("AlwaysSlowPresentationToggleButtonText")),
 		ResolveUiText(
@@ -626,6 +656,7 @@ void UTunaSweeperIntroMenuWidget::RefreshLocalizedTexts()
 	SetNamedText(
 		FName(TEXT("SettingsInterfaceTabButtonText")),
 		ResolveUiText(FName(TEXT("ui.settings.interface")), FText::FromString(TEXT("\uC778\uD130\uD398\uC774\uC2A4"))));
+	SetNamedText(TEXT("SettingsQATabButtonText"), ResolveUiText(TEXT("ui.settings.qa"), FText::GetEmpty()));
 	SetNamedText(
 		FName(TEXT("SettingsDevelopmentTabButtonText")),
 		ResolveUiText(FName(TEXT("ui.settings.development")), FText::GetEmpty()));
@@ -662,6 +693,7 @@ void UTunaSweeperIntroMenuWidget::RefreshLocalizedTexts()
 	SetNamedText(
 		FName(TEXT("LanguageLabelText")),
 		ResolveUiText(FName(TEXT("ui.settings.language")), FText::FromString(TEXT("\uC5B8\uC5B4"))));
+	SetNamedText(TEXT("MotionSicknessPreventionLabel"), ResolveUiText(TEXT("ui.settings.motion_sickness_prevention"), FText::GetEmpty()));
 	SetNamedText(TEXT("DailyCombatIntroLabel"), ResolveUiText(TEXT("ui.settings.daily_combat_intro"), FText::GetEmpty()));
 	if (DailyCombatIntroButton)
 	{

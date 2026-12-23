@@ -1,5 +1,13 @@
 # Save/Load Persistence Contract
 
+## Master volume
+
+`GameUserSettings.ini` stores `MenuEnabled`, `Coordinates` and `ExcludeHeight` under `[TunaSweeper.QA]` across save slots. All default to false. Ctrl+Shift+Q in settings unlocks the QA tab across restarts. F7 (coordinates) and F8 (enemy combat debug) require this unlock. Disabling QA hides the tab and clears both overlays while preserving the height and language preferences.
+
+`UTunaSweeperGameUserSettings.bMotionSicknessPreventionEnabled` defaults to off. The interface toggle immediately saves the preference to GameUserSettings.ini for all save slots.
+
+`UTunaSweeperGameUserSettings.MasterVolumePercent` stores an integer from 0 (mute) to 100 (default) in GameUserSettings.ini, shared across save slots. The interface slider previews the main submix output. Confirm persists the preview. Cancel, leaving the tab, or closing settings restores the last confirmed value. Each game world reapplies the saved setting independently of camera fades.
+
 ## Display resolution
 
 `UTunaSweeperGameUserSettings` stores `FullscreenRenderResolution` in GameUserSettings.ini across save slots. Fullscreen and borderless use desktop dimensions for the output and the selected dimensions for secondary scaling. Older settings use the saved output size as the initial request. On startup and apply, unsupported requests fall back to the current desktop size. Windowed mode uses the window dimensions and restores automatic secondary scaling. Reverting a display change restores both the mode and the previous render size.

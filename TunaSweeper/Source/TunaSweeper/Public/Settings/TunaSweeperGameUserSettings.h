@@ -26,6 +26,11 @@ class TUNASWEEPER_API UTunaSweeperGameUserSettings : public UGameUserSettings
 
 public:
 	static UTunaSweeperGameUserSettings* Get();
+	int32 GetMasterVolumePercent() const { return MasterVolumePercent; }
+	void SetMasterVolumePercent(int32 Percent);
+	static void ApplyMasterVolume(UWorld* World, int32 Percent);
+	bool IsMotionSicknessPreventionEnabled() const { return bMotionSicknessPreventionEnabled; }
+	void SetMotionSicknessPreventionEnabled(bool bEnabled);
 	bool IsDailyCombatIntroEnabled() const { return bDailyCombatIntroEnabled; }
 	void SetDailyCombatIntroEnabled(bool bEnabled);
 	bool ShouldShowVillageCombatIntro(const FString& LocalDate) const;
@@ -67,6 +72,12 @@ public:
 	void SetDisplayMode(EWindowMode::Type Mode, FIntPoint Requested);
 
 private:
+	UPROPERTY(Config)
+	int32 MasterVolumePercent = 100;
+
+	UPROPERTY(Config)
+	bool bMotionSicknessPreventionEnabled = false;
+
 	UPROPERTY(Config)
 	FIntPoint FullscreenRenderResolution = FIntPoint::ZeroValue;
 

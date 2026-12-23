@@ -92,6 +92,12 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|Debug")
 	bool IsEnemyCombatDebugEnabled() const { return bEnemyCombatDebugEnabled; }
+	static bool IsQAMenuEnabled();
+	static void SetQAMenuEnabled(bool bEnabled);
+	static bool IsCoordinateOverlayEnabled();
+	static bool IsCoordinateHeightExcluded();
+	static void ToggleCoordinateOverlay();
+	static void ToggleCoordinateHeight();
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|HUD")
 	void ToggleInventoryOnlyPanel();
@@ -430,6 +436,7 @@ private:
 	void HandleDrop(const FInputActionValue& Value);
 	void HandleToggleEnemyCombatDebug(const FInputActionValue& Value);
 	void ToggleEnemyCombatDebug();
+	void HandleCoordinateOverlay() { ToggleCoordinateOverlay(); }
 	void ApplyEnemyCombatDebugVisibility();
 	void HandleMeleeQuickSlot(const FInputActionValue& Value);
 	void HandleQuickSlot1(const FInputActionValue& Value);

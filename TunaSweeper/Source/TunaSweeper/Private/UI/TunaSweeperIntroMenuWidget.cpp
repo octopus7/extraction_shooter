@@ -1,4 +1,5 @@
 #include "UI/TunaSweeperIntroMenuWidget.h"
+#include "Components/Slider.h"
 #include "Settings/TunaSweeperRaidLevels.h"
 #include "UI/LeafPointer.h"
 #include "Engine/World.h"
@@ -97,7 +98,6 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 
 	EnsureDifficultySelectionPanel();
 	HideLegacyDeleteHoldGaugeWidgets();
-	EnsureAlwaysSlowPresentationToggleButton();
 	EnsureDevelopmentToggleButtonContent(
 		EnemyCombatDebugToggleButton,
 		FName(TEXT("EnemyCombatDebugToggleButtonText")),
@@ -222,11 +222,27 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 		SettingsInterfaceTabButton->OnClicked.RemoveDynamic(this, &UTunaSweeperIntroMenuWidget::HandleSettingsInterfaceTabClicked);
 		SettingsInterfaceTabButton->OnClicked.AddDynamic(this, &UTunaSweeperIntroMenuWidget::HandleSettingsInterfaceTabClicked);
 	}
+	if (MasterVolumeSlider)
+	{
+		MasterVolumeSlider->OnValueChanged.AddUniqueDynamic(this, &ThisClass::HandleMasterVolumeChanged);
+	}
 	if (DailyCombatIntroButton)
 	{
 		DailyCombatIntroButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleDailyCombatIntroClicked);
 	}
+	if (MotionSicknessPreventionButton)
+	{
+		MotionSicknessPreventionButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMotionSicknessPreventionClicked);
+	}
 
+	if (DisableQAMenuButton)
+		DisableQAMenuButton->OnClicked.AddUniqueDynamic(this, &UTunaSweeperIntroMenuWidget::HandleDisableQAMenu);
+	if (SettingsQATabButton)
+		SettingsQATabButton->OnClicked.AddUniqueDynamic(this, &UTunaSweeperIntroMenuWidget::HandleQATabClicked);
+	if (CoordinateToggleButton)
+		CoordinateToggleButton->OnClicked.AddUniqueDynamic(this, &UTunaSweeperIntroMenuWidget::HandleCoordinateToggle);
+	if (ExcludeHeightToggleButton)
+		ExcludeHeightToggleButton->OnClicked.AddUniqueDynamic(this, &UTunaSweeperIntroMenuWidget::HandleExcludeHeightToggle);
 	if (SettingsDevelopmentTabButton)
 	{
 		SettingsDevelopmentTabButton->OnClicked.RemoveDynamic(this, &UTunaSweeperIntroMenuWidget::HandleSettingsDevelopmentTabClicked);
@@ -405,7 +421,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 	{
 		ShowSettingsPanel();
 		TickMenuTransitions(10.0f);
-		// Save deletion and debug controls are title-only operations.
+		// Save deletion and developer controls are title-only operations.
 		if (UWidget* DevelopmentTab = FindIntroWidget(TEXT("DevelopmentTabButtonBox")))
 			DevelopmentTab->SetVisibility(ESlateVisibility::Collapsed);
 	}
@@ -419,11 +435,20 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 
 void UTunaSweeperIntroMenuWidget::NativeDestruct()
 {
+	FinishMasterVolumePreview(false);
+	if (MasterVolumeSlider)
+	{
+		MasterVolumeSlider->OnValueChanged.RemoveDynamic(this, &ThisClass::HandleMasterVolumeChanged);
+	}
 	LeafPointer.Reset();
 	ReleaseTitleSnapshot();
 	if (DailyCombatIntroButton)
 	{
 		DailyCombatIntroButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleDailyCombatIntroClicked);
+	}
+	if (MotionSicknessPreventionButton)
+	{
+		MotionSicknessPreventionButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleMotionSicknessPreventionClicked);
 	}
 	if (OnlineCoopPanel) { OnlineCoopPanel->RemoveFromParent(); OnlineCoopPanel = nullptr; }
 	if (OnlineCoopButton) OnlineCoopButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleOnlineCoopClicked);
@@ -445,6 +470,22 @@ FReply UTunaSweeperIntroMenuWidget::NativeOnPreviewKeyDown(
 	const FGeometry& InGeometry,
 	const FKeyEvent& InKeyEvent)
 {
+	if (InKeyEvent.GetKey() == EKeys::Q && InKeyEvent.IsControlDown() && InKeyEvent.IsShiftDown()
+		&& !InKeyEvent.IsAltDown() && !InKeyEvent.IsCommandDown() && !bDifficultyAdjustmentMode
+		&& SettingsPanel && SettingsPanel->GetVisibility() == ESlateVisibility::Visible
+		&& !bSettingsExiting && SettingsTransitionTime < 0.f && TabTransitionTime < 0.f)
+	{
+		if (!InKeyEvent.IsRepeat())
+		{
+			if (UWidget* Tab = FindIntroWidget(TEXT("QATabButtonBox")))
+			{
+				ATunaSweeperPlayerController::SetQAMenuEnabled(true);
+				Tab->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+				RequestSettingsTab(3);
+			}
+		}
+		return FReply::Handled();
+	}
 	if (bPauseSettingsMode)
 	{
 		const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetKeyboardFocusedWidget();
@@ -502,6 +543,7 @@ FReply UTunaSweeperIntroMenuWidget::NativeOnPreviewKeyDown(
 void UTunaSweeperIntroMenuWidget::ClosePauseSettings()
 {
 	if (!bPauseSettingsMode) return;
+	FinishMasterVolumePreview(false);
 	if (TitleGraphicsSettingsWidget) TitleGraphicsSettingsWidget->DiscardPendingChanges();
 	RemoveFromParent();
 	OnPauseSettingsClosed.Broadcast();
@@ -511,6 +553,23 @@ void UTunaSweeperIntroMenuWidget::NativeTick(const FGeometry& MyGeometry, float 
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	TickMenuTransitions(InDeltaTime);
+	if (InternalTestNotice && MainMenuPanel && MainMenuPanel->IsVisible())
+	{
+		// The menu canvas occupies the left column. Convert the viewport's version
+		// anchor to its local space while keeping the card inside the menu fade.
+		const FGeometry& Panel = MainMenuPanel->GetCachedGeometry();
+		const FVector2D Screen = MyGeometry.GetLocalSize();
+		if (Panel.GetLocalSize().X > 0 && Screen.X > 0)
+		{
+			const FVector2D Inset(40, 67);
+			const FVector2D Anchor = Panel.AbsoluteToLocal(MyGeometry.LocalToAbsolute(Screen - Inset));
+			InternalTestNotice->SetRenderTransformPivot(FVector2D(1, 1));
+			InternalTestNotice->SetRenderTranslation(Anchor - (FVector2D(Panel.GetLocalSize()) - Inset));
+			const double Scale = FMath::Min(1.0, Screen.X / 1800.0) *
+				MyGeometry.GetAccumulatedLayoutTransform().GetScale() / Panel.GetAccumulatedLayoutTransform().GetScale();
+			InternalTestNotice->SetRenderScale(FVector2D(Scale, Scale));
+		}
+	}
 	TickTitleSelection(InDeltaTime);
 	if (bShowingInterfaceSettingsTab && SettingsPanel && SettingsPanel->IsVisible())
 	{

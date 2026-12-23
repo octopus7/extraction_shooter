@@ -153,7 +153,7 @@ void UTunaSweeperIntroMenuWidget::SetStartTravelControlsEnabled(bool bEnabled)
 		ConfirmDeleteButton.Get(),
 		CancelDeleteButton.Get(),
 		SettingsGraphicsTabButton.Get(),
-		SettingsInterfaceTabButton.Get(),
+		SettingsInterfaceTabButton.Get(), SettingsQATabButton.Get(),
 		WindowedModeButton.Get(),
 		BorderlessWindowModeButton.Get(),
 		FullscreenModeButton.Get(),

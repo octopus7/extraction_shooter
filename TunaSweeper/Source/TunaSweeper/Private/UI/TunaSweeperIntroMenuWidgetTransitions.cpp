@@ -86,13 +86,18 @@ void UTunaSweeperIntroMenuWidget::BeginSettingsExit()
 
 void UTunaSweeperIntroMenuWidget::RequestSettingsTab(int32 TabIndex)
 {
+	if (TabIndex == 3)
+	{
+		const UWidget* Tab = FindIntroWidget(TEXT("QATabButtonBox"));
+		if (!Tab || !Tab->IsVisible()) return;
+	}
 #if UE_BUILD_SHIPPING
 	if (TabIndex == 2) return;
 #endif
 	if (bSettingsExiting || SettingsTransitionTime >= 0.0f) return;
-	const int32 Current = bShowingDevelopmentSettingsTab ? 2 : (bShowingInterfaceSettingsTab ? 1 : 0);
+	const int32 Current = bShowingQATab ? 3 : bShowingDevelopmentSettingsTab ? 2 : (bShowingInterfaceSettingsTab ? 1 : 0);
 	if (TabTransitionTime < 0.0f && TabIndex == Current) return;
-	PendingSettingsTab = FMath::Clamp(TabIndex, 0, 2);
+	PendingSettingsTab = FMath::Clamp(TabIndex, 0, 3);
 	if (TabTransitionTime < 0.0f || bTabContentSwitched) { TabTransitionTime = 0.0f; bTabContentSwitched = false; }
 }
 
@@ -123,7 +128,7 @@ void UTunaSweeperIntroMenuWidget::TickMenuTransitions(float DeltaSeconds)
 		Opacity(TEXT("BackFromSettingsButtonBox"), SettingsAlpha);
 		if (MainMenuPanel) MainMenuPanel->SetRenderOpacity(1.0f - SettingsAlpha);
 		Opacity(TEXT("LogoImage"), 1.0f - SettingsAlpha);
-		const TCHAR* Tabs[] = { TEXT("GraphicsTabButtonBox"), TEXT("InterfaceTabButtonBox")
+		const TCHAR* Tabs[] = { TEXT("GraphicsTabButtonBox"), TEXT("InterfaceTabButtonBox"), TEXT("QATabButtonBox")
 #if !UE_BUILD_SHIPPING
 			, TEXT("DevelopmentTabButtonBox")
 #endif
@@ -151,7 +156,8 @@ void UTunaSweeperIntroMenuWidget::TickMenuTransitions(float DeltaSeconds)
 		const float Duration = FMath::Max(SettingsTabFadeDuration, 0.05f);
 		if (!bTabContentSwitched && TabTransitionTime >= Duration) {
 			bTabContentSwitched = true;
-			if (PendingSettingsTab == 2) ShowDevelopmentSettingsTab();
+			if (PendingSettingsTab == 3) ShowQATab();
+			else if (PendingSettingsTab == 2) ShowDevelopmentSettingsTab();
 			else if (PendingSettingsTab == 1) ShowInterfaceSettingsTab();
 			else ShowGraphicsSettingsTab();
 		}

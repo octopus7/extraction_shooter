@@ -1,5 +1,47 @@
 #include "TunaSweeperIntroMenuWidgetShared.h"
+#include "Components/Slider.h"
 #include "Settings/TunaSweeperGameUserSettings.h"
+
+void UTunaSweeperIntroMenuWidget::RefreshMasterVolume()
+{
+	if (!MasterVolumeSlider) return;
+	const auto* Settings = UTunaSweeperGameUserSettings::Get();
+	MasterVolumeSlider->SetIsEnabled(Settings != nullptr);
+	if (!Settings) return;
+	const int32 Percent = PreviewVolumePercent.Get(Settings->GetMasterVolumePercent());
+	MasterVolumeSlider->SetValue(Percent / 100.f);
+	SetNamedText(TEXT("MasterVolumeLabel"), ResolveUiText(TEXT("ui.settings.master_volume"), FText::GetEmpty()));
+	SetNamedText(TEXT("MasterVolumeValue"), FText::AsPercent(Percent / 100.0));
+}
+
+void UTunaSweeperIntroMenuWidget::HandleMasterVolumeChanged(float Value)
+{
+	const int32 Percent = FMath::RoundToInt(FMath::Clamp(Value, 0.f, 1.f) * 100.f);
+	PreviewVolumePercent = Percent;
+	UTunaSweeperGameUserSettings::ApplyMasterVolume(GetWorld(), Percent);
+	RefreshMasterVolume();
+}
+
+void UTunaSweeperIntroMenuWidget::FinishMasterVolumePreview(bool bCommit)
+{
+	if (!PreviewVolumePercent.IsSet()) return;
+	if (auto* Settings = UTunaSweeperGameUserSettings::Get())
+	{
+		if (bCommit) Settings->SetMasterVolumePercent(PreviewVolumePercent.GetValue());
+		UTunaSweeperGameUserSettings::ApplyMasterVolume(GetWorld(), Settings->GetMasterVolumePercent());
+	}
+	PreviewVolumePercent.Reset();
+	RefreshMasterVolume();
+}
+
+void UTunaSweeperIntroMenuWidget::HandleMotionSicknessPreventionClicked()
+{
+	if (auto* Settings = UTunaSweeperGameUserSettings::Get())
+	{
+		Settings->SetMotionSicknessPreventionEnabled(!Settings->IsMotionSicknessPreventionEnabled());
+		RefreshInterfaceSettingsPanel();
+	}
+}
 
 void UTunaSweeperIntroMenuWidget::HandleDailyCombatIntroClicked()
 {

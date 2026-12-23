@@ -202,8 +202,39 @@ void UTunaSweeperIntroMenuWidget::HandleSettingsDevelopmentTabClicked()
 	RequestSettingsTab(2);
 }
 
+void UTunaSweeperIntroMenuWidget::HandleDisableQAMenu()
+{
+	if (!bShowingQATab) return;
+	ATunaSweeperPlayerController::SetQAMenuEnabled(false);
+	if (auto* Controller = Cast<ATunaSweeperPlayerController>(GetOwningPlayer()))
+		Controller->SetEnemyCombatDebugEnabled(false);
+	if (UWidget* Tab = FindIntroWidget(TEXT("QATabButtonBox")))
+		Tab->SetVisibility(ESlateVisibility::Collapsed);
+	ShowGraphicsSettingsTab();
+	if (GetOwningPlayer()) SetUserFocus(GetOwningPlayer());
+}
+
+void UTunaSweeperIntroMenuWidget::HandleQATabClicked()
+{
+	RequestSettingsTab(3);
+}
+
+void UTunaSweeperIntroMenuWidget::HandleCoordinateToggle()
+{
+	ATunaSweeperPlayerController::ToggleCoordinateOverlay();
+	RefreshQAPanel();
+}
+
+void UTunaSweeperIntroMenuWidget::HandleExcludeHeightToggle()
+{
+	if (!ATunaSweeperPlayerController::IsCoordinateOverlayEnabled()) return;
+	ATunaSweeperPlayerController::ToggleCoordinateHeight();
+	RefreshQAPanel();
+}
+
 void UTunaSweeperIntroMenuWidget::HandleEnemyCombatDebugToggleClicked()
 {
+	if (!ATunaSweeperPlayerController::IsQAMenuEnabled()) return;
 	const bool bEnabled = !ATunaSweeperPlayerController::GetEnemyCombatDebugPreference();
 	ATunaSweeperPlayerController::SetEnemyCombatDebugPreference(bEnabled);
 
@@ -212,19 +243,19 @@ void UTunaSweeperIntroMenuWidget::HandleEnemyCombatDebugToggleClicked()
 		PlayerController->SetEnemyCombatDebugEnabled(bEnabled);
 	}
 
-	RefreshDevelopmentSettingsPanel();
+	RefreshQAPanel();
 }
 
 void UTunaSweeperIntroMenuWidget::HandleDebugDisplayLanguageKoreanClicked()
 {
 	TunaSweeperDebugDisplaySettings::SetDebugDisplayLanguage(ETunaSweeperDebugDisplayLanguage::Korean);
-	RefreshDevelopmentSettingsPanel();
+	RefreshQAPanel();
 }
 
 void UTunaSweeperIntroMenuWidget::HandleDebugDisplayLanguageEnglishClicked()
 {
 	TunaSweeperDebugDisplaySettings::SetDebugDisplayLanguage(ETunaSweeperDebugDisplayLanguage::English);
-	RefreshDevelopmentSettingsPanel();
+	RefreshQAPanel();
 }
 
 void UTunaSweeperIntroMenuWidget::HandleInterfaceLanguageStepRequested(int32 Delta)
@@ -261,7 +292,7 @@ void UTunaSweeperIntroMenuWidget::HandleDebugDisplayLanguageStepRequested(int32 
 		bSelectKorean
 			? ETunaSweeperDebugDisplayLanguage::Korean
 			: ETunaSweeperDebugDisplayLanguage::English);
-	RefreshDevelopmentSettingsPanel();
+	RefreshQAPanel();
 }
 
 void UTunaSweeperIntroMenuWidget::HandleAlwaysSlowPresentationToggleClicked()
@@ -427,6 +458,7 @@ void UTunaSweeperIntroMenuWidget::HandleConfirmInterfaceSettingsClicked()
 		}
 	}
 
+	FinishMasterVolumePreview(true);
 	ShowMainMenu();
 }
 

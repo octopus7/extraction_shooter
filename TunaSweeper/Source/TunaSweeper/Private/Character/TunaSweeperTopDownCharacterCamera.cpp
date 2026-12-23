@@ -4,6 +4,48 @@
 #include "AI/Hopper/HopperEnemyCharacter.h"
 #include "AI/VRTutorialRabbitEnemy.h"
 #include "SceneView.h"
+#include "Settings/TunaSweeperGameUserSettings.h"
+
+namespace CursorCamera
+{
+	// Ratio is measured from the player to the viewport edge in the cursor direction.
+	float ReducedLead(float Ratio)
+	{
+		constexpr float DeadZone = .20f;
+		constexpr float SoftWidth = .30f;
+		const float Distance = FMath::Clamp(Ratio - DeadZone, 0.f, 1.f - DeadZone);
+		// Ramp the slope from zero to one, then continue linearly without a speed jump.
+		const float Travel = Distance < SoftWidth
+			? Distance * Distance / (2.f * SoftWidth)
+			: Distance - SoftWidth * .5f;
+		return Travel;
+	}
+
+	FVector Damp(const FVector& From, const FVector& To, float Dt)
+	{
+		return FMath::Lerp(From, To, 1.f - FMath::Exp(-4.f * FMath::Max(0.f, Dt)));
+	}
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCursorCameraComfortTest, "TunaSweeper.Player.Camera.MotionSicknessPrevention",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCursorCameraComfortTest::RunTest(const FString& Parameters)
+{
+	using namespace CursorCamera;
+	TestEqual(TEXT("Small movements stay still"), ReducedLead(.2f), 0.f);
+	TestTrue(TEXT("Soft start"), ReducedLead(.21f) > 0.f && ReducedLead(.21f) < .001f);
+	TestTrue(TEXT("Smooth transition to linear travel"), FMath::IsNearlyEqual(ReducedLead(.5f), .15f));
+	TestTrue(TEXT("Reduced travel at edge"), FMath::IsNearlyEqual(ReducedLead(1.f), .65f));
+	const FVector Target(100, 50, 0);
+	const FVector Step = Damp(FVector::ZeroVector, Target, 1.f / 60.f);
+	TestTrue(TEXT("No snap"), Step.Size() > 0 && Step.Size() < Target.Size() * .1);
+	TestTrue(TEXT("Frame rate independent"), Damp(Step, Target, 1.f / 60.f).Equals(
+		Damp(FVector::ZeroVector, Target, 1.f / 30.f), .0001));
+	return true;
+}
+#endif
 
 void ATunaSweeperTopDownCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
@@ -250,19 +292,24 @@ void ATunaSweeperTopDownCharacter::UpdateAimingVisuals(float DeltaSeconds)
 			DeltaSeconds,
 			CameraInterpSpeed);
 
+		const auto* Settings = UTunaSweeperGameUserSettings::Get();
+		const bool bReduceMotion = Settings && Settings->IsMotionSicknessPreventionEnabled();
 		FVector AimTargetOffset = FVector::ZeroVector;
 		if (bHasAimWorldPoint)
 		{
 			const FVector AimLeadDirection = AimDirection.GetSafeNormal2D();
 			if (!AimLeadDirection.IsNearlyZero())
 			{
+				const float LeadRatio = ResolveCameraCursorLeadRatio();
 				AimTargetOffset =
 					AimLeadDirection *
 					FMath::Max(0.0f, AimCameraLeadDistance) *
-					ResolveCameraCursorLeadRatio();
+					(bReduceMotion ? CursorCamera::ReducedLead(LeadRatio) : LeadRatio);
 			}
 		}
-		CurrentCameraAimOffset = FMath::VInterpTo(CurrentCameraAimOffset, AimTargetOffset, DeltaSeconds, CameraInterpSpeed);
+		CurrentCameraAimOffset = bReduceMotion
+			? CursorCamera::Damp(CurrentCameraAimOffset, AimTargetOffset, DeltaSeconds)
+			: FMath::VInterpTo(CurrentCameraAimOffset, AimTargetOffset, DeltaSeconds, CameraInterpSpeed);
 		CameraBoom->TargetOffset = CurrentCameraModeOffset + CurrentCameraAimOffset + HitReactionOffset;
 		if (IsLocallyControlled())
 		{
