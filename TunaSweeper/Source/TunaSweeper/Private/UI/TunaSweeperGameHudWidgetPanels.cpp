@@ -107,12 +107,6 @@ void UTunaSweeperGameHudWidget::ToggleInventoryOnlyPanel()
 	}
 	else
 	{
-		if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
-		{
-			TunaGameInstance->ClearSelectedItemSelection();
-		}
-
-		CloseLootContainerPanelIfOpen();
 		SetHudMode(ETunaSweeperHudMode::None);
 	}
 }
@@ -403,6 +397,13 @@ void UTunaSweeperGameHudWidget::SetHudMode(ETunaSweeperHudMode InHudMode)
 
 	if (InHudMode != ETunaSweeperHudMode::Inventory)
 	{
+		if (ActiveHudMode == ETunaSweeperHudMode::Inventory)
+		{
+			if (auto* Game = GetGameInstance<UTunaSweeperGameInstance>())
+			{
+				Game->ClearSelectedItemSelection();
+			}
+		}
 		CloseLootContainerPanelIfOpen();
 	}
 

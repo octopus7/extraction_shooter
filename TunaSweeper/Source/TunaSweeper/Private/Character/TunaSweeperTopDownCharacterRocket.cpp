@@ -1,5 +1,6 @@
 #include "TunaSweeperTopDownCharacterShared.h"
 #include "Subsystem/TunaSweeperFactionSubsystem.h"
+#include "UI/TunaSweeperGameHudWidget.h"
 #include "Weapon/TunaSweeperTopAttackRocket.h"
 
 bool ATunaSweeperTopDownCharacter::IsRocketTargetLocked() const
@@ -13,21 +14,29 @@ float ATunaSweeperTopDownCharacter::GetRocketLockProgress() const
 	return FMath::Clamp(RocketLockElapsed / FMath::Max(0.01f, RocketLockSeconds), 0.0f, 1.0f);
 }
 
-void ATunaSweeperTopDownCharacter::UpdateRocketAim(float DeltaSeconds)
+bool ATunaSweeperTopDownCharacter::UpdateRocketAim(float DeltaSeconds)
 {
-	if (!bRocketAiming) return;
+	if (!bRocketAiming) return false;
 	UTunaSweeperGameInstance* Game = GetGameInstance<UTunaSweeperGameInstance>();
 	FGuid CurrentUid;
-	if (bIsDead || bIsRolling || IsGameplayActionInputLocked() || !Game ||
+	auto* Player = Cast<ATunaSweeperPlayerController>(GetController());
+	if (bIsDead || bIsRolling || !Player || !Game ||
 		!Game->TryGetSlotItemUid(PendingItemUseSlotReference, CurrentUid) || CurrentUid != PendingItemUseUid ||
 		!Game->CanUseItemInSlot(PendingItemUseSlotReference, this))
 	{
 		CancelItemUse();
-		return;
+		return false;
 	}
 
-	auto* Player = Cast<ATunaSweeperPlayerController>(GetController());
-	if (!Player) { CancelItemUse(); return; }
+	if (IsGameplayActionInputLocked())
+	{
+		// U starts aiming before the inventory finishes sliding out. Keep fire blocked
+		// and defer target acquisition until the last panel is gone.
+		const auto* Hud = Player->GetGameHudWidget();
+		if (Hud && Hud->GetHudMode() == ETunaSweeperHudMode::None && Hud->IsInventoryUiOpen()) return false;
+		CancelItemUse();
+		return false;
+	}
 	Player->TryGetCursorWorldPointOnPlane(GetActorLocation().Z, RocketAimLocation);
 	FHitResult CursorHit;
 	Player->GetHitResultUnderCursor(ECC_Visibility, false, CursorHit);
@@ -68,13 +77,13 @@ void ATunaSweeperTopDownCharacter::UpdateRocketAim(float DeltaSeconds)
 		RocketLockElapsed = FMath::Min(RocketLockElapsed + FMath::Max(0.0f, DeltaSeconds), FMath::Max(0.01f, RocketLockSeconds));
 	else
 		RocketLockElapsed = 0.0f;
+	return true;
 }
 
 void ATunaSweeperTopDownCharacter::FireAimedRocket()
 {
 	// Revalidate the slot and cursor at the click, including input state changes since the last tick.
-	UpdateRocketAim(0.0f);
-	if (!bRocketAiming) return;
+	if (!UpdateRocketAim(0.0f)) return;
 	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
 	AActor* LockedTarget = IsRocketTargetLocked() ? RocketAimTarget.Get() : nullptr;
 	if (Game && Game->TryLaunchRocketFromSlot(PendingItemUseSlotReference, PendingItemUseUid, this, LockedTarget, RocketAimLocation))

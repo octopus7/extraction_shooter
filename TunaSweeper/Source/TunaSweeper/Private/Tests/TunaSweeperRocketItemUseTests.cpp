@@ -4,7 +4,11 @@
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
 #include "Engine/Engine.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "Components/Border.h"
+#include "Player/TunaSweeperPlayerController.h"
+#include "UI/TunaSweeperGameHudWidget.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
@@ -53,6 +57,37 @@ bool FTunaRocketItemUseTest::RunTest(const FString& Parameters)
 	Character->CancelActiveCancelableAction();
 	TestFalse(TEXT("Cancel leaves aim"), Character->IsRocketAiming());
 	TestTrue(TEXT("Cancel retains item"), Game->ItemInstancesByUid.Contains(Item.Uid));
+
+	auto* Controller = World->SpawnActor<ATunaSweeperPlayerController>();
+	if (!TestNotNull(TEXT("Inventory controller"), Controller)) return false;
+	Controller->SetPlayer(NewObject<ULocalPlayer>(GEngine));
+	Controller->Possess(Character);
+	auto* Hud = NewObject<UTunaSweeperGameHudWidget>(World);
+	Controller->GameHudWidget = Hud;
+	Hud->SetOwningPlayer(Controller);
+	Hud->InventoryQuickSlotPanel = NewObject<UBorder>(Hud);
+	Hud->ActiveHudMode = ETunaSweeperHudMode::Inventory;
+	Hud->InventoryQuickSlotPanel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	Game->SelectItemSlot(Slot);
+	Game->SetHoveredItemSlot(Slot);
+	TestTrue(TEXT("Rocket selected before use"), Game->GetSelectedItemSlotReference().IsValid());
+	Controller->HandleUseHoveredItem();
+	TestEqual(TEXT("Use closes inventory"), Hud->GetHudMode(), ETunaSweeperHudMode::None);
+	TestFalse(TEXT("Use clears item description"), Game->GetSelectedItemSlotReference().IsValid());
+	TestTrue(TEXT("Closing panel still blocks gameplay input"), Controller->IsInventoryUiOpen());
+	Character->FireAimedRocket();
+	TestTrue(TEXT("Closing animation preserves aim"), Character->IsRocketAiming());
+	TestTrue(TEXT("Closing animation blocks firing"), Game->ItemInstancesByUid.Contains(Item.Uid));
+	Hud->TickHudTransitions(1.0f);
+	TestFalse(TEXT("Inventory fully closed"), Controller->IsInventoryUiOpen());
+	TestTrue(TEXT("Aim available after inventory closes"), Character->UpdateRocketAim(0.016f));
+	Hud->ShowInventoryOnlyPanel();
+	TestFalse(TEXT("Reopening inventory does not restore description"), Game->GetSelectedItemSlotReference().IsValid());
+	Character->UpdateRocketAim(0.016f);
+	TestFalse(TEXT("Reopening inventory cancels aim"), Character->IsRocketAiming());
+	Hud->SetHudMode(ETunaSweeperHudMode::None);
+	Hud->TickHudTransitions(1.0f);
+
 	FTunaSweeperItemSlotReference QuickSlot; QuickSlot.Source = ETunaSweeperItemSlotSource::UsableQuickSlot; QuickSlot.SlotIndex = 0;
 	TestTrue(TEXT("Rocket can occupy usable quick slot"), Game->CanSlotAcceptItem(QuickSlot, Item.Uid));
 	Game->PlayerInventorySlots[0].Clear(); Game->UsableQuickSlots[0].ItemUid = Item.Uid;

@@ -469,6 +469,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> QuestGuidanceIcon;
 	friend class FTunaSweeperPauseHudTransitionTest;
+	friend class FTunaRocketItemUseTest;
 	friend class FTunaSweeperHeadshotFeedbackTest;
 	friend class FTunaSweeperWardrobePanelTest;
 	struct FDamageNumberPopup

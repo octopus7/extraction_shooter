@@ -559,6 +559,7 @@ private:
 	friend class FTunaSweeperEquipmentDataTest;
 	friend class FTunaSweeperCameraRelativeMovementTest;
 	friend class FLiftLaunchWeaponTest;
+	friend class FTunaRocketItemUseTest;
 	friend class FVRTutorialCourseTest;
 	#endif
 	bool bExternalAimControl = false;
@@ -614,7 +615,7 @@ private:
 	void StartReload();
 	void CompleteReload();
 	void CancelReload();
-	void UpdateRocketAim(float DeltaSeconds);
+	bool UpdateRocketAim(float DeltaSeconds);
 	void FireAimedRocket();
 	bool bRocketAiming = false;
 	float RocketLockElapsed = 0.0f;

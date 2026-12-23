@@ -319,6 +319,7 @@ private:
 	TOptional<ESlateVisibility> TutorialChoiceHudVisibility;
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FVRTutorialInputGateTest;
+	friend class FTunaRocketItemUseTest;
 #endif
 	void InitializeVRTrainingInput();
 	void TrackVRTrainingLootPanel(const FTunaSweeperLootContainerInstance& Container);
