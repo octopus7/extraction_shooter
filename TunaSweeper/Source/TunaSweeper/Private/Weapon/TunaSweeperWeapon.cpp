@@ -34,6 +34,10 @@
 #include "Weapon/TunaSweeperShellCasing.h"
 #include "Weapon/TunaSweeperWeaponPresentationDataAsset.h"
 
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
+
 DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperLaserSight, Log, All);
 
 namespace TunaSweeperWeaponTags
@@ -195,8 +199,22 @@ namespace
 		bool bHasAimWorldPoint,
 		const FVector& AimDirection,
 		const FVector& FallbackForward,
-		const AActor* AimTarget = nullptr)
+		const AActor* AimTarget = nullptr,
+		const FTransform* PlayerMuzzle = nullptr)
 	{
+		if (PlayerMuzzle && bHasAimWorldPoint)
+		{
+			// The laser socket can sit behind the muzzle. Use the same forward limit for both.
+			const FVector Forward = PlayerMuzzle->GetUnitAxis(EAxis::X).GetSafeNormal2D();
+			// An opposite cursor direction is a turn in progress, not a near-muzzle target.
+			if (!Forward.IsNearlyZero() && FVector::DotProduct(Forward, AimDirection) >= 0.0 &&
+				(FVector::DotProduct(AimWorldPoint - PlayerMuzzle->GetLocation(), Forward) <= UE_KINDA_SMALL_NUMBER ||
+				 FVector::DotProduct(AimWorldPoint - MuzzleWorldLocation, Forward) <= UE_KINDA_SMALL_NUMBER))
+			{
+				return Forward;
+			}
+		}
+
 		const auto* Hopper = Cast<ATunaSweeperHopperEnemyCharacter>(AimTarget);
 		const auto* Compact = Cast<ACompactVRTutorialRabbitEnemy>(AimTarget);
 		const auto* Enemy = Cast<ATunaSweeperEnemyCharacter>(AimTarget);
@@ -252,6 +270,29 @@ namespace
 		}
 	}
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaMuzzleAimTest, "TunaSweeper.Combat.MuzzleAim",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FTunaMuzzleAimTest::RunTest(const FString& Parameters)
+{
+	const FTransform Muzzle(FRotator(0, 90, 0), FVector(0, 100, 50));
+	const FVector Laser(0, 40, 60);
+	const FVector CloseCursor(5, 70, 50);
+	auto Resolve = [&](const FVector& Origin, const FVector& Cursor)
+	{
+		return ResolveWeaponAimDirection(Origin, Cursor, true, Cursor.GetSafeNormal2D(),
+			FVector::ForwardVector, nullptr, &Muzzle);
+	};
+	TestTrue(TEXT("The shot cannot reverse into the shooter"), Resolve(Muzzle.GetLocation(), CloseCursor).Equals(FVector::RightVector));
+	TestTrue(TEXT("The rear sight follows the barrel even when the cursor is ahead of the sight"), Resolve(Laser, CloseCursor).Equals(FVector::RightVector));
+	TestTrue(TEXT("A cursor on the muzzle plane cannot aim sideways"), Resolve(Laser, FVector(5, 100, 50)).Equals(FVector::RightVector));
+	TestTrue(TEXT("Forward shots converge on the cursor"), Resolve(Muzzle.GetLocation(), FVector(100, 200, 50)).Equals(FVector(1, 1, 0).GetSafeNormal()));
+	TestTrue(TEXT("Turning toward a distant target still works"), Resolve(Laser, FVector(0, -500, 50)).Equals(-FVector::RightVector));
+	return true;
+}
+#endif
 
 ATunaSweeperWeapon::ATunaSweeperWeapon()
 {
@@ -473,12 +514,13 @@ void ATunaSweeperWeapon::UpdateLaserSightBeam(
 	const FTransform LaserSightWorldTransform = GetLaserSightWorldTransform();
 	const FVector BeamStartWorld = LaserSightWorldTransform.GetLocation();
 	LaserSightComponent->SetWorldTransform(LaserSightWorldTransform);
+	const FTransform Muzzle = GetMuzzleWorldTransform();
 	const FVector LaserDirection = ResolveWeaponAimDirection(
 		BeamStartWorld,
 		AimWorldPoint,
 		bHasAimWorldPoint,
 		AimDirection,
-		GetActorForwardVector(), AimTarget);
+		GetActorForwardVector(), AimTarget, &Muzzle);
 	const FVector TraceEndWorld =
 		BeamStartWorld + LaserDirection * FMath::Max(1.0f, LaserSightFallbackRange);
 	FVector BeamEndWorld = TraceEndWorld;
@@ -704,7 +746,8 @@ bool ATunaSweeperWeapon::FireWithAimIntent(
 		return false;
 	}
 
-	const FVector SpawnLocation = GetMuzzleWorldLocation();
+	const FTransform Muzzle = GetMuzzleWorldTransform();
+	const FVector SpawnLocation = Muzzle.GetLocation();
     const auto* Mech=Cast<ATunaSweeperHopperEnemyCharacter>(AimIntentActor);
     const bool bMechAim=Mech && !Mech->IsDead() && Mech->GetMechHealth()>0 && bHasAimIntentWorldPoint &&
         AimIntentComponent && AimIntentComponent->GetOwner()==Mech && AimIntentComponent->ComponentHasTag(TEXT("HopperMechHitBox"));
@@ -718,7 +761,8 @@ bool ATunaSweeperWeapon::FireWithAimIntent(
 		bAimAtImpact ? AimIntentWorldPoint : AimWorldPoint,
 		bAimAtImpact || bHasAimWorldPoint,
 		AimDirection,
-		GetActorForwardVector(), bAimAtImpact ? AimIntentActor : nullptr);
+		GetActorForwardVector(), bAimAtImpact ? AimIntentActor : nullptr,
+		InstigatorPawn && InstigatorPawn->IsPlayerControlled() ? &Muzzle : nullptr);
 
 	const TSubclassOf<ATunaSweeperProjectile> LoadedProjectileClass = ResolveProjectileClass();
 
