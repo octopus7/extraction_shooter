@@ -1,4 +1,5 @@
 #include "TunaSweeperTopDownCharacterShared.h"
+#include "Environment/ForestWaterContactSubsystem.h"
 #include "LoopRailTrain.h"
 #include "AI/Hopper/HopperEnemyCharacter.h"
 #include "AI/VRTutorialRabbitEnemy.h"
@@ -230,6 +231,15 @@ void ATunaSweeperTopDownCharacter::UpdateAimingVisuals(float DeltaSeconds)
 		}
 		CurrentCameraAimOffset = FMath::VInterpTo(CurrentCameraAimOffset, AimTargetOffset, DeltaSeconds, CameraInterpSpeed);
 		CameraBoom->TargetOffset = CurrentCameraModeOffset + CurrentCameraAimOffset + HitReactionOffset;
+		if (IsLocallyControlled())
+		{
+			if (const auto* Water = GetWorld()->GetSubsystem<UForestWaterContactSubsystem>())
+			{
+				const UCapsuleComponent* Capsule = GetCapsuleComponent();
+				const FVector Top = Capsule->GetComponentLocation() + FVector::UpVector * Capsule->GetScaledCapsuleHalfHeight();
+				CameraBoom->TargetOffset.Z += Water->TidalCameraLift(Top);
+			}
+		}
 		CameraBoom->SetRelativeRotation(ResolveTerrainCameraRotation(DeltaSeconds));
 	}
 

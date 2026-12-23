@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -114,6 +115,28 @@ bool FWaterContactTest::RunTest(const FString& Parameters)
 		for (FVector Point : {FVector(-10120,-6485,120), FVector(-12440,890,120), FVector(-10120,10775,120)})
 			TestFalse(TEXT("Dry sand inside mixed mesh"), Contact->FindSurface(Point, 1., Z));
 		TestFalse(TEXT("Walkway above the sea"), Contact->FindSurface(FVector(-13270,890,100), 1., Z));
+		TestEqual(TEXT("A non-tidal plane does not lift the camera"), Contact->TidalCameraLift(FVector(0,0,-500)), 0.);
+		if (TestNotNull(TEXT("Player ripple emitter"), Contact->Rings.Get()))
+		{
+			for (double Y : {9465., 10775.})
+			{
+				FHitResult Floor;
+				Floor.ImpactPoint = FVector(-11190, Y, 40);
+				Contact->SampleFloor(Floor, 216., false, false, 0.);
+				TestEqual(TEXT("Wading creates a ring on either side of the pier"), Contact->Rings->GetInstanceCount(), 1);
+				TestEqual(TEXT("No camera lift while wading"), Contact->TidalCameraLift(FVector(-11190,Y,216)), 0.);
+				Floor.ImpactPoint = FVector(-11900,Y,-112);
+				Contact->SampleFloor(Floor, 64., false, false, .25);
+				TestEqual(TEXT("Submerging clears the surface wake"), Contact->Rings->GetInstanceCount(), 0);
+				Contact->SampleFloor(Floor, 64., false, false, 2.);
+				TestEqual(TEXT("No idle ring underwater"), Contact->Rings->GetInstanceCount(), 0);
+				TestEqual(TEXT("No wet footprints underwater"), Contact->WetUntil, 0.);
+			}
+		}
+		const FVector DeepCorner(-14900, 14000, -977);
+		TestTrue(TEXT("Deep seabed keeps the camera pivot one half-height below sea level"),
+			FMath::IsNearlyEqual(DeepCorner.Z + Contact->TidalCameraLift(DeepCorner), 89.6, .15));
+		TestFalse(TEXT("Vehicle depth remains bounded"), Contact->FindSurface(DeepCorner, .1, Z));
 		West->SetVisibility(false);
 		TestFalse(TEXT("Hidden beach"), Contact->FindSurface(FVector(-10890,-6485,60), 1., Z));
 

@@ -24,6 +24,8 @@ public:
 	virtual void Deinitialize() override;
 	/** The solid floor clips the non-colliding water planes at banks and bridges. */
 	bool FindSurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ) const;
+	/** Keep the camera tracking the sea surface once the entire capsule is underwater. */
+	double TidalCameraLift(const FVector& CapsuleTop) const;
 	bool FindPuddle(const FVector& Ground, double& OutSurfaceZ) const;
 
 	bool ResolveSurface(const FVector& Ground,double& OutSurfaceZ) const;
@@ -33,6 +35,7 @@ public:
 
 private:
 	friend class ARainBasin;
+	friend class FWaterContactTest;
 	bool WaterLine(const FVector& At, double& Z) const;
 	TArray<TWeakObjectPtr<UDecalComponent>> PuddleDecals;
 	ARainBasin* BasinAt(const FVector& Ground,double& OutZ) const;
@@ -52,6 +55,7 @@ private:
 
 	void RegisterSurface(UStaticMeshComponent* Component);
 	void SamplePlayer();
+	void SampleFloor(const FHitResult& Floor, double CapsuleTopZ, bool bSprinting, bool bRolling, double Now);
 	void Ripple(const FVector& Position, const FTide& Tide, double Time, float Radius, float Strength);
 	void WetStep(const FVector& Ground, const FVector& Normal, const FVector& Travel, float Wetness);
 
@@ -69,7 +73,8 @@ private:
 		}
 		bool Sample(const FVector& Ground, double Time, double& SurfaceZ, FTide& Tide) const;
 	};
-	bool QuerySurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ, FTide& Tide) const;
+	bool QuerySurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ, FTide& Tide,
+		double MaximumDepth = 400.) const;
 	TArray<FSurface> Surfaces;
 	TArray<TWeakObjectPtr<ATunaSweeperShallowPuddleActor>> Puddles;
 	TWeakObjectPtr<ATunaSweeperTopDownCharacter> LastPlayer;

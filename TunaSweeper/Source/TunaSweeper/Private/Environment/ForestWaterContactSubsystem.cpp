@@ -1,6 +1,7 @@
 #include "Environment/ForestWaterContactSubsystem.h"
 
 #include "Character/TunaSweeperTopDownCharacter.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -267,7 +268,18 @@ bool UForestWaterContactSubsystem::FindSurface(const FVector& Ground, double Min
 	return QuerySurface(Ground, MinimumDepth, OutSurfaceZ, Tide);
 }
 
-bool UForestWaterContactSubsystem::QuerySurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ, FTide& Tide) const
+double UForestWaterContactSubsystem::TidalCameraLift(const FVector& CapsuleTop) const
+{
+	// The village seabed drops more than 12 m below the shore. The 4 m contact
+	// window used by wheels and footsteps would let the camera fall through it.
+	FTide Tide;
+	double Z;
+	return QuerySurface(CapsuleTop, 0., Z, Tide, TNumericLimits<double>::Max()) && Tide.Period > 0
+		? Z - CapsuleTop.Z : 0.;
+}
+
+bool UForestWaterContactSubsystem::QuerySurface(const FVector& Ground, double MinimumDepth, double& OutSurfaceZ,
+	FTide& Tide, double MaximumDepth) const
 {
 	const double Time = GetWorld()->GetTimeSeconds();
 	for (const FSurface& Entry : Surfaces)
@@ -278,7 +290,7 @@ bool UForestWaterContactSubsystem::QuerySurface(const FVector& Ground, double Mi
 		double Z;
 		if (!Entry.Sample(Ground, Time, Z, Tide)) continue;
 		const double Depth = Z - Ground.Z;
-		if (Depth < MinimumDepth || Depth > 400.) continue;
+		if (Depth < MinimumDepth || Depth > MaximumDepth) continue;
 		OutSurfaceZ = Z;
 		return true;
 	}
@@ -421,7 +433,14 @@ void UForestWaterContactSubsystem::SamplePlayer()
 		return;
 	}
 
-	const FHitResult& Floor = Movement->CurrentFloor.HitResult;
+	const UCapsuleComponent* Capsule = Player->GetCapsuleComponent();
+	SampleFloor(Movement->CurrentFloor.HitResult, Capsule->GetComponentLocation().Z + Capsule->GetScaledCapsuleHalfHeight(),
+		Player->IsSprinting(), Player->IsRolling(), Now);
+}
+
+void UForestWaterContactSubsystem::SampleFloor(const FHitResult& Floor, double CapsuleTopZ, bool bSprinting, bool bRolling, double Now)
+{
+	using namespace WaterContact;
 	const FVector Ground = Floor.ImpactPoint;
 	const FVector Delta = Ground - LastGround;
 	const double Distance = Delta.Size2D();
@@ -458,8 +477,21 @@ void UForestWaterContactSubsystem::SamplePlayer()
 	// Swash runs over a thin sheet of wet sand. Keep the usual 3 cm entry threshold elsewhere.
 	FTide Tide;
 	double Z;
-	if (QuerySurface(Ground, 0.5, Z, Tide) && (Tide.Period > 0 || bInWater || Z - Ground.Z >= 3.0))
+	if (QuerySurface(Ground, 0.5, Z, Tide, TNumericLimits<double>::Max()) &&
+		(Tide.Period > 0 || bInWater || Z - Ground.Z >= 3.0))
 	{
+		if (Z >= CapsuleTopZ)
+		{
+			// Losing contact below the surface is not a transition onto dry sand.
+			if (Rings->GetInstanceCount() > 0)
+			{
+				Rings->ClearInstances();
+				NextRing = 0;
+			}
+			bInWater = bOnShore = false;
+			WetUntil = DistanceSinceMark = 0;
+			return;
+		}
 		bOnShore = Tide.Period > 0;
 		LastSurfaceZ = Z;
 		const FVector OnWater(Ground.X, Ground.Y, LastSurfaceZ + 0.7);
@@ -474,7 +506,7 @@ void UForestWaterContactSubsystem::SamplePlayer()
 			DistanceSinceMark += Distance;
 			if (DistanceSinceMark >= 63.0 && Now - LastRippleTime >= 0.16)
 			{
-				Ripple(OnWater, Tide, Now, Player->IsSprinting() ? 91 : 77, 0.84f);
+				Ripple(OnWater, Tide, Now, bSprinting ? 91 : 77, 0.84f);
 				DistanceSinceMark = 0;
 			}
 			else if (Now - LastRippleTime >= 1.6)
@@ -493,7 +525,7 @@ void UForestWaterContactSubsystem::SamplePlayer()
 		WetSteps = 0;
 		DistanceSinceMark = 0;
 	}
-	if (Now >= WetUntil || WetSteps >= MaxSteps || !bContinuous || Distance < 0.5 || Player->IsRolling()) return;
+	if (Now >= WetUntil || WetSteps >= MaxSteps || !bContinuous || Distance < 0.5 || bRolling) return;
 	DistanceSinceMark += Distance;
 	if ((!bOnShore && Ground.Z < LastSurfaceZ) || DistanceSinceMark < (WetSteps == 0 ? 19.0 : 64.0)) return;
 	const float Wetness = FMath::Min(float((WetUntil - Now) / WetSeconds), 1.0f - float(WetSteps) / MaxSteps);
