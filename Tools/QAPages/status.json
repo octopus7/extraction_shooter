@@ -1,11 +1,11 @@
 {
     "build":  {
                   "version":  "0.5.2",
-                  "completedAt":  "2026-12-23T16:11:55.5979372Z"
+                  "completedAt":  "2026-12-23T16:54:58.0665465Z"
               },
     "upload":  {
                    "version":  "0.5.2",
-                   "buildId":  "27629009",
-                   "completedAt":  "2026-12-23T16:12:39.8952767Z"
+                   "buildId":  "27629917",
+                   "completedAt":  "2026-12-23T16:57:03.3362005Z"
                }
 }

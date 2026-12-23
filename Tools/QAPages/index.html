@@ -24,7 +24,24 @@ dl{margin:18px 0;border-top:1px solid var(--line)}
 dl div{display:grid;grid-template-columns:64px 1fr;padding:16px 0;border-bottom:1px solid var(--line)}
 dd{margin:0}dd p,footer{color:var(--muted);font-size:15px}
 footer{margin-top:24px}
-.guide-link{display:inline-flex;align-items:center;gap:16px;margin-top:26px;color:var(--gold);text-underline-offset:5px;font-weight:600}
+.guides{display:flex;gap:0 32px;flex-wrap:wrap;margin-top:18px}
+.guide-link{display:inline-flex;align-items:center;min-height:44px;gap:12px;color:var(--gold);text-underline-offset:5px;font-weight:600}
+.steps{padding-left:22px}
+.steps li{margin:12px 0;padding-left:4px}
+.steps li::marker{color:var(--gold);font-weight:bold}
+.crop,.branch-image{position:relative;display:block;overflow:hidden;border-radius:8px;margin:10px 0}
+.crop img{position:absolute;display:block;height:auto}
+.gear{width:min(100%,106px);aspect-ratio:122/172}
+.gear img{width:241%;top:0;left:-14%}
+.properties{width:min(100%,214px);aspect-ratio:302/142}
+.properties img{width:100%;bottom:0}
+.beta-active{width:min(100%,355px);aspect-ratio:355/94}
+.beta-active img{width:178.6%;top:0;left:0}
+.branch-image::after{content:"";position:absolute;left:25.4%;top:76.6%;width:49%;height:18%;box-shadow:inset 0 0 0 2px var(--gold);border-radius:4px;pointer-events:none}
+figure{margin:16px 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+#beta-guide a{cursor:zoom-in}
 .guide-link:hover{color:white}
 .updates-link{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;padding:14px 18px;background:#153636;border:1px solid #47706a;border-radius:12px;text-decoration:none;color:#fff7e6;font-weight:700}
 .updates-link span{font-size:14px;color:var(--gold)}
@@ -60,7 +77,30 @@ body:has(dialog[open]){overflow:hidden}
 </article>
 <a class="updates-link" href="/updates/">업데이트 내역 <span>변경 사항 보기 →</span></a>
 <a class="updates-link" href="/performance/">성능 보고서 <span>화질 비교와 측정 결과 →</span></a>
+<nav class="guides" aria-label="테스트 설정 안내">
 <a class="guide-link" href="#qa-guide" aria-haspopup="dialog" aria-controls="qa-guide">QA 기능 활성 방법 <span aria-hidden="true">→</span></a>
+<a class="guide-link" href="#beta-guide" aria-haspopup="dialog" aria-controls="beta-guide">Steam 베타 참여 방법 <span aria-hidden="true">→</span></a>
+</nav>
+<dialog id="beta-guide" aria-labelledby="beta-heading">
+<div class="guide-head">
+<h2 id="beta-heading">Steam 베타 참여 방법</h2>
+<form method="dialog"><button autofocus>닫기</button></form>
+</div>
+<p>정규 업데이트 전에 최신 수정 사항을 테스트하려면 <strong>beta</strong> 브랜치를 선택하세요.</p>
+<ol class="steps">
+<li>게임을 종료하고 Steam 라이브러리에서 <strong>Tuna Sweeper</strong>를 여세요. 오른쪽 톱니바퀴 <strong>관리</strong>를 누르세요.
+<a class="crop gear" href="/guides/steam-manage.png" target="_blank" rel="noopener"><img loading="lazy" src="/guides/steam-manage.png" alt="톱니바퀴 모양의 관리 버튼"></a></li>
+<li>메뉴 맨 아래의 <strong>속성…</strong>을 선택하세요.
+<a class="crop properties" href="/guides/steam-properties.png" target="_blank" rel="noopener"><img loading="lazy" src="/guides/steam-properties.png" alt="관리 메뉴 맨 아래에 있는 속성 항목"></a></li>
+<li>왼쪽에서 <strong>게임 버전 및 베타</strong>를 여세요. 오른쪽의 기본 공개 버전 바로 아래에서 <strong>beta</strong> 왼쪽의 동그라미를 누르세요. 비밀번호는 필요 없습니다.
+<figure><a class="branch-image" href="/guides/steam-beta.png" target="_blank" rel="noopener"><img loading="lazy" width="1630" height="596" src="/guides/steam-beta.png" alt="Tuna Sweeper의 게임 버전 및 베타 목록에서 두 번째 beta 항목을 강조한 화면"></a>
+<figcaption>beta · Early access to the latest fixes and improvements<br>이미지를 누르면 원본이 열립니다.</figcaption></figure></li>
+<li>다운로드가 끝나면 Steam 라이브러리로 돌아가세요. <strong>플레이</strong> 버튼 오른쪽의 ‘버전’ 아래에 파란색 <strong>beta</strong>가 보이면 베타가 적용된 상태입니다.
+<a class="crop beta-active" href="/guides/steam-beta-active.png" target="_blank" rel="noopener"><img loading="lazy" src="/guides/steam-beta-active.png" alt="베타 적용 후 Steam 플레이 버튼 오른쪽에 파란색 beta가 표시된 화면"></a></li>
+</ol>
+<p><strong>beta가 안 보이면</strong> Steam 메뉴에서 ‘종료’를 선택한 뒤 다시 실행해 보세요.</p>
+<p><strong>정규 버전으로 돌아가려면</strong> 같은 메뉴에서 ‘기본 공개 버전’을 선택하고 다운로드가 끝날 때까지 기다리세요.</p>
+</dialog>
 <dialog id="qa-guide" aria-labelledby="guide-heading">
 <div class="guide-head">
 <h2 id="guide-heading">QA 기능 활성 방법</h2>
@@ -87,17 +127,20 @@ body:has(dialog[open]){overflow:hidden}
 </section>
 </main>
 <script>
-const guide = document.getElementById('qa-guide');
-document.querySelector('.guide-link').addEventListener('click', event => {
-  event.preventDefault();
-  guide.showModal();
-});
-guide.addEventListener('click', event => {
-  if (event.target !== guide) return;
-  const box = guide.getBoundingClientRect();
-  if (event.clientX < box.left || event.clientX > box.right ||
-      event.clientY < box.top || event.clientY > box.bottom) guide.close();
-});
+for (const link of document.querySelectorAll('.guide-link')) {
+  const guide = document.getElementById(link.getAttribute('aria-controls'));
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    guide.showModal();
+    guide.scrollTop = 0;
+  });
+  guide.addEventListener('click', event => {
+    if (event.target !== guide) return;
+    const box = guide.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) guide.close();
+  });
+}
 const message = document.getElementById('message');
 async function loadNotice() {
   const response = await fetch('./notice.json', {cache:'no-store'});
