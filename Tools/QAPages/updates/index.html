@@ -21,7 +21,8 @@ h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.045em;line-height:1.3;margin:
 .tools{font-size:13px;color:var(--soft);margin-bottom:14px}
 .tools button{background:none;color:var(--mint);border:0;padding:4px}
 .card,dialog{background:#102629;border:1px solid var(--line);border-radius:18px;color:inherit}
-.card{display:block;padding:20px;margin-bottom:16px;box-shadow:0 6px 14px #0001}
+#feed{display:grid;gap:16px;margin-bottom:16px}
+.card{display:block;min-width:0;padding:20px;box-shadow:0 6px 14px #0001}
 .card:hover{border-color:#548880;background:#122d2f}
 .meta{justify-content:flex-start;font-size:13px;color:var(--mint);gap:8px;flex-wrap:wrap}
 .meta time{margin-left:auto;color:var(--soft);font-size:12px}
@@ -51,6 +52,14 @@ h3{margin:24px 0 6px;font-size:16px;color:var(--gold)}
 #zoom img{max-height:80dvh;object-fit:contain}
 #zoom button{float:right;margin:8px}
 @media(min-width:620px){main{padding:38px 24px 90px}.card,#body{padding:28px}h2{font-size:24px}.card p{font-size:16px}}
+@media(min-width:860px){
+  main{max-width:1800px}
+  main:has(.card:only-child){max-width:708px}
+  main:has(.card:nth-child(2):last-child){max-width:1320px}
+  #feed{grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:20px;align-items:start}
+  .card{padding:22px}
+  .card h2{font-size:22px}
+}
 @media(max-width:520px){#detail{margin:auto auto 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
 </style>
 </head>
