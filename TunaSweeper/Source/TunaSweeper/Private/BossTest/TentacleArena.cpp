@@ -14,6 +14,7 @@
 #include "MireFragments.h"
 #include "TentacleModel.h"
 #include "TentacleMovement.h"
+#include "TideCaveOpening.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Character/TunaSweeperTopDownCharacter.h"
@@ -52,6 +53,12 @@ ATentacleArenaMode::ATentacleArenaMode()
 {
 	bTentacleTest = true;
 	HUDClass = ATentacleArenaHUD::StaticClass();
+}
+
+ATideCaveGameMode::ATideCaveGameMode()
+{
+	bUseCombatTestSession = false;
+	PlayerControllerClass = ATunaSweeperPlayerController::StaticClass();
 }
 
 float ATentacleArenaMode::GetRoarShake() const
@@ -103,6 +110,11 @@ void ATentacleArenaMode::BeginPlay()
 	ArenaCamera->GetCameraComponent()->SetConstraintAspectRatio(false);
 	ArenaCamera->GetCameraComponent()->SetFieldOfView(74.f);
 	Boss = GetWorld()->SpawnActor<ATentacleBoss>();
+	if (IsA<ATideCaveGameMode>())
+	{
+		Opening = MakeShared<FTideCaveOpening>();
+		Opening->Initialize(GetWorld());
+	}
 }
 
 void ATentacleArenaMode::StartEntrance()
@@ -177,6 +189,8 @@ void ATentacleArenaMode::Tick(float DeltaSeconds)
 	Roar->Kick(View,Distance);
 	Boss->ApplyCameraImpacts(Focus,View,Distance);
 	Bounty->Frame(Player,Focus,Distance,View);
+	if (Opening && Boss->IsDefeated())
+		Opening->Advance(*this, DeltaSeconds, Player, Focus, Distance, View);
 	WeakPointView.Apply(*ArenaCamera, *PC, Boss->GetTongueFocus(), Player, View, Focus, Distance, DeltaSeconds);
 	if (PC->GetViewTarget() == PC->GetPawn()) PC->SetViewTarget(ArenaCamera);
 }

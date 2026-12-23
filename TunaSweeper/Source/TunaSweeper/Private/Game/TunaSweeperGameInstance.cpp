@@ -73,6 +73,10 @@ bool UTunaSweeperGameInstance::TryResolveLevelTravel(
 	case ETunaSweeperLevelTravelDestination::AntCave:
 		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::AntCave);
 		break;
+	case ETunaSweeperLevelTravelDestination::TideCave:
+		if (TunaSweeperBuildFlavor::IsDemo()) return false;
+		OutTargetLevelName = TunaSweeperRaidLevels::TravelPackage(TunaSweeperRaidLevels::TideCave);
+		break;
 	case ETunaSweeperLevelTravelDestination::Basement:
 		OutTargetLevelName = FName(TEXT("/Game/Environment/Basement/Maps/L_Basement"));
 		break;

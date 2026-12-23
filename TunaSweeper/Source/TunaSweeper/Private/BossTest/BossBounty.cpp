@@ -1,6 +1,10 @@
 #include "BossTest/BossBounty.h"
 
 #include "BossTest/TentacleArena.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
+#include "Game/TunaSweeperGameInstance.h"
+#include "Interaction/TunaSweeperInteractableComponent.h"
+#include "Subsystem/TunaSweeperToastSubsystem.h"
 #include "BountyGlints.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -60,8 +64,18 @@ void ABossBounty::BeginPlay()
 	Glints = MakeShared<FBountyGlints>();
 	Glints->Initialize(this);
 
-	// Use the same remappable action as the rest of the game. The coffer
-	// never registers a loot target or asks the inventory to open.
+	if (GetWorld()->GetAuthGameMode<ATideCaveGameMode>())
+	{
+		auto* Claim = NewObject<UTunaSweeperInteractableComponent>(this, TEXT("Figurine"));
+		Claim->SetupAttachment(RootComponent);
+		Claim->SetRelativeLocation(FVector(0, 0, 135));
+		Claim->SetInteractionTypeDisplayNameAndStringKey(ETunaSweeperInteractionType::TideCaveBounty,
+			FText::GetEmpty(), TEXT("ui.tide_cave.claim"));
+		Claim->RegisterComponent();
+		return;
+	}
+
+	// Test arenas have no inventory reward or marker.
 	auto* Controls = NewObject<UEnhancedInputComponent>(this, TEXT("BountyInput"));
 	Controls->RegisterComponent();
 	InputComponent = Controls;
@@ -105,6 +119,35 @@ void ABossBounty::TryOpen()
 {
 	const auto* PC = Cast<ATunaSweeperPlayerController>(GetWorld()->GetFirstPlayerController());
 	if (!IsReady() || !PC || PC->IsInventoryUiOpen() || !InReach(PC->GetPawn())) return;
+	Open();
+}
+
+bool ABossBounty::ClaimFigurine(APawn* Pawn)
+{
+	const auto* Arena = GetWorld()->GetAuthGameMode<ATideCaveGameMode>();
+	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+	const auto* Character = Cast<ATunaSweeperTopDownCharacter>(Pawn);
+	if (!IsReady() || !Arena || Arena->Bounty != this || !IsValid(Arena->Boss) || !Arena->Boss->IsDefeated() ||
+		!Game || Game->IsCombatTestSession() || !IsValid(Character) || Character->IsDead() ||
+		!Character->IsLocallyControlled() || !InReach(Character)) return false;
+
+	constexpr int32 OctopusFigurine = 6036;
+	auto* Toast = Game->GetSubsystem<UTunaSweeperToastSubsystem>();
+	// Reserve this opening before the inventory delegates run. A full bag leaves it claimable.
+	OpeningTime = 0.f;
+	if (!Game->AddItemToFirstAvailableInventorySlot(OctopusFigurine, 1))
+	{
+		OpeningTime = -1.f;
+		if (Toast) Toast->ShowLocalizedToast(TEXT("ui.tide_cave.full"), FText::GetEmpty());
+		return false;
+	}
+	Open();
+	if (Toast) Toast->ShowItemRewardToast(OctopusFigurine, 1);
+	return true;
+}
+
+void ABossBounty::Open()
+{
 	OpeningTime = 0.f;
 	if (auto* Arena = GetWorld()->GetAuthGameMode<ATentacleArenaMode>()) Arena->PlayReward();
 	UGameplayStatics::PlaySoundAtLocation(this,OpenSound,Landing,.72f);
@@ -135,7 +178,7 @@ void ABossBounty::Tick(float DeltaSeconds)
 				Arena->Wake->Splash(Landing,239.f);
 		}
 	}
-	if (Before < .37f && Time >= .37f) EnableInput(PC);
+	if (Before < .37f && Time >= .37f && InputComponent) EnableInput(PC);
 	if (Time >= .37f && Blocker->GetCollisionEnabled() == ECollisionEnabled::NoCollision && PC && PC->GetPawn())
 	{
 		// Never enable a blocker inside a character who ran under the drop.

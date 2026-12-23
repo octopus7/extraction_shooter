@@ -9,8 +9,7 @@ class UStaticMeshComponent;
 class USoundBase;
 struct FBountyGlints;
 
-// A physical reward for the two isolated encounters. It has no loot table,
-// inventory side effects, save identifier or interaction UI.
+// Only the live tide cave grants an item. Test arenas keep their cinematic coffer.
 UCLASS(Transient, NotBlueprintable)
 class TUNASWEEPER_API ABossBounty : public AActor
 {
@@ -25,10 +24,12 @@ public:
 	void Frame(const FVector& Player, FVector& Focus, float& Distance, FRotator& View) const;
 	bool IsReady() const { return bActive && Time >= .37f && OpeningTime < 0.f; }
 	bool IsOpen() const { return OpeningTime >= .72f; }
+	bool ClaimFigurine(APawn* Pawn);
 	FVector LandingPoint() const { return Landing; }
 
 private:
 	void TryOpen();
+	void Open();
 	bool InReach(const APawn* Pawn) const;
 	UPROPERTY() TObjectPtr<UBoxComponent> Blocker;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Case;

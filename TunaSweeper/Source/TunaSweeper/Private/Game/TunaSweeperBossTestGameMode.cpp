@@ -29,12 +29,14 @@ ATunaSweeperBossTestGameMode::ATunaSweeperBossTestGameMode()
 void ATunaSweeperBossTestGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
+	if (!bUseCombatTestSession) return;
 	if (auto* Instance = GetGameInstance<UTunaSweeperGameInstance>()) Instance->BeginCombatTestSession(false, bTentacleTest);
 }
 
 void ATunaSweeperBossTestGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+	if (!bUseCombatTestSession) return;
 	if (auto* PC = UGameplayStatics::GetPlayerController(this, 0))
 	{
 		EnableInput(PC);
@@ -83,11 +85,12 @@ void ATunaSweeperBossTestGameMode::Tick(float DeltaSeconds)
 		LaserFightBlend = FMath::FInterpConstantTo(LaserFightBlend, bLive ? 1.f : 0.f, DeltaSeconds, bLive ? 5.f : 3.f);
 	}
 	const auto* Player = Cast<ATunaSweeperTopDownCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
-	if (Player && Player->IsDead()) ReturnToHub();
+	if (bUseCombatTestSession && Player && Player->IsDead()) ReturnToHub();
 }
 
 void ATunaSweeperBossTestGameMode::ReturnToHub()
 {
+	if (!bUseCombatTestSession) return;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC) return;
 	LaserFightBlend = 0.f;
@@ -120,7 +123,8 @@ void ATunaSweeperBossTestGameMode::ReturnToHub()
 
 void ATunaSweeperBossTestGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (auto* Instance = GetGameInstance<UTunaSweeperGameInstance>()) Instance->EndCombatTestSession();
+	if (auto* Instance = GetGameInstance<UTunaSweeperGameInstance>(); bUseCombatTestSession && Instance)
+		Instance->EndCombatTestSession();
 	Super::EndPlay(EndPlayReason);
 }
 

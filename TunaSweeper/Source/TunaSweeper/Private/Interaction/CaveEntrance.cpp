@@ -19,6 +19,20 @@ ACaveEntrance::ACaveEntrance()
     WarningClass = FSoftObjectPath(TEXT("/Game/UI/Astra/WBP_CaveEntranceWarning_GPT62Astra.WBP_CaveEntranceWarning_GPT62Astra_C"));
 }
 
+ATideCaveEntrance::ATideCaveEntrance()
+{
+    Destination = ETunaSweeperLevelTravelDestination::TideCave;
+    InteractableComponent->SetInteractionDisplayNameStringKey(TEXT("ui.tide_cave.inspect"));
+}
+
+ATideCaveLadder::ATideCaveLadder()
+{
+    Destination = ETunaSweeperLevelTravelDestination::Village;
+    VisualMesh->SetStaticMesh(nullptr);
+    VisualMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    InteractableComponent->SetInteractionDisplayNameStringKey(TEXT("ui.tide_cave.leave"));
+}
+
 bool ACaveEntrance::CanInspect(const ATunaSweeperTopDownCharacter* Character, const ATunaSweeperPlayerController* Controller) const
 {
     return IsValid(Character) && IsValid(Controller) && GetWorld() == Character->GetWorld() &&
@@ -45,6 +59,8 @@ bool ACaveEntrance::TravelToTargetLevel(APawn* InstigatorPawn)
     const auto DialogClass = WarningClass.LoadSynchronous();
     if (!DialogClass) return false;
     auto* Dialog = CreateWidget<UCaveEntranceWarningGPT62Astra>(Controller, DialogClass);
+    if (Dialog && Destination == ETunaSweeperLevelTravelDestination::TideCave)
+        Dialog->SetWarningKeys(TEXT("ui.tide_cave.title"), TEXT("ui.tide_cave.raid"));
     if (!Dialog || !Dialog->HasAuthoredControls() || !Dialog->AddToPlayerScreen(1000) || !Dialog->IsInViewport()) return false;
 
     Warning = Dialog;

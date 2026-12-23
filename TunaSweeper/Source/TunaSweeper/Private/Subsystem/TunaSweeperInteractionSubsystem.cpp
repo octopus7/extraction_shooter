@@ -24,6 +24,7 @@
 #include "Interaction/TunaSweeperItemSpawnInteractableActor.h"
 #include "Interaction/TunaSweeperInteractableComponent.h"
 #include "Interaction/TunaSweeperLevelTravelInteractableActor.h"
+#include "BossTest/BossBounty.h"
 #include "Interaction/TunaSweeperLadderTransferActor.h"
 #include "Interaction/TunaSweeperRailInteractionComponent.h"
 #include "Interaction/TunaSweeperLootContainerActor.h"
@@ -293,6 +294,10 @@ bool UTunaSweeperInteractionSubsystem::RequestInteraction(UTunaSweeperInteractab
 	bool bHandled = false;
 	switch (RequestedInteractionType)
 	{
+	case ETunaSweeperInteractionType::TideCaveBounty:
+		if (auto* Bounty = Cast<ABossBounty>(Interactable->GetOwner()))
+			return Bounty->ClaimFigurine(InstigatorPawn);
+		return false;
 	case ETunaSweeperInteractionType::RetreatClear:
 		if (auto* Object = Cast<ARetreatClearable>(Interactable->GetOwner()))
 		{
@@ -488,6 +493,11 @@ bool UTunaSweeperInteractionSubsystem::CanOfferInteraction(const UTunaSweeperInt
 		return false;
 	}
 
+	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::TideCaveBounty)
+	{
+		const auto* Bounty = Cast<ABossBounty>(Interactable->GetOwner());
+		return Bounty && Bounty->IsReady();
+	}
 	if (Interactable->GetInteractionType() == ETunaSweeperInteractionType::RetreatClear)
 	{
 		const auto* Object = Cast<ARetreatClearable>(Interactable->GetOwner());

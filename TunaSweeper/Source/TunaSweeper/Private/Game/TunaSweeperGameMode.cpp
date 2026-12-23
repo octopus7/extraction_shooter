@@ -54,7 +54,7 @@ AActor* ATunaSweeperGameMode::ChoosePlayerStart_Implementation(AController* Play
 				APlayerStart* Start = Arrival->SelectRandomStart(Starts, Group, Random);
 				bLiftArrivalMissingStart = Start == nullptr;
 				if (Group == ETunaSweeperRaidArrivalGroup::VillageTunnel) PendingTunnelStart = Cast<AVillageTunnelPlayerStart>(Start);
-				else if (Start) PendingLiftAchievementPlayer = Player;
+				else if (Start && Group != ETunaSweeperRaidArrivalGroup::VillageLighthouse) PendingLiftAchievementPlayer = Player;
 				if (!Start) UE_LOG(LogTemp, Warning, TEXT("Lift arrival has no PlayerStart for group %d in %s"), static_cast<int32>(Group), *GetWorld()->GetMapName());
 				return Start;
 			}

@@ -21,6 +21,7 @@ struct FMireJet;
 struct FMireNectar;
 struct FMireVolley;
 struct FMireCover;
+struct FTideCaveOpening;
 struct FMireFragments;
 class USoundBase;
 
@@ -150,6 +151,7 @@ private:
 	void StartBattle();
 	void PlayVictory(FVector DrainDirection);
 	TSharedPtr<struct FMireSpill> Spill;
+	TSharedPtr<FTideCaveOpening> Opening;
 	UFUNCTION()
 	void OnCoverDamage(AActor* Target, float Damage, const UDamageType* Type, AController* InstigatorController, AActor* Causer);
 
@@ -160,6 +162,16 @@ private:
 
 	FBossWeakPointView WeakPointView;
 	float BattleView = 0;
+};
+
+/** Live encounter. Keep the standalone arena available for combat regression tests. */
+UCLASS()
+class TUNASWEEPER_API ATideCaveGameMode : public ATentacleArenaMode
+{
+	GENERATED_BODY()
+public:
+	ATideCaveGameMode();
+	virtual void ReturnToHub() override {}
 };
 
 UCLASS()

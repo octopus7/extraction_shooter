@@ -39,6 +39,7 @@ struct FMireCover
 	void Damage(AActor* Blocker, float Amount, FMireWake& Wake, const FVector& Source);
 	void StrikeArea(const FVector& Point, float Range, float Amount, FMireWake& Wake);
 	void Advance(float DeltaSeconds, const APawn& Player, FMireWake& Wake);
+	void DropStone(FVector Ceiling, bool bLarge) { Shards.DropStone(Ceiling, bLarge); }
 
 private:
 	void SetHeight(const FRock& Rock, float Height) const;

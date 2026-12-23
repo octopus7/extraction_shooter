@@ -12,7 +12,8 @@ enum class ETunaSweeperRaidArrivalGroup : uint8
     VillageEast,
     VillageWest,
     Plains,
-    VillageTunnel
+    VillageTunnel,
+    VillageLighthouse
 };
 
 /** Place multiple starts per group to randomize lift arrivals within that group. */

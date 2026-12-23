@@ -75,7 +75,12 @@ void FMireFragments::Shatter(const FVector& Center, bool bBreak)
 	Emit(Center,-Center.GetSafeNormal2D(),true,bBreak);
 }
 
-void FMireFragments::Emit(FVector Origin, FVector Outward, bool bStone, bool bBreak)
+void FMireFragments::DropStone(const FVector& Ceiling, bool bLarge)
+{
+	Emit(Ceiling, FVector::ForwardVector, true, bLarge, true);
+}
+
+void FMireFragments::Emit(FVector Origin, FVector Outward, bool bStone, bool bBreak, bool bFalling)
 {
 	FBurst* Burst = &Bursts[0];
 	for (auto& Candidate : Bursts)
@@ -103,6 +108,15 @@ void FMireFragments::Emit(FVector Origin, FVector Outward, bool bStone, bool bBr
 		P.Radius = (bStone ? (bBreak ? 33.f : 7.f) : 16.f) * Random.FRandRange(.69f,1.11f)
 			* (bLarge ? 1.f : .42f);
 		P.Stretch = bStone ? Random.FRandRange(.82f,1.52f) : (bLarge ? Random.FRandRange(1.45f,2.1f) : 1.3f);
+		if (bFalling)
+		{
+			P.Origin = Origin + Dir * Random.FRandRange(12., 97.);
+			P.Origin.Z += Random.FRandRange(-62., 106.);
+			P.Velocity = Dir*Random.FRandRange(53., 208.);
+			P.Velocity.Z = -Random.FRandRange(40., 278.);
+			P.AngularSpeed *= .53f;
+			P.Radius *= I < 3 ? 1.86f : 1.36f;
+		}
 		const double V = P.Velocity.Z;
 		P.Travel = (V+FMath::Sqrt(V*V+2*MireFragments::Gravity*P.Origin.Z))/MireFragments::Gravity;
 		Burst->End = FMath::Max(Burst->End,P.Travel+MireFragments::Settle);

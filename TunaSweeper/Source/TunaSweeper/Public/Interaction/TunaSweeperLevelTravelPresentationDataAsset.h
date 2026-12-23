@@ -17,7 +17,8 @@ enum class ETunaSweeperLevelTravelDestination : uint8
 	Forest UMETA(DisplayName = "Forest"),
 	Village UMETA(DisplayName = "Village"),
 	Plains UMETA(DisplayName = "Plains"),
-	AntCave UMETA(DisplayName = "Ant Cave")
+	AntCave UMETA(DisplayName = "Ant Cave"),
+	TideCave UMETA(DisplayName = "Tide Cave")
 };
 
 /** Shared transition presentation selected by a logical level-travel destination. */

@@ -23,6 +23,8 @@ public:
 	float GetArenaLaserIntensity() const;
 protected:
 	bool bTentacleTest = false;
+	// The coastal encounter shares the arena camera and effects, but is a live raid.
+	bool bUseCombatTestSession = true;
 private:
 	void PreparePlayer();
 	float LaserFightBlend = 0.f;

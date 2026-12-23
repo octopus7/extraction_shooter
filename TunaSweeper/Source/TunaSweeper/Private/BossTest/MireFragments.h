@@ -13,6 +13,7 @@ struct FMireFragments
 	void InitializeRocks(UWorld* World);
 	void Tear(const FVector& Point, const FVector& Normal, const FVector& Shot);
 	void Shatter(const FVector& Center, bool bBreak);
+	void DropStone(const FVector& Ceiling, bool bLarge);
 	void Advance(float DeltaSeconds, FMireWake& Wake);
 	void Reset();
 
@@ -40,5 +41,5 @@ private:
 	MireSurface::FSurface Surface;
 	FBurst Bursts[8];
 	FRandomStream Random{71359};
-	void Emit(FVector Origin, FVector Outward, bool bStone, bool bBreak);
+	void Emit(FVector Origin, FVector Outward, bool bStone, bool bBreak, bool bFalling = false);
 };

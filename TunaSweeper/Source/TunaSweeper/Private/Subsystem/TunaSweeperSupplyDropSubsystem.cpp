@@ -235,7 +235,7 @@ void UTunaSweeperSupplyDropSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	const FName LevelName(*InWorld.GetMapName());
 	const FName Region = TunaSweeperRaidLevels::RegionForLevel(LevelName);
 	if (bRolledForWorld || InWorld.GetAuthGameMode<ATrailerGameMode>() || InWorld.GetNetMode() == NM_Client ||
-		!TunaSweeperBuildFlavor::IsRaidGameplayLevelName(LevelName))
+		!TunaSweeperBuildFlavor::IsRaidGameplayLevelName(LevelName) || Region == TunaSweeperRaidLevels::TideCave)
 	{
 		return;
 	}

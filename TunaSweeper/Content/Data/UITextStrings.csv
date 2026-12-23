@@ -1108,3 +1108,9 @@ ui.retreat.build.stair_space,계단과 발판이 들어갈 실내 공간이 필�
 ui.retreat.build.support,1층 실내 바닥 위에 놓으세요,Place above the indoor flooring on Floor 1,1階の室内床の上に配置してください,请放在一楼室内地板上方,請放在一樓室內地板上方,Разместите над полом помещения на 1-м этаже
 ui.retreat.build.stair_conflict,계단을 먼저 옮겨 발판 자리를 비워 주세요,Move the stairs first to clear the landing,階段を先に移動して踊り場を空けてください,请先移开楼梯，腾出平台位置,請先移開樓梯，騰出平台位置,"Сначала перенесите лестницу, чтобы освободить площадку"
 ui.retreat.build.erase_level,클릭해 지우기  ·  길은 드래그로 지우기  ·  Tab 층 전환,Click to Erase  ·  Drag to Erase Paths  ·  Tab Switch Floors,クリックで削除  ·  小道はドラッグで削除  ·  Tab で階を切り替え,点击移除  ·  拖动移除小径  ·  Tab 切换楼层,點擊移除  ·  拖曳移除小徑  ·  Tab 切換樓層,Щелчок — удалить  ·  Тропинки — перетаскиванием  ·  Tab — смена этажа
+ui.tide_cave.inspect,해안 동굴 조사,Inspect coastal cave,海岸の洞窟を調べる,调查海岸洞穴,調查海岸洞穴,Осмотреть прибрежную пещеру
+ui.tide_cave.title,촉수 보스의 동굴,Tentacle Boss's Cave,触手ボスの洞窟,触手首领的洞穴,觸手首領的洞穴,Пещера босса с щупальцами
+ui.tide_cave.raid,안에 거대한 촉수 괴물이 있습니다. 동굴에 들어가시겠습니까?,A giant tentacled monster lurks inside. Enter the cave?,中には巨大な触手の怪物がいます。洞窟に入りますか？,里面有一只巨大的触手怪物。要进入洞穴吗？,裡面有一隻巨大的觸手怪物。要進入洞穴嗎？,Внутри обитает огромное чудовище с щупальцами. Войти?
+ui.tide_cave.leave,사다리로 마을 복귀,Return to village via ladder,はしごで村に戻る,通过梯子返回村庄,經由梯子返回村莊,Вернуться в деревню по лестнице
+ui.tide_cave.claim,문어 인형 받기,Claim Octopus Figurine,タコのフィギュアを受け取る,领取章鱼手办,領取章魚公仔,Получить статуэтку осьминога
+ui.tide_cave.full,가방을 한 칸 비우고 다시 시도하세요.,Free up one inventory slot and try again.,バッグに1枠空きを作ってから、もう一度お試しください。,请在背包中腾出一个空位后重试。,請在背包中騰出一格空間後再試。,Освободите одну ячейку в рюкзаке и попробуйте снова.

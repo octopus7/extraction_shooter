@@ -27,8 +27,8 @@ void UCaveEntranceWarningGPT62Astra::NativeConstruct()
     Super::NativeConstruct();
     const auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
     if (!Game || !HasAuthoredControls()) return;
-    TitleText->SetText(Game->ResolveLocalizedText(TEXT("ui.cave_entrance.warning_title"), FText::GetEmpty()));
-    BodyText->SetText(Game->ResolveLocalizedText(TEXT("ui.cave_entrance.warning_body"), FText::GetEmpty()));
+    TitleText->SetText(Game->ResolveLocalizedText(TitleKey, FText::GetEmpty()));
+    BodyText->SetText(Game->ResolveLocalizedText(BodyKey, FText::GetEmpty()));
     ConfirmText->SetText(Game->ResolveLocalizedText(TEXT("ui.cave_entrance.confirm"), FText::GetEmpty()));
     CancelText->SetText(Game->ResolveLocalizedText(TEXT("ui.common.cancel"), FText::GetEmpty()));
     TunaSweeperUIFont::ApplyFontToWidgetTree(this);

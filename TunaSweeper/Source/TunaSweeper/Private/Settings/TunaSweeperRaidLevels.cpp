@@ -23,6 +23,7 @@ namespace TunaSweeperRaidLevels
 
 		const FName PlainsPackage(TEXT("/Game/MainRaid/RaidPlains"));
 		const FName AntCavePackage(TEXT("/Game/MainRaid/RaidAntCave"));
+		const FName TideCavePackage(TEXT("/Game/MainRaid/RaidTideCave"));
 
 		FName RegionForPackage(const FString& Name)
 		{
@@ -36,6 +37,7 @@ namespace TunaSweeperRaidLevels
 			if (Matches(OriginalVillage)) return Village;
 			if (Matches(PlainsPackage)) return Plains;
 			if (Matches(AntCavePackage)) return AntCave;
+			if (Matches(TideCavePackage)) return TideCave;
 			const auto* Settings = GetDefault<UTunaSweeperBuildTargetSettings>();
 			if (Settings->ForestMaps.ContainsByPredicate(Matches) || Matches(SelectedWorld(Settings->ForestMaps, OriginalForest, DefaultForest))) return Forest;
 			if (Settings->VillageMaps.ContainsByPredicate(Matches) || Matches(SelectedWorld(Settings->VillageMaps, OriginalVillage, DefaultVillage))) return Village;
@@ -68,6 +70,7 @@ namespace TunaSweeperRaidLevels
 		if (Region == Village) return SelectedWorld(Settings->VillageMaps, OriginalVillage, DefaultVillage);
 		if (Region == Plains) return PlainsPackage;
 		if (Region == AntCave) return AntCavePackage;
+		if (Region == TideCave) return TideCavePackage;
 		return NAME_None;
 	}
 

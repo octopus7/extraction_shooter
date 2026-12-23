@@ -19,6 +19,7 @@ public:
     FCaveEntranceChoice OnChoice;
     FCaveEntranceAvailable IsEntranceAvailable;
     bool HasAuthoredControls() const;
+    void SetWarningKeys(FName Title, FName Body) { TitleKey = Title; BodyKey = Body; }
     void FocusCancel();
     UFUNCTION() void Cancel();
 
@@ -35,6 +36,8 @@ private:
     UFUNCTION() void Confirm();
     void Resolve(bool bEnter);
     bool bResolved = false;
+    FName TitleKey = TEXT("ui.cave_entrance.warning_title");
+    FName BodyKey = TEXT("ui.cave_entrance.warning_body");
 
     UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TitleText;
     UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> BodyText;

@@ -9,6 +9,7 @@ namespace TunaSweeperRaidLevels
 	inline const FName Village(TEXT("RaidVillage"));
 	inline const FName Plains(TEXT("RaidPlains"));
 	inline const FName AntCave(TEXT("RaidAntCave"));
+	inline const FName TideCave(TEXT("RaidTideCave"));
 
 	/** Returns NAME_None for unregistered maps, including the development RaidMap. */
 	TUNASWEEPER_API FName RegionForLevel(FName Level);

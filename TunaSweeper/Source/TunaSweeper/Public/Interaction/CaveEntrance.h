@@ -29,3 +29,24 @@ private:
     TWeakObjectPtr<ATunaSweeperPlayerController> InspectingController;
     bool bTravelStarted = false;
 };
+
+UCLASS()
+class TUNASWEEPER_API ATideCaveEntrance : public ACaveEntrance
+{
+    GENERATED_BODY()
+public:
+    ATideCaveEntrance();
+};
+
+UCLASS()
+class TUNASWEEPER_API ATideCaveLadder : public ATunaSweeperLevelTravelInteractableActor
+{
+    GENERATED_BODY()
+public:
+    ATideCaveLadder();
+protected:
+    virtual ETunaSweeperRaidArrivalGroup GetArrivalGroup() const override
+    {
+        return ETunaSweeperRaidArrivalGroup::VillageLighthouse;
+    }
+};
