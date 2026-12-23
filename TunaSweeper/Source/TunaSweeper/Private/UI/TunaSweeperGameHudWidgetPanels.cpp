@@ -473,6 +473,19 @@ bool UTunaSweeperGameHudWidget::IsInventoryOnlyPanelOpen() const
 		(bClearExternalPanelModeAfterHide || !ExternalPanelWidget || ExternalPanelWidget->GetExternalPanelMode() == ETunaSweeperHudExternalPanelMode::None);
 }
 
+bool UTunaSweeperGameHudWidget::IsWorldLootPanelOpen() const
+{
+	if (ActiveHudMode != ETunaSweeperHudMode::Inventory || bClearExternalPanelModeAfterHide ||
+		!ExternalPanelWidget || ExternalPanelWidget->GetExternalPanelMode() != ETunaSweeperHudExternalPanelMode::LootingBox)
+	{
+		return false;
+	}
+
+	// Raid storage shares the loot widget but has a separate transaction and movement policy.
+	const auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+	return Game && Game->HasActiveLootContainer() && !Game->IsRaidStorageOpen();
+}
+
 bool UTunaSweeperGameHudWidget::IsShopPanelOpen() const
 {
 	return ActiveHudMode == ETunaSweeperHudMode::Inventory &&

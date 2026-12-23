@@ -4,8 +4,10 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Interaction/TunaSweeperInteractableComponent.h"
+#include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 #include "TunaSweeperCollisionChannels.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -53,6 +55,10 @@ void ATunaSweeperPersistentDoorActor::BeginPlay()
 
 	ApplySavedState();
 	RefreshPresentation();
+	if (auto* Reveal = GetWorld()->GetSubsystem<UTunaSweeperOcclusionRevealSubsystem>())
+	{
+		Reveal->RegisterDoorMesh(VisualMesh);
+	}
 }
 
 void ATunaSweeperPersistentDoorActor::ConfigurePersistentDoorDefaults(

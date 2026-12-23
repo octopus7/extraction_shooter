@@ -67,6 +67,29 @@ namespace VRCoursePlayTest
 	{
 		auto* Component = Actor ? Actor->FindComponentByClass<UTunaSweeperInteractableComponent>() : nullptr;
 		if (!Component) return false;
+		if (Actor->ActorHasTag(TEXT("VRTraining.FoodCrate")) || Actor->ActorHasTag(TEXT("VRTraining.WeaponCrate")))
+		{
+			auto* Crate = Cast<ATunaSweeperLootContainerActor>(Actor);
+			if (!Crate || Crate->GetLidMeshComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+				return false;
+			// Approach from the floor and sweep the real capsule into the authored mesh.
+			const FVector Center = Actor->GetActorLocation() + FVector(0, 0, Pawn->GetSimpleCollisionHalfHeight() + 2);
+			// The food crate borders a wall on its negative Y side.
+			const FVector ApproachOffset = Actor->ActorHasTag(TEXT("VRTraining.FoodCrate"))
+				? FVector(-135, 0, 0) : FVector(0, -135, 0);
+			Pawn->SetActorLocation(Center + ApproachOffset, false, nullptr, ETeleportType::TeleportPhysics);
+			FHitResult Hit;
+			Pawn->SetActorLocation(Center, true, &Hit);
+			if (!Hit.IsValidBlockingHit() || Hit.GetComponent() != Crate->GetBodyMeshComponent() ||
+				Hit.GetComponent()->CanCharacterStepUp(Pawn))
+			{
+				UE_LOG(LogTemp, Error, TEXT("Training crate %s sweep hit %s at %s, expected %s at %s, origin %s"),
+					*Actor->GetName(), *GetPathNameSafe(Hit.GetComponent()), *Pawn->GetActorLocation().ToString(),
+					*GetNameSafe(Crate->GetBodyMeshComponent()->GetStaticMesh()), *Crate->GetBodyMeshComponent()->Bounds.Origin.ToString(), *Center.ToString());
+				return false;
+			}
+			return Component->RequestInteraction(Pawn);
+		}
 		const FVector At = Component->GetComponentLocation();
 		Pawn->SetActorLocation(At + FVector(50, 0, 35), false, nullptr, ETeleportType::TeleportPhysics);
 		return Component->RequestInteraction(Pawn);
@@ -458,10 +481,11 @@ namespace VRCoursePlayTest
 			case 6:
 				if (!Test->TestTrue(TEXT("Both training shots and the rabbit's resumed attack were observed"), FightStage == EFightStage::Complete))
 					return true;
-				Ok=Loot(8053,5010,E::Equipment) && Approach(World, Pawn, TEXT("FoodCrate"), FVector(0, -135, 90));
+				Ok=Loot(8053,5010,E::Equipment) && Approach(World, Pawn, TEXT("FoodCrate"), FVector(-135, 0, 90));
 				break;
 			case 7:
-				Ok=Interact(Tagged(World,TEXT("FoodCrate")),Pawn) && Take(*Game,3001,E::Inventory);
+				Ok=Test->TestTrue(TEXT("Approach and open food crate"), Interact(Tagged(World,TEXT("FoodCrate")),Pawn)) &&
+					Test->TestTrue(TEXT("Take food from crate"), Take(*Game,3001,E::Inventory));
 				break;
 			case 8:
 				Hud->SetHudMode(ETunaSweeperHudMode::None);

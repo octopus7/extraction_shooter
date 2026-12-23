@@ -560,6 +560,7 @@ private:
 	friend class FTunaSweeperCameraRelativeMovementTest;
 	friend class FLiftLaunchWeaponTest;
 	friend class FTunaRocketItemUseTest;
+	friend class FTunaLootWalkTest;
 	friend class FVRTutorialCourseTest;
 	#endif
 	bool bExternalAimControl = false;
@@ -600,7 +601,7 @@ private:
 	void EndVerticalJump(const FInputActionValue& Value);
 	void HandleMoveStopped(const FInputActionValue& Value);
 	void FireWeapon(bool bTriggerPressed = false);
-	bool IsGameplayActionInputLocked() const;
+	bool IsGameplayActionInputLocked(bool bAllowWalkingWhileLooting = false) const;
 	bool CanUseSelectedWeaponSlot();
 	bool CanUseSelectedMeleeWeapon();
 	bool RestoreRuntimeSelectedWeaponSelection();

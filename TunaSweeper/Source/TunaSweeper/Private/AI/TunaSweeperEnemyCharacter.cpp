@@ -1524,7 +1524,7 @@ bool ATunaSweeperEnemyCharacter::SpawnDeathLootContainer(AActor* DamageCauser)
 		return false;
 	}
 
-	SpawnedContainer->SetContainerDataIds(DropContainerDefinitionId, DropContentsId);
+	SpawnedContainer->SetDroppedLootDataIds(DropContainerDefinitionId, DropContentsId);
 	if (!UsesMeleeAttack())
 	{
 		FTunaSweeperLootContainerInstance RuntimeContainerInstance;

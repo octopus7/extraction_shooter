@@ -124,7 +124,7 @@ void ATunaSweeperTopDownCharacter::HandleMove(const FInputActionValue& Value)
 		CurrentMoveInput = FVector2D::ZeroVector;
 		return;
 	}
-	if (bIsDead || IsGameplayActionInputLocked())
+	if (bIsDead || IsGameplayActionInputLocked(/*bAllowWalkingWhileLooting=*/true))
 	{
 		CurrentMoveInput = FVector2D::ZeroVector;
 		return;

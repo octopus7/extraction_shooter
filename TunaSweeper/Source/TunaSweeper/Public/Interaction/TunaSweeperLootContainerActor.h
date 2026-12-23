@@ -38,6 +38,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Loot Container")
 	void SetContainerDataIds(int32 InContainerDefinitionId, int32 InContentsId);
 
+	void SetDroppedLootDataIds(int32 InContainerDefinitionId, int32 InContentsId);
+
 	void SetRuntimeContainerItemUids(
 		const FTunaSweeperLootContainerInstance& InContainerInstance,
 		const TArray<FGuid>& InRuntimeItemUids);
@@ -146,6 +148,8 @@ protected:
 
 private:
 	void RefreshContainerPresentation();
+	void RefreshPawnCollision();
+	bool bDroppedLoot = false;
 	void ApplyLidPivotLocation();
 	void HandleLanguageChanged();
 	void ResetRuntimeContainerState();

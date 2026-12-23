@@ -81,7 +81,7 @@ bool ATunaSweeperLootContainerSpawnInteractableActor::SpawnRandomLootContainer(A
 		return false;
 	}
 
-	SpawnedContainer->SetContainerDataIds(ContainerDefinitionId, ContentsId);
+	SpawnedContainer->SetDroppedLootDataIds(ContainerDefinitionId, ContentsId);
 
 	if (GEngine)
 	{

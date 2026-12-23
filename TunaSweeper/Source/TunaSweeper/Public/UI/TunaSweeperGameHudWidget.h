@@ -130,6 +130,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	bool IsInventoryUiOpen() const;
 	bool IsInventoryOnlyPanelOpen() const;
+	bool IsWorldLootPanelOpen() const;
 
 	UFUNCTION(BlueprintPure, Category = "TunaSweeper|HUD")
 	bool IsShopPanelOpen() const;
@@ -470,6 +471,7 @@ private:
 	TObjectPtr<UTexture2D> QuestGuidanceIcon;
 	friend class FTunaSweeperPauseHudTransitionTest;
 	friend class FTunaRocketItemUseTest;
+	friend class FTunaLootWalkTest;
 	friend class FTunaSweeperHeadshotFeedbackTest;
 	friend class FTunaSweeperWardrobePanelTest;
 	struct FDamageNumberPopup

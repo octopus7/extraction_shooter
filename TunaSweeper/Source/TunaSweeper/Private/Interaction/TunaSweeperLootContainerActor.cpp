@@ -66,13 +66,9 @@ void ATunaSweeperLootContainerActor::OnConstruction(const FTransform& Transform)
 void ATunaSweeperLootContainerActor::BeginPlay()
 {
 	Super::BeginPlay();
-	for (UStaticMeshComponent* Mesh : {VisualMesh.Get(), LidMesh.Get()})
-	{
-		Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-		Mesh->CanCharacterStepUpOn = ECB_No;
-	}
 	ApplyLidPivotLocation();
 	RefreshContainerPresentation();
+	RefreshPawnCollision();
 	ApplyLidRotation(bLidOpen ? OpenLidRelativeRotation : ClosedLidRelativeRotation);
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
@@ -127,6 +123,23 @@ void ATunaSweeperLootContainerActor::EndPlay(const EEndPlayReason::Type EndPlayR
 	Super::EndPlay(EndPlayReason);
 }
 
+void ATunaSweeperLootContainerActor::RefreshPawnCollision()
+{
+	// Only placed cases and crates are obstacles. Harvestables, supply drops and
+	// loot spawned at a kill or reward location can appear under the player.
+	const bool bPlacedCrate = !bDroppedLoot && ContainerDefinitionId >= 7001 && ContainerDefinitionId <= 7009;
+	VisualMesh->SetCollisionResponseToChannel(ECC_Pawn, bPlacedCrate ? ECR_Block : ECR_Overlap);
+	VisualMesh->CanCharacterStepUpOn = ECB_No;
+	LidMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	LidMesh->CanCharacterStepUpOn = ECB_No;
+}
+
+void ATunaSweeperLootContainerActor::SetDroppedLootDataIds(int32 InContainerDefinitionId, int32 InContentsId)
+{
+	bDroppedLoot = true;
+	SetContainerDataIds(InContainerDefinitionId, InContentsId);
+}
+
 void ATunaSweeperLootContainerActor::SetContainerDataIds(int32 InContainerDefinitionId, int32 InContentsId)
 {
 	Modify();
@@ -138,6 +151,10 @@ void ATunaSweeperLootContainerActor::SetContainerDataIds(int32 InContainerDefini
 		ResetRuntimeContainerState();
 	}
 	RefreshContainerPresentation();
+	if (HasActorBegunPlay())
+	{
+		RefreshPawnCollision();
+	}
 }
 
 void ATunaSweeperLootContainerActor::SetRuntimeContainerItemUids(

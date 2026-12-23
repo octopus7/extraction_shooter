@@ -1,5 +1,7 @@
 #include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Effect/TunaSweeperOcclusionRevealSettingsDataAsset.h"
 #include "Game/TunaSweeperGameInstance.h"
 #include "Kismet/KismetMaterialLibrary.h"
@@ -24,6 +26,44 @@ namespace TunaSweeperOcclusionReveal
 	const FName TreeRevealCursor(TEXT("TreeRevealCursor"));
 	const FName TreeRevealRadiusCm(TEXT("TreeRevealRadiusCm"));
 	const FName TreeRevealFadeHeightCm(TEXT("TreeRevealFadeHeightCm"));
+}
+
+void UTunaSweeperOcclusionRevealSubsystem::RegisterDoorMesh(UStaticMeshComponent* Mesh)
+{
+	if (Mesh) DoorMeshes.Add(Mesh);
+}
+
+void UTunaSweeperOcclusionRevealSubsystem::GatherOccludingDoorMeshes(const FVector& ViewLocation,
+	const UCapsuleComponent& Capsule, TSet<FPrimitiveComponentId>& HiddenComponents)
+{
+	const FVector Center = Capsule.GetComponentLocation();
+	const FVector Upper = Capsule.GetUpVector() * (Capsule.GetScaledCapsuleHalfHeight() - Capsule.GetScaledCapsuleRadius());
+	const FBox ViewBounds = FBox(ForceInit) + ViewLocation + (Center - Upper) + (Center + Upper);
+	for (auto It = DoorMeshes.CreateIterator(); It; ++It)
+	{
+		const UStaticMeshComponent* Mesh = It->Get();
+		if (!Mesh)
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		if (!Mesh->IsRegistered() || !Mesh->GetStaticMesh() || !ViewBounds.Intersect(Mesh->Bounds.GetBox())) continue;
+
+		// Test the moving leaf in its own axes. A rotated door's world AABB can span an empty doorway.
+		FVector Min, Max;
+		Mesh->GetLocalBounds(Min, Max);
+		const FTransform& Transform = Mesh->GetComponentTransform();
+		const FVector Eye = Transform.InverseTransformPosition(ViewLocation);
+		for (const FVector& Point : { Center, Center + Upper, Center - Upper })
+		{
+			const FVector Target = Transform.InverseTransformPosition(Point);
+			if (FMath::LineBoxIntersection(FBox(Min, Max), Eye, Target, Target - Eye))
+			{
+				HiddenComponents.Add(Mesh->GetPrimitiveSceneId());
+				break;
+			}
+		}
+	}
 }
 
 void UTunaSweeperOcclusionRevealSubsystem::Tick(float DeltaTime)

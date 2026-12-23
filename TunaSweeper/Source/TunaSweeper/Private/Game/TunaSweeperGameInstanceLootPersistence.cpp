@@ -132,6 +132,17 @@ void UTunaSweeperGameInstance::NotifyActiveLootContainerUiClosed()
 	{
 		OnActiveLootContainerUiClosed.Broadcast();
 		if (bActiveLootContainerIsRaidStorage) CloseRaidStorage(ActiveLootContainerOwner.Get());
+		else
+		{
+			// The chest captured its contents during the broadcast. Invalidate the UI copy
+			// so a hover or drag left over during the hide animation cannot take items.
+			ClearHoveredItemSlot();
+			ActiveLootContainerSlots.Reset();
+			ActiveLootContainerOwner.Reset();
+			ActiveLootContainerDisplayName = FText::GetEmpty();
+			ActiveLootContainerCapacity = 0;
+			bHasActiveLootContainer = false;
+		}
 	}
 }
 

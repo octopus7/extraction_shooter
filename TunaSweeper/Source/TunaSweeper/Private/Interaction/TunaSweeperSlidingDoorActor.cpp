@@ -6,7 +6,9 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -136,6 +138,12 @@ void ATunaSweeperSlidingDoorActor::BeginPlay()
 	ApplyDoorPose();
 	SetActorTickEnabled(false);
 	AddInitiallyOverlappingPlayers();
+	if (auto* Reveal = GetWorld()->GetSubsystem<UTunaSweeperOcclusionRevealSubsystem>())
+	{
+		Reveal->RegisterDoorMesh(LeftDoorMeshComponent);
+		Reveal->RegisterDoorMesh(RightDoorMeshComponent);
+		Reveal->RegisterDoorMesh(DoorFrameMeshComponent);
+	}
 }
 
 void ATunaSweeperSlidingDoorActor::Tick(float DeltaSeconds)
@@ -208,6 +216,7 @@ void ATunaSweeperSlidingDoorActor::SetDoorOpen(bool bInOpen, bool bInstant)
 		OpenAlpha = bInOpen ? 1.0f : 0.0f;
 	}
 
+	ApplyPanelPawnResponse(bInOpen);
 	ApplyDoorSignal(bInOpen);
 	const bool bAtTarget = bInOpen ? OpenAlpha >= 1.0f : OpenAlpha <= 0.0f;
 	if (bAtTarget)
@@ -267,6 +276,13 @@ void ATunaSweeperSlidingDoorActor::StopDoorMovementSound()
 	{
 		DoorAudioComponent->FadeOut(0.04f, 0.0f);
 	}
+}
+
+void ATunaSweeperSlidingDoorActor::ApplyPanelPawnResponse(bool bOpen)
+{
+	const ECollisionResponse Response = bOpen ? ECR_Ignore : ECR_Block;
+	LeftPanelCollision->SetCollisionResponseToChannel(ECC_Pawn, Response);
+	RightPanelCollision->SetCollisionResponseToChannel(ECC_Pawn, Response);
 }
 
 void ATunaSweeperSlidingDoorActor::ApplyDoorSignal(bool bOpen) const
@@ -357,6 +373,7 @@ void ATunaSweeperSlidingDoorActor::ApplyConfiguration()
 			bEnablePanelCollision ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 	}
 
+	ApplyPanelPawnResponse(bStartsOpen);
 	ProximityTrigger->SetRelativeLocation(FVector(0.0f, 0.0f, SafeHeight * 0.5f));
 	ProximityTrigger->SetBoxExtent(FVector(
 		SafeWidth * 0.5f + FMath::Max(0.0f, DetectionSidePadding),

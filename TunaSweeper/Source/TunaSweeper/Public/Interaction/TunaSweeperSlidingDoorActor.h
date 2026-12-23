@@ -192,6 +192,7 @@ private:
 	void PlayDoorMovementSound(bool bOpening);
 	void StopDoorMovementSound();
 	void ApplyDoorSignal(bool bOpen) const;
+	void ApplyPanelPawnResponse(bool bOpen);
 	void ApplyConfiguration();
 	void ApplyDoorPose();
 	void ApplyMeshDimensions(UStaticMeshComponent* MeshComponent, const FVector& TargetDimensions) const;

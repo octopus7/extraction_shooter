@@ -16,6 +16,8 @@
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 #include "EnhancedInputComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
@@ -32,6 +34,8 @@
 #include "GameFramework/Pawn.h"
 #include "Housing/TunaSweeperHousingAreaActor.h"
 #include "Interaction/TunaSweeperPickupItemActor.h"
+#include "Interaction/TunaSweeperLootContainerActor.h"
+#include "Interaction/TunaSweeperInteractableComponent.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
@@ -388,6 +392,17 @@ ATunaSweeperPlayerController::ATunaSweeperPlayerController()
 			TEXT("/Game/Input/IA_QuickSlot%d.IA_QuickSlot%d"),
 			SlotNumber,
 			SlotNumber))));
+	}
+}
+
+void ATunaSweeperPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TSet<FPrimitiveComponentId>& HiddenComponents)
+{
+	Super::UpdateHiddenComponents(ViewLocation, HiddenComponents);
+	const ACharacter* ControlledCharacter = GetCharacter();
+	if (!ControlledCharacter || GetViewTarget() != ControlledCharacter) return;
+	if (auto* Reveal = GetWorld()->GetSubsystem<UTunaSweeperOcclusionRevealSubsystem>())
+	{
+		Reveal->GatherOccludingDoorMeshes(ViewLocation, *ControlledCharacter->GetCapsuleComponent(), HiddenComponents);
 	}
 }
 
@@ -750,6 +765,8 @@ void ATunaSweeperPlayerController::SetupInputComponent()
 void ATunaSweeperPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateVRTrainingFoodPanel();
+	// Close before Enhanced Input can act on a stale hovered slot.
+	UpdateLootContainerReach();
 	Super::PlayerTick(DeltaTime);
 	if (IsHopperShotActive())
 	{
@@ -2203,6 +2220,18 @@ void ATunaSweeperPlayerController::ToggleMapPanel()
 	else
 	{
 		RestoreGameplayState(0.0f);
+	}
+}
+
+void ATunaSweeperPlayerController::UpdateLootContainerReach()
+{
+	if (!GameHudWidget || !GameHudWidget->IsWorldLootPanelOpen()) return;
+	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+	const auto* Box = Game ? Cast<ATunaSweeperLootContainerActor>(Game->GetActiveLootContainerOwner()) : nullptr;
+	const auto* Interaction = Box ? Box->GetInteractableComponent() : nullptr;
+	if (!IsValid(Interaction) || !Interaction->CanReachFrom(GetPawn()))
+	{
+		GameHudWidget->SetHudMode(ETunaSweeperHudMode::None);
 	}
 }
 

@@ -1,11 +1,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PrimitiveComponentId.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Subsystems/SubsystemCollection.h"
 #include "TunaSweeperOcclusionRevealSubsystem.generated.h"
 
-/** Projects the local player and cursor world-radius reveals into the shared screen-space MPC. */
+class UCapsuleComponent;
+class UStaticMeshComponent;
+
+/** Projects the shared reveal circles and tracks doors that can obscure the local character. */
 UCLASS()
 class TUNASWEEPER_API UTunaSweeperOcclusionRevealSubsystem : public UTickableWorldSubsystem
 {
@@ -16,7 +20,13 @@ public:
 	virtual TStatId GetStatId() const override;
 	virtual bool IsTickable() const override;
 
+	void RegisterDoorMesh(UStaticMeshComponent* Mesh);
+	void GatherOccludingDoorMeshes(const FVector& ViewLocation, const UCapsuleComponent& Capsule,
+		TSet<FPrimitiveComponentId>& HiddenComponents);
+
 private:
+	TSet<TWeakObjectPtr<UStaticMeshComponent>> DoorMeshes;
+
 	struct FScreenRevealCircle
 	{
 		FVector2D CenterUv = FVector2D::ZeroVector;

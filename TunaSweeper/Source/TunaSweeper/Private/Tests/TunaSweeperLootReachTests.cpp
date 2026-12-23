@@ -1,6 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
+#include "Engine/LocalPlayer.h"
+#include "InputActionValue.h"
+#include "Player/TunaSweeperPlayerController.h"
+#include "UI/TunaSweeperGameHudWidget.h"
+#include "UI/TunaSweeperHudExternalPanelWidget.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/TunaSweeperGameInstance.h"
@@ -72,6 +80,108 @@ bool FTunaLootReachTest::RunTest(const FString& Parameters)
 	World->SetGameInstance(nullptr);
 	Player->SetActorLocation(FVector(-100, 0, 90));
 	TestFalse(TEXT("Clear path still requires range"), Close->CanReachFrom(Player));
+	CloseBox->DispatchBeginPlay();
+	FHitResult Hit;
+	const FVector Beyond(300, 0, 90);
+	Player->SetActorLocation(Beyond, true, &Hit);
+	TestTrue(TEXT("Placed chest blocks the capsule at its body"), Hit.IsValidBlockingHit() &&
+		Hit.GetComponent() == CloseBox->GetBodyMeshComponent() && !Hit.GetComponent()->CanCharacterStepUp(Player));
+	TestTrue(TEXT("Chest remains reachable at contact"), Close->CanReachFrom(Player));
+	TestTrue(TEXT("Lid cannot push a looting player"), CloseBox->GetLidMeshComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Overlap);
+	CloseBox->SetContainerDataIds(7010, 0);
+	TestTrue(TEXT("Harvestable is passable"), CloseBox->GetBodyMeshComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Overlap);
+	CloseBox->SetContainerDataIds(7001, 0);
+	TestTrue(TEXT("Reassigned crate blocks again"), CloseBox->GetBodyMeshComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block);
+	CloseBox->SetDroppedLootDataIds(7001, 0);
+	Player->SetActorLocation(Beyond, true, &Hit);
+	TestTrue(TEXT("Identical dropped loot cannot trap a player"), !Hit.bBlockingHit && Player->GetActorLocation().Equals(Beyond, 0.1));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaLootWalkTest, "TunaSweeper.Interaction.LootWalk",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FTunaLootWalkTest::RunTest(const FString& Parameters)
+{
+	struct FContextAccess : UGameInstance
+	{
+		static void Attach(UGameInstance* Game, FWorldContext* Context)
+		{
+			auto Member = &FContextAccess::WorldContext;
+			Game->*Member = Context;
+		}
+	};
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	if (!TestNotNull(TEXT("Loot world"), World)) return false;
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	TStrongObjectPtr<UTunaSweeperGameInstance> Game(NewObject<UTunaSweeperGameInstance>(GEngine));
+	FContextAccess::Attach(Game.Get(), &Context);
+	Context.OwningGameInstance = Game.Get();
+	World->SetGameInstance(Game.Get());
+	Game->bInventoryStateInitialized = true;
+	Game->bSuppressSaveWritesForTests = true;
+	Game->UGameInstance::Init();
+	ON_SCOPE_EXIT
+	{
+		Game->UGameInstance::Shutdown();
+		World->SetGameInstance(nullptr);
+		Context.OwningGameInstance = nullptr;
+		FContextAccess::Attach(Game.Get(), nullptr);
+		World->DestroyWorld(false);
+		GEngine->DestroyWorldContext(World);
+		World->RemoveFromRoot();
+	};
+	Game->ResetPlayerSlotArrays();
+	auto* Controller = World->SpawnActor<ATunaSweeperPlayerController>();
+	auto* Player = World->SpawnActor<ATunaSweeperTopDownCharacter>(FVector(0, 0, 90), FRotator::ZeroRotator);
+	auto* Box = World->SpawnActor<ATunaSweeperLootContainerActor>(FVector(140, 0, 0), FRotator::ZeroRotator);
+	if (!TestTrue(TEXT("Loot fixture"), Controller && Player && Box)) return false;
+	Controller->SetPlayer(NewObject<ULocalPlayer>(GEngine));
+	Controller->Possess(Player);
+	auto* Hud = NewObject<UTunaSweeperGameHudWidget>(World);
+	Controller->GameHudWidget = Hud;
+	Hud->SetOwningPlayer(Controller);
+	Hud->ExternalPanelWidget = NewObject<UTunaSweeperHudExternalPanelWidget>(Hud);
+
+	FTunaSweeperLootContainerInstance Loot;
+	Loot.Capacity = 2;
+	Loot.Items.SetNum(2);
+	for (auto& Stack : Loot.Items)
+	{
+		Stack.ItemId = 3004;
+		Stack.Quantity = 1;
+	}
+	Game->SetActiveLootContainerInstance(Loot, Box);
+	Hud->ShowLootContainerPanel(Loot);
+	Controller->UpdateLootContainerReach();
+	TestTrue(TEXT("Nearby loot stays open"), Hud->IsWorldLootPanelOpen());
+	TestTrue(TEXT("Combat remains locked"), Player->IsGameplayActionInputLocked());
+	const FInputActionValue Walk(FVector2D(0, -1));
+	Player->HandleMove(Walk);
+	TestFalse(TEXT("Can walk away from loot"), Player->ConsumeMovementInputVector().IsNearlyZero());
+	FTunaSweeperItemSlotReference Hover;
+	Hover.Source = ETunaSweeperItemSlotSource::LootContainer;
+	Hover.SlotIndex = 0;
+	Game->SetHoveredItemSlot(Hover);
+	Player->HandleInteract(FInputActionValue(true));
+	TestEqual(TEXT("Interact takes the hovered item"), Game->CountInventoryItemById(3004), 1);
+	Hover.SlotIndex = 1;
+	Game->SetHoveredItemSlot(Hover);
+	Player->SetActorLocation(FVector(-300, 0, 90));
+	Controller->UpdateLootContainerReach();
+	TestEqual(TEXT("Leaving closes loot"), Hud->GetHudMode(), ETunaSweeperHudMode::None);
+	TestFalse(TEXT("No stale hover"), Game->HasHoveredItemSlot());
+	TestFalse(TEXT("No stale container"), Game->HasActiveLootContainer());
+	FTunaSweeperItemSlotReference Target;
+	Target.Source = ETunaSweeperItemSlotSource::Inventory;
+	Target.SlotIndex = 1;
+	TestFalse(TEXT("A pending drag cannot loot from afar"), Game->MoveItemBetweenSlots(Hover, Target));
+	Hud->ShowInventoryOnlyPanel();
+	Player->HandleMove(Walk);
+	TestTrue(TEXT("Ordinary inventory still blocks movement"), Player->ConsumeMovementInputVector().IsNearlyZero());
+	Controller->UpdateLootContainerReach();
+	TestEqual(TEXT("Ordinary inventory stays open"), Hud->GetHudMode(), ETunaSweeperHudMode::Inventory);
 	return true;
 }
 

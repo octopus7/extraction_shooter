@@ -1,6 +1,7 @@
 #include "TunaSweeperTopDownCharacterShared.h"
 #include "Vehicle/TunaSweeperATVActor.h"
 #include "Interaction/TunaSweeperRaidLiftActor.h"
+#include "UI/TunaSweeperGameHudWidget.h"
 #include "Weapon/TunaSweeperTopAttackRocket.h"
 
 float ATunaSweeperTopDownCharacter::GetReloadProgress() const
@@ -345,13 +346,16 @@ void ATunaSweeperTopDownCharacter::MoveAmmoSelectionFocus(int32 FocusDelta)
 	}
 }
 
-bool ATunaSweeperTopDownCharacter::IsGameplayActionInputLocked() const
+bool ATunaSweeperTopDownCharacter::IsGameplayActionInputLocked(bool bAllowWalkingWhileLooting) const
 {
 	if (RetreatWalkGait.IsSet()) return true;
 	if (IsMountedInVehicle() || Cast<ATunaSweeperRaidLiftActor>(GetAttachParentActor())) return true;
 	const ATunaSweeperPlayerController* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetController());
 	return TunaPlayerController &&
-		(TunaPlayerController->IsHopperShotActive() || TunaPlayerController->IsInventoryUiOpen() || TunaPlayerController->IsTutorialChoiceOpen() ||
+		(TunaPlayerController->IsHopperShotActive() ||
+			(TunaPlayerController->IsInventoryUiOpen() &&
+				!(bAllowWalkingWhileLooting && TunaPlayerController->GetGameHudWidget()->IsWorldLootPanelOpen())) ||
+			TunaPlayerController->IsTutorialChoiceOpen() ||
 			TunaPlayerController->IsPauseMenuOpen() ||
 			TunaPlayerController->IsDialogueSequenceActive() ||
 			TunaPlayerController->IsHousingModeOpen());

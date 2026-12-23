@@ -4,7 +4,9 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "Interaction/TunaSweeperInteractableComponent.h"
+#include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 #include "TunaSweeperCollisionChannels.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -59,6 +61,10 @@ void ATunaSweeperDoorActor::BeginPlay()
 	bHasOpenedDuringPlay = bStartsOpen;
 	ApplyComponentDefaults();
 	ApplyDoorState(true);
+	if (auto* Reveal = GetWorld()->GetSubsystem<UTunaSweeperOcclusionRevealSubsystem>())
+	{
+		Reveal->RegisterDoorMesh(VisualMesh);
+	}
 }
 
 void ATunaSweeperDoorActor::Tick(float DeltaSeconds)
@@ -118,7 +124,6 @@ void ATunaSweeperDoorActor::ApplyComponentDefaults()
 			bEnableDoorBodyCollision ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		DoorBodyCollision->SetCollisionObjectType(ECC_WorldStatic);
 		DoorBodyCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
-		DoorBodyCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 		DoorBodyCollision->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
 		DoorBodyCollision->SetCollisionResponseToChannel(TunaSweeperCollisionChannels::Projectile, ECR_Block);
 		DoorBodyCollision->SetCollisionResponseToChannel(TunaSweeperCollisionChannels::VisionOccluder, ECR_Block);
@@ -149,6 +154,13 @@ void ATunaSweeperDoorActor::ApplyComponentDefaults()
 
 void ATunaSweeperDoorActor::ApplyDoorState(bool bInstant)
 {
+	// Stop blocking before the hinge moves. Restoring it at the end of the
+	// swing could still push a pawn overlapping the open leaf.
+	if (DoorBodyCollision)
+	{
+		DoorBodyCollision->SetCollisionResponseToChannel(ECC_Pawn, bOpen ? ECR_Ignore : ECR_Block);
+	}
+
 	if (!HingePivot)
 	{
 		return;

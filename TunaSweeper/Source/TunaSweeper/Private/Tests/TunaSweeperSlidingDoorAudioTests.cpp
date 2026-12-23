@@ -1,8 +1,11 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Interaction/TunaSweeperDoorActor.h"
 #include "Interaction/TunaSweeperSlidingDoorActor.h"
+#include "TunaSweeperCollisionChannels.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -10,6 +13,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "Sound/SoundBase.h"
+#include "Subsystem/TunaSweeperOcclusionRevealSubsystem.h"
 #include "UObject/UnrealType.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaSweeperSlidingDoorAudioTest,
@@ -136,6 +140,15 @@ bool FTunaSweeperSlidingDoorAudioTest::RunTest(const FString& Parameters)
 	BlueprintDoor->DispatchBeginPlay();
 	CheckPose(TEXT("Closed"), 33.0, true);
 	BlueprintDoor->OpenDoor();
+	CheckPose(TEXT("Opening before movement"), 33.0, false);
+	for (const UBoxComponent* Panel : { LeftBox, RightBox })
+	{
+		TestTrue(TEXT("Opening panel still blocks shots and sight"),
+			Panel->GetCollisionResponseToChannel(TunaSweeperCollisionChannels::Projectile) == ECR_Block &&
+			Panel->GetCollisionResponseToChannel(TunaSweeperCollisionChannels::VisionOccluder) == ECR_Block);
+	}
+	TestTrue(TEXT("Opening leaves proximity detection active"),
+		Trigger->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Overlap);
 	TestEqual(TEXT("Existing Blueprint inherits opening sound"), BlueprintAudio->Sound.Get(), OpeningSound);
 	CheckSignal(BlueprintDoor, TEXT("Opening before first tick"), 1.f);
 	BlueprintDoor->Tick(0.3f);
@@ -148,6 +161,7 @@ bool FTunaSweeperSlidingDoorAudioTest::RunTest(const FString& Parameters)
 	CheckPose(TEXT("Partly closed after reversal"), 44.25, true);
 	CheckSignal(BlueprintDoor, TEXT("Partly closed after reversal"), 0.f);
 	BlueprintDoor->ToggleDoor();
+	CheckPose(TEXT("Reopened before moving again"), 44.25, false);
 	CheckSignal(BlueprintDoor, TEXT("Reversed to opening"), 1.f);
 	BlueprintDoor->Tick(0.6f);
 	CheckPose(TEXT("Fully open"), 105.0, false);
@@ -161,6 +175,7 @@ bool FTunaSweeperSlidingDoorAudioTest::RunTest(const FString& Parameters)
 	CheckSignal(BlueprintDoor, TEXT("Closed at rest"), 0.f);
 	BlueprintDoor->OpenDoor();
 	BlueprintDoor->CloseDoor();
+	CheckPose(TEXT("Closed before first tick"), 33.0, true);
 	CheckSignal(BlueprintDoor, TEXT("Reclosed at the closed endpoint"), 0.f);
 	BlueprintDoor->SetDoorOpen(true, true);
 	CheckSignal(BlueprintDoor, TEXT("Instantly opened"), 1.f);
@@ -189,6 +204,68 @@ bool FTunaSweeperSlidingDoorAudioTest::RunTest(const FString& Parameters)
 	StartsOpenDoor->CloseDoor();
 	TestEqual(TEXT("An alternate panel material retains its own primitive data"),
 		AlternatePanel->GetCustomPrimitiveData().Data[0], 0.375f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTunaSweeperHingedDoorPassageTest,
+	"TunaSweeper.Interaction.HingedDoor.PawnPassage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FTunaSweeperHingedDoorPassageTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	if (!TestNotNull(TEXT("Test world"), World)) return false;
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	ON_SCOPE_EXIT
+	{
+		World->DestroyWorld(false);
+		GEngine->DestroyWorldContext(World);
+		World->RemoveFromRoot();
+	};
+
+	auto* Door = World->SpawnActor<ATunaSweeperDoorActor>();
+	if (!TestNotNull(TEXT("Hinged door"), Door)) return false;
+	Door->DispatchBeginPlay();
+	const auto* Leaf = Cast<UBoxComponent>(Door->GetDefaultSubobjectByName(TEXT("DoorBodyCollision")));
+	if (!TestNotNull(TEXT("Moving door leaf"), Leaf)) return false;
+	auto* Reveal = World->GetSubsystem<UTunaSweeperOcclusionRevealSubsystem>();
+	const auto* Visual = Door->FindComponentByClass<UStaticMeshComponent>();
+	if (!TestTrue(TEXT("Door reveal fixtures"), Reveal && Visual)) return false;
+	auto* PlayerCapsule = NewObject<UCapsuleComponent>(World);
+	PlayerCapsule->InitCapsuleSize(34.f, 88.f);
+	PlayerCapsule->SetWorldLocation(FVector(50, 50, 90));
+	TSet<FPrimitiveComponentId> Hidden;
+	const FVector Camera(50, -500, 800);
+	Reveal->GatherOccludingDoorMeshes(Camera, *PlayerCapsule, Hidden);
+	TestTrue(TEXT("Only the obstructing leaf is hidden in this view"),
+		Hidden.Num() == 1 && Hidden.Contains(Visual->GetPrimitiveSceneId()) && Visual->IsVisible());
+	Hidden.Reset();
+	Reveal->GatherOccludingDoorMeshes(FVector(50, 500, 800), *PlayerCapsule, Hidden);
+	TestTrue(TEXT("Door behind the player stays visible"), Hidden.IsEmpty());
+	auto CheckLeaf = [&](const FString& Phase, bool bBlocksPawn)
+	{
+		const FVector Center = Leaf->GetComponentLocation();
+		const FVector Approach = Leaf->GetRightVector() * 100.0;
+		TestEqual(Phase + TEXT(" pawn sweep"), World->SweepTestByChannel(
+			Center - Approach, Center + Approach, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(34.f, 88.f)),
+			bBlocksPawn);
+		TestTrue(Phase + TEXT(" still blocks shots and sight"),
+			Leaf->GetCollisionResponseToChannel(TunaSweeperCollisionChannels::Projectile) == ECR_Block &&
+			Leaf->GetCollisionResponseToChannel(TunaSweeperCollisionChannels::VisionOccluder) == ECR_Block);
+	};
+	CheckLeaf(TEXT("Closed"), true);
+	Door->ToggleDoor();
+	CheckLeaf(TEXT("Opening before movement"), false);
+	Door->Tick(0.05f);
+	CheckLeaf(TEXT("Mid-swing"), false);
+	Door->ToggleDoor();
+	CheckLeaf(TEXT("Reversed to closing"), true);
+	Door->SetDoorOpen(true, true);
+	CheckLeaf(TEXT("Instantly open"), false);
+	Reveal->GatherOccludingDoorMeshes(Camera, *PlayerCapsule, Hidden);
+	TestTrue(TEXT("Door swung clear of the player is visible again"), Hidden.IsEmpty());
+	Door->SetDoorOpen(false, true);
+	CheckLeaf(TEXT("Instantly closed"), true);
 	return true;
 }
 

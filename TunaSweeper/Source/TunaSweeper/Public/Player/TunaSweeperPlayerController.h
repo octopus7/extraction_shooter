@@ -53,6 +53,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PlayerTick(float DeltaTime) override;
+	virtual void UpdateHiddenComponents(const FVector& ViewLocation, TSet<FPrimitiveComponentId>& HiddenComponents) override;
 	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 	virtual bool IsMoveInputIgnored() const override;
 	virtual void ProcessPlayerInput(float DeltaTime, bool bGamePaused) override;
@@ -320,9 +321,11 @@ private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FVRTutorialInputGateTest;
 	friend class FTunaRocketItemUseTest;
+	friend class FTunaLootWalkTest;
 #endif
 	void InitializeVRTrainingInput();
 	void TrackVRTrainingLootPanel(const FTunaSweeperLootContainerInstance& Container);
+	void UpdateLootContainerReach();
 	void UpdateVRTrainingFoodPanel();
 	void RefreshVRTrainingInput();
 	void EndVRTrainingCombatInput();
