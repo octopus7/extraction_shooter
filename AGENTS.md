@@ -15,6 +15,7 @@
 - The Unreal Engine project is `TunaSweeper/TunaSweeper.uproject`.
 - Before detecting, opening, reusing, or closing Unreal Editor, read and follow [Unreal Editor coordination](Docs/unreal_editor_coordination.md). Target only UE 5.8 for this project; coordinate safe closure and post-build reopening with other conversations.
 - A Shipping build request authorizes closing the confirmed project editor without asking again, including forced closure if needed under the Shipping exception in the editor coordination guide.
+- For QA sheet intake and status updates, follow [QA sheet workflow](Docs/qa_sheet_workflow.md).
 - Treat TunaSweeper as an Unreal Engine 5.8 project.
 - Version check: `TunaSweeper.uproject` has `"EngineAssociation": "5.8"`, and both `TunaSweeper.Target.cs` and `TunaSweeperEditor.Target.cs` use `EngineIncludeOrderVersion.Unreal5_8`.
 - Prefer UE 5.8-compatible APIs and build settings when editing C++ or project configuration.
