@@ -3,6 +3,39 @@
 #include "LoopRailTrain.h"
 #include "AI/Hopper/HopperEnemyCharacter.h"
 #include "AI/VRTutorialRabbitEnemy.h"
+#include "SceneView.h"
+
+void ATunaSweeperTopDownCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+	Super::CalcCamera(DeltaTime, OutResult);
+	if (bIsDead || !VitalsComponent || !Cast<APlayerController>(GetController()) || !IsLocallyControlled())
+	{
+		LowHealthCameraWeight = 0.f;
+		return;
+	}
+
+	const FTunaSweeperVitalsState& Vitals = VitalsComponent->GetVitalsState();
+	if (Vitals.Health <= 0.f || Vitals.MaxHealth <= 0.f)
+	{
+		LowHealthCameraWeight = 0.f;
+		return;
+	}
+
+	const float Target = 1.f - FMath::SmoothStep(.05f, .30f, Vitals.Health / Vitals.MaxHealth);
+	LowHealthCameraWeight = FMath::FInterpTo(LowHealthCameraWeight, Target, DeltaTime, 4.f);
+	if (LowHealthCameraWeight > 0.f)
+	{
+		OutResult.PostProcessSettings.WeightedBlendables.Array.Emplace(LowHealthCameraWeight, this);
+	}
+}
+
+void ATunaSweeperTopDownCharacter::OverrideBlendableSettings(FSceneView& View, float Weight) const
+{
+	// Blend over the current map's grading without persisting any overrides on the camera.
+	auto& Settings = View.FinalPostProcessSettings;
+	Settings.VignetteIntensity = FMath::Lerp(Settings.VignetteIntensity, FMath::Max(Settings.VignetteIntensity, .82f), Weight);
+	Settings.ColorSaturation.W *= 1.f - .18f * Weight;
+}
 
 void ATunaSweeperTopDownCharacter::SetAimWorldPoint(const FVector& WorldPoint)
 {

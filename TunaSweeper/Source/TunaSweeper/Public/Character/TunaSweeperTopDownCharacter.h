@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Component/TunaSweeperVitalsComponent.h"
 #include "Debuff/TunaSweeperDebuffTypes.h"
+#include "Engine/BlendableInterface.h"
 #include "GameFramework/Character.h"
 #include "Inventory/TunaSweeperInventoryTypes.h"
 #include "TunaSweeperTopDownCharacter.generated.h"
@@ -104,7 +105,7 @@ struct TUNASWEEPER_API FTunaSweeperCameraHitReactionSettings
 };
 
 UCLASS(BlueprintType, Blueprintable)
-class TUNASWEEPER_API ATunaSweeperTopDownCharacter : public ACharacter
+class TUNASWEEPER_API ATunaSweeperTopDownCharacter : public ACharacter, public IBlendableInterface
 {
 	GENERATED_BODY()
 
@@ -121,6 +122,8 @@ public:
 	TArray<FVector> GetParkedVehicleLocations() const;
 
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+	virtual void OverrideBlendableSettings(FSceneView& View, float Weight) const override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector CameraPosition, FVector CameraDir) override;
@@ -736,6 +739,7 @@ private:
 	float MeleeSwingElapsedSeconds = 0.0f;
 	float LastMeleeAttackWorldSeconds = -1000.0f;
 	float CameraHitReactionElapsed = 0.0f;
+	float LowHealthCameraWeight = 0.0f;
 	float CameraHitReactionScale = 1.0f;
 	float CameraHitReactionPhase = 0.0f;
 	float FootstepElapsedSeconds = 0.0f;
