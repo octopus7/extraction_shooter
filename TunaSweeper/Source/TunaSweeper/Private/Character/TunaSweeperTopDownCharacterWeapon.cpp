@@ -119,6 +119,12 @@ void ATunaSweeperTopDownCharacter::SetLiftWeaponHidden(bool bHiddenForRide)
 	}
 }
 
+void ATunaSweeperTopDownCharacter::SetTunnelArrivalLaserHidden(bool bHiddenForArrival)
+{
+	bHideTunnelArrivalLaser = bHiddenForArrival;
+	UpdateEquippedWeaponLaserSightBeam();
+}
+
 void ATunaSweeperTopDownCharacter::ApplyEquippedWeaponAttachmentVisuals()
 {
 	UpdateEquippedWeaponLaserSightBeam();
@@ -131,7 +137,8 @@ void ATunaSweeperTopDownCharacter::UpdateEquippedWeaponLaserSightBeam()
 		return;
 	}
 
-	const bool bShouldEnableLaserSight = !bHideTrailerLaser && !ShouldHideEquippedWeapon() && IsSelectedWeaponLaserSightEquipped();
+	const bool bShouldEnableLaserSight = !bHideTrailerLaser && !bHideTunnelArrivalLaser &&
+		!ShouldHideEquippedWeapon() && IsSelectedWeaponLaserSightEquipped();
 	if (EquippedWeapon->IsLaserSightEnabled() != bShouldEnableLaserSight)
 	{
 		EquippedWeapon->SetLaserSightEnabled(bShouldEnableLaserSight);

@@ -1,5 +1,6 @@
 #include "Game/VillageTunnelPlayerStart.h"
 #include "Camera/CameraTypes.h"
+#include "Character/TunaSweeperTopDownCharacter.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/TunaSweeperPlayerController.h"
@@ -17,6 +18,10 @@ void AVillageTunnelPlayerStart::BeginArrival(ATunaSweeperPlayerController* Playe
     if (!Character) return;
     Controller = Player;
     Walker = Character;
+    if (auto* WalkerCharacter = Cast<ATunaSweeperTopDownCharacter>(Character))
+    {
+        WalkerCharacter->SetTunnelArrivalLaserHidden(true);
+    }
     Origin = Character->GetActorLocation();
     Elapsed = 0;
     bAirborne = bLaunched = false;
@@ -80,6 +85,10 @@ void AVillageTunnelPlayerStart::Tick(float DeltaSeconds)
 void AVillageTunnelPlayerStart::FinishArrival()
 {
     SetActorTickEnabled(false);
+    if (auto* WalkerCharacter = Cast<ATunaSweeperTopDownCharacter>(Walker.Get()))
+    {
+        WalkerCharacter->SetTunnelArrivalLaserHidden(false);
+    }
 
     if (Controller.IsValid())
     {
@@ -94,6 +103,6 @@ void AVillageTunnelPlayerStart::FinishArrival()
 
 void AVillageTunnelPlayerStart::EndPlay(EEndPlayReason::Type Reason)
 {
-    if (Controller.IsValid()) FinishArrival();
+    if (Controller.IsValid() || Walker.IsValid()) FinishArrival();
     Super::EndPlay(Reason);
 }

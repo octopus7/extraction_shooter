@@ -221,6 +221,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Housing")
 	void SetHousingModeVisualHidden(bool bShouldHide);
 	void SetLiftWeaponHidden(bool bHiddenForRide);
+	void SetTunnelArrivalLaserHidden(bool bHiddenForArrival);
 	// In the retreat editor the pawn has no physical velocity. Drive its visual walk independently.
 	void SetRetreatWalkGait(TOptional<float> Gait);
 	TOptional<float> GetRetreatWalkGait() const { return RetreatWalkGait; }
@@ -562,6 +563,7 @@ private:
 	#endif
 	bool bExternalAimControl = false;
 	bool bHideTrailerLaser = false;
+	bool bHideTunnelArrivalLaser = false;
 	friend class UTunaSweeperVehicleMountComponent;
 	UPROPERTY(Transient)
 	TObjectPtr<UTunaSweeperVehicleMountComponent> VehicleMount;

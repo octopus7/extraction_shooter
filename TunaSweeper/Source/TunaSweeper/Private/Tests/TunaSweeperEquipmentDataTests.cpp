@@ -51,6 +51,7 @@ bool FTunaSweeperEquipmentDataTest::RunTest(const FString& Parameters)
 	Context.OwningGameInstance = Game.Get();
 	World->SetGameInstance(Game.Get());
 	Game->bInventoryStateInitialized = true;
+	Game->bSuppressSaveWritesForTests = true;
 	Game->UGameInstance::Init();
 	ON_SCOPE_EXIT
 	{
@@ -97,6 +98,17 @@ bool FTunaSweeperEquipmentDataTest::RunTest(const FString& Parameters)
 	Character->SelectedWeaponSlotNumber = 1;
 	Character->bMeleeWeaponSelected = false;
 	TestTrue(TEXT("Starting laser works on rifle"), Character->IsSelectedWeaponLaserSightEquipped());
+	Character->EnsureEquippedWeaponActor();
+	auto* TunnelWeapon = Character->EquippedWeapon.Get();
+	if (!TestNotNull(TEXT("Tunnel weapon"), TunnelWeapon)) return false;
+	Character->ApplyEquippedWeaponAttachmentVisuals();
+	TestTrue(TEXT("Laser on before tunnel arrival"), TunnelWeapon->IsLaserSightEnabled());
+	Character->SetTunnelArrivalLaserHidden(true);
+	Character->UpdateEquippedWeaponLaserSightBeam();
+	TestFalse(TEXT("Laser stays off during tunnel arrival"), TunnelWeapon->IsLaserSightEnabled());
+	TestFalse(TEXT("Tunnel arrival keeps weapon visible"), TunnelWeapon->IsHidden());
+	Character->SetTunnelArrivalLaserHidden(false);
+	TestTrue(TEXT("Tunnel exit restores equipped laser"), TunnelWeapon->IsLaserSightEnabled());
 	FTunaSweeperItemInstance& Rifle = Game->ItemInstancesByUid.FindChecked(Game->EquipmentSlots[0].ItemUid);
 	FTunaSweeperItemInstance& Attachment = Game->ItemInstancesByUid.FindChecked(
 		Rifle.AttachmentSlots.FindChecked(FName(TEXT("attachment.slot.tactical"))));
