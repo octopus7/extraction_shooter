@@ -724,6 +724,10 @@ void UItemContainerWidget::NativeConstruct()
 
 void UItemContainerWidget::NativeDestruct()
 {
+	if (ContainerTileView)
+	{
+		ContainerTileView->OnItemClicked().RemoveAll(this);
+	}
 	if (UTunaSweeperGameInstance* TunaGameInstance = GetGameInstance<UTunaSweeperGameInstance>())
 	{
 		TunaGameInstance->OnInventoryStateChanged.RemoveAll(this);
@@ -1710,7 +1714,83 @@ void UItemContainerWidget::SetShopViewInternal(int32 ShopId)
 	ActiveWorkbenchId = INDEX_NONE;
 	ActiveWorkbenchMode = ETunaSweeperWorkbenchMode::Craft;
 	ContainerInstance = FTunaSweeperLootContainerInstance();
+	if (ContainerTileView)
+	{
+		ContainerTileView->SetSelectionMode(ESelectionMode::Single);
+		ContainerTileView->OnItemClicked().RemoveAll(this);
+		ContainerTileView->OnItemClicked().AddUObject(this, &UItemContainerWidget::ActivateShopTile);
+	}
 	PopulateContainerItems();
+	if (ContainerTileView && GetOwningPlayer())
+	{
+		ContainerTileView->SetUserFocus(GetOwningPlayer());
+	}
+}
+
+void UItemContainerWidget::ActivateShopTile(UObject* Item)
+{
+	const auto* Tile = Cast<UTunaSweeperItemStackTileItemObject>(Item);
+	auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+	if (SlotSource != ETunaSweeperItemSlotSource::Shop || !Game || !Tile ||
+		!ContainerTileView || ContainerTileView->GetIndexForItem(Item) == INDEX_NONE)
+	{
+		return;
+	}
+
+	// Quest filtering can make the visible index different from the original shop slot.
+	const auto& Data = Tile->GetTileData();
+	if (!Data.bIsEmpty && Data.Source == ETunaSweeperItemSlotSource::Shop &&
+		Data.ShopId == ActiveShopId && Game->GetActiveShopId() == ActiveShopId)
+	{
+		Game->TryBuyActiveShopSlot(Data.SlotReference.SlotIndex);
+	}
+}
+
+bool UItemContainerWidget::HandleShopKey(const FKeyEvent& Event, UObject* SelectedItem)
+{
+	if (Event.GetKey() == EKeys::Tab && !Event.IsAltDown() && !Event.IsControlDown() && !Event.IsCommandDown())
+	{
+		// Skip the empty cells used to pad the last row.
+		const int32 Count = ContainerTileView->GetNumItems();
+		const int32 Direction = Event.IsShiftDown() ? -1 : 1;
+		int32 Index = ContainerTileView->GetIndexForItem(SelectedItem);
+		if (Index == INDEX_NONE && Direction < 0) Index = 0;
+		for (int32 Step = 0; Step < Count; ++Step)
+		{
+			Index = (Index + Direction + Count) % Count;
+			const auto* Tile = Cast<UTunaSweeperItemStackTileItemObject>(ContainerTileView->GetItemAt(Index));
+			if (Tile && !Tile->GetTileData().bIsEmpty)
+			{
+				ContainerTileView->SetSelectedIndex(Index);
+				ContainerTileView->ScrollIndexIntoView(Index);
+				break;
+			}
+		}
+		return true;
+	}
+	const auto* Game = GetGameInstance<UTunaSweeperGameInstance>();
+	// Hovered F interactions, including selling inventory items, belong to the controller.
+	const bool bKeyboardInteract = Event.GetKey() == EKeys::F && Game && !Game->HasHoveredItemSlot();
+	if (Event.GetKey() != EKeys::Enter && !bKeyboardInteract)
+	{
+		return false;
+	}
+	if (!Event.IsRepeat() && !Event.IsAltDown() && !Event.IsControlDown() && !Event.IsCommandDown())
+	{
+		ActivateShopTile(SelectedItem);
+	}
+	return true;
+}
+
+FReply UItemContainerWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{
+	if (SlotSource == ETunaSweeperItemSlotSource::Shop && ContainerTileView &&
+		(ContainerTileView->HasKeyboardFocus() || ContainerTileView->HasFocusedDescendants()) &&
+		HandleShopKey(Event, ContainerTileView->GetSelectedItem()))
+	{
+		return FReply::Handled();
+	}
+	return Super::NativeOnPreviewKeyDown(Geometry, Event);
 }
 
 void UItemContainerWidget::SetWorkbenchViewInternal(
@@ -1923,6 +2003,10 @@ void UItemContainerWidget::PopulateContainerItems()
 		? TunaGameInstance->GetCurrentTextLanguage()
 		: ETunaSweeperItemTextLanguage::English;
 
+	const auto* SelectedShopTile = SlotSource == ETunaSweeperItemSlotSource::Shop
+		? ContainerTileView->GetSelectedItem<UTunaSweeperItemStackTileItemObject>() : nullptr;
+	const int32 SelectedShopSlot = SelectedShopTile && SelectedShopTile->GetTileData().ShopId == ActiveShopId
+		? SelectedShopTile->GetTileData().SlotReference.SlotIndex : INDEX_NONE;
 	TileObjects.Reset();
 	ContainerTileView->ClearListItems();
 	ContainerTileView->SetEntryWidth(ItemContainerUi::ContainerTileWidth);
@@ -1992,6 +2076,11 @@ void UItemContainerWidget::PopulateContainerItems()
 		TileObject->Initialize(TileData);
 		TileObjects.Add(TileObject);
 		ContainerTileView->AddItem(TileObject);
+		if (!TileData.bIsEmpty && TileData.Source == ETunaSweeperItemSlotSource::Shop &&
+			(SelectedShopSlot == INDEX_NONE ? SlotIndex == 0 : TileData.SlotReference.SlotIndex == SelectedShopSlot))
+		{
+			ContainerTileView->SetSelectedItem(TileObject);
+		}
 	}
 }
 

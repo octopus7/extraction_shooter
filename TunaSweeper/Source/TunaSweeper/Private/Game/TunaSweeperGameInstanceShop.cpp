@@ -1,4 +1,5 @@
 #include "TunaSweeperGameInstanceShared.h"
+#include "Subsystem/TunaSweeperToastSubsystem.h"
 
 bool UTunaSweeperGameInstance::IsShopItemUnlocked(const FTunaSweeperShopItemDefinition& Definition) const
 {
@@ -124,8 +125,16 @@ bool UTunaSweeperGameInstance::TryBuyActiveShopSlot(int32 ShopSlotIndex)
 	}
 
 	UTunaSweeperQuestSubsystem* QuestSubsystem = GetSubsystem<UTunaSweeperQuestSubsystem>();
-	if (!QuestSubsystem || QuestSubsystem->GetCoinBalance() < ShopItemView.Price)
+	if (!QuestSubsystem)
 	{
+		return false;
+	}
+	if (QuestSubsystem->GetCoinBalance() < ShopItemView.Price)
+	{
+		if (auto* Toast = GetSubsystem<UTunaSweeperToastSubsystem>())
+		{
+			Toast->ShowLocalizedToast(TEXT("ui.shop.insufficient_coins"), FText::GetEmpty(), 3.0f);
+		}
 		return false;
 	}
 

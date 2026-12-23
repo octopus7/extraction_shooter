@@ -76,7 +76,7 @@ namespace TunaSweeperItemHoverPrompt
 		}
 	}
 
-	USizeBox* BuildKeyBox(UWidgetTree* WidgetTree, const TCHAR* Prefix, UTextBlock*& OutKeyText)
+	USizeBox* BuildKeyBox(UWidgetTree* WidgetTree, const TCHAR* Prefix, const FText& KeyText, UTextBlock*& OutKeyText)
 	{
 		USizeBox* KeySizeBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), FName(FString::Printf(TEXT("%sKeySizeBox"), Prefix)));
 		UBorder* KeyOuterBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), FName(FString::Printf(TEXT("%sKeyOuterBorder"), Prefix)));
@@ -96,13 +96,15 @@ namespace TunaSweeperItemHoverPrompt
 			FLinearColor(0.36f, 0.39f, 0.42f, 0.96f),
 			FLinearColor::Transparent,
 			0.0f));
-		KeyInnerBorder->SetPadding(FMargin(8.0f, 1.0f));
+		KeyInnerBorder->SetPadding(FMargin(0.0f));
+		KeyInnerBorder->SetHorizontalAlignment(HAlign_Center);
+		KeyInnerBorder->SetVerticalAlignment(VAlign_Center);
 		KeyInnerBorder->SetBrush(MakeRoundedBoxBrush(
 			FVector2D(38.0f, 22.0f),
 			FLinearColor(0.94f, 0.95f, 0.96f, 1.0f),
 			FLinearColor::Transparent,
 			0.0f));
-		ConfigureTextBlock(OutKeyText, FText::GetEmpty(), FLinearColor(0.02f, 0.025f, 0.03f, 1.0f), 16);
+		ConfigureTextBlock(OutKeyText, KeyText, FLinearColor(0.02f, 0.025f, 0.03f, 1.0f), 14);
 		OutKeyText->SetJustification(ETextJustify::Center);
 		KeyInnerBorder->SetContent(OutKeyText);
 		KeyOuterBorder->SetContent(KeyInnerBorder);
@@ -120,14 +122,13 @@ namespace TunaSweeperItemHoverPrompt
 		UTextBlock*& OutActionText)
 	{
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), FName(FString::Printf(TEXT("%sActionRow"), Prefix)));
-		USizeBox* KeyBox = BuildKeyBox(WidgetTree, Prefix, OutKeyText);
+		USizeBox* KeyBox = BuildKeyBox(WidgetTree, Prefix, KeyText, OutKeyText);
 		OutActionText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(FString::Printf(TEXT("%sActionText"), Prefix)));
 		if (!Row || !KeyBox || !OutActionText)
 		{
 			return nullptr;
 		}
 
-		ConfigureTextBlock(OutKeyText, KeyText, FLinearColor(0.02f, 0.025f, 0.03f, 1.0f), 16);
 		ConfigureTextBlock(OutActionText, ActionText, FLinearColor(0.94f, 0.96f, 0.98f, 1.0f), 14);
 
 		UHorizontalBoxSlot* KeySlot = Row->AddChildToHorizontalBox(KeyBox);

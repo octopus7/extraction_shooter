@@ -12,6 +12,7 @@
 #include "Misc/ScopeExit.h"
 #include "Serialization/JsonSerializer.h"
 #include "Subsystem/TunaSweeperQuestSubsystem.h"
+#include "Subsystem/TunaSweeperToastSubsystem.h"
 #include "UI/ItemContainerWidget.h"
 #include "UI/TunaSweeperItemStackTileItemObject.h"
 
@@ -124,6 +125,7 @@ bool FTunaSweeperShopQuestUnlockTest::RunTest(const FString& Parameters)
 		return Count;
 	};
 	TestEqual(TEXT("Open UI contains only available product"), VisibleTiles(), 1);
+	UObject* BeforeUnlock = Panel->ContainerTileView->GetItemAt(0);
 	Quests->AcceptQuest(First.QuestId);
 	TestFalse(TEXT("Accepted quest does not unlock product"), Game->TryBuyActiveShopSlot(0));
 	Quests->NotifyInteractionCompleted(Objective.InteractionEventId, TEXT("test"));
@@ -131,7 +133,18 @@ bool FTunaSweeperShopQuestUnlockTest::RunTest(const FString& Parameters)
 	Quests->ClaimQuestReward(First.QuestId);
 	TestEqual(TEXT("Open UI updates immediately on quest reward"), VisibleTiles(), 2);
 	TestFalse(TEXT("All required quests are needed"), Game->TryBuyActiveShopSlot(2));
-	TestTrue(TEXT("Unlocked product can be purchased"), Game->TryBuyActiveShopSlot(0));
+	Panel->ContainerTileView->OnItemClicked().Broadcast(BeforeUnlock);
+	UObject* UnlockedItem = Panel->ContainerTileView->GetItemAt(0);
+	const auto PressShopKey = [Panel, UnlockedItem](FKey Key, bool bRepeat = false)
+	{
+		return Panel->HandleShopKey(FKeyEvent(Key, FModifierKeysState(), 0, bRepeat, 0, 0), UnlockedItem);
+	};
+	TestFalse(TEXT("Arrow navigation stays with the tile view"), PressShopKey(EKeys::Right));
+	TestTrue(TEXT("Tab navigates products without closing the shop"), PressShopKey(EKeys::Tab));
+	TestTrue(TEXT("Held Enter is consumed"), PressShopKey(EKeys::Enter, true));
+	TestTrue(TEXT("Held F is consumed"), PressShopKey(EKeys::F, true));
+	TestEqual(TEXT("Stale click and repeated keys spend nothing"), Quests->GetCoinBalance(), 100);
+	TestTrue(TEXT("Enter activates selection before viewport handling"), PressShopKey(EKeys::Enter));
 	TestEqual(TEXT("Successful purchase grants one item"), Game->CountInventoryItemById(3004), 1);
 	TestEqual(TEXT("Successful purchase spends exact price"), Quests->GetCoinBalance(), 90);
 	TestEqual(TEXT("Successful purchase decrements only its original stock"), Game->GetShopStockQuantity(Shop.ShopId, 0, Locked), 3);
@@ -171,6 +184,34 @@ bool FTunaSweeperShopQuestUnlockTest::RunTest(const FString& Parameters)
 	Panel->UItemContainerWidget::NativeDestruct();
 	Quests->ResetQuestProgressForNewGame();
 	TestEqual(TEXT("Closed UI unsubscribes from quest events"), VisibleTiles(), 3);
+
+	// Slot 0 holds the previous purchase. Rabbit coins in slot 1 are sellable items.
+	if (!TestTrue(TEXT("Carry rabbit coins"), Game->AddItemToFirstAvailableInventorySlot(7004, 2))) return false;
+	auto* Toast = Game->GetSubsystem<UTunaSweeperToastSubsystem>();
+	if (!TestNotNull(TEXT("Shop feedback subsystem"), Toast)) return false;
+	Toast->ClearToasts();
+	TestFalse(TEXT("Rabbit coins cannot be spent directly"), Game->TryBuyActiveShopSlot(1));
+	TestTrue(TEXT("Insufficient balance triggers feedback"), Toast->IsTickable());
+	TestEqual(TEXT("No automatic conversion"), Game->CountInventoryItemById(7004), 2);
+	TestEqual(TEXT("Wallet remains empty"), Quests->GetCoinBalance(), 0);
+	TestEqual(TEXT("No extra product granted"), Game->CountInventoryItemById(3004), 1);
+	TestEqual(TEXT("No stock removed"), Game->GetShopStockQuantity(Shop.ShopId, 1, Normal), 2);
+
+	FTunaSweeperItemSlotReference RabbitCoins;
+	RabbitCoins.Source = ETunaSweeperItemSlotSource::Inventory;
+	RabbitCoins.SlotIndex = 1;
+	int32 SalePrice = 0;
+	TestTrue(TEXT("Player can explicitly sell rabbit coins"), Game->TrySellItemInSlot(RabbitCoins, SalePrice));
+	TestEqual(TEXT("Two rabbit coins sell for 12"), SalePrice, 12);
+	TestEqual(TEXT("Sold stack removed"), Game->CountInventoryItemById(7004), 0);
+	TestEqual(TEXT("Sale funds wallet"), Quests->GetCoinBalance(), SalePrice);
+	Panel->SetShopView(Shop.ShopId);
+	Panel->UItemContainerWidget::NativeConstruct();
+	TestEqual(TEXT("Only the second shop slot remains unlocked"), VisibleTiles(), 1);
+	Panel->ContainerTileView->OnItemClicked().Broadcast(Panel->ContainerTileView->GetItemAt(0));
+	TestEqual(TEXT("Purchase spends only its price"), Quests->GetCoinBalance(), SalePrice - Normal.PriceOverride);
+	TestEqual(TEXT("Purchase grants one product"), Game->CountInventoryItemById(3004), 2);
+	TestEqual(TEXT("Purchase removes one stock"), Game->GetShopStockQuantity(Shop.ShopId, 1, Normal), 1);
 	return true;
 }
 #endif

@@ -224,6 +224,7 @@ ui.item_hover.sort_unlock,정렬 잠금 해제,Unlock Item Position,整理ロッ
 ui.shop.title,상점,Shop,ショップ,商店,商店,Магазин
 ui.shop.debug_refresh_stock,갱신,Refresh,更新,刷新,刷新,Обновить
 ui.shop.sell_button,F키 판매,Sell with F,Fキーで売却,按 F 出售,按 F 出售,Продать: F
+ui.shop.insufficient_coins,코인이 부족합니다. 토끼코인을 자판기에 판매해 코인을 받으세요.,Not enough coins. Sell Rabbit Tokens to a vending machine to earn coins.,コインが足りません。ウサギコインを自販機に売ってコインを入手してください。,硬币不足。将兔子代币卖给自动售货机即可获得硬币。,硬幣不足。將兔子代幣賣給自動販賣機即可獲得硬幣。,"Не хватает монет. Продайте кроличьи жетоны торговому автомату, чтобы получить монеты."
 ui.storage.title,창고,Storage,倉庫,仓库,倉庫,Хранилище
 ui.storage.underground_fault,지하 보관시설 이송 장치 고장,Underground storage transfer system out of order,地下保管施設の搬送装置が故障しています,地下仓储输送装置故障,地下倉儲輸送裝置故障,Неисправность системы транспортировки подземного склада
 ui.storage.underground_fault_help,이송 장치를 수리하면 추가 보관 공간을 사용할 수 있습니다.,Repair the transfer system to access additional storage space.,搬送装置を修理すると追加の保管スペースを利用できます。,修复输送装置后即可使用额外的储物空间。,修復輸送裝置後即可使用額外的儲物空間。,Отремонтируйте систему транспортировки для доступа к дополнительному месту хранения.

@@ -294,8 +294,12 @@ FReply UTunaSweeperItemThumbnailSlotWidget::NativeOnMouseButtonDown(
 {
 	if (!CachedTileData.bIsEmpty)
 	{
-		if (CachedTileData.Source == ETunaSweeperItemSlotSource::Shop ||
-			CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchRecipe)
+		if (CachedTileData.Source == ETunaSweeperItemSlotSource::Shop)
+		{
+			// The tile view owns selection, mouse capture and the completed click.
+			return InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton ? FReply::Unhandled() : FReply::Handled();
+		}
+		if (CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchRecipe)
 		{
 			return FReply::Handled();
 		}
@@ -313,8 +317,11 @@ FReply UTunaSweeperItemThumbnailSlotWidget::NativeOnMouseButtonUp(
 {
 	if (!CachedTileData.bIsEmpty && InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
 	{
-		if (CachedTileData.Source == ETunaSweeperItemSlotSource::Shop ||
-			CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchRecipe ||
+		if (CachedTileData.Source == ETunaSweeperItemSlotSource::Shop)
+		{
+			return FReply::Unhandled();
+		}
+		if (CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchRecipe ||
 			CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchDismantleItem ||
 			CachedTileData.Source == ETunaSweeperItemSlotSource::WorkbenchBlueprintItem)
 		{

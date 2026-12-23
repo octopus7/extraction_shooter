@@ -255,7 +255,8 @@ FReply UTunaSweeperGameHudWidget::NativeOnPreviewKeyDown(const FGeometry& InGeom
 		return FReply::Handled();
 	}
 
-	if (InKeyEvent.GetKey() == EKeys::Tab && ActiveHudMode != ETunaSweeperHudMode::None)
+	// The vending machine uses Tab to move between products. Escape still closes it.
+	if (InKeyEvent.GetKey() == EKeys::Tab && ActiveHudMode != ETunaSweeperHudMode::None && !IsShopPanelOpen())
 	{
 		ToggleInventoryOnlyPanel();
 		if (ATunaSweeperPlayerController* TunaPlayerController = Cast<ATunaSweeperPlayerController>(GetOwningPlayer()))

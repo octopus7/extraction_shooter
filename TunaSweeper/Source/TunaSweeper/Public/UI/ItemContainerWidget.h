@@ -39,10 +39,13 @@ class TUNASWEEPER_API UItemContainerWidget : public UUserWidget
 	friend class FTunaSweeperShopQuestUnlockTest;
 	friend class FTunaSweeperUndergroundStorageTest;
 	void HandleShopQuestProgressChanged();
+	void ActivateShopTile(UObject* Item);
+	bool HandleShopKey(const FKeyEvent& Event, UObject* SelectedItem);
 
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 	virtual bool NativeOnDrop(
 		const FGeometry& InGeometry,
 		const FDragDropEvent& InDragDropEvent,
