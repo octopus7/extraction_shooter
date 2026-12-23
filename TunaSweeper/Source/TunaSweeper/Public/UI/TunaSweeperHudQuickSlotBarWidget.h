@@ -63,6 +63,7 @@ protected:
 	virtual void NativePreConstruct() override;
 
 private:
+	TWeakObjectPtr<UWidget> CachedRoot;
 	bool bHasAmmoSelectKey = false;
 	int32 AmmoSelectorWeaponSlot = INDEX_NONE;
 	void CacheNamedWidgets();

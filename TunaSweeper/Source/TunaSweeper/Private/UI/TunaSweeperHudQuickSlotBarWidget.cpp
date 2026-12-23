@@ -83,6 +83,8 @@ void UTunaSweeperHudQuickSlotBarWidget::NativeConstruct()
 	Super::NativeConstruct();
 	CacheNamedWidgets();
 	TunaSweeperUIFont::ApplyFontToWidgetTree(this);
+	// Restore the prompt's individual font sizes after the global font pass.
+	ApplyCancelableActionLayout();
 	SetSelectedQuickSlot(0);
 	SetCancelableActionProgress(0.0f, false);
 	SetAmmoSelectorOptions(TArray<FText>(), INDEX_NONE, 0, false);
@@ -90,6 +92,8 @@ void UTunaSweeperHudQuickSlotBarWidget::NativeConstruct()
 
 void UTunaSweeperHudQuickSlotBarWidget::NativePreConstruct()
 {
+	// A Slate rebuild can reuse the same root while replacing its children.
+	CachedRoot.Reset();
 	Super::NativePreConstruct();
 	CacheNamedWidgets();
 }
@@ -482,11 +486,14 @@ void UTunaSweeperHudQuickSlotBarWidget::SetAmmoSelectorPrompt(
 
 void UTunaSweeperHudQuickSlotBarWidget::CacheNamedWidgets()
 {
-	if (!WidgetTree)
+	if (!WidgetTree || !WidgetTree->RootWidget || CachedRoot.Get() == WidgetTree->RootWidget)
 	{
 		return;
 	}
 
+	// The HUD calls multiple setters per slot every frame. Resolve the tree once.
+	SlotRarityAccentWidgets.Reset();
+	QuickSlotMeleeRarityAccentWidget = nullptr;
 	SlotIconImages.SetNum(8);
 	SlotRarityAccentWidgets.SetNum(8);
 	SlotSelectionFrames.SetNum(8);
@@ -549,6 +556,7 @@ void UTunaSweeperHudQuickSlotBarWidget::CacheNamedWidgets()
 	}
 
 	ApplyCancelableActionLayout();
+	CachedRoot = WidgetTree->RootWidget.Get();
 }
 
 UTunaSweeperItemRaritySlotAccentWidget* UTunaSweeperHudQuickSlotBarWidget::EnsureQuickSlotRarityAccentWidget(
