@@ -574,7 +574,7 @@ private:
 	void RefreshDevelopmentSettingsPanel();
 	void RefreshSettingsSelectionStyles(const FIntPoint& CurrentResolution, EWindowMode::Type CurrentWindowMode);
 	void RefreshInterfaceSelectionStyles();
-	void RefreshDevelopmentSelectionStyles();
+	bool CanUseSharedTestSettings() const;
 	void RefreshLocalizedTexts();
 	void RefreshSaveSlotButton(int32 SaveSlotIndex);
 	void ApplySaveSlotButtonStyle(UButton* SlotButton);
@@ -623,7 +623,6 @@ private:
 	void EnsureTitleWindParticleOverlay();
 	void RefreshDistributionPresentation();
 	FString GetDistributionChannel() const;
-	void EnsureSaveDataManagementSection();
 	void EnsureLanguageOptionRows();
 	void ApplyUnifiedControlStyles();
 	void EnsureDevelopmentToggleButtonContent(

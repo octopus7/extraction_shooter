@@ -286,6 +286,8 @@ void UTunaSweeperIntroMenuWidget::EnsureGraphicsSettingsWidget()
 void UTunaSweeperIntroMenuWidget::SetQATabActive(bool bActive)
 {
 	bShowingQATab = bActive;
+	if (UWidget* Disable = FindIntroWidget(TEXT("DisableQAMenuButtonBox")))
+		Disable->SetVisibility(bActive ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 	if (QASettingsPanel) QASettingsPanel->SetVisibility(bActive ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (SettingsQATabButton)
 	{
@@ -305,7 +307,8 @@ void UTunaSweeperIntroMenuWidget::ShowQATab()
 	if (SettingsStatusText) SettingsStatusText->SetVisibility(ESlateVisibility::Collapsed);
 	if (GraphicsSettingsPanel) GraphicsSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
 	if (InterfaceSettingsPanel) InterfaceSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
-	if (DevelopmentSettingsPanel) DevelopmentSettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+	// The shared stack contains the QA-only rows, then slow motion and save management.
+	if (DevelopmentSettingsPanel) DevelopmentSettingsPanel->SetVisibility(ESlateVisibility::Visible);
 	for (UButton* Button : {SettingsGraphicsTabButton.Get(), SettingsInterfaceTabButton.Get(), SettingsDevelopmentTabButton.Get()})
 	{
 		if (!Button) continue;

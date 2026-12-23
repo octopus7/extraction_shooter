@@ -123,7 +123,15 @@ bool FMasterVolumeSettingsTest::RunTest(const FString& Parameters)
 	Menu->NativeOnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::Q, CtrlShift, 0, false, 0, 0));
 	Menu->TickMenuTransitions(1.f);
 	TestTrue(TEXT("Pause opens QA"), Menu->bShowingQATab && Menu->QASettingsPanel->IsVisible());
-	TestFalse(TEXT("Developer panel stays hidden"), Menu->DevelopmentSettingsPanel->IsVisible());
+	TestTrue(TEXT("QA shows shared test controls"), Menu->DevelopmentSettingsPanel->IsVisible());
+	if (!TestNotNull(TEXT("Slow presentation"), Menu->AlwaysSlowPresentationToggleButton.Get()) ||
+		!TestNotNull(TEXT("Current slot"), Menu->SaveDataManagementStatusText.Get()) ||
+		!TestNotNull(TEXT("Delete current slot"), Menu->DeleteCurrentSaveDataButton.Get())) return false;
+	TestFalse(TEXT("No save data cannot be deleted"), Menu->DeleteCurrentSaveDataButton->GetIsEnabled());
+	const bool bSlow = ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference();
+	Menu->AlwaysSlowPresentationToggleButton->OnClicked.Broadcast();
+	TestTrue(TEXT("QA edits the shared slow motion preference"), bSlow != ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference());
+	Menu->AlwaysSlowPresentationToggleButton->OnClicked.Broadcast();
 	TestFalse(TEXT("Height control starts disabled"), Menu->ExcludeHeightToggleButton->GetIsEnabled());
 	Menu->CoordinateToggleButton->OnClicked.Broadcast();
 	TestTrue(TEXT("Enabling coordinates activates suboption"), Menu->ExcludeHeightToggleButton->GetIsEnabled());

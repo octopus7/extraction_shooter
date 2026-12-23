@@ -294,7 +294,14 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		const FText Label = PreviewStrings->ResolveText(Pair.Value, ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty());
 		TestFalse(Pair.Key.ToString(), Label.IsEmpty());
 		Menu->SetNamedText(Pair.Key, Label);
+	TestTrue(TEXT("QA includes shared controls"), Menu->DevelopmentSettingsPanel && Menu->DevelopmentSettingsPanel->IsVisible());
+	if (!TestNotNull(TEXT("Shared save status"), Menu->SaveDataManagementStatusText.Get())) return false;
+	Menu->SaveDataManagementStatusText->SetText(FText::Format(PreviewStrings->ResolveText(
+		TEXT("ui.settings.development.no_save_data"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()), FText::AsNumber(1)));
 	}
+		{TEXT("AlwaysSlowPresentationToggleButtonText"), TEXT("ui.settings.development.always_slow_presentation")},
+		{TEXT("SaveDataManagementTitleText"), TEXT("ui.settings.development.save_data_title")},
+		{TEXT("DeleteCurrentSaveDataButtonText"), TEXT("ui.settings.development.delete_current_save")},
 	if (!TestNotNull(TEXT("QA debug language"), Menu->DebugDisplayLanguageOptionRow.Get())) return false;
 	Menu->DebugDisplayLanguageOptionRow->Configure(PreviewStrings->ResolveText(
 		TEXT("ui.settings.development.debug_display_language"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));

@@ -106,7 +106,6 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 		AlwaysSlowPresentationToggleButton,
 		FName(TEXT("AlwaysSlowPresentationToggleButtonText")),
 		FName(TEXT("AlwaysSlowPresentationToggleIndicator")));
-	EnsureSaveDataManagementSection();
 	EnsureLanguageOptionRows();
 	ApplyUnifiedControlStyles();
 
@@ -421,7 +420,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 	{
 		ShowSettingsPanel();
 		TickMenuTransitions(10.0f);
-		// Save deletion and developer controls are title-only operations.
+		// The development tab is title-only. QA has its own unlock.
 		if (UWidget* DevelopmentTab = FindIntroWidget(TEXT("DevelopmentTabButtonBox")))
 			DevelopmentTab->SetVisibility(ESlateVisibility::Collapsed);
 	}

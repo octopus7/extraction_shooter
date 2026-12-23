@@ -295,8 +295,18 @@ void UTunaSweeperIntroMenuWidget::HandleDebugDisplayLanguageStepRequested(int32 
 	RefreshQAPanel();
 }
 
+bool UTunaSweeperIntroMenuWidget::CanUseSharedTestSettings() const
+{
+	if (!SettingsPanel || !SettingsPanel->IsVisible() || bSettingsExiting || bStartTravelPending) return false;
+#if !UE_BUILD_SHIPPING
+	if (!bPauseSettingsMode && bShowingDevelopmentSettingsTab) return true;
+#endif
+	return bShowingQATab && ATunaSweeperPlayerController::IsQAMenuEnabled();
+}
+
 void UTunaSweeperIntroMenuWidget::HandleAlwaysSlowPresentationToggleClicked()
 {
+	if (!CanUseSharedTestSettings()) return;
 	const bool bEnabled = !ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference();
 	ATunaSweeperPlayerController::SetDeveloperAlwaysSlowPresentationPreference(bEnabled);
 
@@ -318,6 +328,7 @@ void UTunaSweeperIntroMenuWidget::HandleAlwaysSlowPresentationToggleClicked()
 
 void UTunaSweeperIntroMenuWidget::HandleDeleteCurrentSaveDataClicked()
 {
+	if (!CanUseSharedTestSettings()) return;
 	UTunaSweeperGameInstance* TunaGameInstance = Cast<UTunaSweeperGameInstance>(GetGameInstance());
 	if (!TunaGameInstance)
 	{
@@ -344,6 +355,15 @@ void UTunaSweeperIntroMenuWidget::HandleDeleteCurrentSaveDataClicked()
 
 	if (bDeleted)
 	{
+		if (bPauseSettingsMode)
+		{
+			// ExitFromPauseMenu saves the running session, which would recreate the deleted slot.
+			auto* Controller = Cast<ATunaSweeperPlayerController>(GetOwningPlayer());
+			ClosePauseSettings();
+			if (Controller) Controller->ResumeFromPauseMenu();
+			ReloadIntroLevel();
+			return;
+		}
 		ShowMainMenu();
 		return;
 	}

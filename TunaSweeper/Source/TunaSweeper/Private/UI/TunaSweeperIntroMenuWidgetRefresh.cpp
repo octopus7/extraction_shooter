@@ -365,6 +365,7 @@ void UTunaSweeperIntroMenuWidget::RefreshQAPanel()
 	{
 		DebugDisplayLanguageEnglishButton->SetIsEnabled(true);
 	}
+	RefreshDevelopmentSettingsPanel();
 }
 
 void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSettingsPanel()
@@ -439,7 +440,12 @@ void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSettingsPanel()
 				: FLinearColor(0.46f, 0.48f, 0.48f, 1.0f)));
 	}
 
-	RefreshDevelopmentSelectionStyles();
+	if (bShowingDevelopmentSettingsTab)
+	{
+		ApplySettingsTabButtonStyle(SettingsGraphicsTabButton, FVector2D(214, 50), false);
+		ApplySettingsTabButtonStyle(SettingsInterfaceTabButton, FVector2D(214, 50), false);
+		ApplySettingsTabButtonStyle(SettingsDevelopmentTabButton, FVector2D(214, 50), true);
+	}
 }
 
 void UTunaSweeperIntroMenuWidget::RefreshSettingsSelectionStyles(
@@ -517,40 +523,6 @@ void UTunaSweeperIntroMenuWidget::RefreshInterfaceSelectionStyles()
 		FVector2D(160.0f, 46.0f),
 		false,
 		true);
-}
-
-void UTunaSweeperIntroMenuWidget::RefreshDevelopmentSelectionStyles()
-{
-	const bool bEnemyCombatDebugEnabled = ATunaSweeperPlayerController::GetEnemyCombatDebugPreference();
-	const bool bAlwaysSlowPresentationEnabled =
-		ATunaSweeperPlayerController::GetDeveloperAlwaysSlowPresentationPreference();
-	const ETunaSweeperDebugDisplayLanguage DebugDisplayLanguage =
-		TunaSweeperDebugDisplaySettings::GetDebugDisplayLanguage();
-	ApplySettingsTabButtonStyle(SettingsGraphicsTabButton, FVector2D(214.0f, 50.0f), false);
-	ApplySettingsTabButtonStyle(SettingsInterfaceTabButton, FVector2D(214.0f, 50.0f), false);
-	ApplySettingsTabButtonStyle(SettingsDevelopmentTabButton, FVector2D(214.0f, 50.0f), true);
-	(void)bEnemyCombatDebugEnabled;
-	(void)bAlwaysSlowPresentationEnabled;
-	(void)DebugDisplayLanguage;
-
-	if (DeleteCurrentSaveDataButton)
-	{
-		const bool bHasCurrentSaveData = [this]()
-		{
-			if (const UTunaSweeperGameInstance* TunaGameInstance =
-				Cast<UTunaSweeperGameInstance>(GetGameInstance()))
-			{
-				return TunaGameInstance->GetSaveSlotSummary(
-					TunaGameInstance->GetActiveSaveSlotIndex()).bHasData;
-			}
-			return false;
-		}();
-
-		TunaSweeperUIStyle::ApplyButton(
-			DeleteCurrentSaveDataButton,
-			TunaSweeperUIStyle::EButtonRole::Danger);
-		DeleteCurrentSaveDataButton->SetIsEnabled(bHasCurrentSaveData);
-	}
 }
 
 void UTunaSweeperIntroMenuWidget::ApplySettingsChoiceButtonStyle(
