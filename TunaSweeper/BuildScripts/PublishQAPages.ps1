@@ -39,6 +39,11 @@ try {
     foreach ($name in 'index.html','notice.json','status.json','updates/index.html','updates/feed.js') {
         $null = Copy-PublicAsset $name (Join-Path $source $name)
     }
+    Copy-PublicAsset 'performance/index.html' (Join-Path $source 'performance/index.html')
+    $performanceImages = Join-Path (Split-Path -Parent $repo) 'tuna-artifact\qa-performance\2026-12-24'
+    foreach ($imageName in 'tsr.png','taa.png','tsr-repeat.png','shadow-before.png','shadow-after.png','vram-before.png','vram-after.png') {
+        Copy-PublicAsset "performance/images/2026-12-24/$imageName" (Join-Path $performanceImages $imageName)
+    }
     $releases = Copy-PublicAsset 'updates/versions.json' (Join-Path $source 'updates/versions.json')
     $seen = @{}
     foreach ($release in $releases) {
