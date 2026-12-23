@@ -1,6 +1,7 @@
 #include "Subsystem/TunaSweeperSupplyDropSubsystem.h"
 #include "Scenario/TrailerGameMode.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -16,6 +17,7 @@
 #include "Raid/TunaSweeperSupplyDropDataAsset.h"
 #include "Serialization/JsonSerializer.h"
 #include "Settings/TunaSweeperBuildFlavor.h"
+#include "Settings/TunaSweeperRaidLevels.h"
 #include "Vehicle/TunaSweeperATVGarage.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTunaSweeperSupplyDrop, Log, All);
@@ -41,8 +43,10 @@ namespace
 		return true;
 	}
 
-	bool ReadSupplyDropSettings(FSupplyDropSettings& Settings)
+	bool ReadSupplyDropSettings(FName Region, FSupplyDropSettings& Settings)
 	{
+		const TCHAR* ChanceField = Region == TunaSweeperRaidLevels::Village
+			? TEXT("village_spawn_chance_percent") : TEXT("spawn_chance_percent");
 		const FString Path = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Data/SupplyDrop.json"));
 		FString Text;
 		TSharedPtr<FJsonObject> Object;
@@ -50,7 +54,7 @@ namespace
 		double ContainerId = 0.0;
 		if (!FFileHelper::LoadFileToString(Text, *Path) ||
 			!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Object) || !Object.IsValid() ||
-			!Object->TryGetNumberField(TEXT("spawn_chance_percent"), Settings.ChancePercent) ||
+			!Object->TryGetNumberField(ChanceField, Settings.ChancePercent) ||
 			!(Settings.ChancePercent >= 0.0 && Settings.ChancePercent <= 100.0) ||
 			!Object->TryGetNumberField(TEXT("arrival_delay_seconds"), Settings.ArrivalDelaySeconds) ||
 			!(Settings.ArrivalDelaySeconds >= 0.0 && Settings.ArrivalDelaySeconds <= MAX_flt) ||
@@ -228,15 +232,17 @@ bool UTunaSweeperSupplyDropSubsystem::DoesSupportWorldType(const EWorldType::Typ
 void UTunaSweeperSupplyDropSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	const FName LevelName(*InWorld.GetMapName());
+	const FName Region = TunaSweeperRaidLevels::RegionForLevel(LevelName);
 	if (bRolledForWorld || InWorld.GetAuthGameMode<ATrailerGameMode>() || InWorld.GetNetMode() == NM_Client ||
-		!TunaSweeperBuildFlavor::IsRaidGameplayLevelName(FName(*InWorld.GetMapName())))
+		!TunaSweeperBuildFlavor::IsRaidGameplayLevelName(LevelName))
 	{
 		return;
 	}
 	bRolledForWorld = true;
 
 	FSupplyDropSettings Settings;
-	if (!ReadSupplyDropSettings(Settings))
+	if (!ReadSupplyDropSettings(Region, Settings))
 	{
 		UE_LOG(LogTunaSweeperSupplyDrop, Warning, TEXT("Invalid Content/Data/SupplyDrop.json"));
 		return;
