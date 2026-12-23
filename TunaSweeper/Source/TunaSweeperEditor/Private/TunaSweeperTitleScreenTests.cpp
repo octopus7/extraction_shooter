@@ -13,6 +13,7 @@
 #include "Components/SizeBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/TextBlock.h"
+#include "Misc/FileHelper.h"
 #include "Components/HorizontalBox.h"
 #include "Editor.h"
 #include "Engine/Texture2D.h"
@@ -226,7 +227,14 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	UTunaSweeperTextSubsystem* PreviewStrings = NewObject<UTunaSweeperTextSubsystem>(PreviewInstance);
 	auto* Notice = Menu->FindIntroWidget(TEXT("InternalTestNotice"));
 	if (!TestNotNull(TEXT("Internal test notice"), Notice)) return false;
-	TestEqual(TEXT("Notice ignores pointer input"), Notice->GetVisibility(), ESlateVisibility::HitTestInvisible);
+	TestEqual(TEXT("Notice allows its link to receive pointer input"), Notice->GetVisibility(), ESlateVisibility::SelfHitTestInvisible);
+	auto* NoticeLink = Cast<UButton>(Menu->FindIntroWidget(TEXT("InternalNoticeLink")));
+	TestTrue(TEXT("Notice opens the QA site"), NoticeLink && NoticeLink->OnClicked.IsBound());
+	const FString NoticeFixture = FPaths::ProjectDir() / TEXT("../Tools/QAPages/notice.json");
+	FString Content;
+	TestTrue(TEXT("Pages notice fixture"), FFileHelper::LoadFileToString(Content, *NoticeFixture));
+	TestTrue(TEXT("Apply Pages notice"), Menu->ApplyInternalNotice(Content));
+	TestFalse(TEXT("Incomplete notice keeps previous display"), Menu->ApplyInternalNotice(TEXT("{}")));
 	for (const auto& Pair : TMap<FName, FName>{
 		{TEXT("NoticeHeading"), TEXT("ui.title.internal_notice.heading")},
 		{TEXT("NoticeSchedule"), TEXT("ui.title.internal_notice.schedule")},
@@ -237,6 +245,9 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		FText Korean;
 		TestTrue(Pair.Key.ToString(), PreviewStrings->TryGetTextByKey(Pair.Value, ETunaSweeperItemTextLanguage::Korean, Korean) && !Korean.IsEmpty());
 		TestNotNull(Pair.Key.ToString(), Menu->FindIntroWidget(Pair.Key));
+		if (Pair.Key == TEXT("NoticeHeading") || Pair.Key == TEXT("NoticeSchedule"))
+			if (auto* Displayed = Cast<UTextBlock>(Menu->FindIntroWidget(Pair.Key)))
+				TestFalse(Pair.Key.ToString(), Displayed->GetText().IsEmpty());
 		Menu->SetNamedText(Pair.Key, Korean);
 	}
 	Menu->SetNamedText(TEXT("SettingsTitleText"), PreviewStrings->ResolveText(
@@ -283,7 +294,14 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 	Menu->TickMenuTransitions(1.f);
 	TestTrue(TEXT("Shortcut reveals QA"), QABox->IsVisible());
 	TestTrue(TEXT("Title QA tab opens"), Menu->bShowingQATab && Menu->QASettingsPanel && Menu->QASettingsPanel->IsVisible());
+	TestTrue(TEXT("QA includes shared controls"), Menu->DevelopmentSettingsPanel && Menu->DevelopmentSettingsPanel->IsVisible());
+	if (!TestNotNull(TEXT("Shared save status"), Menu->SaveDataManagementStatusText.Get())) return false;
+	Menu->SaveDataManagementStatusText->SetText(FText::Format(PreviewStrings->ResolveText(
+		TEXT("ui.settings.development.no_save_data"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()), FText::AsNumber(1)));
 	for (const auto& Pair : TMap<FName, FName>{
+		{TEXT("AlwaysSlowPresentationToggleButtonText"), TEXT("ui.settings.development.always_slow_presentation")},
+		{TEXT("SaveDataManagementTitleText"), TEXT("ui.settings.development.save_data_title")},
+		{TEXT("DeleteCurrentSaveDataButtonText"), TEXT("ui.settings.development.delete_current_save")},
 		{TEXT("SettingsQATabButtonText"), TEXT("ui.settings.qa")},
 		{TEXT("DisableQAMenuButtonText"), TEXT("ui.settings.qa.disable")},
 		{TEXT("CoordinateToggleButtonText"), TEXT("ui.settings.coordinates")},
@@ -294,14 +312,7 @@ bool FTitleScreenAssetTest::RunTest(const FString& Parameters)
 		const FText Label = PreviewStrings->ResolveText(Pair.Value, ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty());
 		TestFalse(Pair.Key.ToString(), Label.IsEmpty());
 		Menu->SetNamedText(Pair.Key, Label);
-	TestTrue(TEXT("QA includes shared controls"), Menu->DevelopmentSettingsPanel && Menu->DevelopmentSettingsPanel->IsVisible());
-	if (!TestNotNull(TEXT("Shared save status"), Menu->SaveDataManagementStatusText.Get())) return false;
-	Menu->SaveDataManagementStatusText->SetText(FText::Format(PreviewStrings->ResolveText(
-		TEXT("ui.settings.development.no_save_data"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()), FText::AsNumber(1)));
 	}
-		{TEXT("AlwaysSlowPresentationToggleButtonText"), TEXT("ui.settings.development.always_slow_presentation")},
-		{TEXT("SaveDataManagementTitleText"), TEXT("ui.settings.development.save_data_title")},
-		{TEXT("DeleteCurrentSaveDataButtonText"), TEXT("ui.settings.development.delete_current_save")},
 	if (!TestNotNull(TEXT("QA debug language"), Menu->DebugDisplayLanguageOptionRow.Get())) return false;
 	Menu->DebugDisplayLanguageOptionRow->Configure(PreviewStrings->ResolveText(
 		TEXT("ui.settings.development.debug_display_language"), ETunaSweeperItemTextLanguage::Korean, FText::GetEmpty()));

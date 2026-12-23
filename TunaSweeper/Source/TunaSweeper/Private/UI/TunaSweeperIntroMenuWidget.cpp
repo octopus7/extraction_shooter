@@ -139,6 +139,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 	}
 
 	RefreshDistributionPresentation();
+	RequestInternalNotice();
 	ApplyUnifiedControlStyles();
 
 	if (DemoNoticeConfirmButton)
@@ -434,6 +435,7 @@ void UTunaSweeperIntroMenuWidget::NativeConstruct()
 
 void UTunaSweeperIntroMenuWidget::NativeDestruct()
 {
+	CancelInternalNotice();
 	FinishMasterVolumePreview(false);
 	if (MasterVolumeSlider)
 	{

@@ -9,6 +9,7 @@
 #include "TunaSweeperIntroMenuWidget.generated.h"
 
 class UButton;
+class IHttpRequest;
 class UBorder;
 class UHorizontalBox;
 class UImage;
@@ -622,6 +623,12 @@ private:
 	void RemoveDemoBuildImage();
 	void EnsureTitleWindParticleOverlay();
 	void RefreshDistributionPresentation();
+	void RequestInternalNotice();
+	UFUNCTION()
+	void OpenInternalNotice();
+	void CancelInternalNotice();
+	bool ApplyInternalNotice(const FString& Json);
+	TSharedPtr<IHttpRequest, ESPMode::ThreadSafe> NoticeRequest;
 	FString GetDistributionChannel() const;
 	void EnsureLanguageOptionRows();
 	void ApplyUnifiedControlStyles();
