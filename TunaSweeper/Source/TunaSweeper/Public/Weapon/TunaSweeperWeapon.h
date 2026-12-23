@@ -29,6 +29,7 @@ public:
 	ATunaSweeperWeapon();
 	bool ApplyVisualDefinition(const FTunaSweeperWeaponVisualDefinition& Definition);
 	int32 GetProjectileDamage(float Multiplier = 1.0f, int32 Bonus = 0) const;
+	double GetFireCooldownEndTime() const { return static_cast<double>(LastFireTimeSeconds) + FireCooldown; }
 
 	UFUNCTION(BlueprintCallable, Category = "TunaSweeper|Weapon")
 	bool Fire(

@@ -365,6 +365,31 @@ bool FTunaSweeperEquipmentDataTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("Fire produces the expected single shot or multiple pellets"), bShotgun ? ProjectileCount > 1 : ProjectileCount == 1);
 	}
+
+	Game->ItemInstancesByUid.Reset();
+	Game->ResetPlayerSlotArrays();
+	const FString TwoGuns = TEXT(R"({"selected_weapon_slot":1,
+		"equipment":[
+			{"slot_index":0,"item_id":1002,"loaded_ammo":{"item_id":2002,"quantity":7}},
+			{"slot_index":1,"item_id":1006,"loaded_ammo":{"item_id":2001,"quantity":7}}],
+		"inventory":[]})");
+	if (!TestTrue(TEXT("Two loaded weapons"), Game->ApplyStartingLoadoutJson(TwoGuns))) return false;
+	Character->ClearEquippedWeaponActor();
+	if (!TestTrue(TEXT("Select rifle"), Character->SelectWeaponSlot(1))) return false;
+	Character->FireWeapon(true);
+	if (!TestEqual(TEXT("First shot fires immediately"), Game->GetWeaponLoadedAmmoCount(1), 6)) return false;
+	const double CooldownEnd = Character->EquippedWeapon->GetFireCooldownEndTime();
+	for (const int32 Slot : {2, 1, 2})
+	{
+		if (!TestTrue(TEXT("Switch weapon while firing"), Character->SelectWeaponSlot(Slot))) return false;
+		Character->FireWeapon();
+		TestEqual(TEXT("Repeated swaps preserve the original deadline"), Character->PreviousWeaponCooldownEndTime, CooldownEnd);
+		TestEqual(TEXT("No extra rifle shot"), Game->GetWeaponLoadedAmmoCount(1), 6);
+		TestEqual(TEXT("No early SMG shot"), Game->GetWeaponLoadedAmmoCount(2), 7);
+	}
+	World->Tick(LEVELTICK_TimeOnly, static_cast<float>(CooldownEnd - World->GetTimeSeconds()) + 0.01f);
+	Character->FireWeapon();
+	TestEqual(TEXT("Held fire resumes on the new weapon after the delay"), Game->GetWeaponLoadedAmmoCount(2), 6);
 	return true;
 }
 

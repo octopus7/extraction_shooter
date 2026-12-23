@@ -684,6 +684,7 @@ private:
 	TArray<TObjectPtr<USoundWaveProcedural>> ActiveProceduralFootstepSounds;
 
 	FTimerHandle FireTimerHandle;
+	double PreviousWeaponCooldownEndTime = 0.0;
 	FTimerHandle ReloadTimerHandle;
 	FTimerHandle ItemUseTimerHandle;
 	FTimerHandle RespawnTransitionTimerHandle;

@@ -199,6 +199,8 @@ void ATunaSweeperTopDownCharacter::ClearEquippedWeaponActor()
 
 	if (EquippedWeapon)
 	{
+		// An unfired intermediate slot must not erase the previous shot's remaining delay.
+		PreviousWeaponCooldownEndTime = FMath::Max(PreviousWeaponCooldownEndTime, EquippedWeapon->GetFireCooldownEndTime());
 		EquippedWeapon->Destroy();
 		EquippedWeapon = nullptr;
 	}
@@ -288,7 +290,11 @@ void ATunaSweeperTopDownCharacter::FireWeapon(bool bTriggerPressed)
 	}
 
 	const UWorld* World = GetWorld();
-	const bool bPreserveLoadedAmmo = World && PreservesLoadedAmmoOnFire(FName(*World->GetMapName()));
+	if (!World || World->GetTimeSeconds() < PreviousWeaponCooldownEndTime)
+	{
+		return;
+	}
+	const bool bPreserveLoadedAmmo = PreservesLoadedAmmoOnFire(FName(*World->GetMapName()));
 	if (TunaGameInstance->GetWeaponLoadedAmmoCount(SelectedWeaponSlotNumber) <= 0)
 	{
 		EquippedWeapon->TryPlayEmptyFirePresentation();
